@@ -43,3 +43,31 @@ Design, UX, SEO and the production build passed. Tested opt-out profiles include
 | Portfolio identity | 5 | Existing hues, prism, mode emblems, content and routes are visible in the original hierarchy. |
 
 **Decision.** Retain the measured static-light and offscreen savings. Mean 3.71. Continue with tangible, static edges, readable diagrams and the remaining accessibility and runtime fixes. Verify the timeline against the actual viewport.
+
+## Cycle 2 — slab edges and level diagrams
+
+| Defect carried forward | Evidence after Cycle 1 |
+| --- | --- |
+| Cards lacked an edge | The desktop laboratory capture showed adjacent large planes with essentially the same profile. |
+| Diagram tilt on touch | The 390px flow still had a CSS 3D transform in the static media profiles. |
+| Muted text on bright tiles | Four pipeline sublabels tested below 4.5:1, with a low of 1.31:1. |
+| Broken scroll source and residual loops | The local scroll container froze the new heading timeline. Header WAAPI still registered infinite effects. |
+| Hit areas and focus | Mobile header contained a 32px help control, and desktop project links measured 18px high. |
+
+**Hypotheses C and E.** A solid lower edge under cards will distinguish depth from the background with no animation. A connected, shallow-projection NIR flow and a pipeline with matching text colors will improve reading order and contrast. Both should remain level and stable on touch. Restore the page-linked heading entry and measure inherited header effects and target sizes as part of the accessibility and motion contract.
+
+**Change.** Added card edges, connected NIR steps and tonal map tiles, aligned pipeline steps, gated projection, fixed the scroll source, quieted inherited header loops in Volume, and standardized sampled hit areas. Enabled content visibility on fixed-aspect cover frames.
+
+**Verification.** Design, UX, SEO, the production build and 381 Node tests passed. CSS was 20,255 bytes, with 386,005 bytes of built BaseLayout CSS. The same desktop probe reported 14 drawable layers and 10 Paint events. The lab heading progressed through 18%, 51% and 91% at the three viewport positions. Offscreen Volume CSS progress was zero. The lowest of 50 desktop and 43 mobile text samples was 6.75:1 and 6.66:1, respectively. Initial 390px controls met the target. Additional keyboard and small-screen checks found a new 36px overflow at 320px (zero on main) and a black 2px focus ring on the beta emblem. Forced-colors inspection also showed a dark LinkText/Highlight pair on the contact CTA. The footer still owned four infinite tint effects and an in-view decorative animation.
+
+| Rubric | Score | Critique |
+| --- | ---: | --- |
+| Beauty and cohesion | 4 | The quiet header and card edges agree with the static light, with little spacing to spare at phone widths. |
+| Depth | 5 | The card edges and measurement plane convey hierarchy with grounded, mostly level text. |
+| Legibility and contrast | 4 | Sampled standard colors passed, but the contact CTA is hard to read in forced colors. |
+| Motion economy | 4 | The live heading entry stays bounded, but footer tint still animates globally. |
+| Modest-device cost | 4 | The layer and paint reductions are measurable in Chromium; footer work remains. |
+| Static fallback | 3 | The 320px help button overflows, and the beta emblem uses a dim black focus ring. |
+| Portfolio identity | 5 | The prism, mode emblems and section palette retain their hierarchy. |
+
+**Decision.** Mean 4.14. Revert the implementation commit because of the 320px layout regression. Retest the slab and diagram improvements with a narrow header layout, corrected focus/forced colors and a static footer in Volume.
