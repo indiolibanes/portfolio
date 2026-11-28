@@ -97,3 +97,19 @@ test('The NIR measurement step stands proud in every profile, and motion only ad
   const gated = css.match(/@supports \(transform-style: preserve-3d\) \{([\s\S]*?)\/\* 7\./)?.[1] ?? '';
   assert.match(gated, /\.cf-step\.is-measure \{ transform: translateZ\(var\(--space-3\)\); \}/);
 });
+
+test('Sobre columns share a start line and the prism sits in a lit-lip well', () => {
+  assert.match(css, /\.hero > \.hero-intro \{[^}]*padding: 0 !important;[^}]*justify-content: flex-start !important;/);
+  assert.match(css, /\.hero > \.hero-statement \{ align-self: start; padding-block-start: 0 !important; \}/);
+  assert.match(css, /\.hero-cover-art \{\s*position: relative;\s*box-shadow: 1px 1px 0 var\(--tone-rim\)/);
+  assert.match(css, /\.hero-cover-art::after \{[\s\S]*?inset -1px -1px 0 var\(--e-rim\)/);
+});
+
+test('Planes keep a real border where shadows are not drawn or are not enough', () => {
+  const contrast = css.match(/@media \(prefers-contrast: more\) \{\s*html\[data-serious-mode='true'\] body \.portfolio-main :is\([^{]*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(contrast, /border: 1px solid var\(--e-line\) !important/);
+  const forced = css.match(/@media \(forced-colors: active\) \{\s*html\[data-serious-mode='true'\] body \.portfolio-main :is\([\s\S]*?\n\}\n/)?.[0] ?? '';
+  assert.match(forced, /border: 1px solid CanvasText !important/);
+  assert.match(forced, /\.cf-step\.is-measure \{ border: 3px solid Highlight !important; \}/);
+  assert.match(forced, /\.method-steps li \{ --lap: 0px; \}/);
+});

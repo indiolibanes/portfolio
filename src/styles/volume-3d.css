@@ -143,7 +143,18 @@ html[data-serious-mode='true'] body .portfolio-main .lab-project-system {
 @media (min-width: 861px) {
   html[data-serious-mode='true'] body .portfolio-main .lab-project-card > .lab-project-system { border-radius: var(--radius-md) var(--radius-lg) var(--radius-lg) var(--radius-md) !important; }
 }
-html[data-serious-mode='true'] body .hero-cover-art { position: relative; }
+html[data-serious-mode='true'] body .hero-cover-art {
+  position: relative;
+  box-shadow: 1px 1px 0 var(--tone-rim), -1px -1px 0 var(--e-shade);
+}
+/* Sobre: the prism well, the text plane and the note read as one arrangement.
+   Both columns start on the same line and share the section's content edge. */
+html[data-serious-mode='true'] body .portfolio-main .hero > .hero-intro {
+  min-height: 0 !important;
+  padding: 0 !important;
+  justify-content: flex-start !important;
+}
+html[data-serious-mode='true'] body .portfolio-main .hero > .hero-statement { align-self: start; padding-block-start: 0 !important; }
 html[data-serious-mode='true'] body .hero-cover-art::after {
   content: '';
   position: absolute;
@@ -413,6 +424,23 @@ html[data-serious-mode='true'] body .portfolio-main :is(.knowledge-stage, .lab-p
 html[data-serious-mode='true'] body :where(a, button, summary, [tabindex]):focus-visible {
   outline: var(--focus-ring-width) solid var(--e-focus) !important;
   outline-offset: var(--focus-ring-offset) !important;
+}
+
+/* Shadows carry the planes' edges; when they are removed or not enough, a real border takes over. */
+@media (prefers-contrast: more) {
+  html[data-serious-mode='true'] body .portfolio-main :is(.hero, .background, .method-section, .github-showcase, .music-shelf, .closing, .curiosities-teaser, .lab-project-card, .github-feature, .hero-note, .recent-track-card, .playlist-card, .lab-sophia-guide, .method-steps li, .background-case-study, .lab-project-system, .hero-cover-art),
+  html[data-serious-mode='true'] body :is(.cf-step, .documentation-step, .pi-map .mm-block) {
+    border: 1px solid var(--e-line) !important;
+  }
+}
+@media (forced-colors: active) {
+  html[data-serious-mode='true'] body .portfolio-main :is(.hero, .background, .method-section, .github-showcase, .music-shelf, .closing, .curiosities-teaser, .lab-project-card, .github-feature, .hero-note, .recent-track-card, .playlist-card, .lab-sophia-guide, .method-steps li, .background-case-study, .lab-project-system, .hero-cover-art),
+  html[data-serious-mode='true'] body :is(.cf-step, .documentation-step, .pi-map .mm-block) {
+    border: 1px solid CanvasText !important;
+  }
+  html[data-serious-mode='true'] body .cf-step.is-measure { border: 3px solid Highlight !important; }
+  /* Without drawn shadows a lap only shows two outlines, so the sheets abut in order instead. */
+  html[data-serious-mode='true'] body .portfolio-main .method-steps li { --lap: 0px; }
 }
 
 @media (prefers-contrast: more) {
