@@ -122,16 +122,18 @@ check('modes: three fixed emblems (alpha, beta, gamma), one pressed at a time',
   modes.includes("aria-pressed") && modes.includes("node.dataset.state = on ? 'active' : 'idle'") && !modes.includes('data-slot'));
 check('modes: the current mode is named by a tag beside the emblems, which also opens the translucent legend',
   modes.includes('data-mode-tag') && modes.includes('data-mode-tag-text') && modes.includes('backdrop-filter') && modes.includes("button.setAttribute('aria-current', 'true')") && !modes.includes('tabIndex = -1'));
-check('modes: each emblem has its own signature loop (alpha colour, beta pulsar, gamma quasar) and reduced motion skips them',
-  modes.includes('serious-beams') && modes.includes('serious-jets') && modes.includes('serious-flare') && modes.includes('if (loops.has(node) || reducedMotion.matches) return;'));
+check('modes: alpha and gamma keep their own loops, with beta and reduced motion static',
+  modes.includes("q('.serious-rays__spin')?.animate(") && modes.includes("q('.serious-jets__tilt')?.animate(")
+  && modes.includes("if (mode === 'editorial' || loops.has(node) || reducedMotion.matches) return;"));
 check('modes: no separate help button; the polyglot tag returns to the selected portfolio language',
   !modes.includes('data-mode-help]') && !modes.includes('serious-help"') && modes.includes('LANGS') && modes.includes('const scrambleTag') && modes.includes('const showOtherLanguage') && modes.includes("homeTag(mode)") && modes.includes("portfolio:language"));
 check('header: Menu button carries a contained plasma that calms when released; standards run inside the drawer',
   header.includes('data-nav-plasma') && header.includes('updatePlaybackRate') && header.includes('data-standards-row') && header.includes('STANDARDS_A'));
 check('modes: language change glitches, and the dot colour follows the language',
   modes.includes('const paintGlitch') && modes.includes('const glitchTag') && modes.includes('tag.dataset.lang = lang') && modes.includes("[data-lang='en'] .serious-tag__dot"));
-check('modes: gamma jets are diagonal (rotated) and chaotic; beta spins fast with a counter-rotating pair; alpha is asymmetric',
-  modes.includes('rotate(32 32 32)') && modes.includes('serious-beams2__spin') && modes.includes('duration: 190') && modes.includes('serious-ray') && modes.includes('serious-flare2'));
+check('modes: gamma jets are diagonal, beta keeps its twin-beam artwork, and alpha is asymmetric',
+  modes.includes('rotate(32 32 32)') && modes.includes('serious-beams__spin') && modes.includes('serious-beams2__spin')
+  && modes.includes('serious-ray') && modes.includes('serious-flare2'));
 check('brand: looping avatar video replaces the K, keeps a still poster, honours reduced motion and Documentação',
   header.includes('data-brand-mark') && header.includes('brand-video') && header.includes('/brand/avatar-poster.jpg') && header.includes('/brand/avatar.webm') && header.includes('prefers-reduced-motion') && header.includes("data-documentation-mode='true'] .brand-mark .brand-video"));
 const gavetas = read('src/styles/gavetas.css');
