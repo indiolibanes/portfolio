@@ -193,7 +193,7 @@ const creativePath = PUBLIC_PAGES.creative.path;
 
   <div class="serious-help-panel" id="serious-help-panel" data-mode-help-panel hidden>
     <p data-help-row="documentation"><strong>α · Documentação</strong>: a home do portfólio, com foco em escrita técnica e organização da informação.</p>
-    <p data-help-row="editorial"><strong>β · Volume</strong>: planos em profundidade e movimento discreto, com o texto em primeiro plano.</p>
+    <p data-help-row="editorial"><strong>β · Editorial</strong>: sóbria, em tons de cinza, com o texto em primeiro plano.</p>
     <p data-help-row="authorial"><strong>γ · Criativo</strong>: narrativas, interfaces e experimentos visuais com Sophia.</p>
   </div>
 
@@ -216,7 +216,7 @@ const creativePath = PUBLIC_PAGES.creative.path;
     const modes = ['documentation', 'editorial', 'authorial'];
     const names = {
       authorial: 'Criativo',
-      editorial: 'Volume',
+      editorial: 'Editorial',
       documentation: 'Documentação',
     };
     const themeColors = {
@@ -238,6 +238,17 @@ const creativePath = PUBLIC_PAGES.creative.path;
         out: 360,
         outEase: 'ease-out',
         flare: true,
+        tag: true,
+      },
+      editorial: {
+        travel: 260,
+        travelEase: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        igniteAt: 0.6,
+        ignite: 220,
+        igniteEase: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        out: 200,
+        outEase: 'linear',
+        flare: false,
         tag: true,
       },
       authorial: {
@@ -319,7 +330,7 @@ const creativePath = PUBLIC_PAGES.creative.path;
     // The multilingual tag returns to the portfolio's selected language.
     const LANGS = {
       authorial: [['pt', 'Criativo'], ['en', 'Creative'], ['it', 'Creativo'], ['es', 'Creativo'], ['fr', 'Créatif'], ['la', 'Creativus']],
-      editorial: [['pt', 'Volume'], ['en', 'Volume']],
+      editorial: [['pt', 'Editorial'], ['en', 'Editorial'], ['it', 'Editoriale'], ['es', 'Editorial'], ['fr', 'Éditorial'], ['la', 'Editorialis']],
       documentation: [['pt', 'Documentação'], ['en', 'Documentation'], ['it', 'Documentazione'], ['es', 'Documentación'], ['fr', 'Documentation'], ['la', 'Documentatio']],
     };
     let tagTimers = [];
@@ -394,7 +405,7 @@ const creativePath = PUBLIC_PAGES.creative.path;
       homeTag();
     });
     const scrambleTag = () => {
-      if (!tagText || current === 'editorial') return;
+      if (!tagText) return;
       if (reducedMotion.matches || document.hidden) {
         homeTag();
         return;
@@ -409,7 +420,6 @@ const creativePath = PUBLIC_PAGES.creative.path;
       flashTag();
     };
     const showOtherLanguage = () => {
-      if (current === 'editorial') return;
       clearTagTimers();
       const list = LANGS[current || 'authorial'];
       const base = homeLanguage();
@@ -431,34 +441,6 @@ const creativePath = PUBLIC_PAGES.creative.path;
         scrambleTag();
         scheduleTagAmbient();
       }, 5200 + Math.random() * 3200);
-    };
-
-    let tagMotion = [];
-    const syncTagMotion = () => {
-      if (current === 'editorial') {
-        clearTimeout(ambientTimer);
-        clearTagTimers();
-        tagMotion.forEach(animation => animation.cancel());
-        tagMotion = [];
-        homeTag();
-        return;
-      }
-      if (!tag || reducedMotion.matches || tagMotion.length) return;
-      scheduleTagAmbient();
-      tagMotion = [
-        tag.animate(
-          [
-            { boxShadow: '0 0 4px 0 rgba(255,200,90,0.25)' },
-            { boxShadow: '0 0 14px 2px rgba(255,200,90,0.7)' },
-            { boxShadow: '0 0 4px 0 rgba(255,200,90,0.25)' },
-          ],
-          { duration: 2600, iterations: Infinity, easing: 'ease-in-out' },
-        ),
-        tag.querySelector('.serious-tag__dot')?.animate(
-          [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }],
-          { duration: 1300, iterations: Infinity, easing: 'ease-in-out' },
-        ),
-      ].filter(Boolean);
     };
 
     const syncUrl = (mode) => {
@@ -598,6 +580,57 @@ const creativePath = PUBLIC_PAGES.creative.path;
         out.push({ cancel: () => clearTimeout(timer) });
         return out;
       },
+      editorial: (q) => {
+        const walk = (n, make) => Array.from({ length: n }, make);
+        const out = [
+          // Estrela de nêutrons: giro furioso, com picos e freadas irregulares.
+          q('.serious-beams__spin')?.animate(
+            [0, 120, 150, 330, 400, 560, 600, 720].map((d) => ({ transform: 'rotate(' + d + 'deg)' })),
+            { duration: 190, iterations: Infinity },
+          ),
+          // Segundo par de jatos gira ao contrário, em outro ritmo.
+          q('.serious-beams2__spin')?.animate(
+            [0, 200, 250, 430, 700, 1080].map((d) => ({ transform: 'rotate(' + -d + 'deg)' })),
+            { duration: 330, iterations: Infinity },
+          ),
+          // O eixo oscila e se alonga de forma caótica.
+          q('.serious-beams__tilt')?.animate(
+            walk(9, () => ({ transform: 'rotate(' + rnd(-24, 24) + 'deg) scale(' + rnd(0.8, 1.3) + ')', opacity: rnd(0.6, 1) })),
+            { duration: 620, iterations: Infinity, easing: 'ease-in-out' },
+          ),
+          q('.serious-shock__ring')?.animate(
+            [
+              { transform: 'scale(0.6)', opacity: 0.9 },
+              { transform: 'scale(1.7)', opacity: 0 },
+            ],
+            { duration: 380, iterations: Infinity, easing: 'cubic-bezier(0.1, 0.7, 0.3, 1)' },
+          ),
+          q('.serious-halo__pulse')?.animate(
+            walk(8, () => ({ transform: 'scale(' + rnd(0.8, 1.2) + ')', opacity: rnd(0.55, 1) })),
+            { duration: 420, iterations: Infinity, easing: 'ease-in-out' },
+          ),
+          // Espaguetificação: a letra estica, treme e se desfaz em fios.
+          q('.serious-glyph')?.animate(
+            walk(8, () => ({ transform: 'scale(' + rnd(0.82, 1.05) + ',' + rnd(0.95, 1.3) + ') skewX(' + rnd(-6, 6) + 'deg)' })),
+            { duration: 480, iterations: Infinity, easing: 'ease-in-out' },
+          ),
+        ];
+        const ghosts = [
+          [{ transform: 'scale(1, 1)', opacity: 0 }, { transform: 'scale(0.5, 2.1)', opacity: 0.9, offset: 0.5 }, { transform: 'scale(0.15, 3.2)', opacity: 0 }],
+          [{ transform: 'scale(1, 1)', opacity: 0 }, { transform: 'scale(1.35, 0.35)', opacity: 0.8, offset: 0.5 }, { transform: 'scale(1.9, 0.08)', opacity: 0 }],
+        ];
+        ['1', '2'].forEach((n, k) => {
+          out.push(
+            q('.serious-ghost--' + n)?.animate(ghosts[k], {
+              duration: 420,
+              delay: k * 210,
+              iterations: Infinity,
+              easing: 'ease-in',
+            }),
+          );
+        });
+        return out;
+      },
       authorial: (q, all) => {
         // Quasar: jatos grossos na diagonal, caóticos e furiosos; grumos de raios
         // gama disparam pelos dois lados e um clarão explode sem avisar.
@@ -665,7 +698,7 @@ const creativePath = PUBLIC_PAGES.creative.path;
       loops.delete(node);
     };
     const startLoops = (node, mode) => {
-      if (mode === 'editorial' || loops.has(node) || reducedMotion.matches) return;
+      if (loops.has(node) || reducedMotion.matches) return;
       const q = (sel) => node.querySelector(sel);
       const all = (sel) => Array.from(node.querySelectorAll(sel));
       loops.set(node, loopsOf[mode](q, all).filter(Boolean));
@@ -739,7 +772,7 @@ const creativePath = PUBLIC_PAGES.creative.path;
       stringRaf = requestAnimationFrame(stringFrame);
     };
     const startStrings = () => {
-      if (current === 'editorial' || reducedMotion.matches || stringRaf) return;
+      if (reducedMotion.matches || stringRaf) return;
       stringLast = performance.now();
       stringRaf = requestAnimationFrame(stringFrame);
     };
@@ -753,8 +786,7 @@ const creativePath = PUBLIC_PAGES.creative.path;
         s.dir = at <= i ? 1 : -1;
         s.rate = i === at || i + 1 === at ? 1.4 : 0.35;
       });
-      if (current === 'editorial' || reducedMotion.matches) {
-        stopStrings();
+      if (reducedMotion.matches) {
         drawStrings(0);
         return;
       }
@@ -908,11 +940,10 @@ const creativePath = PUBLIC_PAGES.creative.path;
         mode === 'documentation' ? 'true' : 'false';
 
       settle();
-      const shouldPlay = mode !== 'editorial' && animate && prev && prev !== mode && !reducedMotion.matches;
+      const shouldPlay = animate && prev && prev !== mode && !reducedMotion.matches;
       const before = shouldPlay ? snapshot() : null;
       setState(mode);
       current = mode;
-      syncTagMotion();
       syncLoops(mode, before ? profiles[mode].out : 0);
       syncLinks(modes.indexOf(mode));
       if (before) play(before, prev, mode);
@@ -946,6 +977,22 @@ const creativePath = PUBLIC_PAGES.creative.path;
           : 'authorial');
 
     applyMode(initialMode, { updateUrl: false });
+    if (!reducedMotion.matches) scheduleTagAmbient();
+    if (!reducedMotion.matches && tag) {
+      // A etiqueta respira em ouro, sempre.
+      tag.animate(
+        [
+          { boxShadow: '0 0 4px 0 rgba(255,200,90,0.25)' },
+          { boxShadow: '0 0 14px 2px rgba(255,200,90,0.7)' },
+          { boxShadow: '0 0 4px 0 rgba(255,200,90,0.25)' },
+        ],
+        { duration: 2600, iterations: Infinity, easing: 'ease-in-out' },
+      );
+      tag.querySelector('.serious-tag__dot')?.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }],
+        { duration: 1300, iterations: Infinity, easing: 'ease-in-out' },
+      );
+    }
 
     if (helpPanel) {
       // O painel nasce alinhado à direita do controle; se isso o empurrar para

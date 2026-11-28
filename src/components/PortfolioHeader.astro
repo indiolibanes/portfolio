@@ -148,10 +148,6 @@ const NAV = [
     if (!video) return;
     const start = () => {
       const conn = navigator.connection;
-      if (document.documentElement.dataset.seriousMode === 'true') {
-        video.pause();
-        return;
-      }
       if (document.documentElement.dataset.documentationMode === 'true') return;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
@@ -160,12 +156,6 @@ const NAV = [
       if (played && played.catch) played.catch(() => {});
     };
     const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 600));
-    let wasVolume = document.documentElement.dataset.seriousMode === 'true';
-    window.addEventListener('portfolio:mode', () => {
-      const volume = document.documentElement.dataset.seriousMode === 'true';
-      if (volume !== wasVolume) start();
-      wasVolume = volume;
-    });
     if (document.readyState === 'complete') idle();
     else window.addEventListener('load', idle, { once: true });
   })();
@@ -241,7 +231,6 @@ const NAV = [
 
     document.documentElement.dataset.navJs = 'true';
     button.hidden = false;
-    const isVolume = () => document.documentElement.dataset.seriousMode === 'true';
 
     // Plasma do botão Menu: gás condensado, frenético e contido no botão. Mais
     // intenso ao passar, segurar ou abrir; ao soltar, a energia se dispersa e
@@ -285,7 +274,7 @@ const NAV = [
       };
       const set = (value) => {
         target = value;
-        if (!isVolume() && !ramp) ramp = requestAnimationFrame(step);
+        if (!ramp) ramp = requestAnimationFrame(step);
       };
       const hot = () => button.matches(':hover, :active, :focus-visible') || button.getAttribute('aria-expanded') === 'true';
       const settle = () => set(hot() ? 1 : 0);
@@ -294,19 +283,6 @@ const NAV = [
       button.addEventListener('pointerdown', () => set(1));
       ['pointerleave', 'pointerup', 'pointercancel', 'blur'].forEach((t) => button.addEventListener(t, () => setTimeout(settle, 0)));
       new MutationObserver(settle).observe(button, { attributes: true, attributeFilter: ['aria-expanded'] });
-      const sync = () => {
-        const still = isVolume();
-        if (still && ramp) {
-          cancelAnimationFrame(ramp);
-          ramp = 0;
-        }
-        for (const animation of [...drift, tint]) {
-          if (still) animation.pause();
-          else if (animation.playState === 'paused') animation.play();
-        }
-      };
-      sync();
-      window.addEventListener('portfolio:mode', sync);
     })();
 
     // Normas passando depressa por dentro do cabeçalho. WAAPI, porque os modos
@@ -314,20 +290,12 @@ const NAV = [
     (() => {
       const rows = document.querySelectorAll('[data-standards-row]');
       if (!rows.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const animations = Array.from(rows, (row, i) => {
+      rows.forEach((row, i) => {
         const frames = i === 0
           ? [{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }]
           : [{ transform: 'translateX(-50%)' }, { transform: 'translateX(0)' }];
-        return row.animate(frames, { duration: i === 0 ? 7000 : 5200, iterations: Infinity });
+        row.animate(frames, { duration: i === 0 ? 7000 : 5200, iterations: Infinity });
       });
-      const sync = () => {
-        for (const animation of animations) {
-          if (isVolume()) animation.pause();
-          else if (animation.playState === 'paused') animation.play();
-        }
-      };
-      sync();
-      window.addEventListener('portfolio:mode', sync);
     })();
 
     const compact = window.matchMedia('(max-width: 1180px)');

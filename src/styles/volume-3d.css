@@ -14,8 +14,6 @@ html[data-serious-mode='true'] {
   --e-light-angle: 145deg;
   --e-rim: rgba(255, 255, 255, .08);
   --e-cast: rgba(0, 0, 0, .35);
-  --e-on-amber: #2b1c00;
-  --e-on-mint: #052414;
   --e-radius: var(--radius-sm);
 }
 
@@ -49,15 +47,15 @@ html[data-serious-mode='true'] .portfolio-main .pi-map .mm-c { --hue: var(--h-vi
 html[data-serious-mode='true'] .portfolio-main .pi-map .mm-d { --hue: var(--h-amber); }
 
 /* Tonal tokens, resolved where --hue is declared. */
-html[data-serious-mode='true'] .portfolio-main,
-html[data-serious-mode='true'] .portfolio-main :is(.hero, .github-showcase, .github-feature, .method-section, .curiosities-teaser, .background, .closing, .music-shelf, .lab-project-card, .method-steps li, .pi-map .mm-block) {
+html[data-serious-mode='true'] .portfolio-main :is(.portfolio-main, .hero, .github-showcase, .github-feature, .method-section, .curiosities-teaser, .background, .closing, .music-shelf, .lab-project-card, .method-steps li, .pi-map .mm-block) {
   --tone-fg: color-mix(in srgb, var(--hue) 45%, #ffffff);
   --tone-bg: color-mix(in srgb, var(--hue) 22%, #171a21);
   --tone-bg-hi: color-mix(in srgb, var(--hue) 32%, #171a21);
-  --tone-edge: color-mix(in srgb, var(--hue) 18%, var(--e-paper));
   --tone-line: color-mix(in srgb, var(--hue) 26%, transparent);
   --tone-surface: color-mix(in srgb, var(--hue) 7%, #161920);
 }
+html[data-serious-mode='true'] .portfolio-main { --tone-fg: color-mix(in srgb, var(--hue) 45%, #ffffff); --tone-bg: color-mix(in srgb, var(--hue) 22%, #171a21); --tone-bg-hi: color-mix(in srgb, var(--hue) 32%, #171a21); --tone-line: color-mix(in srgb, var(--hue) 26%, transparent); --tone-surface: color-mix(in srgb, var(--hue) 7%, #161920); }
+
 /* 3. Planes -------------------------------------------------------------------- */
 
 html[data-serious-mode='true'] body .portfolio-main :is(.hero, .background, .method-section, .github-showcase, .music-shelf, .closing, .curiosities-teaser) {
@@ -74,7 +72,7 @@ html[data-serious-mode='true'] body .portfolio-main :is(.lab-project-card, .gith
   background: linear-gradient(var(--e-light-angle), color-mix(in srgb, var(--hue) 13%, #1b1e26), var(--tone-surface)) !important;
   border: 1px solid var(--tone-line) !important;
   border-radius: var(--radius-lg) !important;
-  box-shadow: inset 1px 1px 0 var(--e-rim), 0 var(--space-1) 0 var(--tone-edge), var(--space-1) var(--space-2) var(--space-4) calc(-1 * var(--space-1)) var(--e-cast) !important;
+  box-shadow: inset 1px 1px 0 var(--e-rim), var(--space-1) var(--space-2) var(--space-4) calc(-1 * var(--space-1)) var(--e-cast) !important;
 }
 html[data-serious-mode='true'] body .portfolio-main :is(.method-steps li, .playlist-card, .hero-note, .background-case-study) { border-radius: var(--radius-md) !important; }
 html[data-serious-mode='true'] body .portfolio-main .lab { background: none !important; border: 0 !important; padding-inline: 0 !important; box-shadow: none !important; }
@@ -89,9 +87,6 @@ html[data-serious-mode='true'] body .portfolio-main .lab-project-system { backgr
 }
 
 html[data-serious-mode='true'] body .portfolio-main .hero .hero-note { transform: none; }
-
-/* The existing aspect ratio reserves the image frame while it is skipped. */
-html[data-serious-mode='true'] body .portfolio-main .lab-project-cover-frame { content-visibility: auto; }
 
 /* 4. An entry per region, with a reading-ready static base ------------------ */
 
@@ -109,13 +104,10 @@ html[data-serious-mode='true'] body .portfolio-main .lab-project-cover-frame { c
     animation-delay: var(--duration-instant) !important;
   }
 
-  @supports (animation-timeline: view()) and (overflow: clip) {
-    /* Let view timelines follow the page, while still clipping the section art. */
-    html[data-serious-mode='true'] body .portfolio-main :is(.lab, .method-section, .github-showcase, .music-shelf) {
-      overflow: clip;
-    }
-
-    html[data-serious-mode='true'] body .portfolio-main :is(#lab-title, #method-title, #projects-title, #music-title) {
+  @supports (animation-timeline: view()) {
+    /* One non-interactive heading per section. Keep text fully opaque and
+       avoid animated ancestors of links and anchored project cards. */
+    html[data-serious-mode='true'] body .portfolio-main :is(.lab-title-with-sophia > h2, #method-title, #projects-title, #music-title) {
       animation: volume-rise auto var(--ease-emphasized) !important;
       animation-timeline: view() !important;
       animation-range: entry 12% entry 88% !important;
@@ -193,7 +185,6 @@ html[data-serious-mode='true'] body :is(.portfolio-footer .footer-shell, .site-h
   border-radius: var(--radius-lg) !important;
 }
 html[data-serious-mode='true'] body .site-header .nav-sections { border-radius: var(--radius-full) !important; }
-html[data-serious-mode='true'] body .site-header :is(.nav-standards, .brand-video, .nav-plasma) { display: none; }
 html[data-serious-mode='true'] body :is(.nav-links a, .nav-sections a) { color: var(--e-ink-soft) !important; border-radius: var(--radius-full) !important; }
 html[data-serious-mode='true'] body :is(.nav-links a, .nav-sections a):is(:hover, [aria-current]) { color: var(--e-ink) !important; background-color: rgba(255, 255, 255, .09) !important; }
 html[data-serious-mode='true'] .footer-math { color: var(--e-ink) !important; opacity: .3; }
@@ -206,166 +197,45 @@ html[data-serious-mode='true'] body .hero-cover-art { border-radius: var(--radiu
 /* Light diagrams (SVG drawn for white paper) sit on a soft paper tile. */
 html[data-serious-mode='true'] body :is(.method-flow, .lab-project-system svg) { background: #eef1f5 !important; border-radius: var(--radius-md); padding: .5rem; }
 
-/* 6. Diagrams share an edge profile. Keep their writing planes level on touch. */
+/* 6. Diagrams: stacked slabs, tinted by the card's hue ------------------------------- */
 
-html[data-serious-mode='true'] body .portfolio-main .lab-project-system {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: var(--space-5);
-  padding-inline: clamp(var(--space-3), 2vw, var(--space-5));
-  overflow: hidden;
-}
-
+html[data-serious-mode='true'] body .portfolio-main .lab-project-system { display: grid; place-items: center; align-content: center; gap: 1.2rem; overflow: hidden; }
 html[data-serious-mode='true'] body .cellulose-flow {
-  display: grid;
-  gap: var(--space-3);
-  width: min(100%, 17rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; width: min(100%, 17rem);
+  transform: perspective(800px) rotateX(22deg) rotateZ(-7deg); transform-style: preserve-3d;
 }
-
-html[data-serious-mode='true'] body :is(.cf-step, .documentation-step, .pi-map .mm-block) {
-  background: var(--tone-bg) !important;
-  color: var(--tone-fg) !important;
-  border: 1px solid var(--tone-line) !important;
-  border-radius: var(--radius-sm) !important;
-  box-shadow: inset 1px 1px 0 var(--e-rim), 0 var(--space-1) 0 var(--tone-edge) !important;
-}
-
 html[data-serious-mode='true'] body .cf-step {
-  position: relative;
-  padding: var(--space-2) var(--space-3);
+  padding: .5rem .9rem; border: 0 !important; border-radius: var(--radius-sm) !important;
+  background: var(--tone-bg) !important; color: var(--tone-fg) !important;
+  box-shadow: 0 8px 0 -3px rgba(0, 0, 0, .5) !important;
+  transform: translateZ(calc(var(--i, 0) * 8px));
 }
-
-html[data-serious-mode='true'] body .cf-step + .cf-step::before {
-  content: '';
-  position: absolute;
-  inset: auto auto calc(100% + 1px) 50%;
-  width: 1px;
-  height: var(--space-2);
-  background: var(--tone-line);
-}
-
-html[data-serious-mode='true'] body .cf-step.is-measure {
-  background: var(--h-amber) !important;
-  border-color: var(--h-amber) !important;
-  box-shadow: inset 1px 1px 0 var(--e-rim), 0 var(--space-1) 0 #7f5f2a !important;
-}
-
-html[data-serious-mode='true'] body .cellulose-flow .cf-step.is-measure :is(span, small) { color: var(--e-on-amber) !important; }
-html[data-serious-mode='true'] body .cf-step small { display: block; }
+html[data-serious-mode='true'] body .cf-step.is-measure { background: var(--h-amber) !important; color: #2b1c00 !important; box-shadow: 0 8px 0 -3px rgba(255, 200, 97, .35), 0 0 28px -4px rgba(255, 200, 97, .6) !important; }
+html[data-serious-mode='true'] body .cf-step.is-measure * { color: #2b1c00 !important; }
+html[data-serious-mode='true'] body .cf-step small { display: block; opacity: .85; }
 html[data-serious-mode='true'] body .cellulose-flow-title { text-align: center; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; }
-
-html[data-serious-mode='true'] body .documentation-pipeline {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr) auto) minmax(0, 1.2fr);
-  gap: var(--space-1);
-  align-items: stretch;
-}
-
-html[data-serious-mode='true'] body .documentation-step {
-  min-width: 0;
-  padding: var(--space-2) var(--space-1);
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-
-html[data-serious-mode='true'] body .documentation-pipeline .documentation-arrow { align-self: center; }
-html[data-serious-mode='true'] body .documentation-pipeline .documentation-step :is(strong, small) { color: var(--tone-fg) !important; }
-html[data-serious-mode='true'] body .documentation-pipeline .documentation-step-deploy { background: var(--h-mint) !important; }
-html[data-serious-mode='true'] body .documentation-pipeline .documentation-step-deploy :is(strong, small) { color: var(--e-on-mint) !important; }
+html[data-serious-mode='true'] body .documentation-pipeline { transform: perspective(800px) rotateX(18deg); display: flex; gap: .4rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+html[data-serious-mode='true'] body .documentation-step { border: 0 !important; border-radius: var(--radius-sm) !important; background: var(--tone-bg) !important; color: var(--tone-fg) !important; padding: .5rem .8rem; box-shadow: 0 8px 0 -3px rgba(0, 0, 0, .5) !important; text-align: center; }
+html[data-serious-mode='true'] body .documentation-step-deploy { background: var(--h-mint) !important; color: #052414 !important; }
+html[data-serious-mode='true'] body .documentation-step-deploy * { color: #052414 !important; }
+html[data-serious-mode='true'] body .documentation-step small { display: block; opacity: .85; }
 html[data-serious-mode='true'] body .documentation-note { border-radius: var(--radius-sm) !important; }
-html[data-serious-mode='true'] body :is(.architecture-root, .architecture-output) {
-  background: var(--tone-bg-hi) !important;
-  border-radius: var(--radius-full) !important;
-  padding: .4rem var(--space-4);
-}
+html[data-serious-mode='true'] body .architecture-root, html[data-serious-mode='true'] body .architecture-output { background: var(--tone-bg-hi) !important; border-radius: var(--radius-full) !important; padding: .4rem 1rem; }
 
-html[data-serious-mode='true'] body .pi-map {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin-top: var(--space-2);
-}
-
+/* NIR mind map: four tonal cards in a 2 x 2 grid. */
+html[data-serious-mode='true'] body .pi-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: .5rem; }
 html[data-serious-mode='true'] body .pi-map .mm-center { display: none !important; }
-html[data-serious-mode='true'] body .pi-map .mm-block {
-  position: static !important;
-  transform: none;
-  width: auto !important;
-  padding: var(--space-4) 1.25rem;
-  border-radius: var(--radius-md) !important;
-}
-
+html[data-serious-mode='true'] body .pi-map .mm-block { position: static !important; transform: none; width: auto !important; padding: 1.1rem 1.25rem; border-radius: var(--radius-md) !important; }
 html[data-serious-mode='true'] body .pi-map .mm-title { margin: 0 0 .4rem; font-size: 1.1rem; color: var(--tone-fg) !important; }
-
-@media (min-width: 861px) and (pointer: fine) and (hover: hover) and
-       (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  @supports (transform-style: preserve-3d) {
-    html[data-serious-mode='true'] body .cellulose-flow {
-      transform: perspective(1000px) rotateY(-8deg);
-      transform-style: preserve-3d;
-    }
-
-    html[data-serious-mode='true'] body .cf-step.is-measure { transform: translateZ(var(--space-3)); }
-  }
-}
+@media (max-width: 720px) { html[data-serious-mode='true'] body .pi-map { grid-template-columns: 1fr; } }
 
 /* 7. Accessibility, contrast, small screens ---------------------------------------- */
 
-html[data-serious-mode='true'] body :is(
-  .site-header .brand, .site-header button, main button:not([hidden]),
-  .hero-actions a, .portfolio-view-link, .lab-project-repo, .method-stage-link,
-  .work-index a, .closing-actions a, .social-links a, .github-cta
-) {
-  min-inline-size: var(--target-min);
-  min-block-size: var(--target-min);
-}
-
-html[data-serious-mode='true'] body .portfolio-main :is(.hero-actions .editorial-text-link, .portfolio-view-link, .lab-project-repo) {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-html[data-serious-mode='true'] body .portfolio-main :is(.knowledge-stage, .lab-project-repo) {
-  padding-inline: var(--space-2);
-}
-
-html[data-serious-mode='true'] body :where(a, button, summary, [tabindex]):focus-visible {
-  outline: var(--focus-ring-width) solid var(--e-accent) !important;
-  outline-offset: var(--focus-ring-offset) !important;
-}
-
 html[data-serious-mode='true'] body .serious-node .serious-emblem.serious-emblem.serious-emblem:focus-visible { outline-color: var(--e-accent) !important; }
-
 @media (prefers-contrast: more) {
   html[data-serious-mode='true'] { --e-line: rgba(238, 241, 245, .5); --e-ink-soft: #d6dce4; }
-  html[data-serious-mode='true'] .portfolio-main :is(.hero, .section, .lab-project-card, .method-steps li, .pi-map .mm-block) {
-    --tone-line: var(--e-line);
-  }
 }
-
-@media (forced-colors: active) {
-  html[data-serious-mode='true'] { --e-accent: Highlight; }
-  html[data-serious-mode='true'] body :is(button, .button) { border: 1px solid ButtonText !important; }
-}
-
 @media (max-width: 720px) {
   html[data-serious-mode='true'] body .portfolio-main :is(.hero, .background, .method-section, .github-showcase, .music-shelf, .closing, .curiosities-teaser) { padding: 1.1rem !important; border-radius: var(--radius-md) !important; }
   html[data-serious-mode='true'] body .site-header .nav-shell { border-radius: var(--radius-lg) !important; }
-  html[data-serious-mode='true'] body .pi-map { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 560px) {
-  html[data-serious-mode='true'] body .site-header .nav-shell {
-    padding-inline: var(--space-2) !important;
-  }
-
-  html[data-serious-mode='true'] body .site-header .serious-stage {
-    --side: var(--target-min);
-    --pitch: calc(var(--target-min) + var(--space-1));
-  }
 }
