@@ -123,3 +123,107 @@ At 320, 360, 380, 390, 820 and 1280px the document fit the viewport. Across 320,
 - Pointer-following light and hover/focus movement for C and E were set aside because Volume is a static composition and those inputs add permanent tracking or destabilize reading positions.
 
 Captured the actual locally built Astro output with Playwright Chromium 158. Measurements used CSS viewport profiles, a software GPU for CDP layers and paints, and CPU throttling as indicated. Physical Motorola G35, physical 4 GB desktop, Safari/WebKit, live Cloudflare headers and production deployment were outside this run. External embeds and fonts were blocked in the local browser capture. Checks assert the source SEO and header configuration.
+
+# Beta consolidation (branch `feat/volume-beta-20261128`)
+
+## Start
+
+Effective base: `origin/main` at `f2f1815`, which already contains v3 (PR #356, `eaca21d`). An earlier attempt branched from a stale local `main` and rebuilt work v3 had already done; that branch (`feat/volume-beta-consolidacao-20261128`) is obsolete and was not used.
+
+Decisions from the original design reviewed against v3:
+
+- **Returns:** the elevation model with a lit rim, a side face and a cast shadow. v3 expressed depth with one flat slate edge; the faces were what let planes read as distinct at rest.
+- **Evolves:** the static lit cube. v3 removed the unused cube rules, and no cube is reintroduced. The idea became two concrete forms: the prism well (a recess cut into the Sobre plane) and the raised NIR measurement step.
+- **Only adds cost:** hover and pointer-driven translation, the fixed floor and the animated ambient layer. v3 removed them and they stay out.
+
+Baseline checkout results (no `node_modules` in this environment):
+
+| Check | Result |
+| --- | --- |
+| `npm run build` | Fails: Astro is not installed, so no real build exists for this branch here |
+| `check:design` / `check:ux` / `check:seo` | PASS (22 tokens, 5 ratchets) / 105 of 105 / PASS |
+| `node --test tests/*.test.mjs` | 212 passed, 67 failed. Every failure is a missing package (for example `three`), identical before and after the changes |
+| Captures | A static harness transpiles the `.astro` pages to HTML with the real stylesheets and drives Playwright Chromium. Scripts are dropped and external embeds absent |
+
+## Cycle 1 — neutral mineral base, side faces, recesses
+
+| Defect | Evidence on v3 |
+| --- | --- |
+| Section-tinted fills made each section its own colour field | `--tone-bg` fills on every plane in the Sobre, Laboratório and Método captures |
+| Planes have one uniform bottom edge | The slate edge reads as an underline, not a face lit from the upper left |
+| Evidence tray and prism are flat | The tray and the image sit at the same level as the slab around them |
+| Outside faces clipped | v3 `overflow: clip` on the section containers cuts shadows |
+
+**Hypothesis.** A shared neutral mineral gradient with the hue carried only by the rim, side face and edges will read as one material, and the planes will separate at rest without added layers.
+
+**Change** (`902d654`). Added `--e-mineral`, `--e-mineral-part`, `--e-shade`, `--tone-edge`, `--tone-edge-far` and `--tone-rim`. Level 1 slabs use a lit rim top-left, two stacked side faces and a cast shadow. Level 2 parts are thinner. The tray and the prism well are recessed with a lit lower and right lip. `overflow-clip-margin` keeps the faces visible.
+
+Measured, harness, 1280 / 390: running animations 4 / 0, none infinite, none outside transform and opacity; box-shadow elements 33 → 36; backdrop-filter elements 6 → 6; Volume stylesheet 21,410 → 23,031 bytes. Checks unchanged against baseline.
+
+Scores: identity 4, depth 4, cohesion 4, legibility 4, motion 5, performance 4, mobile fallback 2. The fallback score was assigned later, once the audit in cycle 3 found that removing borders left no edge in increased contrast and forced colors. Mean 3.86.
+
+**Decision.** Keep, with the fallback defect carried forward.
+
+## Cycle 2 — Method sheets and NIR measurement depth
+
+| Defect | Evidence |
+| --- | --- |
+| Four tinted cards read as a grid, not a sequence | `cap/c1/volume-d-steps.png`: equal gaps and no ordering cue |
+| Method text touches the card edge | `eink.css` sets `padding: 1.25rem 0 0 !important` on the steps |
+| The NIR measurement step has no depth without motion | The advance is `translateZ` inside the desktop-only gated block, so touch and reduced motion see a flat amber chip |
+
+**Hypothesis.** Lapping the four existing steps with descending `z-index` shows the order and the light direction. A static level-3 face on the measurement step will make it stand proud in every profile while the six labels stay legible at 390.
+
+**Change** (`df6261e`). Sheets lap by `--lap: var(--space-3)`, and extra padding keeps text out of the lap. Narrow screens stack one column and lap vertically. Diagram steps use the shared mineral base. The measurement step gets static side faces. Contract tests cover the mineral base, sheet order and static depth.
+
+Measured: sheet 1 over sheet 2 laps 12px at 1280, and 12px vertically at 390 and 320. The measurement step transform is `translateZ(12px)` only on the eligible desktop and `none` under reduced motion, forced colors, increased contrast and touch. Text contrast on the mineral part is 13.6:1 for ink, 7.6:1 for soft ink and at least 7.2:1 for the hues. The amber step label is 10.8:1. `check:*` unchanged, Node tests 212 / 67, the contract file 7 / 0.
+
+Scores: identity 4, depth 4, cohesion 4, legibility 5, motion 5, performance 4, mobile fallback 3. Mean 4.14.
+
+**Decision.** Keep.
+
+## Cycle 3 — Sobre alignment and the fallback regression
+
+| Defect | Evidence |
+| --- | --- |
+| Sobre columns start on different lines | The left eyebrow measured 256 and the right 272 at 1280, with the left column inset 48px |
+| The prism has no visible lip | The black image merges with the plane |
+| No edge in increased contrast or forced colors | `border: 0` from cycle 1; shadows are not drawn in forced colors |
+| Sheets double-outline in forced colors | The lap shows two outlines |
+
+**Hypothesis.** One start line and one content edge will align the reading blocks. Real borders in the two profiles will keep every plane readable as a shape.
+
+**Change** (`1228490`). Both Sobre columns start at 256 and share the content edge. The prism gets a lit lip. Increased contrast adds `1px solid var(--e-line)` to planes. Forced colors adds `1px solid CanvasText`, a 3px `Highlight` border on the measurement step and `--lap: 0px`.
+
+Measured: forced-colors and increased-contrast captures keep the plane hierarchy and the step order (`cap/c3/volume-d-steps-forced.png`, `-contrast.png`). The document fits at 320, 390 and 1280. Running animations are 0 in reduced motion, forced colors, increased contrast and touch. `check:*` unchanged, the contract file 12 / 0.
+
+Scores: identity 4, depth 4, cohesion 4, legibility 5, motion 5, performance 4, mobile fallback 4. Mean 4.29.
+
+**Decision.** Keep.
+
+## Cycle 4 — status chip
+
+The audit found the status dot touching its label in the Laboratório capture, on v3 too. Display and gap fix (`39e492b`). Scores unchanged, mean 4.29.
+
+## Final state
+
+| Metric | v3 (`f2f1815`) | Branch |
+| --- | ---: | ---: |
+| Volume stylesheet, bytes | 21,410 | 27,286 |
+| Running animations, 1280 / 390, harness | 4 / 0 | 4 / 0 |
+| Infinite animations | 0 | 0 |
+| Box-shadow elements, 1280 | 33 | 36 |
+| Backdrop-filter elements | 6 | 6 |
+| Contract tests | 7 | 13 |
+| `check:design` / `check:ux` / `check:seo` | PASS / 105 / PASS | PASS / 105 / PASS |
+| Node tests | 212 / 67 (environment) | 218 / 67 (environment) |
+
+**Stopping decision.** Every item reaches 4 and the checks match the baseline. The mean of 4.29 misses the 4.3 target by 0.01, so the stop rule is not strictly met. Work stopped at cycle 4 because the remaining gain needs evidence this environment cannot produce.
+
+## Open items
+
+- The Method diagrams (`.method-flow`) are hidden in Volume by `eink.css` and `section-scenes.css`, and have been since before v3. This run did not unhide them, because that changes Volume's content, not its surfaces. Whether to show them is a product decision.
+- The 320px header capture in the harness is identical to v3 and shows an oversized Ω emblem. The harness drops the component scripts, so it cannot support a conclusion about the narrow header. The v3 real-build evidence is the only evidence for it.
+- The harness reported one standalone control under 44 × 44 (`serious-omega-entry`, 10 × 23). That is probably the dropped-script artifact. Not confirmed in a real build.
+- Side faces are 3 to 6px in the dark theme. They are visible in 1x captures but subtle, and have not been judged on a physical screen.
+- No real build, no CDP layer or paint counts and no physical device in this run. Layer and paint figures from v3 are not reproduced here and are not claimed.
