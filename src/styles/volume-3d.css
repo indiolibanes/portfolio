@@ -14,6 +14,9 @@ html[data-serious-mode='true'] {
   --e-light-angle: 145deg;
   --e-rim: rgba(255, 255, 255, .08);
   --e-cast: rgba(0, 0, 0, .35);
+  --e-shade: rgba(0, 0, 0, .3);
+  --e-mineral: linear-gradient(var(--e-light-angle), #1d2128, #15181e);
+  --e-mineral-part: linear-gradient(var(--e-light-angle), #20252d, #181c22);
   --e-on-amber: #2b1c00;
   --e-on-mint: #052414;
   --e-focus: var(--e-accent);
@@ -55,31 +58,66 @@ html[data-serious-mode='true'] .portfolio-main :is(.hero, .github-showcase, .git
   --tone-fg: color-mix(in srgb, var(--hue) 45%, #ffffff);
   --tone-bg: color-mix(in srgb, var(--hue) 22%, #171a21);
   --tone-bg-hi: color-mix(in srgb, var(--hue) 32%, #171a21);
-  --tone-edge: color-mix(in srgb, var(--hue) 18%, var(--e-paper));
+  --tone-edge: color-mix(in srgb, var(--hue) 44%, #10131a);
+  --tone-edge-far: color-mix(in srgb, var(--hue) 26%, #090b0f);
+  --tone-rim: color-mix(in srgb, var(--hue) 30%, rgba(255, 255, 255, .18));
   --tone-line: color-mix(in srgb, var(--hue) 26%, transparent);
   --tone-surface: color-mix(in srgb, var(--hue) 7%, #161920);
 }
-/* 3. Planes -------------------------------------------------------------------- */
+/* 3. Planes: slabs with a lit rim, a side face in the section hue, a cast shadow --- */
 
-html[data-serious-mode='true'] body .portfolio-main :is(.hero, .background, .method-section, .github-showcase, .music-shelf, .closing, .curiosities-teaser) {
+/* Level 1: sections and project cards. Fills are mineral; the hue lives on the edges. */
+html[data-serious-mode='true'] body .portfolio-main :is(.hero, .background, .method-section, .github-showcase, .music-shelf, .closing, .curiosities-teaser, .lab-project-card, .github-feature) {
   box-sizing: border-box;
-  background: linear-gradient(var(--e-light-angle), color-mix(in srgb, var(--hue) 11%, #1a1d25), var(--tone-surface)) !important;
-  border: 1px solid var(--tone-line) !important;
+  background: var(--e-mineral) !important;
+  border: 0 !important;
   border-radius: var(--radius-lg) !important;
-  box-shadow: inset 1px 1px 0 var(--e-rim), var(--space-2) var(--space-4) var(--space-6) calc(-1 * var(--space-2)) var(--e-cast) !important;
+  box-shadow:
+    inset 1px 1px 0 var(--tone-rim),
+    inset -1px -1px 0 var(--e-shade),
+    var(--space-1) var(--space-1) 0 var(--tone-edge),
+    var(--space-2) var(--space-2) 0 var(--tone-edge-far),
+    var(--space-3) var(--space-4) var(--space-5) calc(-1 * var(--space-1)) var(--e-cast),
+    var(--space-6) var(--space-7) var(--space-8) calc(-1 * var(--space-6)) #000 !important;
+}
+html[data-serious-mode='true'] body .portfolio-main :is(.hero, .background, .method-section, .github-showcase, .music-shelf, .closing, .curiosities-teaser) {
   padding: clamp(1.25rem, 3.4vw, 3rem) !important;
   margin-block: clamp(1.25rem, 3vw, 2.5rem) !important;
   min-height: 0 !important;
 }
-html[data-serious-mode='true'] body .portfolio-main :is(.lab-project-card, .github-feature, .hero-note, .recent-track-card, .playlist-card, .lab-sophia-guide, .method-steps li, .background-case-study) {
-  background: linear-gradient(var(--e-light-angle), color-mix(in srgb, var(--hue) 13%, #1b1e26), var(--tone-surface)) !important;
-  border: 1px solid var(--tone-line) !important;
-  border-radius: var(--radius-lg) !important;
-  box-shadow: inset 1px 1px 0 var(--e-rim), 0 var(--space-1) 0 var(--tone-edge), var(--space-1) var(--space-2) var(--space-4) calc(-1 * var(--space-1)) var(--e-cast) !important;
+/* Level 2: parts resting on a plane, thinner and closer. */
+html[data-serious-mode='true'] body .portfolio-main :is(.hero-note, .recent-track-card, .playlist-card, .lab-sophia-guide, .method-steps li, .background-case-study) {
+  background: var(--e-mineral-part) !important;
+  border: 0 !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow:
+    inset 1px 1px 0 var(--tone-rim),
+    inset -1px -1px 0 var(--e-shade),
+    3px 3px 0 var(--tone-edge),
+    var(--space-1) var(--space-1) 0 var(--tone-edge-far),
+    var(--space-2) var(--space-3) var(--space-3) calc(-1 * var(--space-1)) var(--e-cast) !important;
 }
-html[data-serious-mode='true'] body .portfolio-main :is(.method-steps li, .playlist-card, .hero-note, .background-case-study) { border-radius: var(--radius-md) !important; }
 html[data-serious-mode='true'] body .portfolio-main .lab { background: none !important; border: 0 !important; padding-inline: 0 !important; box-shadow: none !important; }
-html[data-serious-mode='true'] body .portfolio-main .lab-project-system { background: color-mix(in srgb, var(--hue) 8%, transparent) !important; border: 1px solid var(--tone-line) !important; border-radius: var(--radius-md) !important; }
+/* Recessed: the evidence tray is cut into the slab and the prism sits in a well.
+   Their lower and right lips catch the light; the upper left is in shadow. */
+html[data-serious-mode='true'] body .portfolio-main .lab-project-system {
+  background: color-mix(in srgb, var(--hue) 5%, #0e1115) !important;
+  border: 0 !important;
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-lg) var(--radius-lg) !important;
+  box-shadow: inset var(--space-1) var(--space-1) var(--space-3) calc(-1 * var(--space-1)) rgba(0, 0, 0, .75), inset -1px -1px 0 var(--e-rim) !important;
+}
+@media (min-width: 861px) {
+  html[data-serious-mode='true'] body .portfolio-main .lab-project-card > .lab-project-system { border-radius: var(--radius-md) var(--radius-lg) var(--radius-lg) var(--radius-md) !important; }
+}
+html[data-serious-mode='true'] body .hero-cover-art { position: relative; }
+html[data-serious-mode='true'] body .hero-cover-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset var(--space-1) var(--space-2) var(--space-3) calc(-1 * var(--space-1)) rgba(0, 0, 0, .8), inset -1px -1px 0 var(--e-rim);
+}
 
 /* Cards: copy on the left, the diagram or cover on the right, the mind map across the bottom. */
 @media (min-width: 861px) {
@@ -110,6 +148,7 @@ html[data-serious-mode='true'] body .portfolio-main .lab-project-cover-frame { c
     /* Let view timelines follow the page, while still clipping the section art. */
     html[data-serious-mode='true'] body .portfolio-main :is(.lab, .method-section, .github-showcase, .music-shelf) {
       overflow: clip;
+      overflow-clip-margin: var(--space-4); /* keeps the slabs' side faces and cast shadows */
     }
 
     html[data-serious-mode='true'] body .portfolio-main :is(#lab-title, #method-title, #projects-title, #music-title) {
