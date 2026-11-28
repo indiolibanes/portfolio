@@ -176,12 +176,7 @@ const isCreativeLanding = isCreativePath(Astro.url.pathname);
         'rgba(222, 246, 234, 0.6)',
         'rgba(255, 242, 208, 0.78)',
       ],
-      editorial: [
-        'rgba(255, 255, 255, 0.76)',
-        'rgba(236, 237, 242, 0.6)',
-        'rgba(246, 246, 246, 0.82)',
-        'rgba(226, 229, 236, 0.64)',
-      ],
+      editorial: ['rgba(255, 255, 255, 0.76)'],
       documentation: ['rgba(255, 255, 255, 0.8)'],
     };
     const SELECTOR =
@@ -214,6 +209,7 @@ const isCreativeLanding = isCreativePath(Astro.url.pathname);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const still = () => reduce.matches || document.documentElement.dataset.seriousMode === 'true';
     let width = 0;
     let height = 0;
     let visible = false;
@@ -406,7 +402,7 @@ const isCreativeLanding = isCreativePath(Astro.url.pathname);
 
     const frame = (now) => {
       raf = 0;
-      if (!visible || document.hidden) return;
+      if (!visible || document.hidden || still()) return;
       if (now - last >= 33) {
         last = now;
         draw(now / 1000);
@@ -414,7 +410,9 @@ const isCreativeLanding = isCreativePath(Astro.url.pathname);
       raf = requestAnimationFrame(frame);
     };
     const kick = () => {
-      if (reduce.matches) {
+      if (still()) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
         draw(1.4);
         return;
       }
@@ -432,6 +430,9 @@ const isCreativeLanding = isCreativePath(Astro.url.pathname);
       kick();
     }).observe(canvas);
     document.addEventListener('visibilitychange', kick);
-    window.addEventListener('portfolio:mode', () => draw(1.4));
+    window.addEventListener('portfolio:mode', () => {
+      if (!still()) draw(1.4);
+      kick();
+    });
   })();
 </script>
