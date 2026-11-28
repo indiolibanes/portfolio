@@ -113,3 +113,7 @@ test('Planes keep a real border where shadows are not drawn or are not enough', 
   assert.match(forced, /\.cf-step\.is-measure \{ border: 3px solid Highlight !important; \}/);
   assert.match(forced, /\.method-steps li \{ --lap: 0px; \}/);
 });
+
+test('The status chip keeps its dot apart from the label', () => {
+  assert.match(css, /\.lab-project-status \{\s*display: inline-flex;\s*align-items: center;\s*gap: var\(--space-2\);/);
+});

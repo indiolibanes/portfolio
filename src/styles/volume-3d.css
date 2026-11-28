@@ -233,6 +233,11 @@ html[data-serious-mode='true'] body .portfolio-main :is(.lab-project-status, .la
   border-radius: var(--radius-full) !important;
   padding: .3rem .8rem;
 }
+html[data-serious-mode='true'] body .portfolio-main .lab-project-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
 html[data-serious-mode='true'] body .portfolio-main :is(.lab-project-index, .background-number) { color: var(--tone-fg) !important; }
 
 /* Buttons: filled tonal pills; primary is the sky solid. */
