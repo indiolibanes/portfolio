@@ -33,3 +33,26 @@ test('Volume entries enhance a static base only on an eligible desktop', () => {
   assert.match(css, /@supports \(animation-timeline: view\(\)\)[\s\S]*?animation: volume-rise auto var\(--ease-emphasized\)[\s\S]*?animation-range: entry 12% entry 88%/);
   assert.equal([...css.matchAll(/\banimation\s*:/g)].length, 2);
 });
+
+test('Volume diagrams have a flat base and a contrast-safe deploy face', () => {
+  const geometry = css.match(/@supports \(transform-style: preserve-3d\) \{([\s\S]*?)\/\* 7\./)?.[1];
+  assert.match(geometry ?? '', /transform-style: preserve-3d/);
+  assert.match(geometry ?? '', /translateZ\(var\(--space-3\)\)/);
+  assert.match(css, /\.documentation-step-deploy :is\(strong, small\) \{ color: var\(--e-on-mint\)/);
+  assert.match(css, /\.lab-project-cover-frame \{ content-visibility: auto/);
+});
+
+test('Volume uses shared target and focus tokens and lets forced colors draw controls', () => {
+  assert.match(css, /min-inline-size: var\(--target-min\);\s*min-block-size: var\(--target-min\)/);
+  assert.match(css, /:focus-visible \{\s*outline: var\(--focus-ring-width\) solid var\(--e-accent\)/);
+  assert.match(css, /@media \(forced-colors: active\)[\s\S]*?ButtonText/);
+});
+
+test('Selecting Volume quiets the shared header loops even after a mode switch', () => {
+  const header = readFileSync(new URL('../src/components/PortfolioHeader.astro', import.meta.url), 'utf8');
+  const mode = readFileSync(new URL('../src/components/SeriousModeToggle.astro', import.meta.url), 'utf8');
+  assert.match(header, /if \(document\.documentElement\.dataset\.seriousMode === 'true'\) \{\s*video\.pause\(\)/);
+  assert.match(header, /if \(isVolume\(\)\) animation\.pause\(\)/);
+  assert.match(mode, /if \(mode === 'editorial' \|\| loops\.has/);
+  assert.match(mode, /if \(current === 'editorial' \|\| reducedMotion\.matches\) \{\s*stopStrings\(\)/);
+});
