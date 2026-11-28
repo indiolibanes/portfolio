@@ -65,3 +65,35 @@ test('Volume keeps all mode targets in the narrow header and uses a static foote
   assert.match(footer, /editorial: \['rgba\([^']+\)'\]/);
   assert.match(footer, /const still = \(\) => reduce\.matches \|\| document\.documentElement\.dataset\.seriousMode === 'true'/);
 });
+
+test('Volume planes share one neutral mineral base and carry section hue on edges', () => {
+  assert.match(css, /--e-mineral:\s*linear-gradient\(var\(--e-light-angle\)/);
+  assert.match(css, /--tone-edge:\s*color-mix\(in srgb, var\(--hue\)/);
+  const level1 = css.match(/\.lab-project-card, \.github-feature\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
+  assert.match(level1, /background: var\(--e-mineral\) !important/);
+  assert.match(level1, /var\(--tone-edge\)/);
+  assert.doesNotMatch(level1, /var\(--tone-bg/);
+  // One light for the whole page: no per-section light angle.
+  assert.equal([...css.matchAll(/--e-light-angle\s*:/g)].length, 1);
+});
+
+test('Method sheets lap in reading order and cast onto the next sheet', () => {
+  const z = [1, 2, 3, 4].map(n => css.match(new RegExp(`\\.method-steps li:nth-child\\(${n}\\) \\{ z-index: (\\d+); \\}`))?.[1]);
+  assert.deepEqual(z, ['4', '3', '2', '1']);
+  assert.match(css, /\.method-steps li \{\s*--lap: var\(--space-3\);/);
+  assert.match(css, /li:nth-child\(even\) \{\s*margin-inline-start: calc\(-1 \* var\(--lap\)\);/);
+  assert.match(css, /li:nth-child\(n\+3\) \{\s*margin-block-start: calc\(-1 \* var\(--lap\)\);/);
+  // Narrow screens stack the sheets in one column and keep the lap vertical.
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*?li:nth-child\(n\+2\) \{\s*margin-block-start: calc\(-1 \* var\(--lap\)\)/);
+  // Text stays out of the lap.
+  assert.match(css, /padding-inline-start: calc\(var\(--space-5\) \+ var\(--lap\)\) !important/);
+  assert.doesNotMatch(css.match(/\.method-steps li \{[\s\S]*?\n\}/)?.[0] ?? '', /transform/);
+});
+
+test('The NIR measurement step stands proud in every profile, and motion only adds depth', () => {
+  const staticRule = css.match(/\.cf-step\.is-measure \{([\s\S]*?)\n\}/)?.[1] ?? '';
+  assert.match(staticRule, /var\(--space-2\) var\(--space-2\) 0/);
+  assert.doesNotMatch(staticRule, /transform/);
+  const gated = css.match(/@supports \(transform-style: preserve-3d\) \{([\s\S]*?)\/\* 7\./)?.[1] ?? '';
+  assert.match(gated, /\.cf-step\.is-measure \{ transform: translateZ\(var\(--space-3\)\); \}/);
+});

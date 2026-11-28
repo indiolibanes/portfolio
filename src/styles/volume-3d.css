@@ -97,6 +97,40 @@ html[data-serious-mode='true'] body .portfolio-main :is(.hero-note, .recent-trac
     var(--space-1) var(--space-1) 0 var(--tone-edge-far),
     var(--space-2) var(--space-3) var(--space-3) calc(-1 * var(--space-1)) var(--e-cast) !important;
 }
+/* Method: four sheets laid in reading order, each one lapping the next.
+   Sheet 1 is on top, so every sheet casts its side face down and to the right
+   onto the one that follows it, and the extra padding keeps text out of the lap. */
+html[data-serious-mode='true'] body .portfolio-main .method-steps {
+  gap: 0 !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-serious-mode='true'] body .portfolio-main .method-steps li {
+  --lap: var(--space-3);
+  padding: var(--space-5) !important;
+}
+html[data-serious-mode='true'] body .portfolio-main .method-steps li:nth-child(1) { z-index: 4; }
+html[data-serious-mode='true'] body .portfolio-main .method-steps li:nth-child(2) { z-index: 3; }
+html[data-serious-mode='true'] body .portfolio-main .method-steps li:nth-child(3) { z-index: 2; }
+html[data-serious-mode='true'] body .portfolio-main .method-steps li:nth-child(4) { z-index: 1; }
+html[data-serious-mode='true'] body .portfolio-main .method-steps li:nth-child(even) {
+  margin-inline-start: calc(-1 * var(--lap));
+  padding-inline-start: calc(var(--space-5) + var(--lap)) !important;
+}
+html[data-serious-mode='true'] body .portfolio-main .method-steps li:nth-child(n+3) {
+  margin-block-start: calc(-1 * var(--lap));
+  padding-block-start: calc(var(--space-5) + var(--lap)) !important;
+}
+@media (max-width: 640px) {
+  html[data-serious-mode='true'] body .portfolio-main .method-steps { grid-template-columns: minmax(0, 1fr); }
+  html[data-serious-mode='true'] body .portfolio-main .method-steps li:nth-child(even) {
+    margin-inline-start: 0;
+    padding-inline-start: var(--space-5) !important;
+  }
+  html[data-serious-mode='true'] body .portfolio-main .method-steps li:nth-child(n+2) {
+    margin-block-start: calc(-1 * var(--lap));
+    padding-block-start: calc(var(--space-5) + var(--lap)) !important;
+  }
+}
 html[data-serious-mode='true'] body .portfolio-main .lab { background: none !important; border: 0 !important; padding-inline: 0 !important; box-shadow: none !important; }
 /* Recessed: the evidence tray is cut into the slab and the prism sits in a well.
    Their lower and right lips catch the light; the upper left is in shadow. */
@@ -263,11 +297,11 @@ html[data-serious-mode='true'] body .cellulose-flow {
 }
 
 html[data-serious-mode='true'] body :is(.cf-step, .documentation-step, .pi-map .mm-block) {
-  background: var(--tone-bg) !important;
+  background: var(--e-mineral-part) !important;
   color: var(--tone-fg) !important;
-  border: 1px solid var(--tone-line) !important;
+  border: 0 !important;
   border-radius: var(--radius-sm) !important;
-  box-shadow: inset 1px 1px 0 var(--e-rim), 0 var(--space-1) 0 var(--tone-edge) !important;
+  box-shadow: inset 1px 1px 0 var(--tone-rim), inset -1px -1px 0 var(--e-shade), 3px 3px 0 var(--tone-edge) !important;
 }
 
 html[data-serious-mode='true'] body .cf-step {
@@ -284,10 +318,16 @@ html[data-serious-mode='true'] body .cf-step + .cf-step::before {
   background: var(--tone-line);
 }
 
+/* Level 3: the measurement step stands proud of its neighbours in every profile.
+   Motion only adds the translateZ in the gated block below. */
 html[data-serious-mode='true'] body .cf-step.is-measure {
   background: var(--h-amber) !important;
-  border-color: var(--h-amber) !important;
-  box-shadow: inset 1px 1px 0 var(--e-rim), 0 var(--space-1) 0 #7f5f2a !important;
+  box-shadow:
+    inset 1px 1px 0 var(--e-rim),
+    inset -1px -1px 0 #7f5f2a,
+    var(--space-1) var(--space-1) 0 #7f5f2a,
+    var(--space-2) var(--space-2) 0 #4d3a19,
+    var(--space-3) var(--space-3) var(--space-3) calc(-1 * var(--space-1)) var(--e-cast) !important;
 }
 
 html[data-serious-mode='true'] body .cellulose-flow .cf-step.is-measure :is(span, small) { color: var(--e-on-amber) !important; }
