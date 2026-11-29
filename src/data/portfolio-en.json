@@ -839,7 +839,7 @@
   "código aberto": "open source",
   "Seu Drive ao alcance dos assistentes.": "Your Drive, within reach of assistants.",
   "e nenhum passo além.": "and no further.",
-  "Um espaço de trabalho auto-hospedado que conecta o Google Drive a assistentes compatíveis com MCP por uma única pasta dedicada. Cada assistente recebe uma autorização própria e revogável; alterações propostas só acontecem depois de revisadas.": "A self-hosted workspace that connects Google Drive to MCP-compatible assistants through one dedicated folder. Each assistant gets its own revocable grant. Proposed changes go through review before they are applied.",
+  "Um espaço de trabalho auto-hospedado para bibliotecas digitais, armazenamento em nuvem e assistentes de IA. Integra Google Drive, MEGA e Telegram, com catalogação, metadados e reconstrução controlada de acervos. O acesso dos assistentes via MCP permanece restrito a uma pasta dedicada, com permissões revogáveis.": "A self-hosted workspace for digital libraries, cloud storage and AI assistants. It integrates Google Drive, MEGA and Telegram, with cataloging, metadata and controlled library reconstruction. Assistant access via MCP remains restricted to a dedicated folder, with revocable permissions.",
   "Licença MIT · auto-hospedado": "MIT license · self-hosted",
   "Conhecer a RHEA →": "Explore RHEA →",
   "Percurso de uma solicitação na RHEA": "How a request travels through RHEA",
