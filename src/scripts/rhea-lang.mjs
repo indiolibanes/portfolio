@@ -26,7 +26,7 @@ export function initRheaLang({ button = null, onChange } = {}) {
 
   let lang = 'en';
   let busy = false;
-  let lastAt = 0;
+  let lastAt = -Infinity;
 
   const reflect = () => {
     root.lang = lang === 'pt' ? 'pt-BR' : 'en';
@@ -67,33 +67,41 @@ export function initRheaLang({ button = null, onChange } = {}) {
     set(lang === 'en' ? 'pt' : 'en');
   };
 
-  // Mouse: a double click. Touch and pen: two quick taps close together
-  // (dblclick is not reliable on every touch browser).
+  // Mouse: double click. Touch/pen: two completed, nearby primary taps.
+  // Track the contact so scrolling, dragging and cancelled touches do not switch languages.
+  const isBackground = (event) =>
+    !event.defaultPrevented && typeof event.target?.closest === 'function' && !event.target.closest(IGNORE);
   addEventListener('dblclick', (event) => {
-    if (!event.target.closest(IGNORE)) toggle();
+    if (event.sourceCapabilities?.firesTouchEvents || ['touch', 'pen'].includes(event.pointerType)) return;
+    if (isBackground(event)) toggle();
   });
-  let lastTap = 0;
-  let lastX = 0;
-  let lastY = 0;
-  addEventListener(
-    'pointerup',
-    (event) => {
-      if (event.pointerType === 'mouse') return;
-      if (event.target.closest(IGNORE)) {
-        lastTap = 0;
-        return;
-      }
-      if (event.timeStamp - lastTap < 350 && Math.hypot(event.clientX - lastX, event.clientY - lastY) < 40) {
-        lastTap = 0;
-        toggle();
-      } else {
-        lastTap = event.timeStamp;
-        lastX = event.clientX;
-        lastY = event.clientY;
-      }
-    },
-    { passive: true },
-  );
+  let contact;
+  let previousTap;
+  addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse') return;
+    if (!event.isPrimary || !['touch', 'pen'].includes(event.pointerType) || !isBackground(event)) {
+      contact = previousTap = undefined;
+      return;
+    }
+    contact = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp };
+  }, { passive: true });
+  addEventListener('pointercancel', () => {
+    contact = previousTap = undefined;
+  }, { passive: true });
+  addEventListener('pointerup', (event) => {
+    if (!contact || contact.id !== event.pointerId) return;
+    const { clientX: x, clientY: y, timeStamp: at } = event;
+    const tap = isBackground(event) && at - contact.at < 350 &&
+      Math.hypot(x - contact.x, y - contact.y) < 16;
+    contact = undefined;
+    if (tap && previousTap && at - previousTap.at < 350 &&
+        Math.hypot(x - previousTap.x, y - previousTap.y) < 40) {
+      previousTap = undefined;
+      toggle();
+    } else {
+      previousTap = tap ? { x, y, at } : undefined;
+    }
+  }, { passive: true });
 
   if (button) {
     button.hidden = false;
