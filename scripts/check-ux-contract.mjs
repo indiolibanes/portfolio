@@ -68,7 +68,7 @@ check('attention: Curiosidades and Contato buttons are animated and respect redu
 check('modes: the line between the emblems is a vibrating-string model (standing harmonics + closed loop), reduced motion = static frame', read('src/components/SeriousModeToggle.astro').includes('STRING_MODES') && read('src/components/SeriousModeToggle.astro').includes('serious-link__loop') && !read('src/components/SeriousModeToggle.astro').includes('updatePlaybackRate'));
 check('music: section cursor is a musical note that changes figure and colour every 4 s, creative mode + fine pointer only', music.includes('music-note-cursor.js') && read('public/scripts/music-note-cursor.js').includes('4000') && read('public/scripts/music-note-cursor.js').includes('colcheia') && read('public/scripts/music-note-cursor.js').includes('arpejo') && read('src/styles/music-player.css').includes('cursor: none !important'));
 check('nav: creative section routes and labels come from the editorial map',
-  header.includes('CREATIVE_SECTIONS.map') && header.includes("isDocumentationLanding ? landingHref + '#' + id : path")
+  header.includes('(isDocumentationLanding ? DOCUMENTATION_SECTIONS : CREATIVE_SECTIONS).map') && header.includes("isDocumentationLanding ? landingHref + '#' + id : path")
   && CREATIVE_SECTIONS.some(({ id, label }) => id === 'lab' && label === 'Laboratório')
   && CREATIVE_SECTIONS.some(({ id, label }) => id === 'musica' && label === 'Música'));
 check('nav: scrollspy state', header.includes("setAttribute('aria-current', 'true')"));

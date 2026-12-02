@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
   CREATIVE_HOME, CREATIVE_SECTIONS, creativeAnchorHref, creativeNeighbours, creativePageForPath,
-  CREATIVE_PROJECT_ANCHORS, DOCUMENTATION_PROJECT_ANCHORS,
+  CREATIVE_PROJECT_ANCHORS, DOCUMENTATION_PROJECT_ANCHORS, DOCUMENTATION_SECTIONS, documentationModeAnchors,
 } from '../src/creative-navigation.mjs';
 const portfolioConfig = readFileSync(new URL('../src/config.ts', import.meta.url), 'utf8');
 
@@ -41,4 +41,13 @@ test('previous and next include the welcome and follow editorial order without w
     assert.equal(next, sequence[i + 1]);
   });
   assert.equal(creativeNeighbours('unknown'), undefined);
+});
+
+test('music remains a Creative route, without a broken documentary destination', () => {
+  assert.deepEqual(DOCUMENTATION_SECTIONS.map(({ id }) => id), ['sobre', 'lab', 'percurso', 'metodo', 'bastidores', 'contato']);
+  assert.equal(creativeAnchorHref('#musica'), '/criativo/musica/#musica');
+  assert.equal(creativeAnchorHref('#music-title'), '/criativo/musica/#music-title');
+  assert.equal(documentationModeAnchors.musica, 'top');
+  assert.equal(documentationModeAnchors['music-title'], 'top');
+  for (const { id } of DOCUMENTATION_SECTIONS) assert.equal(documentationModeAnchors[id], id);
 });

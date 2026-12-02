@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import {
-  CREATIVE_ANCHOR_PATHS, CREATIVE_SECTIONS, DOCUMENTATION_PATH, DOCUMENTATION_PROJECT_ANCHORS, creativeNeighbours,
+  CREATIVE_ANCHOR_PATHS, CREATIVE_SECTIONS, DOCUMENTATION_SECTIONS, DOCUMENTATION_PATH, DOCUMENTATION_PROJECT_ANCHORS, creativeNeighbours,
 } from '../src/creative-navigation.mjs';
+import { appleMusicPlaylistEmbed } from '../src/apple-music-playlists.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const read = path => readFileSync(join(ROOT, path), 'utf8');
@@ -56,6 +57,31 @@ assert.match(head, /application\/ld\+json/);
 const sk = read('src/pages/experimentos/sk/index.astro');
 assert.match(sk, /<meta\s+name="robots"\s+content="noindex,\s*nofollow,\s*noarchive"\s*\/>/i,
   'Shorekeeper experiment must not ask crawlers to index private-lab copy');
+
+// The documentary route deliberately excludes music, but keeps the restored
+// illustrations and the four bilingual architecture workflow steps.
+const documentarySource = read('src/pages/modo-documentacao.astro');
+assert.doesNotMatch(documentarySource, /\bMusicShelf\b/, 'MusicShelf is Creative-only');
+assert.match(read('src/pages/criativo/musica.astro'), /<MusicShelf standalone\s*\/>/);
+const playlistConfig = siteConfig.match(/publicPlaylists:\s*\[([\s\S]*?)\]\s*as Array/)?.[1] ?? '';
+const expectedPlaylistEmbeds = [...playlistConfig.matchAll(/url:\s*'([^']+)'/g)]
+  .map(([, url]) => appleMusicPlaylistEmbed(url));
+assert.ok(expectedPlaylistEmbeds.length > 0 && expectedPlaylistEmbeds.every(Boolean), 'Missing/invalid Creative playlist configuration');
+assert.equal(new Set(expectedPlaylistEmbeds).size, expectedPlaylistEmbeds.length, 'Duplicate configured playlists');
+
+const workflow = read('src/components/PortfolioLab.astro').match(/<div class="architecture-workflow">([\s\S]*?)<\/dl>/)?.[1] ?? '';
+const workflowText = [...workflow.matchAll(/<(h4|dt|dd)>([^<]+)<\/\1>/g)].map(([, , text]) => text.trim());
+assert.equal(workflowText.length, 9, 'Architecture must retain its heading and four workflow steps');
+const english = JSON.parse(read('src/data/portfolio-en.json'));
+for (const copy of workflowText) {
+  assert.ok(typeof english[copy] === 'string' && english[copy].trim() && english[copy] !== copy,
+    'Missing English architecture translation: ' + copy);
+}
+const documentaryCss = read('src/styles/neumorphic.css');
+const decorativeSelectors = documentaryCss.match(/\/\* Decoration that carries no information[^]*?\*\/\s*html[^{]+/)?.[0] ?? '';
+assert.ok(decorativeSelectors, 'Missing documentary decoration policy');
+assert.doesNotMatch(decorativeSelectors, /\.(?:method-presenter|github-board-stage)(?![\w-])/,
+  'Restored documentary illustrations must not be hidden by the decoration policy');
 
 function attributes(tag) {
   return Object.fromEntries(
@@ -131,13 +157,24 @@ if (process.argv.includes('--dist')) {
   const documentation = htmlAt(documentationPath);
   assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,
     'The creative home should only render the welcome section');
-  const playlistCount = (documentation.match(/<iframe\b/g) ?? []).length;
-  assert.ok(playlistCount > 0, 'Missing playlists on the documentary page');
+  const sectionIds = html => (html.match(/<section\b[^>]*>/g) ?? []).map(tag => attributes(tag).id);
+  assert.doesNotMatch(documentation, /<iframe\b|data-music-shelf\b/i, 'Music embeds must not appear in documentation');
+  assert.ok(!sectionIds(documentation).includes('musica'), 'Music section must not appear in documentation');
+  assert.doesNotMatch(documentation, /href="(?:\/modo-documentacao\/)?#(?:musica|music-title)"/,
+    'Documentary navigation points to removed music');
+  for (const { id } of DOCUMENTATION_SECTIONS) {
+    assert.ok(sectionIds(documentation).includes(id), 'Missing documentary section: ' + id);
+  }
+  for (const className of ['method-presenter', 'github-board-stage', 'architecture-workflow']) {
+    assert.ok((documentation.match(/<[a-z][^>]*>/gi) ?? []).some(tag =>
+      (attributes(tag).class ?? '').split(/\s+/).includes(className)), 'Missing documentary visual: ' + className);
+  }
+  for (const copy of workflowText) assert.ok(documentation.includes(copy), 'Missing built architecture copy: ' + copy);
   for (const { id, path } of CREATIVE_SECTIONS) {
     const html = htmlAt(path);
     assert.ok(html.includes('data-creative-page="' + id + '"'));
     assert.match(html, new RegExp('<section\\b[^>]*\\bid="' + id + '"'));
-    assert.match(documentation, new RegExp('<section\\b[^>]*\\bid="' + id + '"'));
+
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, 'Unclear heading hierarchy on ' + path);
 
     const anchors = (html.match(/<a\b[^>]*>/g) ?? []).map(attributes);
@@ -145,7 +182,14 @@ if (process.argv.includes('--dist')) {
     const { previous, next } = creativeNeighbours(id);
     assert.equal(anchors.find(anchor => anchor.rel === 'prev')?.href, previous?.path);
     assert.equal(anchors.find(anchor => anchor.rel === 'next')?.href, next?.path);
-    assert.equal((html.match(/<iframe\b/g) ?? []).length, id === 'musica' ? playlistCount : 0);
+    const frames = (html.match(/<iframe\b[^>]*>/gi) ?? []).map(attributes);
+    if (id === 'musica') {
+      assert.deepEqual(frames.map(frame => frame.src), expectedPlaylistEmbeds, 'Creative playlist embeds must match configuration');
+      assert.ok(frames.every(frame => frame.loading === 'lazy' && frame.title), 'Playlist frames must remain lazy and labelled');
+      assert.match(html, /data-music-shelf\b/);
+    } else {
+      assert.equal(frames.length, 0, 'Playlist frames leaked into ' + path);
+    }
   }
   for (const [id, path] of [
     ...Object.entries(CREATIVE_ANCHOR_PATHS),

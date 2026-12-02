@@ -1,7 +1,7 @@
 ---
 import { englishCopy } from '../scripts/portfolio-copy.mjs';
 import { PROFILE, PUBLIC_PAGES } from '../config';
-import { CREATIVE_HOME, CREATIVE_SECTIONS, creativePageForPath, isDocumentationPath } from '../creative-navigation.mjs';
+import { CREATIVE_HOME, CREATIVE_SECTIONS, DOCUMENTATION_SECTIONS, creativePageForPath, isDocumentationPath } from '../creative-navigation.mjs';
 import SeriousModeToggle from './SeriousModeToggle.astro';
 
 const onCuriosities = Astro.url.pathname.replace(/\/$/, '') === '/curiosidades';
@@ -51,7 +51,7 @@ function spell(word: string): Seg[] {
 // Normas e padrões que correm por dentro da gaveta do cabeçalho (decorativo).
 const STANDARDS_A = ['ISO 9001', 'NBR 6023', 'ISO 690', 'ISA-88', 'ISO 8601', 'NBR 10520', 'IEC 61131-3', 'ISO 15489', 'NBR 14724', 'ISO/IEC 27001', 'NBR 6022', 'ISA-95', 'ISO 26324', 'NBR 6024', 'ISO 14001', 'IEEE 830', 'NBR 6027', 'ISO 31000', 'ISO 302', 'NBR 6028'];
 const STANDARDS_B = ['ISA-5.1', 'ISO 19650', 'NBR 15287', 'IEC 62443', 'ISO 2108', 'NBR 5410', 'ISO/IEC 25010', 'ISA-101', 'TAPPI T 236', 'ISO 15836', 'NR-10', 'ISO/IEC/IEEE 82079-1', 'NBR ISO 9001', 'ISA-18.2', 'ISO 12207', 'NR-12', 'ABNT NBR 6034', 'ISO 3166', 'IEC 60617', 'ISO 80000'];
-const navSections = CREATIVE_SECTIONS.map(({ id, label, path }) => ({
+const navSections = (isDocumentationLanding ? DOCUMENTATION_SECTIONS : CREATIVE_SECTIONS).map(({ id, label, path }) => ({
   id, label, href: isDocumentationLanding ? landingHref + '#' + id : path,
   cta: id === 'contato',
   current: creativePage?.id === id,

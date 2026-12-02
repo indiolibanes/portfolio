@@ -1006,7 +1006,7 @@ const documentationPath = PUBLIC_PAGES.documentation.path;
             destination.pathname = documentationPath;
             destination.hash = Object.hasOwn(documentationModeAnchors, anchor)
               ? documentationModeAnchors[anchor]
-              : creativeSection ?? '';
+              : documentationModeAnchors[creativeSection] ?? creativeSection ?? '';
           }
           destination.searchParams.delete('mode');
           destination.searchParams.delete('serious');

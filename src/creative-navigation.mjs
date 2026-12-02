@@ -1,5 +1,5 @@
 // Order, static routes and legacy fragments for γ. Documentação and Volume
-// still share a continuous page with the same section IDs.
+// share a continuous page without the Creative-only music section.
 export const CREATIVE_SECTIONS = Object.freeze([
   { id: 'sobre', label: 'Sobre', path: '/criativo/sobre/', description: 'Conheça Kauê Alencar, sua trajetória entre tecnologia, linguagem e estética e o trabalho que desenvolve com Sophia e RHEA.' },
   { id: 'lab', label: 'Laboratório', path: '/criativo/lab/', description: 'Explore Voo Prismático, RHEA e Reflexão, projetos em que escrita, design e tecnologia se encontram.', scenes: true },
@@ -9,6 +9,8 @@ export const CREATIVE_SECTIONS = Object.freeze([
   { id: 'musica', label: 'Música', path: '/criativo/musica/', description: 'Ouça e explore as playlists favoritas de Kauê Alencar no Apple Music e encontre o perfil no Last.fm.' },
   { id: 'contato', label: 'Contato', path: '/criativo/contato/', description: 'Encontre Kauê Alencar por e-mail, WhatsApp e LinkedIn para oportunidades profissionais e colaborações criativas.', scenes: true },
 ]);
+
+export const DOCUMENTATION_SECTIONS = Object.freeze(CREATIVE_SECTIONS.filter(({ id }) => id !== 'musica'));
 
 export const CREATIVE_HOME = {
   id: 'inicio',
@@ -83,11 +85,14 @@ export const documentationProjectPaths = Object.fromEntries(
 
 // Shared anchors keep their fragment when switching modes. Creative-only
 // anchors are mapped to the corresponding section on the continuous page.
+// Music is Creative-only; switching from it returns to the documentary top.
 export const documentationModeAnchors = {
-  ...Object.fromEntries(CREATIVE_SECTIONS.flatMap(({ id, path }) =>
+  ...Object.fromEntries(DOCUMENTATION_SECTIONS.flatMap(({ id, path }) =>
     Object.entries(CREATIVE_ANCHOR_PATHS).filter(([, target]) => target === path)
       .map(([anchor]) => [anchor, creativeProjectIds.includes(anchor) || anchor === 'about-title' ? id : anchor]),
   )),
+  musica: 'top',
+  'music-title': 'top',
   top: 'top',
   conteudo: 'conteudo',
   'hero-title': 'hero-title',
