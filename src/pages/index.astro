@@ -31,9 +31,9 @@ const background = [
     projectUrl: 'https://www.behance.net/gallery/119235467/My-Debut-UX-Project',
   },
   {
-    meta: 'Formação técnica · SENAI',
+    meta: 'Formação técnica concluída · SENAI',
     title: 'Automação Industrial',
-    text: 'Base em processos, lógica e documentação técnica — repertório que ainda informa a forma como organizo sistemas.',
+    text: 'A formação técnica em Automação Industrial fundamenta meu olhar para processos, lógica e sistemas — também presentes no trabalho criativo.',
     mark: '/assets/percurso-senai-oficial.svg',
     markAlt: 'SENAI',
   },
@@ -46,7 +46,7 @@ const background = [
   },
   {
     meta: 'Direção atual',
-    title: isCreativeLanding ? 'Narrativas e experiências interativas' : 'Escrita e documentação',
+    title: isCreativeLanding ? 'Creative Technologist & Scriptwriter' : 'Escrita e documentação',
     text: isCreativeLanding
       ? 'Narrativas, roteiros, escrita para interfaces e protótipos interativos com Sophia.'
       : 'Technical Writing, gestão da informação, pesquisa e organização do conhecimento como eixo principal do trabalho.',
@@ -188,10 +188,8 @@ const METHOD_FLOWS = [
           <p class="role">
             {isCreativeLanding ? (
               <span class="creative-roles" lang="en">
-                <span class="role-item">creative technologist<span class="sr-only">, </span></span>
-                <span class="role-item">narrative designer<span class="sr-only">, </span></span>
-                <span class="role-item">UX Writer<span class="sr-only">, </span></span>
-                <span class="role-item">scriptwriter</span>
+                <span class="creative-role-primary">Creative Technologist &amp; Scriptwriter</span>
+                <span class="creative-role-signature">Technology · Language · Aesthetics</span>
               </span>
             ) : (
               <><i lang="en">Technical Writing</i> · Documentação · Informação</>
@@ -221,8 +219,8 @@ const METHOD_FLOWS = [
 
         {isCreativeLanding ? (
           <p>
-            Escrevo roteiros, desenho percursos narrativos e prototipo experiências com animação e 3D.
-            Trabalho também nas palavras que orientam a interação, do primeiro convite à próxima escolha.
+            Minha trajetória reúne tecnologia, linguagem e estética. Escrevo roteiros, pesquiso e crio percursos narrativos,
+            comunicação visual e experiências digitais, com inteligência artificial integrada à concepção, à implementação e ao refinamento.
           </p>
         ) : (
           <p>
@@ -1038,7 +1036,7 @@ const METHOD_FLOWS = [
       </svg>
       <ol class="method-steps" aria-label="Quatro etapas do processo">
         <li data-reveal>
-          <span class="method-index">01 / Concepção</span><h3>Dar forma à ideia</h3><p>Objetivos, referências, linguagem, arquitetura da informação e critérios de sucesso.</p>
+          <span class="method-index">01 / Concepção</span><h3>Dar forma à ideia</h3><p>Pesquisa, objetivos, referências, direção estética e critérios de sucesso. Roteiros, sketches ou wireframes dão forma às ideias conforme o projeto.</p>
           <svg class="method-flow" viewBox="0 0 240 216" role="img" aria-label={METHOD_FLOWS[0].label}>
             <g filter="url(#fl-rough)" stroke={METHOD_FLOWS[0].stroke} stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
               {METHOD_FLOWS[0].nodes.map((_, k) => (
@@ -1070,7 +1068,7 @@ const METHOD_FLOWS = [
           </svg>
         </li>
         <li data-reveal>
-          <span class="method-index">02 / Execução assistida</span><h3>Experimentar possibilidades</h3><p>Uso de IA para prototipagem e implementação, com instruções, restrições e revisões explícitas.</p>
+          <span class="method-index">02 / Execução assistida</span><h3>Experimentar possibilidades</h3><p>Prototipagem, geração e implementação assistidas por IA, orientadas por escolhas, instruções e restrições explícitas.</p>
           <svg class="method-flow" viewBox="0 0 240 216" role="img" aria-label={METHOD_FLOWS[1].label}>
             <g filter="url(#fl-rough)" stroke={METHOD_FLOWS[1].stroke} stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
               {METHOD_FLOWS[1].nodes.map((_, k) => (
@@ -1102,7 +1100,7 @@ const METHOD_FLOWS = [
           </svg>
         </li>
         <li data-reveal>
-          <span class="method-index">03 / Avaliação</span><h3>Confrontar o resultado</h3><p>Revisão de hierarquia, legibilidade, comportamento, coerência e limitações do que foi produzido.</p>
+          <span class="method-index">03 / Avaliação</span><h3>Confrontar o resultado</h3><p>Curadoria e auditoria de hierarquia, legibilidade, comportamento e coerência; testes e refinamento do que foi produzido.</p>
           <svg class="method-flow" viewBox="0 0 240 216" role="img" aria-label={METHOD_FLOWS[2].label}>
             <g filter="url(#fl-rough)" stroke={METHOD_FLOWS[2].stroke} stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
               {METHOD_FLOWS[2].nodes.map((_, k) => (
@@ -1134,7 +1132,7 @@ const METHOD_FLOWS = [
           </svg>
         </li>
         <li data-reveal>
-          <span class="method-index">04 / Documentação</span><h3>Deixar um caminho</h3><p>Registro de decisões e fluxos para facilitar manutenção, continuidade e transferência de conhecimento.</p>
+          <span class="method-index">04 / Documentação</span><h3>Deixar um caminho</h3><p>Integração e publicação, com registro de decisões e fluxos para facilitar manutenção e continuidade.</p>
           <svg class="method-flow" viewBox="0 0 240 216" role="img" aria-label={METHOD_FLOWS[3].label}>
             <g filter="url(#fl-rough)" stroke={METHOD_FLOWS[3].stroke} stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
               {METHOD_FLOWS[3].nodes.map((_, k) => (
@@ -1334,7 +1332,7 @@ const METHOD_FLOWS = [
         </h2>
 
         <p>
-          Posso detalhar qualquer texto, projeto, decisão de estrutura ou processo apresentado aqui.
+          Aberto a oportunidades profissionais e colaborações criativas. Posso detalhar os projetos e processos apresentados aqui.
         </p>
 
         <div class="closing-actions">

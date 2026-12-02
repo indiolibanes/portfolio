@@ -18,10 +18,8 @@ const projectLandingPaths = Object.fromEntries(
 
 assert.match(read('src/pages/modo-documentacao.astro'), /import Home from '\.\/index\.astro'/);
 assert.ok(!existsSync(new URL('../src/pages/modo-experimental.astro', import.meta.url)));
-assert.match(home, /creative technologist/);
-assert.match(home, /narrative designer/);
-assert.match(home, /UX Writer/);
-assert.match(home, /scriptwriter/);
+assert.match(home, /Creative Technologist &amp; Scriptwriter/);
+assert.match(home, /Technology · Language · Aesthetics/);
 assert.match(home, /isCreativeLanding \? PUBLIC_PAGES\.creative\.title : PUBLIC_PAGES\.documentation\.title/);
 assert.match(modes, /window\.location\.assign\(destination\.pathname/);
 assert.match(modes, /id === 'authorial' \? creativePath : documentationPath/);

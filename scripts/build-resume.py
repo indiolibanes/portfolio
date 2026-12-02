@@ -152,10 +152,6 @@ story += [
             'Arquitetura de conteúdo; fluxo Obsidian -&gt; Git -&gt; Astro -&gt; Cloudflare Pages; auditorias de '
             'acessibilidade/UX; versionamento e recuperação; especificação e validação de implementação front-end '
             'assistida por IA.', SITE),
-    project('Horologiarius - arquitetura da informação e publicação', '2026',
-            'Ensaios, leituras, notas e orações organizados por função, assunto, estado editorial e metadados; '
-            'taxonomia, navegação, URLs, SEO técnico e publicação multilíngue tratados como sistema editorial '
-            'reutilizável.', 'https://horologiarius.com'),
     project('Assistente para pessoas com deficiência visual - documentação de protótipo (SENAI)', 'SENAI',
             'Agente Xiaozhi em placa K10 para descrição de ambientes, leitura de documentos e identificação de '
             'objetos; protótipo funcional com diretrizes documentadas de interação, acessibilidade e segurança.'),
@@ -179,7 +175,7 @@ story += [
 
 story += h('Formação &amp; trajetória acadêmica')
 story += [
-    Paragraph(f'<b>SENAI Três Lagoas</b> <font color="{MUTED}">·</font> Técnico em Automação Industrial - conclusão prevista: nov. 2026', S['body']),
+    Paragraph(f'<b>SENAI Três Lagoas</b> <font color="{MUTED}">·</font> Técnico em Automação Industrial - formação concluída', S['body']),
     Paragraph(f'<b>Ensino superior federal - trajetória 2014-2024 (não concluída)</b> <font color="{MUTED}">·</font> '
               'Ciência da Computação, UNIR (2014-2022) -&gt; Sistemas de Informação, UFMS (2023) -&gt; Engenharia da '
               'Computação, IFMS (2024; última graduação cursada). <b>Atualmente não há graduação em andamento.</b>', S['body']),

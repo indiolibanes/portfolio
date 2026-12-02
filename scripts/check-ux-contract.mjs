@@ -50,7 +50,6 @@ for (const [id, title] of [
   check(id + ': static card, no outbound link', card.length > 0 && !/\bhref=|target="_blank"/.test(card));
   check(id + ': no new-tab notice left behind', !home.includes('id="' + title + '-new-tab"'));
 }
-check('home: no link to Horologiarius in lab cards', !/href="https:\/\/horologiarius\.com/.test(home));
 check('lab cards: 6 standardized statuses',
   (home.match(/data-status="(?:progress|published)"/g) || []).length === 6);
 check('rhea: card links to its own page and repository',

@@ -25,7 +25,8 @@ test('banner is a featured creative work mounted once before the project cards',
 test('banner links to the experience and to the process, with no external requests', () => {
   assert.match(banner, /href="\/modo-imersivo\/"/);
   assert.match(banner, /href="\/curiosidades\/#creative-process-title"/);
-  assert.doesNotMatch(banner, /https?:\/\//);
+  assert.match(banner, /href="https:\/\/github\.com\/indiolibanes\/portfolio\/blob\/main\/docs\/sophia\/immersive-saturn\.md"/);
+  assert.doesNotMatch(banner, /(?:src|srcset)="https?:\/\//);
 });
 
 test('Voo Prismático is a decorative, lazy WebP with a static fallback', () => {
