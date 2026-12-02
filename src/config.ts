@@ -93,6 +93,11 @@ export const MUSIC = {
   // Adicione URLs públicas de playlists do Apple Music para exibir os players.
   publicPlaylists: [
     { name: "Plato's Likely Favorites Songs", url: 'https://music.apple.com/br/playlist/platos-likely-favorites-songs/pl.u-mJy88R0Cy0LmR1?ls' },
+    { name: 'Reaching Horizons', url: 'https://music.apple.com/br/playlist/reaching-horizons/pl.u-JPAZZbqFE8NM15?ls' },
+    { name: 'Beyond the Imagination', url: 'https://music.apple.com/br/playlist/beyond-the-imagination/pl.u-mJy88DRIy0LmR1?ls' },
+    { name: 'Flow of Time', url: 'https://music.apple.com/br/playlist/flow-of-time/pl.u-mJy88g8sy0LmR1?ls' },
+    { name: 'Open Letter to Superman', url: 'https://music.apple.com/br/playlist/open-letter-to-superman/pl.u-V9D77katENGKLJ?ls' },
+    { name: 'Love Only Love', url: 'https://music.apple.com/br/playlist/love-only-love/pl.u-JPAZZ99IE8NM15?ls' },
   ] as Array<{
     name: string;
     url: string;
