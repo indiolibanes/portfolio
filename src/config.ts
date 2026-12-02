@@ -62,7 +62,7 @@ export const PROFILE = {
   shortName: 'Kauê',
   tagline: 'Escrita · Documentação · Experimentos interativos',
   linkedin: 'https://www.linkedin.com/in/alencarkaue/',
-  whatsapp: 'https://wa.me/5547989105443',
+  whatsapp: 'https://wa.me/5555991389390',
   email: 'contact@indiolibanes.dev',
   resumePdf: '/curriculo-kaue-alencar.pdf'
 };

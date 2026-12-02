@@ -72,3 +72,71 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobr
   .creative-pagination { grid-template-columns: minmax(0, 1fr); }
   .creative-pagination__direction--next { grid-column: 1; }
 }
+
+/* The artwork has its own space on About and never covers the text. */
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobre.hero.creative-about .hero-ornaments {
+  position: relative;
+  inset: auto;
+  grid-column: 1 / -1;
+  height: clamp(220px, 30vw, 340px);
+  margin: 0;
+  overflow: hidden;
+}
+
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobre.hero.creative-about .hero-ornaments .phrolova-underlay {
+  top: 50%;
+  right: 4%;
+  width: min(43%, 280px);
+  opacity: .9;
+  transform: translateY(-50%) rotate(7deg);
+}
+
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobre.hero.creative-about .hero-ornaments .shorekeeper-underlay {
+  top: 50%;
+  bottom: auto;
+  left: 5%;
+  width: min(43%, 320px);
+  opacity: .9;
+  transform: translateY(-50%);
+}
+
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobre.hero.creative-about .hero-note {
+  margin: 0;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid #a9bea9;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #d9edda, #f7edd6, #e7ddf2);
+  background-size: 200% 200%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobre.hero.creative-about .hero-note {
+    animation: about-note-color 12s ease-in-out infinite alternate;
+  }
+  @keyframes about-note-color {
+    from { background-position: 0% 50%; }
+    to { background-position: 100% 50%; }
+  }
+}
+
+.creative-pagination__ends {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+
+.creative-pagination__ends a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: .875rem;
+  text-underline-offset: .2em;
+}
+
+.creative-pagination__ends a:last-child {
+  margin-inline-start: auto;
+}
