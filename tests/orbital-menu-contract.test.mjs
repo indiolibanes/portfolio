@@ -95,16 +95,16 @@ test('Immersivo orbital menu proportions and Omega portal remain unchanged', () 
 });
 
 test('Creative is the canonical home; Documentation is a separate route; old links migrate', () => {
-  const creative = read('src/pages/modo-documentacao.astro');
+  const documentation = read('src/pages/modo-documentacao.astro');
   const head = read('src/components/BaseHead.astro');
   const css = read('src/styles/neumorphic.css');
   const redirects = read('public/_redirects');
-  assert.match(creative, /import Home from '\.\/index\.astro'/);
-  assert.match(head, /isCreativeLanding/);
+  assert.match(documentation, /<PortfolioHero page="documentation" \/>/);
   assert.match(head, /'legacy', '1998', 'neumorfismo'/);
   assert.match(head, /stored === 'legacy'/);
-  assert.match(head, /isCreativeLanding \? 'authorial' : 'documentation'/);
-  assert.match(mode, /const target = id === 'authorial' \? creativePath : documentationPath/);
+  assert.match(head, /landing\.creative \? 'authorial' : 'documentation'/);
+  assert.match(mode, /destination.pathname = documentationPath/);
+  assert.match(mode, /creativeAnchors\[anchor\] : creativePath/);
   assert.match(mode, /url\.searchParams\.set\('mode', mode === 'documentation' \? 'documentacao' : mode\)/);
   assert.match(redirects, /\/modo-criativo\/ \/ 301/);
   assert.match(css, /data-documentation-mode/);

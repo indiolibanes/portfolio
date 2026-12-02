@@ -4,6 +4,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
+import {
+  CREATIVE_ANCHOR_PATHS, CREATIVE_SECTIONS, DOCUMENTATION_PATH, DOCUMENTATION_PROJECT_ANCHORS, creativeNeighbours,
+} from '../src/creative-navigation.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const read = path => readFileSync(join(ROOT, path), 'utf8');
@@ -19,13 +22,14 @@ const sitemapUrl = new URL('/sitemap.xml', base).href;
 const rssUrl = new URL('/rss.xml', base).href;
 
 const sitemap = read('public/sitemap.xml');
-const documentationPath = '/modo-documentacao/';
-const sitemapPaths = ['/', documentationPath, '/curiosidades/', '/sophia/', '/rhea/'];
+const documentationPath = DOCUMENTATION_PATH;
+const editorialPaths = ['/curiosidades/', '/sophia/', '/rhea/'];
+const sitemapPaths = ['/', ...CREATIVE_SECTIONS.map(({ path }) => path), documentationPath, ...editorialPaths];
 // RHEA is a standalone, English-language project page.
 const pageLang = pathname => pathname === '/rhea/' ? 'en' : 'pt-BR';
 const expectedUrls = sitemapPaths.map(path => new URL(path, base).toString());
 const urls = [...sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(m => m[1].trim());
-assert.deepEqual(urls, expectedUrls, 'Sitemap must list exactly the five public indexable pages');
+assert.deepEqual(urls, expectedUrls, 'Sitemap must list exactly the public indexable pages');
 assert.equal(new Set(urls).size, urls.length, 'Duplicate URLs in sitemap');
 assert.doesNotMatch(sitemap, /<(?:lastmod|changefreq|priority)>/i,
   'Do not publish guessed dates or ignored frequency/priority metadata');
@@ -94,7 +98,7 @@ if (process.argv.includes('--dist')) {
     assert.match(item, /<description>[^<]+<\/description>/);
     return link;
   });
-  assert.deepEqual(feedUrls.sort(), expectedUrls.filter(url => url !== base && url !== new URL(documentationPath, base).href).sort(),
+  assert.deepEqual(feedUrls.sort(), editorialPaths.map(path => new URL(path, base).href).sort(),
     'Feed must contain each public editorial or project page once');
 
   const titles = new Set();
@@ -122,6 +126,35 @@ if (process.argv.includes('--dist')) {
     }
   }
 
+  const htmlAt = pathname => read('dist' + pathname + 'index.html');
+  const landing = htmlAt('/');
+  const documentation = htmlAt(documentationPath);
+  assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,
+    'The creative home should only render the welcome section');
+  const playlistCount = (documentation.match(/<iframe\b/g) ?? []).length;
+  assert.ok(playlistCount > 0, 'Missing playlists on the documentary page');
+  for (const { id, path } of CREATIVE_SECTIONS) {
+    const html = htmlAt(path);
+    assert.ok(html.includes('data-creative-page="' + id + '"'));
+    assert.match(html, new RegExp('<section\\b[^>]*\\bid="' + id + '"'));
+    assert.match(documentation, new RegExp('<section\\b[^>]*\\bid="' + id + '"'));
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, 'Unclear heading hierarchy on ' + path);
+
+    const anchors = (html.match(/<a\b[^>]*>/g) ?? []).map(attributes);
+    assert.equal(anchors.find(anchor => anchor['aria-current'] === 'page')?.href, path);
+    const { previous, next } = creativeNeighbours(id);
+    assert.equal(anchors.find(anchor => anchor.rel === 'prev')?.href, previous?.path);
+    assert.equal(anchors.find(anchor => anchor.rel === 'next')?.href, next?.path);
+    assert.equal((html.match(/<iframe\b/g) ?? []).length, id === 'musica' ? playlistCount : 0);
+  }
+  for (const [id, path] of [
+    ...Object.entries(CREATIVE_ANCHOR_PATHS),
+    ...Object.values(DOCUMENTATION_PROJECT_ANCHORS).flat().map(id => [id, documentationPath]),
+  ]) {
+    assert.match(htmlAt(path), new RegExp('\\bid="' + id + '"'), 'Missing fragment: ' + path + '#' + id);
+    assert.ok(landing.includes('href="' + path + '#' + id + '"'), 'Missing old bookmark fallback for #' + id);
+  }
+
   const home = read('dist/index.html');
   const jsonLd = [...home.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
   assert.equal(jsonLd.length, 1, 'Home must contain one JSON-LD identity graph');
@@ -143,6 +176,6 @@ if (process.argv.includes('--dist')) {
     }
   }
 
-  console.log('SEO dist: PASS (five public routes, canonical, share metadata, JSON-LD, RSS and noindex)');
+  console.log('SEO dist: PASS (public routes, canonical, share metadata, JSON-LD, RSS and noindex)');
 }
 console.log('SEO source: PASS (sitemap, robots, headers, Shorekeeper policy)');

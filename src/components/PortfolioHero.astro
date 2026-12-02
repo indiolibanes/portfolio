@@ -1,0 +1,238 @@
+---
+import HeroMicroInteractions from './HeroMicroInteractions.astro';
+import MarioNameTiles from './MarioNameTiles.astro';
+import { PROFILE, PUBLIC_PAGES } from '../config';
+import { creativeAnchorHref, creativeNeighbours } from '../creative-navigation.mjs';
+import { sectionNumber } from '../section-order';
+
+interface Props {
+  page: 'home' | 'about' | 'documentation';
+}
+
+const { page } = Astro.props;
+const isCreativeLanding = page !== 'documentation';
+const isHome = page === 'home';
+const isAbout = page === 'about';
+const Heading = isAbout ? 'h1' : 'h2';
+const about = creativeNeighbours('inicio').next;
+---
+
+
+<section class:list={['hero', { 'creative-about': isAbout }]} id={isHome ? 'inicio' : 'sobre'} aria-labelledby={isAbout ? 'about-title' : 'hero-title'}>
+  {!isAbout && (
+    <div class="hero-intro">
+
+      <p class="hello">
+        <span
+          class="pixel-mushroom"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 16 16">
+            <rect x="5" y="1" width="6" height="1"></rect>
+            <rect x="3" y="2" width="10" height="1"></rect>
+            <rect x="2" y="3" width="12" height="1"></rect>
+            <rect x="1" y="4" width="14" height="3"></rect>
+
+            <rect
+              class="mushroom-spot"
+              x="4"
+              y="4"
+              width="2"
+              height="2"
+            ></rect>
+
+            <rect
+              class="mushroom-spot"
+              x="10"
+              y="5"
+              width="2"
+              height="2"
+            ></rect>
+
+            <rect
+              x="3"
+              y="7"
+              width="10"
+              height="1"
+            ></rect>
+
+            <rect
+              class="mushroom-stem"
+              x="5"
+              y="8"
+              width="6"
+              height="1"
+            ></rect>
+
+            <rect
+              class="mushroom-stem"
+              x="4"
+              y="9"
+              width="8"
+              height="4"
+            ></rect>
+
+            <rect
+              class="mushroom-stem"
+              x="5"
+              y="13"
+              width="6"
+              height="1"
+            ></rect>
+          </svg>
+        </span>
+
+        <span lang="en">Hello, it's me</span>
+      </p>
+
+      <div class="identity-cluster">
+        <div class="hero-cover-art" data-decorative-motion data-reveal="iris" aria-hidden="true">
+          <img
+            src="/dark-side-prism.jpg"
+            alt=""
+            width="1536"
+            height="864"
+            loading="eager"
+            decoding="async"
+          />
+          <svg class="prism-spectrum" viewBox="0 0 1200 750" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <filter id="prism-pulse-glow" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5" /></filter>
+              <linearGradient id="prism-core-light" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+            </defs>
+            <polygon points="675,283 1200,379 1200,507 731,367" fill="#000" />
+            <path class="prism-beam-pulse prism-beam-pulse--glow" d="M0 447 L513 317" pathLength="100" filter="url(#prism-pulse-glow)" />
+            <path class="prism-beam-pulse" d="M0 447 L513 317" pathLength="100" />
+            <polygon class="prism-core" points="513,317 675,283 731,367" fill="url(#prism-core-light)" />
+            {['#ef284b','#ff9636','#fff34e','#78cd57','#22bce8','#a061cf'].map((color, i) => (
+              <path class="prism-ray" style={`--ray:${i};stroke:${color}`} d={`M ${686+i*7} ${296+i*13} L 1200 ${389+i*20}`} />
+            ))}
+          </svg>
+        </div>
+
+        <div class="name-brick-plate">
+          <MarioNameTiles />
+
+          <h1
+            id="hero-title"
+            class="block-name"
+          >
+            {PROFILE.name}
+          </h1>
+        </div>
+
+        <p class="role">
+          {isCreativeLanding ? (
+            <span class="creative-roles" lang="en">
+              <span class="creative-role-primary">Creative Technologist &amp; Scriptwriter</span>
+              <span class="creative-role-signature">Technology · Language · Aesthetics</span>
+            </span>
+          ) : (
+            <><i lang="en">Technical Writing</i> · Documentação · Informação</>
+          )}
+        </p>
+
+        {!isHome && (
+          <a class="editorial-text-link portfolio-view-link" href={PUBLIC_PAGES.creative.path}>Explorar o modo criativo</a>
+        )}
+      </div>
+    </div>
+  )}
+
+  {isHome ? (
+    <div class="hero-statement">
+      <h2>Boas-vindas ao meu portfólio.</h2>
+      <p>Aqui você encontra meus roteiros, projetos de interface e experiências interativas.</p>
+      <div class="hero-actions">
+        <a class="button editorial-primary" href={about.path} rel="next">
+          Começar pela seção Sobre <span aria-hidden="true">→</span>
+        </a>
+        <a class="editorial-text-link portfolio-view-link" href={PUBLIC_PAGES.documentation.path}>Explorar o modo documental</a>
+      </div>
+    </div>
+  ) : (
+    <div class="hero-statement">
+      <p class="eyebrow">
+        {sectionNumber('sobre')} / Sobre · Uma forma de pensar
+      </p>
+
+      <div class="hero-question">
+        <p>{isCreativeLanding ? 'Como a interface pode fazer parte da história?' : 'Como fazer um conhecimento espalhado poder ser encontrado e reaproveitado?'}</p>
+      </div>
+
+      <Heading id={isCreativeLanding ? "about-title" : undefined}>
+        {isCreativeLanding
+          ? 'Crio histórias para explorar e interfaces que ajudam a contá-las.'
+          : 'Escrevo para dar forma às ideias — e documento para que elas permaneçam compreensíveis depois.'}
+      </Heading>
+
+      {isCreativeLanding ? (
+        <p>
+          Minha trajetória reúne tecnologia, linguagem e estética. Escrevo roteiros, pesquiso e crio percursos narrativos,
+          comunicação visual e experiências digitais, com inteligência artificial integrada à concepção, à implementação e ao refinamento.
+        </p>
+      ) : (
+        <p>
+          Meu interesse reside no intervalo entre uma ideia ainda difusa e uma forma que possa ser lida, encontrada e reaproveitada:
+          pesquisar, escrever, estruturar, documentar e revisar. A escrita é o ponto de partida; a documentação permite que o
+          conhecimento permaneça compreensível, verificável e compartilhável, enquanto a revisão possibilita ao conteúdo estar
+          sempre atualizado.
+        </p>
+      )}
+      <p class="hero-current">
+        {isCreativeLanding ? (
+          <><strong>Agora:</strong> desenvolvendo o Voo Prismático, uma experiência imersiva com Sophia, e escrevendo a interface da RHEA.</>
+        ) : (
+          <><strong>Agora:</strong> traduzindo <cite lang="en">The Big Picture</cite> e documentando fluxos de publicação.</>
+        )}
+      </p>
+
+      <div class="hero-actions">
+        <a class="button editorial-primary" href={isCreativeLanding ? creativeAnchorHref('voo-prismatico') : '#lab'}>
+          {isCreativeLanding ? 'Conhecer o Voo Prismático' : 'Explorar trabalhos'} <span aria-hidden="true">↘</span>
+        </a>
+        <a class="editorial-text-link" href={isCreativeLanding ? creativeAnchorHref('contato') : '#contato'}>Vamos conversar <span aria-hidden="true">↘</span></a>
+        <a
+          class="cv-download-button"
+          href={PROFILE.resumePdf}
+          download="Kaue-Alencar-Curriculo.pdf"
+        >
+          Currículo PDF <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+  )}
+
+  {!isAbout && (
+    <div class="hero-ornaments" aria-hidden="true">
+      <HeroMicroInteractions />
+    </div>
+  )}
+
+  {!isHome && (
+    <aside
+      class="hero-note"
+      data-reveal
+      aria-label="Resumo profissional"
+    >
+      <span
+        class="tape"
+        aria-hidden="true"
+      ></span>
+
+      <p class="note-label">
+        Em uma simples soma
+      </p>
+
+      <p class="note-big">
+        {isCreativeLanding ? 'linguagem + imaginação + interação' : 'linguagem + estrutura + contexto'}
+      </p>
+
+      <p class="note-small">
+        {isCreativeLanding
+          ? 'A tecnologia é uma aliada quando permite experimentar novas formas de contar e explorar histórias.'
+          : 'A tecnologia é uma aliada quando facilita a preservação, organização e publicação.'}
+      </p>
+    </aside>
+  )}
+</section>

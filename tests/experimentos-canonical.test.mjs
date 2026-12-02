@@ -8,7 +8,7 @@ const redirects = await readFile('public/_redirects','utf8');
 assert.match(root,/data-hsin-stage/);
 assert.match(root,/mountHsinStage/);
 assert.match(root,/The Moon Fox · V2\.0\.1/);
-assert.match(root,/href="\/#musica"/);
+assert.match(root,/href=\{creativeAnchorHref\('musica'\)\}/);
 assert.doesNotMatch(music,/href="\/experimentos\//);
 assert.doesNotMatch(music,/\/experimentos\/hsin\//);
 

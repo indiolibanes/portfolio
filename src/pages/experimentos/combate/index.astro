@@ -1,4 +1,5 @@
 ---
+import { creativeAnchorHref } from '../../../creative-navigation.mjs';
 import HsinStageLayout from '../../../layouts/HsinStageLayout.astro';
 import '../../../styles/hsin-stage.css';
 const posterVersion='2.0.1';
@@ -15,7 +16,7 @@ const posterCache='lunar-terrace-r2';
     <div class="hsin-stage__canvas" data-stage-canvas role="img" aria-label="Hsin no centro de um terraço sobre um lago noturno, sob a lua cheia. Arraste para girar; use a roda do mouse ou dois dedos para aproximar." tabindex="0"></div>
     <header class="hsin-stage__header">
       <h1>Hsin <span>The Moon Fox · V2.0.1</span></h1>
-      <a href="/#musica" aria-label="Voltar à seção Música">↗</a>
+      <a href={creativeAnchorHref('musica')} aria-label="Voltar à seção Música">↗</a>
     </header>
     <div class="hsin-stage__status" data-stage-status role="status" aria-live="polite">Preparando Hsin…</div>
     <div class="hsin-stage__error" data-stage-error hidden>

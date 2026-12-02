@@ -196,7 +196,7 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab 
 
 /* ---------- Criativo typography and colour ---------- */
 
-html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab .lab-project-card-rhea h3 {
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab .lab-project-card-rhea :is(h2, h3) {
   color: var(--rhea-white);
   letter-spacing: 0.08em;
 }

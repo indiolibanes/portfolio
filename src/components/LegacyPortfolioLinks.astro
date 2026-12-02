@@ -1,0 +1,37 @@
+---
+import {
+  CREATIVE_SECTIONS,
+  CREATIVE_ANCHOR_PATHS,
+  CREATIVE_PROJECT_ANCHORS,
+  DOCUMENTATION_PROJECT_ANCHORS,
+} from '../creative-navigation.mjs';
+import { PORTFOLIO_PROJECTS, PUBLIC_PAGES } from '../config';
+import '../styles/legacy-portfolio-links.css';
+
+const { documentation = false } = Astro.props;
+const projectLinks = PORTFOLIO_PROJECTS
+  .filter(({ track }) => track === (documentation ? 'creative' : 'documentation'))
+  .flatMap(({ id, label }) => {
+    const anchors = documentation ? CREATIVE_PROJECT_ANCHORS[id] : DOCUMENTATION_PROJECT_ANCHORS[id];
+    return anchors.map((anchor) => ({
+      anchor,
+      label,
+      path: documentation ? CREATIVE_ANCHOR_PATHS[anchor] : PUBLIC_PAGES.documentation.path,
+    }));
+  });
+
+const sectionLinks = documentation ? [] : Object.entries(CREATIVE_ANCHOR_PATHS).map(([anchor, path]) => ({
+  anchor,
+  path,
+  label: PORTFOLIO_PROJECTS.find(({ id, track }) => track === 'creative' && CREATIVE_PROJECT_ANCHORS[id].includes(anchor))?.label
+    ?? CREATIVE_SECTIONS.find((section) => section.path === path)?.label,
+}));
+---
+
+<noscript>
+  {[...sectionLinks, ...projectLinks].map(({ anchor, path, label }) => (
+    <p class="legacy-portfolio-link" id={anchor}>
+      <a href={path + '#' + anchor}>Ir para <strong>{label}</strong> <span aria-hidden="true">→</span></a>
+    </p>
+  ))}
+</noscript>

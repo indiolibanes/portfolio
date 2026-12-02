@@ -7,12 +7,12 @@ const read = p => readFile(new URL('../' + p, import.meta.url), 'utf8');
 const comp = await read('src/components/SophiaCorridaWebP.astro');
 const css = await read('src/styles/sophia-corrida-webp.css');
 const script = await read('src/scripts/sophia-corrida-webp.js');
-const home = await read('src/pages/index.astro');
+const home = await read('src/components/PortfolioBackstage.astro');
 const ASSETS = ['town-sky', 'town-hills', 'town-far', 'town-mid', 'town-near', 'town-street', 'sophia-run', 'sophia-run-still'];
 
-test('home swaps the 2D SVG runner for the WebP component', () => {
-  assert.match(home, /import SophiaCorrida from '..\/components\/SophiaCorridaWebP\.astro'/);
-  assert.doesNotMatch(home, /components\/SophiaCorrida\.astro/);
+test('Bastidores uses the WebP runner', () => {
+  assert.match(home, /import SophiaCorrida from '\.\/SophiaCorridaWebP\.astro'/);
+  assert.doesNotMatch(home, /\.\/SophiaCorrida\.astro/);
   assert.equal((home.match(/<SophiaCorrida\s*\/>/g) || []).length, 1);
 });
 

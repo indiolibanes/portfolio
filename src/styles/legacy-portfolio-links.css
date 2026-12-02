@@ -1,0 +1,21 @@
+.legacy-portfolio-link {
+  display: none;
+  scroll-margin-block-start: 8rem;
+}
+
+.legacy-portfolio-link:target {
+  display: block;
+  margin-block: 1rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.legacy-portfolio-link a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4em;
+  min-height: var(--target-min);
+}

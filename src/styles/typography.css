@@ -85,13 +85,13 @@ html:not([data-documentation-mode='true']):not([data-serious-mode='true']) {
 
 /* Titles are the display tier. Avoid affecting live music-track metadata. */
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-:is(.hero-statement h2,
-    .lab-heading h2,
-    .method-intro h2,
-    .github-heading h2,
-    .background-title h2,
+:is(.hero-statement :is(h1, h2),
+    .lab-heading :is(h1, h2),
+    .method-intro :is(h1, h2),
+    .github-heading :is(h1, h2),
+    .background-title :is(h1, h2),
     .music-heading-copy > h2,
-    .closing-copy > h2,
+    .closing-copy > :is(h1, h2),
     .sophia-hero h1,
     .sophia-hero h2) {
   font-family: var(--font-chapter);
@@ -157,7 +157,7 @@ html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
 /* Uppercase project titles are intentionally less ornate to protect
    DOCUMENTAÇÃO / ARQUITETURA from clipping in their narrow card columns. */
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-.lab-project-card h3 {
+.lab-project-card :is(h2, h3) {
   font-family: var(--font-subtitle);
   font-weight: 700;
   letter-spacing: -.033em;
@@ -225,7 +225,7 @@ html:not([data-documentation-mode='true']) .method-intro {
   max-width: 74ch;
 }
 
-html:not([data-documentation-mode='true']) .method-intro h2 {
+html:not([data-documentation-mode='true']) .method-intro :is(h1, h2) {
   margin-block: .35rem 1rem;
   font-size: clamp(2rem, 4.6vw, 4.4rem);
 }
@@ -304,7 +304,7 @@ html:not([data-documentation-mode='true']) .method-closing {
 
 /* Serious/editorial mode: bookish hierarchy without expressive lettering.
    Documentação retains its intended classic font stack, scoped in neumorphic.css. */
-html[data-serious-mode='true'] :is(.method-intro h2,
+html[data-serious-mode='true'] :is(.method-intro :is(h1, h2),
     .method-steps h3, .method-closing,
     .brand-copy strong, .background-entry-copy h3) {
   font-family: var(--font-subtitle);
@@ -347,9 +347,9 @@ html[data-serious-mode='true'] .method-index { color: var(--ink-soft); }
     letter-spacing: -.055em;
   }
   html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-  :is(.hero-statement h2, .lab-heading h2, .github-heading h2,
-      .background-title h2, .music-heading-copy > h2,
-      .closing-copy > h2, .method-intro h2) {
+  :is(.hero-statement :is(h1, h2), .lab-heading :is(h1, h2), .github-heading :is(h1, h2),
+      .background-title :is(h1, h2), .music-heading-copy > h2,
+      .closing-copy > :is(h1, h2), .method-intro :is(h1, h2)) {
     line-height: 1.2;
     letter-spacing: -.008em;
   }
@@ -408,9 +408,9 @@ html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
 /* Level 1 — editorial chapters. Their sizes respond to the length of
    each heading instead of forcing an identical size on unequal phrases. */
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-:is(.hero-statement h2, .lab-heading h2, .method-intro h2,
-    .github-heading h2, .background-title h2, .music-heading-copy > h2,
-    .closing-copy > h2) {
+:is(.hero-statement :is(h1, h2), .lab-heading :is(h1, h2), .method-intro :is(h1, h2),
+    .github-heading :is(h1, h2), .background-title :is(h1, h2), .music-heading-copy > h2,
+    .closing-copy > :is(h1, h2)) {
   font-family: var(--font-chapter);
   font-weight: 700;
   font-kerning: normal;
@@ -420,24 +420,24 @@ html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
   text-wrap: balance;
 }
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-.hero-statement h2 {
+.hero-statement :is(h1, h2) {
   font-size: var(--type-chapter-md);
   max-width: 27ch;
 }
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-.lab-heading h2 {
+.lab-heading :is(h1, h2) {
   font-size: clamp(1.9rem, 2.85vw, 3.05rem);
   max-width: 38ch;
   line-height: 1.21;
 }
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-.method-intro h2,
+.method-intro :is(h1, h2),
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-.background-title h2 {
+.background-title :is(h1, h2) {
   font-size: var(--type-chapter-xl);
 }
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-.github-heading h2 {
+.github-heading :is(h1, h2) {
   font-size: var(--type-chapter-lg);
   max-width: 17ch;
 }
@@ -448,7 +448,7 @@ html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
   line-height: 1.12;
 }
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-.closing-copy > h2 {
+.closing-copy > :is(h1, h2) {
   font-size: var(--type-chapter-xl);
   max-width: 13ch;
 }
@@ -475,7 +475,7 @@ html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
 /* Level 2 — projects and supporting headings. Bookman contrasts with
    Benguiat while keeping repeated cards visually consistent. */
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-.lab-project-card h3 {
+.lab-project-card :is(h2, h3) {
   font-family: var(--font-subtitle);
   font-size: var(--type-project);
   line-height: 1.13;
@@ -594,7 +594,7 @@ html[data-serious-mode='true'] :is(.method-lead,
   html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
   .block-name { font-size: clamp(2.45rem, 6.6vw, 4.75rem); }
   html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-  .hero-statement h2 { max-width: 27ch; }
+  .hero-statement :is(h1, h2) { max-width: 27ch; }
 }
 @media (max-width: 640px) {
   html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
@@ -603,17 +603,17 @@ html[data-serious-mode='true'] :is(.method-lead,
     letter-spacing: -.05em;
   }
   html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-  :is(.hero-statement h2, .lab-heading h2, .method-intro h2,
-      .github-heading h2, .background-title h2,
-      .music-heading-copy > h2, .closing-copy > h2) {
+  :is(.hero-statement :is(h1, h2), .lab-heading :is(h1, h2), .method-intro :is(h1, h2),
+      .github-heading :is(h1, h2), .background-title :is(h1, h2),
+      .music-heading-copy > h2, .closing-copy > :is(h1, h2)) {
     font-size: clamp(1.85rem, 7.1vw, 2.55rem);
     line-height: 1.19;
     letter-spacing: -.012em;
   }
   html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-  .lab-heading h2 { font-size: clamp(1.58rem, 5.9vw, 2.2rem); }
+  .lab-heading :is(h1, h2) { font-size: clamp(1.58rem, 5.9vw, 2.2rem); }
   html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-  .lab-project-card h3 { font-size: clamp(1.52rem, 6vw, 2.3rem); }
+  .lab-project-card :is(h2, h3) { font-size: clamp(1.52rem, 6vw, 2.3rem); }
   html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
   .lab-project-card.lab-project-card-documentation h3 {
     font-size: clamp(1.32rem, 5.15vw, 2rem);

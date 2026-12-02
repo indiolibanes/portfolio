@@ -1,0 +1,40 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import LegacyPortfolioLinks from '../components/LegacyPortfolioLinks.astro';
+import PortfolioMasthead from '../components/PortfolioMasthead.astro';
+import { PROFILE, PUBLIC_PAGES } from '../config';
+import { CREATIVE_HOME, creativeNeighbours, creativePageForPath } from '../creative-navigation.mjs';
+import '../styles/creative-navigation.css';
+
+const page = creativePageForPath(Astro.url.pathname);
+if (!page) throw new Error('Creative page missing from the navigation map: ' + Astro.url.pathname);
+const isHome = page === CREATIVE_HOME;
+const { previous, next } = creativeNeighbours(page.id)!;
+const title = isHome ? PUBLIC_PAGES.creative.title : `${page.label} | ${PROFILE.name} — Portfólio Criativo`;
+const description = page.description;
+---
+
+<BaseLayout title={title} description={description}>
+  <main class="portfolio-main" id="conteudo" data-creative-page={page.id} tabindex="-1">
+    {isHome && <PortfolioMasthead creative />}
+    {isHome && <LegacyPortfolioLinks />}
+    <slot />
+
+    {!isHome && (
+      <nav class="creative-pagination" aria-label="Navegação entre seções">
+        {previous && (
+          <a class="creative-pagination__direction" href={previous.path} rel="prev">
+            <span aria-hidden="true">←</span>
+            <span><small>Anterior</small><strong>{previous.label}</strong></span>
+          </a>
+        )}
+        {next && (
+          <a class="creative-pagination__direction creative-pagination__direction--next" href={next.path} rel="next">
+            <span><small>Próximo</small><strong>{next.label}</strong></span>
+            <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </nav>
+    )}
+  </main>
+</BaseLayout>

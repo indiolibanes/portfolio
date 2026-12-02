@@ -1,0 +1,155 @@
+---
+import MotionImage from './MotionImage.astro';
+import SophiaCorrida from './SophiaCorridaWebP.astro';
+import { SOCIALS } from '../config';
+import { sectionNumber } from '../section-order';
+
+const { isCreativeLanding = false } = Astro.props;
+const Heading = isCreativeLanding ? 'h1' : 'h2';
+---
+
+<section
+  class="projects section github-showcase"
+  id="bastidores"
+  data-scene="synapses"
+  aria-labelledby="projects-title"
+>
+  <span id="projetos" class="anchor-alias" aria-hidden="true"></span>
+  <div class="section-heading github-heading" data-reveal>
+    <div class="github-heading-copy">
+      <p class="eyebrow">
+        {sectionNumber('bastidores')} / Bastidores · GitHub
+      </p>
+
+      <div class="github-title-row">
+        <Heading id="projects-title">
+          O trabalho também vive no código — e aqui ele está à vista.
+        </Heading>
+      </div>
+
+      <p>
+        Este portfólio é construído em público: arquitetura de conteúdo, identidade visual, documentação e integrações ficam
+        visíveis no repositório, que registra tanto o resultado quanto o processo — decisões, documentação e histórico de <i>commits</i>.
+      </p>
+    </div>
+
+    <div
+      class="github-gif-strip"
+      aria-hidden="true"
+    >
+      <div class="github-gif-row">
+        <MotionImage
+          class="github-gif-luna-desktop"
+          src="/assets/luna-sailor-moon.webp"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <MotionImage
+          class="github-gif-ikalgo"
+          src="/assets/typing-left.webp"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="github-gif-row">
+        <MotionImage
+          class="github-gif-right"
+          src="/assets/typing-right.webp"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <MotionImage
+          class="github-gif-violet"
+          src="/assets/violet-evergarden.webp"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </div>
+
+  <a
+    class="github-feature github-feature-shannon"
+    href={SOCIALS.portfolioRepo}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Abrir o repositório deste site no GitHub"
+  >
+    <div class="github-feature-copy">
+      <div class="github-feature-owner">
+        <img
+          src={SOCIALS.githubAvatar}
+          alt=""
+          width="58"
+          height="58"
+          loading="lazy"
+        />
+
+        <div>
+          <span class="github-overline">
+            repositório público
+          </span>
+
+          <strong>
+            @indiolibanes / portfolio
+          </strong>
+        </div>
+      </div>
+
+                <h3>
+        Um laboratório metacognitivo: documenta o progresso da própria estrutura.
+      </h3>
+
+      <p>
+        <i>Git</i> + <i>Astro</i> + <i>Cloudflare Pages</i> + uma mente arquiteta + integrações externas e uma interface
+        editorial pensada como ecossistema — não um mero template.
+      </p>
+
+      <div class="github-tags" aria-label="Tecnologias e temas">
+        <span>Astro</span>
+        <span>Cloudflare</span>
+        <span>Git</span>
+        <span>Documentação</span>
+        <span>Arquitetura da informação</span>
+      </div>
+
+      <span class="github-cta">
+        Exibir código e histórico de commits
+        <span aria-hidden="true">↗</span>
+      </span>
+    </div>
+
+    <div
+      class="github-board-stage"
+      aria-hidden="true"
+    >
+      <MotionImage
+        class="github-board-overlay"
+        src="/shannon-blackboard-transparent.gif"
+        alt=""
+        width="720"
+        height="405"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </a>
+</section>
+
+<aside class="curiosities-teaser" aria-labelledby="curiosities-teaser-title" data-reveal="section">
+  <SophiaCorrida />
+  <div class="curiosities-teaser__copy">
+    <p class="eyebrow">Além do currículo</p>
+    <h2 id="curiosities-teaser-title" class="curiosities-teaser__title" data-typewriter>Curiosidades</h2>
+    <p class="curiosities-teaser__text" data-typewriter>
+      Um prisma newtoniano, diversos tijolos, uma tradução ainda em construção e outras coisas que passam desapercebidas em um currículo.
+    </p>
+    <a class="curiosities-teaser__link" href="/curiosidades/">
+      Abrir caixa de curiosidades<span aria-hidden="true">→</span>
+    </a>
+  </div>
+</aside>

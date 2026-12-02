@@ -41,7 +41,7 @@ html:not([data-documentation-mode='true']):not([data-serious-mode='true']) .meth
       rgba(255, 255, 255, .08);
 }
 
-html:not([data-documentation-mode='true']):not([data-serious-mode='true']) .method-section h2,
+html:not([data-documentation-mode='true']):not([data-serious-mode='true']) .method-section :is(h1, h2),
 html:not([data-documentation-mode='true']):not([data-serious-mode='true']) .method-section h3 {
   color: #fff7e8;
 }

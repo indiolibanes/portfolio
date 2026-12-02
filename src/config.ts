@@ -1,3 +1,5 @@
+import { CREATIVE_HOME, DOCUMENTATION_PATH, creativePageForPath } from './creative-navigation.mjs';
+
 export const SITE = {
   title: 'Kauê Alencar | Creative Technologist & Scriptwriter',
   description:
@@ -14,12 +16,12 @@ export const RSS = {
 
 export const PUBLIC_PAGES = {
   creative: {
-    path: '/',
+    path: CREATIVE_HOME.path,
     title: SITE.title,
-    description: 'Kauê Alencar, Creative Technologist & Scriptwriter: roteiros, pesquisa editorial, interfaces e experiências digitais com inteligência artificial.',
+    description: CREATIVE_HOME.description,
   },
   documentation: {
-    path: '/modo-documentacao/',
+    path: DOCUMENTATION_PATH,
     title: 'Modo Documental | Kauê Alencar',
     description: 'Escrita técnica, documentação, arquitetura da informação, pesquisa e organização do conhecimento.',
   },
@@ -41,12 +43,7 @@ export const PUBLIC_PAGES = {
 };
 
 export function isCreativePath(pathname: string) {
-  return pathname === '/' || pathname.replace(/\/$/, '') === '/modo-criativo';
-}
-
-export function isDocumentationPath(pathname: string) {
-  const { path } = PUBLIC_PAGES.documentation;
-  return pathname === path || pathname + '/' === path;
+  return Boolean(creativePageForPath(pathname));
 }
 
 export const PORTFOLIO_PROJECTS = [
@@ -59,10 +56,6 @@ export const PORTFOLIO_PROJECTS = [
   { id: 'reflexao', track: 'creative', index: '02', label: 'Reflexão' },
   { id: 'astrofisica', track: 'creative', index: '03', label: 'Astrophysics Application' },
 ] as const;
-
-export const projectLandingPaths = Object.fromEntries(
-  PORTFOLIO_PROJECTS.map(({ id, track }) => [id, track === 'creative' ? PUBLIC_PAGES.creative.path : PUBLIC_PAGES.documentation.path]),
-);
 
 export const PROFILE = {
   name: 'Kauê Alencar',
@@ -89,7 +82,6 @@ export const SOCIALS = {
 };
 
 export const MUSIC = {
-  // O Last.fm fornece “agora tocando” / “ouvido recentemente”.
   // Adicione URLs públicas de playlists do Apple Music para exibir os players.
   publicPlaylists: [
     { name: "Plato's Likely Favorites Songs", url: 'https://music.apple.com/br/playlist/platos-likely-favorites-songs/pl.u-mJy88R0Cy0LmR1?ls' },

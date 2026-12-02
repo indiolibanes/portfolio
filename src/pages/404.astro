@@ -1,4 +1,5 @@
 ---
+import { creativeAnchorHref } from '../creative-navigation.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SophiaDetective from '../components/SophiaDetective.astro';
 import SophiaRoom2DTemp from '../components/SophiaRoom2DTemp.astro';
@@ -27,7 +28,7 @@ import '../styles/sophia-room2d-temp.css';
 
         <div class="sophia-404__actions">
           <a href="/">Voltar ao portfólio</a>
-          <a href="/#lab">Ir ao Laboratório</a>
+          <a href={creativeAnchorHref('lab')}>Ir ao Laboratório</a>
           <a href="/sophia/">Encontrar Sophia</a>
         </div>
       </div>

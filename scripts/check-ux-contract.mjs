@@ -4,10 +4,14 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { CREATIVE_SECTIONS } from '../src/creative-navigation.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relativePath) => readFileSync(join(root, relativePath), 'utf8');
-const home = read('src/pages/index.astro');
+const lab = read('src/components/PortfolioLab.astro');
+const hero = read('src/components/PortfolioHero.astro');
+const contact = read('src/components/PortfolioContact.astro');
+const backstage = read('src/components/PortfolioBackstage.astro');
 const music = read('src/components/MusicShelf.astro');
 const header = read('src/components/PortfolioHeader.astro');
 const footer = read('src/components/PortfolioFooter.astro');
@@ -39,37 +43,40 @@ for (const [section, title] of [
   ['curadoria', 'knowledge-title'],
   ['documentacao', 'documentation-title'],
 ]) {
-  check(section + ': section exists', hasId(home, section === 'documentacao' ? 'a' : 'article', section));
-  check(section + ': H3 heading exists', hasId(home, 'h3', title));
+  check(section + ': section exists', hasId(lab, section === 'documentacao' ? 'a' : 'article', section));
+  check(section + ': project heading exists', hasId(lab, ['rhea', 'reflexao'].includes(section) ? 'ProjectHeading' : 'h3', title));
 }
 for (const [id, title] of [
   ['reflexao', 'essay-title'],
   ['arquitetura', 'architecture-title'],
 ]) {
-  const card = home.match(new RegExp('<article\\s+id="' + id + '"[\\s\\S]*?</article>'))?.[0] ?? '';
+  const card = lab.match(new RegExp('<article\\s+id="' + id + '"[\\s\\S]*?</article>'))?.[0] ?? '';
   check(id + ': static card, no outbound link', card.length > 0 && !/\bhref=|target="_blank"/.test(card));
-  check(id + ': no new-tab notice left behind', !home.includes('id="' + title + '-new-tab"'));
+  check(id + ': no new-tab notice left behind', !lab.includes('id="' + title + '-new-tab"'));
 }
 check('lab cards: 6 standardized statuses',
-  (home.match(/data-status="(?:progress|published)"/g) || []).length === 6);
+  (lab.match(/data-status="(?:progress|published)"/g) || []).length === 6);
 check('rhea: card links to its own page and repository',
-  /<article\s+id="rhea"[\s\S]*?href="\/rhea\/"[\s\S]*?href="https:\/\/github\.com\/indiolibanes\/RHEA"[\s\S]*?<\/article>/.test(home));
+  /<article\s+id="rhea"[\s\S]*?href="\/rhea\/"[\s\S]*?href="https:\/\/github\.com\/indiolibanes\/RHEA"[\s\S]*?<\/article>/.test(lab));
 check('music: static section anchor', hasId(music, 'section', 'musica'));
-check('music: favorite playlists title labels the section', music.includes('aria-labelledby="music-title"') && music.includes('<h2 id="music-title">Minhas playlists favoritas</h2>'));
+check('music: favorite playlists title labels the section', music.includes('aria-labelledby="music-title"') && music.includes('<Heading id="music-title">Minhas playlists favoritas</Heading>'));
 check('music: Last.fm is a static accessible profile link with SVG', music.includes('href={SOCIALS.lastfm}') && music.includes('aria-label="Last.fm (abre em nova aba)"') && music.includes('<svg viewBox="0 0 24 24"'));
 check('music: no recent-listening panel or polling', !/data-recent-card|music-listening-panel|\/api\/music\/recent|hydrateMusic|setInterval\(/.test(music));
 check('music: playlist embeds and direct links remain available', music.includes('src={playlist.embedUrl}') && music.includes('href={playlist.url}') && music.includes('loading="lazy"'));
-check('reveal: Curiosidades and Música take random section entrances', read('public/scripts/reveal.js').includes('epicenter') && read('src/components/MusicShelf.astro').includes('data-reveal="section"') && read('src/pages/index.astro').includes('curiosities-teaser" aria-labelledby="curiosities-teaser-title" data-reveal="section"'));
+check('reveal: Curiosidades and Música take random section entrances', read('public/scripts/reveal.js').includes('epicenter') && read('src/components/MusicShelf.astro').includes('data-reveal="section"') && backstage.includes('curiosities-teaser" aria-labelledby="curiosities-teaser-title" data-reveal="section"'));
 check('attention: Curiosidades and Contato buttons are animated and respect reduced motion', read('src/styles/attention.css').includes('attn-halo') && read('src/styles/attention.css').includes('#contato .closing-actions .button'));
 check('modes: the line between the emblems is a vibrating-string model (standing harmonics + closed loop), reduced motion = static frame', read('src/components/SeriousModeToggle.astro').includes('STRING_MODES') && read('src/components/SeriousModeToggle.astro').includes('serious-link__loop') && !read('src/components/SeriousModeToggle.astro').includes('updatePlaybackRate'));
 check('music: section cursor is a musical note that changes figure and colour every 4 s, creative mode + fine pointer only', music.includes('music-note-cursor.js') && read('public/scripts/music-note-cursor.js').includes('4000') && read('public/scripts/music-note-cursor.js').includes('colcheia') && read('public/scripts/music-note-cursor.js').includes('arpejo') && read('src/styles/music-player.css').includes('cursor: none !important'));
-check('nav: lab label aligned', header.includes("{ href: `${landingHref}#lab`, id: 'lab', label: 'Laboratório' }"));
-check('nav: music static link', header.includes("{ href: `${landingHref}#musica`, id: 'musica', label: 'Música' }"));
+check('nav: creative section routes and labels come from the editorial map',
+  header.includes('CREATIVE_SECTIONS.map') && header.includes("isDocumentationLanding ? landingHref + '#' + id : path")
+  && CREATIVE_SECTIONS.some(({ id, label }) => id === 'lab' && label === 'Laboratório')
+  && CREATIVE_SECTIONS.some(({ id, label }) => id === 'musica' && label === 'Música'));
 check('nav: scrollspy state', header.includes("setAttribute('aria-current', 'true')"));
-check('hero: actions follow manifesto', home.indexOf('class="hero-actions"') > home.indexOf('class="hero-statement"'));
-check('hero: download action', home.includes('class="cv-download-button"') && home.includes('download="Kaue-Alencar-Curriculo.pdf"'));
-check('contact: LinkedIn action', home.includes('class="button closing-linkedin-button"'));
-check('contact: decorative glyph hidden', home.includes('<span aria-hidden="true">✦</span>'));
+check('hero: actions follow manifesto', hero.indexOf('class="hero-actions"', hero.indexOf('id={isCreativeLanding ? "about-title"'))
+    > hero.indexOf('id={isCreativeLanding ? "about-title"'));
+check('hero: download action', hero.includes('class="cv-download-button"') && hero.includes('download="Kaue-Alencar-Curriculo.pdf"'));
+check('contact: LinkedIn action', contact.includes('class="button closing-linkedin-button"'));
+check('contact: decorative glyph hidden', contact.includes('<span aria-hidden="true">✦</span>'));
 check('footer: Last.fm uses configured handle', footer.includes('SOCIALS.lastfmHandle') && config.includes("lastfmHandle: '@kauealencar123'"));
 check('sophia: named sigil control', sophia.includes('aria-describedby="sophia-orbit-help"'));
 check('sophia: accessible numbered controls', sophia.includes('aria-label={\x60Exibir fragmento'));
@@ -92,15 +99,16 @@ check('curiosidades: creative process content kept in the data file',
   curiositiesData.includes('export const CREATIVE_PROCESS') && (curiositiesData.match(/label: '/g) || []).length >= 7);
 check('curiosidades: creative process steps animate nothing (no motion to gate)',
   !/animation|transition/.test(read('src/styles/curiosidades.css').split('Creative process')[1]?.split('Return links')[0] ?? ''));
-check('curiosidades: header link', header.includes("{ href: '/curiosidades/', id: '', label: 'Curiosidades' }"));
-check('curiosidades: home teaser link', home.includes('class="curiosities-teaser__link" href="/curiosidades/"'));
+check('curiosidades: header link', header.includes("{ href: '/curiosidades/', id: '', label: 'Curiosidades',"));
+check('curiosidades: home teaser link', backstage.includes('class="curiosities-teaser__link" href="/curiosidades/"'));
 check('curiosidades: listed in sitemap', sitemap.includes('https://indiolibanes.dev/curiosidades/'));
 check('modes: Creative home and documentation route are reloadable; old bookmarks redirect',
-  read('src/pages/modo-documentacao.astro').includes("import Home from './index.astro'") &&
+  read('src/pages/modo-documentacao.astro').includes('<PortfolioHero page="documentation" />') &&
+  read('src/pages/index.astro').includes('<PortfolioHero page="home" />') &&
   read('public/_redirects').includes('/modo-criativo/ / 301') &&
   read('public/_redirects').includes('/modo-experimental/ / 301') &&
   read('src/components/BaseHead.astro').includes("stored === 'legacy'") &&
-  modes.includes("id === 'authorial' ? creativePath : documentationPath") &&
+  modes.includes('destination.pathname = documentationPath') && modes.includes('creativeAnchors[anchor] : creativePath') &&
   read('src/components/ImmersiveModeEmblems.astro').includes('"href":PUBLIC_PAGES.creative.path') &&
   !modes.includes('data-legacy-mode'));
 check('modes: preserve three-state control',
@@ -191,10 +199,10 @@ check('404: detective walk cycle only runs without reduced motion (static pose o
   /@media \(prefers-reduced-motion: no-preference\)[\s\S]*\.sdt-walker \{ animation: sdt-walk/.test(illustrationCss) && /\.sdt-walker \{ transform: translate\(260px/.test(illustrationCss));
 check('404: lounge fox wears the lunar dress and a giant CRT TV faces her in profile (no screen content)',
   /slo-dress/.test(read('src/sophia-lounge-fox.ts')) && /crescent/.test(read('src/sophia-lounge-fox.ts')) && /slo-upper/.test(illustrationCss) && /tvMarkup/.test(read('src/sophia-lounge.ts')) && !/screenContent|MONITORS/.test(read('src/sophia-lounge-wall.ts')));
-const corridaSrc = read('src/components/SophiaCorrida.astro');
+const corridaSrc = read('src/components/SophiaCorridaWebP.astro');
 const corridaCss = read('src/styles/sophia-corrida.css').replace(/\n/g, ' ');
-check('curiosidades: the home band runs Sophia through a medieval German town, decorative and paused off screen',
-  home.includes('<SophiaCorrida />') && corridaSrc.includes('aria-hidden="true"') && corridaSrc.includes('data-decorative-motion') && !/role="img"/.test(corridaSrc));
+check('curiosidades: the Bastidores band runs Sophia through a medieval German town, decorative and paused off screen',
+  backstage.includes('<SophiaCorrida />') && corridaSrc.includes('aria-hidden="true"') && corridaSrc.includes('data-decorative-motion') && !/role="img"/.test(corridaSrc));
 check('curiosidades: banner copy stays legible on a translucent veil; runner travels left to right',
   corridaCss.includes('.corrida__veil') && /corrida-run \{/.test(corridaCss) && /100cqw/.test(corridaCss));
 check('curiosidades: run cycle only animates without reduced motion (static mid-stride pose otherwise)',
@@ -206,7 +214,7 @@ const typographySrc = read('src/styles/typography.css');
 const curiosidadesPage = read('src/pages/curiosidades.astro');
 const layoutSrc = read('src/layouts/BaseLayout.astro');
 check('curiosidades: typewriter is wired in the layout and only runs on marked titles and text',
-  layoutSrc.includes("import '../scripts/typewriter.ts'") && home.includes('class="curiosities-teaser__title" data-typewriter') && home.includes('class="curiosities-teaser__text" data-typewriter') && curiosidadesPage.includes('data-typewriter'));
+  layoutSrc.includes("import '../scripts/typewriter.ts'") && backstage.includes('class="curiosities-teaser__title" data-typewriter') && backstage.includes('class="curiosities-teaser__text" data-typewriter') && curiosidadesPage.includes('data-typewriter'));
 check('curiosidades: typewriter respects reduced motion, keeps the full text for screen readers and hides the typed copy',
   typewriterSrc.includes("matchMedia('(prefers-reduced-motion: reduce)')") && typewriterSrc.includes("if (reduce.matches) return;") && typewriterSrc.includes('tw-sr') && typewriterSrc.includes("setAttribute('aria-hidden', 'true')"));
 check('curiosidades: display titles use the Benguiat chapter face and brick ink in the authorial mode',

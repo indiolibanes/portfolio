@@ -1,11 +1,13 @@
 ---
 import { englishCopy } from '../scripts/portfolio-copy.mjs';
-import { PROFILE, PUBLIC_PAGES, isCreativePath, isDocumentationPath } from '../config';
+import { PROFILE, PUBLIC_PAGES } from '../config';
+import { CREATIVE_HOME, CREATIVE_SECTIONS, creativePageForPath, isDocumentationPath } from '../creative-navigation.mjs';
 import SeriousModeToggle from './SeriousModeToggle.astro';
 
 const onCuriosities = Astro.url.pathname.replace(/\/$/, '') === '/curiosidades';
-const isCreativeLanding = isCreativePath(Astro.url.pathname);
-const landingHref = isDocumentationPath(Astro.url.pathname) ? PUBLIC_PAGES.documentation.path : PUBLIC_PAGES.creative.path;
+const creativePage = creativePageForPath(Astro.url.pathname);
+const isDocumentationLanding = isDocumentationPath(Astro.url.pathname);
+const landingHref = isDocumentationLanding ? PUBLIC_PAGES.documentation.path : PUBLIC_PAGES.creative.path;
 
 // Tabela periódica do menu: cada destino é escrito com símbolos de elementos (Sobre = S·O·B·Re).
 // As letras que não existem na tabela ficam soltas, ao lado dos azulejos, como no logotipo de Breaking Bad.
@@ -49,21 +51,21 @@ function spell(word: string): Seg[] {
 // Normas e padrões que correm por dentro da gaveta do cabeçalho (decorativo).
 const STANDARDS_A = ['ISO 9001', 'NBR 6023', 'ISO 690', 'ISA-88', 'ISO 8601', 'NBR 10520', 'IEC 61131-3', 'ISO 15489', 'NBR 14724', 'ISO/IEC 27001', 'NBR 6022', 'ISA-95', 'ISO 26324', 'NBR 6024', 'ISO 14001', 'IEEE 830', 'NBR 6027', 'ISO 31000', 'ISO 302', 'NBR 6028'];
 const STANDARDS_B = ['ISA-5.1', 'ISO 19650', 'NBR 15287', 'IEC 62443', 'ISO 2108', 'NBR 5410', 'ISO/IEC 25010', 'ISA-101', 'TAPPI T 236', 'ISO 15836', 'NR-10', 'ISO/IEC/IEEE 82079-1', 'NBR ISO 9001', 'ISA-18.2', 'ISO 12207', 'NR-12', 'ABNT NBR 6034', 'ISO 3166', 'IEC 60617', 'ISO 80000'];
+const navSections = CREATIVE_SECTIONS.map(({ id, label, path }) => ({
+  id, label, href: isDocumentationLanding ? landingHref + '#' + id : path,
+  cta: id === 'contato',
+  current: creativePage?.id === id,
+}));
 const NAV = [
-  { href: `${landingHref}#sobre`, id: 'sobre', label: 'Sobre' },
-  { href: `${landingHref}#lab`, id: 'lab', label: 'Laboratório' },
-  { href: `${landingHref}#percurso`, id: 'percurso', label: 'Percurso' },
-  { href: `${landingHref}#metodo`, id: 'metodo', label: 'Método' },
-  { href: `${landingHref}#bastidores`, id: 'bastidores', label: 'Bastidores' },
-  { href: `${landingHref}#musica`, id: 'musica', label: 'Música' },
-  { href: '/curiosidades/', id: '', label: 'Curiosidades' },
-  { href: `${landingHref}#contato`, id: 'contato', label: 'Contato', cta: true },
+  ...navSections.slice(0, -1),
+  { href: '/curiosidades/', id: '', label: 'Curiosidades', cta: false, current: onCuriosities },
+  navSections[navSections.length - 1],
 ].map((item) => ({ ...item, segs: spell(item.label), englishSegs: spell(englishCopy(item.label)) }));
 ---
 
 <header class="site-header">
   <nav class="nav-shell" aria-label="Navegação principal">
-    {!isCreativeLanding && (
+    {!creativePage && (
       <div class="nav-standards" aria-hidden="true" data-nav-standards>
         <div class="nav-standards__row" data-standards-row="a">
           {[0, 1].map(() => STANDARDS_A.map((t) => <span>{t}</span>))}
@@ -73,11 +75,11 @@ const NAV = [
         </div>
       </div>
     )}
-    <a class="brand" href={`${landingHref}#top`} aria-label={`${PROFILE.name}, início`}>
+    <a class="brand" href={isDocumentationLanding ? landingHref + '#top' : landingHref} aria-current={creativePage === CREATIVE_HOME ? 'page' : undefined} aria-label={`${PROFILE.name}, início`}>
       <span class="brand-mark" aria-hidden="true" data-brand-mark><img class="brand-still" src="/brand/avatar-poster.jpg" alt="" width="320" height="320" decoding="async" /><video class="brand-video" muted loop playsinline preload="none" poster="/brand/avatar-poster.jpg" aria-hidden="true" disablepictureinpicture><source src="/brand/avatar.webm" type="video/webm" /><source src="/brand/avatar.mp4" type="video/mp4" /></video></span>
       <span class="brand-copy">
         <strong>{PROFILE.name}</strong>
-        <small>{isCreativeLanding ? 'Narrativas · Interfaces · Experiências' : PROFILE.tagline}</small>
+        <small>{creativePage ? 'Narrativas · Interfaces · Experiências' : PROFILE.tagline}</small>
       </span>
     </a>
 
@@ -120,7 +122,7 @@ const NAV = [
             class={item.cta ? 'nav-cta' : undefined}
             href={item.href}
             data-nav-section={item.id || undefined}
-            aria-current={item.id === '' && onCuriosities ? 'page' : undefined}
+            aria-current={item.current ? 'page' : undefined}
           >
             <span class="nav-label">{item.label}</span>
             {[[item.segs, 'pt-BR'], [item.englishSegs, 'en']].map(([segments, language]) => (
@@ -171,9 +173,9 @@ const NAV = [
   })();
 </script>
 
-<script is:inline define:vars={{ isLanding: isDocumentationPath(Astro.url.pathname) || isCreativeLanding }}>
+<script is:inline define:vars={{ isDocumentationLanding }}>
   (() => {
-    if (!isLanding) return;
+    if (!isDocumentationLanding) return;
 
     const links = [...document.querySelectorAll('[data-nav-section]')];
     const sections = links
@@ -202,32 +204,6 @@ const NAV = [
     );
 
     sections.forEach((section) => observer.observe(section));
-  })();
-</script>
-
-<script is:inline>
-  (() => {
-    const chips = [...document.querySelectorAll('.work-index a')];
-    const targets = chips.map((chip) => document.querySelector(chip.getAttribute('href'))).filter(Boolean);
-    if (!targets.length) return;
-    const update = () => {
-      const position = window.innerHeight * 0.4;
-      const current = targets.find((target) => {
-        const box = target.getBoundingClientRect();
-        return box.top <= position && box.bottom > position;
-      });
-      chips.forEach((chip) => {
-        if (current && chip.hash === '#' + current.id) chip.setAttribute('aria-current', 'true');
-        else chip.removeAttribute('aria-current');
-      });
-    };
-    let queued = false;
-    window.addEventListener('scroll', () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { update(); queued = false; });
-    }, { passive: true });
-    update();
   })();
 </script>
 
@@ -535,7 +511,7 @@ const NAV = [
   html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections a:focus-visible { background: #ffffff99; border-color: #2b211833; }
   html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections a[aria-current='true'],
   html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections a[aria-current='page'] { background: #2b21180f; border-color: #2b211840; }
-  html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections a.nav-cta { background: transparent; color: #2b2118; }
+  html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections a.nav-cta:not([aria-current='page']) { background: transparent; color: #2b2118; }
   html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-label { font-family: var(--font-ui); font-size: .84rem; font-weight: 800; letter-spacing: .01em; }
   html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-elements { display: flex; flex-wrap: wrap; gap: 3px; }
   html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .el {
@@ -571,7 +547,9 @@ const NAV = [
   @keyframes el-spin { from { transform: rotate(-200deg) scale(.1); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes el-slide { from { transform: translateX(-26px) skewX(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
-    html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections[data-open='true'] .el, html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections[data-open='true'] .el.is-pulse { animation: none; }
+    html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections[data-open='true'] :is(.el, .el.is-pulse, .ch) {
+      animation: none;
+    }
   }
   @media (max-width: 560px) {
     html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections a { grid-template-columns: 1fr; gap: .25rem; padding: .35rem .45rem; }
@@ -632,6 +610,10 @@ const NAV = [
   }
   html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections[data-open='true'] .xm-glass {
     clip-path: inset(0 0 0 0 round 22px);
+  }
+  /* Keep wrapped tile rows at their natural height inside the scrollable drawer. */
+  html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections .xm-glass > a {
+    flex-shrink: 0;
   }
   /* Shadow on a separate layer: a clipped glass panel cannot cast its own. */
   html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections::before {
@@ -794,6 +776,7 @@ const NAV = [
   }
 
   @media (prefers-reduced-motion: reduce) {
+    html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections,
     html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections .xm-glass,
     html[data-nav-js='true']:not([data-serious-mode='true']):not([data-documentation-mode='true']) .site-header .nav-sections::before {
       transition: none;

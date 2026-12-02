@@ -31,7 +31,7 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobr
   letter-spacing: 0.01em;
 }
 
-html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobre .hero-statement h2 {
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobre .hero-statement :is(h1, h2) {
   font-family: var(--font-chapter, Georgia, serif);
 }
 

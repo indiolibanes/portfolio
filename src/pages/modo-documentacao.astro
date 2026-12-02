@@ -1,5 +1,29 @@
 ---
-// Documentation entry point rendered with the shared portfolio template.
-import Home from './index.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LegacyPortfolioLinks from '../components/LegacyPortfolioLinks.astro';
+import MusicShelf from '../components/MusicShelf.astro';
+import PortfolioBackstage from '../components/PortfolioBackstage.astro';
+import PortfolioBackground from '../components/PortfolioBackground.astro';
+import PortfolioContact from '../components/PortfolioContact.astro';
+import PortfolioHero from '../components/PortfolioHero.astro';
+import PortfolioLab from '../components/PortfolioLab.astro';
+import PortfolioMasthead from '../components/PortfolioMasthead.astro';
+import PortfolioMethod from '../components/PortfolioMethod.astro';
+import { PUBLIC_PAGES } from '../config';
+
+const { title, description } = PUBLIC_PAGES.documentation;
 ---
-<Home />
+
+<BaseLayout title={title} description={description}>
+  <main class="portfolio-main" id="conteudo" tabindex="-1">
+    <PortfolioMasthead />
+    <LegacyPortfolioLinks documentation />
+    <PortfolioHero page="documentation" />
+    <PortfolioLab />
+    <PortfolioBackground />
+    <PortfolioMethod />
+    <PortfolioBackstage />
+    <MusicShelf />
+    <PortfolioContact />
+  </main>
+</BaseLayout>
