@@ -1,0 +1,84 @@
+---
+import { sectionNumber } from '../section-order';
+
+const { isCreativeLanding = false } = Astro.props;
+const Heading = isCreativeLanding ? 'h1' : 'h2';
+
+const background = [
+  {
+    meta: '2020–2021 · Awari',
+    title: 'UX Design',
+    text: 'Curso intensivo complementar concluído com méritos, com prática em pesquisa, experiência do usuário, arquitetura de informação e construção de interfaces.',
+    mark: '/assets/percurso-awari-oficial.svg',
+    markAlt: 'Awari',
+    projectUrl: 'https://www.behance.net/gallery/119235467/My-Debut-UX-Project',
+  },
+  {
+    meta: 'Formação técnica concluída · SENAI',
+    title: 'Automação Industrial',
+    text: 'A formação técnica em Automação Industrial fundamenta meu olhar para processos, lógica e sistemas — também presentes no trabalho criativo.',
+    mark: '/assets/percurso-senai-oficial.svg',
+    markAlt: 'SENAI',
+  },
+  {
+    meta: 'Fev/2020–Fev/2022 · MPF/RO',
+    title: 'Procuradoria da República em Rondônia',
+    text: 'Estágio de nível superior em suporte de TI durante a graduação em Ciência da Computação na Universidade Federal de Rondônia, com atendimento a servidores, rotinas técnicas e resolução de problemas.',
+    mark: '/assets/percurso-mpf-oficial.svg',
+    markAlt: 'Ministério Público Federal',
+  },
+  {
+    meta: 'Direção atual',
+    title: isCreativeLanding ? 'Creative Technologist & Scriptwriter' : 'Escrita e documentação',
+    text: isCreativeLanding
+      ? 'Narrativas, roteiros, escrita para interfaces e protótipos interativos com Sophia.'
+      : 'Technical Writing, gestão da informação, pesquisa e organização do conhecimento como eixo principal do trabalho.',
+    mark: '/assets/percurso-writer.svg',
+    markAlt: '',
+  },
+];
+---
+
+<section
+  class="background section"
+  id="percurso"
+  data-scene="zoom"
+  aria-labelledby="background-title"
+>
+  <div class="background-title" data-reveal>
+    <p class="eyebrow">
+      {sectionNumber('percurso')} / Percurso
+    </p>
+
+    <Heading id="background-title">
+      {isCreativeLanding ? 'Da automação ao design de experiências.' : 'Base técnica; vocação editorial.'}
+    </Heading>
+  </div>
+
+  <ol class="background-list">
+    {background.map((item, index) => (
+      <li data-reveal>
+        <span class="background-number">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+
+        <div class="background-entry">
+          <img class="background-mark" src={item.mark} alt={item.markAlt} width="64" height="64" loading="lazy" decoding="async" />
+          <div class="background-entry-copy">
+            <p class="background-meta">{item.meta}</p>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+            {item.projectUrl && isCreativeLanding && (
+              <div class="background-case-study" id="astrofisica">
+                <span class="background-case-study__label">Estudo de caso · projeto de estreia</span>
+                <strong>Astrophysics Application</strong>
+                <p>Projeto conceitual de aplicativo educativo de astrofísica: pesquisa exploratória, personas, sketches, wireframes e protótipo de alta fidelidade com elementos de gamificação.</p>
+                <a href={item.projectUrl} target="_blank" rel="noopener noreferrer" aria-label="Ver projeto no Behance: estudo de caso Astrophysics Application (abre em nova aba)">Ver projeto no Behance <span aria-hidden="true">↗</span></a>
+              </div>
+            )}
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

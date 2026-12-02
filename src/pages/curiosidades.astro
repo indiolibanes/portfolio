@@ -1,4 +1,5 @@
 ---
+import { creativeAnchorHref } from '../creative-navigation.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PUBLIC_PAGES } from '../config';
 import SophiaSigil from '../components/SophiaSigil.astro';
@@ -82,7 +83,7 @@ const updatedLabel = new Intl.DateTimeFormat('pt-BR', {
 
     <nav class="curiosities-return" aria-label="Atalhos">
       <a href="/">Voltar ao portfólio</a>
-      <a href="/#contato">Ir para o contato</a>
+      <a href={creativeAnchorHref('contato')}>Ir para o contato</a>
     </nav>
   </main>
 </BaseLayout>

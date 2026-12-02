@@ -1,0 +1,65 @@
+---
+import TriforceSystem from './TriforceSystem.astro';
+import CosmicStarfield from './CosmicStarfield.astro';
+import { PROFILE } from '../config';
+import { sectionNumber } from '../section-order';
+
+const { isCreativeLanding = false } = Astro.props;
+const Heading = isCreativeLanding ? 'h1' : 'h2';
+---
+
+<section
+  class="closing section"
+  id="contato"
+  data-scene="cosmos"
+  aria-labelledby="closing-title"
+>
+  <CosmicStarfield />
+  <div class="closing-copy" data-reveal>
+    <p class="eyebrow">
+      {sectionNumber('contato')} / Contato
+    </p>
+
+    <Heading id="closing-title">
+      <span aria-hidden="true">✦</span> Toda boa página se inicia por meio de uma boa estrutura imaginativa.
+    </Heading>
+
+    <p>
+      Aberto a oportunidades profissionais e colaborações criativas. Posso detalhar os projetos e processos apresentados aqui.
+    </p>
+
+    <div class="closing-actions">
+      <a
+        class="button closing-email-button"
+        href={`mailto:${PROFILE.email}`}
+      >
+        Enviar e-mail <span aria-hidden="true">↗</span>
+      </a>
+
+      <a
+        class="button closing-whatsapp-button"
+        href={PROFILE.whatsapp}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Abrir conversa no WhatsApp"
+      >
+        WhatsApp <span aria-hidden="true">↗</span>
+      </a>
+
+      <a
+        class="button closing-linkedin-button"
+        href={PROFILE.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Abrir perfil no LinkedIn"
+      >
+        LinkedIn <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="closing-marks closing-marks--orbital">
+    <TriforceSystem />
+  </div>
+
+</section>

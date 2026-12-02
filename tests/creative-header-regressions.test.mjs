@@ -11,7 +11,7 @@ test('scripted navigation is flagged in <head>, before the drawer is first style
 
 test('the creative hero removes the tiles veil from over the name', async () => {
   const css = await read('src/styles/hero-autoral.css');
-  assert.match(css, /#sobre \.name-brick-plate\.name-brick-plate::after \{\s*content: none;/);
+  assert.match(css, /:is\(#sobre, #inicio\) \.name-brick-plate\.name-brick-plate::after \{\s*content: none;/);
 });
 
 test('reduced motion hides only the orbital drawer glass, not the header drawer', async () => {

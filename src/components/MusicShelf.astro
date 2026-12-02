@@ -3,6 +3,10 @@ import { MUSIC, SOCIALS } from '../config';
 import { sectionNumber } from '../section-order';
 import { appleMusicPlaylistEmbed } from '../apple-music-playlists.mjs';
 
+const { standalone = false } = Astro.props;
+const Heading = standalone ? 'h1' : 'h2';
+const PlaylistHeading = standalone ? 'h2' : 'h3';
+
 const playlists = MUSIC.publicPlaylists.map((playlist) => ({ ...playlist, embedUrl: appleMusicPlaylistEmbed(playlist.url) })).filter((playlist) => playlist.embedUrl);
 const hasPlaylists = playlists.length > 0;
 ---
@@ -21,7 +25,7 @@ const hasPlaylists = playlists.length > 0;
           <div class="playlists-title-row">
             <div>
               <p class="project-label">{sectionNumber('musica')} / Música</p>
-              <h2 id="music-title">Minhas playlists favoritas</h2>
+              <Heading id="music-title">Minhas playlists favoritas</Heading>
             </div>
             <a class="playlists-lastfm-link" href={SOCIALS.lastfm} target="_blank" rel="noopener noreferrer" aria-label="Last.fm (abre em nova aba)" title="Last.fm">
               <svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28">
@@ -39,7 +43,7 @@ const hasPlaylists = playlists.length > 0;
         <div class="playlist-grid">
           {playlists.map((playlist) => (
             <article class="playlist-player">
-              <h3>{playlist.name}</h3>
+              <PlaylistHeading>{playlist.name}</PlaylistHeading>
               {playlist.note && <p>{playlist.note}</p>}
               <div class="playlist-player__frame">
               <iframe

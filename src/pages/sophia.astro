@@ -1,4 +1,5 @@
 ---
+import { creativeAnchorHref } from '../creative-navigation.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PUBLIC_PAGES } from '../config';
 import SophiaSigil from '../components/SophiaSigil.astro';
@@ -104,7 +105,7 @@ const fragments = [
     </section>
 
     <nav class="sophia-return" aria-label="Atalhos">
-      <a href="/#lab">Voltar ao Laboratório</a>
+      <a href={creativeAnchorHref('lab')}>Voltar ao Laboratório</a>
       <a href="/">Voltar ao portfólio</a>
     </nav>
   </main>

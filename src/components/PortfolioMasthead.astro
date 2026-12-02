@@ -1,0 +1,8 @@
+---
+const { creative = false } = Astro.props;
+---
+
+<div class="editorial-masthead" aria-label="Apresentação">
+  <span>Portfólio pessoal</span>
+  <span>{creative ? 'Narrativa · interfaces · experiências' : 'Escrita · estrutura · curiosidade'}</span>
+</div>

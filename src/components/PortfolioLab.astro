@@ -1,0 +1,823 @@
+---
+import SophiaSigil from './SophiaSigil.astro';
+import SophiaLabWebP from './SophiaLabWebP.astro';
+import ImmersiveBanner from './ImmersiveBanner.astro';
+import RheaFace from './rhea/RheaFace.astro';
+import { PORTFOLIO_PROJECTS } from '../config';
+import { CREATIVE_ANCHOR_PATHS, creativeAnchorHref } from '../creative-navigation.mjs';
+import { sectionNumber } from '../section-order';
+import '../styles/rhea-card.css';
+import '../styles/rhea-lamps.css';
+
+const { isCreativeLanding = false } = Astro.props;
+const projects = PORTFOLIO_PROJECTS.filter(({ track }) => track === (isCreativeLanding ? 'creative' : 'documentation'));
+const projectNumbers = new Map(projects.map(({ id, index }) => [id, index]));
+const Heading = isCreativeLanding ? 'h1' : 'h2';
+const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
+---
+
+<section
+  class="lab section"
+  id="lab"
+  data-scene="collider"
+  aria-labelledby="lab-title"
+>
+  <div class="lab-heading" data-reveal>
+    <div class="lab-heading-copy">
+      <p class="eyebrow">{sectionNumber('lab')} / Laboratório</p>
+      <div class="lab-title-with-sophia">
+        <Heading id="lab-title">
+          {isCreativeLanding ? 'Narrativas, interfaces e protótipos' : (
+            <><b>5W2H</b>: <i>O que, por quê, onde, quando e com quem faço? Como e quanto custa?</i></>
+          )}
+        </Heading>
+      </div>
+      <p class="lab-note">
+        {isCreativeLanding
+          ? 'Do voo da Sophia à interface da RHEA, o laboratório reúne projetos em que escrita, design e tecnologia se encontram.'
+          : 'Trabalhos objetiva e estruturalmente diferentes, embora interligados pelo mesmo processo: transformar informação dispersa em conteúdo conciso, estruturado e sempre disponível para consulta.'}
+      </p>
+    </div>
+
+    <div class="lab-companion">
+      <SophiaLabWebP
+        stillSrc="/assets/characters/sophia/lab/r3/sophia-lab-v121-write-384-r3.png"
+        width={352}
+        height={384}
+      />
+      <a class="lab-sophia-guide" href="/sophia/" aria-label="Sophia percorre o laboratório — conhecer Sophia">
+        <SophiaSigil className="lab-sophia-guide__sigil" />
+        <span>
+          <strong>Sophia percorre o laboratório.</strong>
+          <small>Ela costuma aparecer onde ainda existe alguma coisa a compreender.</small>
+        </span>
+        <i aria-hidden="true">→</i>
+      </a>
+    </div>
+  </div>
+
+  <nav class="work-index" aria-label="Índice dos trabalhos" data-reveal>
+    {projects.map(({ id, index, label }) => {
+      const leavesPage = isCreativeLanding && CREATIVE_ANCHOR_PATHS[id] !== Astro.url.pathname;
+      return (
+        <a href={leavesPage ? creativeAnchorHref(id) : '#' + id}>
+          <span aria-hidden="true">{index}</span>
+          {label}
+          <span aria-hidden="true">{leavesPage ? '→' : '↘'}</span>
+        </a>
+      );
+    })}
+  </nav>
+
+  {projectNumbers.has('voo-prismatico') && <ImmersiveBanner />}
+
+  {projectNumbers.has('curadoria') && <article
+    id="curadoria"
+    class="lab-project-card lab-project-card-knowledge"
+    data-project-scene
+    data-reveal
+    aria-labelledby="knowledge-title"
+  >
+    <div class="pi-leaf-field" aria-hidden="true"><span style="--x:4%;--s:22px;--t:15s;--delay:0s"></span><span style="--x:11%;--s:30px;--t:18s;--delay:-6s"></span><span style="--x:19%;--s:20px;--t:13s;--delay:-3s"></span><span style="--x:27%;--s:26px;--t:16s;--delay:-11s"></span><span style="--x:35%;--s:18px;--t:12s;--delay:-8s"></span><span style="--x:43%;--s:32px;--t:19s;--delay:-14s"></span><span style="--x:51%;--s:22px;--t:14s;--delay:-2s"></span><span style="--x:58%;--s:28px;--t:17s;--delay:-9s"></span><span style="--x:66%;--s:20px;--t:13s;--delay:-5s"></span><span style="--x:73%;--s:34px;--t:20s;--delay:-16s"></span><span style="--x:81%;--s:24px;--t:15s;--delay:-12s"></span><span style="--x:88%;--s:19px;--t:12s;--delay:-7s"></span><span style="--x:94%;--s:27px;--t:18s;--delay:-1s"></span><span style="--x:47%;--s:16px;--t:11s;--delay:-10s"></span></div>
+    <div class="lab-project-copy">
+      <div class="lab-project-meta">
+        <span class="lab-project-index">
+          {projectNumbers.get('curadoria')}
+        </span>
+
+        <span class="lab-project-status" data-status="progress">
+          Em andamento
+        </span>
+      </div>
+
+      <p
+        class="lab-project-kicker lab-project-tags"
+        aria-label="Temas do projeto"
+      >
+        <span>espectroscopia NIR</span>
+        <span>número kappa</span>
+        <span>tempo real</span>
+        <span>relatório técnico</span>
+      </p>
+
+      <div class="lab-project-brand">
+        <img
+          src="/assets/spectrumlab-mark.svg"
+          alt=""
+          width="72"
+          height="72"
+          loading="lazy"
+          decoding="async"
+        />
+        <span>
+          <strong>SpectrumLab Pro</strong>
+          <small>Supervisório espectrométrico NIR · v4.16.2 · protótipo de Davi Baracat, Kauê Alencar e Mateus Ferreira</small>
+        </span>
+      </div>
+
+      <h3 id="knowledge-title">
+        TECNOLOGIA NIR
+      </h3>
+
+      <span class="lab-sophia-presence" title="Há sempre algo à espera de ser reencontrado.">
+        <SophiaSigil className="lab-sophia-presence__sigil" />
+        Há sempre algo à espera de ser reencontrado.
+      </span>
+
+      <div class="lab-project-book">
+        <p>
+          <cite>Aplicação da tecnologia NIR na medição em tempo real do número kappa</cite>
+        </p>
+
+        <span>
+          Projeto Integrador · SENAI Três Lagoas.
+        </span>
+      </div>
+
+      <p class="lab-project-lead">
+        Um supervisório que lê a polpa celulósica com <mark class="pi-mark pi-mark-1">luz infravermelha</mark> e acompanha <mark class="pi-mark pi-mark-2">o ensaio do começo ao fim</mark>.
+      </p>
+
+      <p class="lab-project-description">
+        <strong>Minha parte:</strong> revisar e reescrever o relatório técnico e apresentar o projeto em <mark class="pi-mark pi-mark-3">16 de dezembro</mark>.
+      </p>
+
+      <p class="cellulose-documentation-text">Processo simplificado: cavacos de madeira, cozimento kraft, lavagem da polpa, número kappa (medição NIR), branqueamento e secagem em folhas.</p>
+      <div class="pi-stages"><div
+        class="knowledge-flow"
+        role="group"
+        aria-label="Etapas do projeto. Selecione uma etapa para destacá-la."
+      >
+        <button
+          type="button"
+          class="knowledge-stage"
+          data-stage="pesquisa"
+          aria-pressed="false"
+          disabled
+        >
+          Pesquisa
+        </button>
+
+        <i aria-hidden="true">→</i>
+
+        <button
+          type="button"
+          class="knowledge-stage"
+          data-stage="revisao"
+          aria-pressed="false"
+          disabled
+        >
+          Revisão
+        </button>
+
+        <i aria-hidden="true">→</i>
+
+        <button
+          type="button"
+          class="knowledge-stage"
+          data-stage="reescrita"
+          aria-pressed="false"
+          disabled
+        >
+          Reescrita
+        </button>
+
+        <i aria-hidden="true">→</i>
+
+        <button
+          type="button"
+          class="knowledge-stage"
+          data-stage="apresentacao"
+          aria-pressed="false"
+          disabled
+        >
+          Apresentação
+        </button>
+      </div></div>
+
+      <div class="lab-project-footer">
+        <span>
+          Versão 4.16.2 · build 1263 · 20/10/2026 · apresentação em 16 de dezembro
+        </span>
+        <span class="lab-project-links">
+          <a
+            class="lab-project-repo"
+            href="https://github.com/yosemate/spectrum"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repositório ↗<span class="sr-only"> (abre em nova aba)</span>
+          </a>
+          <a
+            class="lab-project-repo"
+            href="https://github.com/yosemate/spectrum/blob/main/SPECTRUM-LAB_PRO_Documentacao_Tecnica.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Documentação técnica (PDF) ↗<span class="sr-only"> (abre em nova aba)</span>
+          </a>
+        </span>
+      </div>
+    </div>
+
+    <div class="lab-project-system lab-project-system-process">
+      <p class="cellulose-flow-title">Do cavaco à folha · processo kraft simplificado</p>
+      <ol class="cellulose-flow" aria-label="Fluxograma simplificado do processo kraft, com o ponto em que o PI busca medir o número kappa">
+        <li class="cf-step" style="--i:0"><span>Cavacos de madeira</span></li>
+        <li class="cf-step" style="--i:1"><span>Cozimento kraft</span></li>
+        <li class="cf-step" style="--i:2"><span>Lavagem da polpa</span></li>
+        <li class="cf-step is-measure" style="--i:3"><span>Número kappa <small>ponto da medição NIR</small></span></li>
+        <li class="cf-step" style="--i:4"><span>Branqueamento</span></li>
+        <li class="cf-step" style="--i:5"><span>Secagem e folhas</span></li>
+      </ol>
+      <p class="cellulose-flow-note">Simplificado, só para situar a medição. O PI busca medir o kappa em tempo real no ponto destacado.</p>
+    </div>
+
+    <div class="pi-map">
+      <div class="mm-center">
+        <svg class="mm-splash" viewBox="0 0 220 150" aria-hidden="true"><path d="M30 78C22 52 48 22 82 26c18-14 52-12 66 6 26-2 52 18 44 44 14 18 6 44-20 50-12 20-48 26-66 12-26 10-56-2-60-24-18-8-22-26-16-36z"/><circle cx="196" cy="30" r="5"/><circle cx="16" cy="112" r="4"/><circle cx="206" cy="118" r="3"/></svg>
+        <p class="mm-brush"><span data-locale-en="kappa">número</span><br><span data-locale-en="number">kappa</span><small>PI · SENAI Três Lagoas</small></p>
+      </div>
+
+      <svg class="mm-arrow mm-arrow-a" viewBox="0 0 84 70" aria-hidden="true"><path pathLength="100" d="M82 62 C 60 56, 30 40, 8 10 M8 10 L20 14 M8 10 L10 23"/></svg>
+      <svg class="mm-arrow mm-arrow-b" viewBox="0 0 84 70" aria-hidden="true"><path pathLength="100" d="M2 62 C 24 56, 54 40, 76 10 M76 10 L64 14 M76 10 L74 23"/></svg>
+      <svg class="mm-arrow mm-arrow-c" viewBox="0 0 84 70" aria-hidden="true"><path pathLength="100" d="M82 8 C 60 14, 30 30, 8 60 M8 60 L20 56 M8 60 L10 47"/></svg>
+      <svg class="mm-arrow mm-arrow-d" viewBox="0 0 84 70" aria-hidden="true"><path pathLength="100" d="M2 8 C 24 14, 54 30, 76 60 M76 60 L64 56 M76 60 L74 47"/></svg>
+
+      <div class="mm-block mm-a" style="--d:0s">
+        <svg class="mm-icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="9"/><path d="M24 24 L35 35"/></svg>
+        <h4 class="mm-title"><span>Para que serve?</span></h4>
+        <p>Estimar o número kappa, o indicador do grau de deslignificação da polpa celulósica, com leituras em tempo real.</p>
+      </div>
+      <div class="mm-block mm-b" style="--d:-9s">
+        <svg class="mm-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 33 V22 M14 33 V15 M21 33 V9 M28 33 V18 M35 33 V26"/></svg>
+        <h4 class="mm-title"><span>Como funciona?</span></h4>
+        <p>Seis canais espectrais entre 610 e 860 nm (sensor GY-AS7263) leem a polpa; o supervisório controla a bancada e acompanha o ensaio.</p>
+      </div>
+      <div class="mm-block mm-c" style="--d:-6s">
+        <svg class="mm-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="7" width="22" height="28" rx="3"/><path d="M14 17 L17 20 L24 13 M14 27 H26"/></svg>
+        <h4 class="mm-title"><span>O que já existe?</span></h4>
+        <p>Ensaios automáticos com intertravamentos, calibração de branco e escuro com validade, repetibilidade em cinco aquisições, histórico com CSV e laudo em PDF.</p>
+      </div>
+      <div class="mm-block mm-d" style="--d:-3s">
+        <svg class="mm-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6 L36 33 H4 Z M20 16 V25 M20 29 V30"/></svg>
+        <h4 class="mm-title"><span>Com cautela</span></h4>
+        <p>O kappa ainda é uma estimativa demonstrativa, por equações fixas, sem treino nem validação analítica. Não substitui medição certificada.</p>
+      </div>
+    </div>
+  </article>}
+
+  {projectNumbers.has('traducao') && <article
+    id="traducao"
+    class="lab-project-card"
+    data-project-scene
+    data-scene="supernova"
+    data-reveal
+    aria-labelledby="translation-title"
+  >
+    <div class="lab-project-copy">
+      <div class="lab-project-meta">
+        <span class="lab-project-index">
+          {projectNumbers.get('traducao')}
+        </span>
+
+        <span class="lab-project-status" data-status="progress">
+          Em andamento
+        </span>
+      </div>
+
+      <p
+        class="lab-project-kicker lab-project-tags"
+        aria-label="Temas da tradução"
+      >
+        <span>EN → PT-BR</span>
+        <span>seleção</span>
+        <span>tradução</span>
+        <span>revisão</span>
+      </p>
+
+      <h3 id="translation-title">
+        TRADUÇÃO
+      </h3>
+
+      <span class="lab-sophia-presence" title="Sophia encontrou aqui um texto ainda em travessia.">
+        <SophiaSigil className="lab-sophia-presence__sigil" />
+        Sophia encontrou aqui um texto ainda em travessia.
+      </span>
+
+      <div class="lab-project-book">
+        <p>
+          <cite>The Big Picture</cite>
+        </p>
+
+        <span>
+          Sean Carroll
+        </span>
+      </div>
+
+      <p class="lab-project-description">
+        Tradução em português brasileiro de uma obra que cruza física,
+        filosofia, cosmologia e as perguntas fundamentais sobre significado,
+        vida e universo: <i>Filosofia da ciência</i> para os familiarizados.
+      </p>
+
+      <div class="lab-project-footer">
+        <span>
+          projeto em desenvolvimento
+        </span>
+      </div>
+    </div>
+
+    <div class="lab-project-cover">
+      <div class="lab-project-cover-frame">
+        <img
+          src="/assets/the-big-picture-cover.jpg"
+          alt="Capa de The Big Picture, de Sean Carroll"
+          width="299"
+          height="450"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </article>}
+
+  {projectNumbers.has('rhea') && <article
+    id="rhea"
+    class="lab-project-card lab-project-card-rhea"
+    data-reveal
+    data-rhea-host
+    aria-labelledby="rhea-title"
+  >
+    <div class="rhea-card-sky" aria-hidden="true">
+      <span class="rhea-sky-glow rhea-sky-glow--moss"></span>
+      <span class="rhea-sky-glow rhea-sky-glow--gold"></span>
+      <span class="rhea-sky-stars"></span>
+      <span class="rhea-sky-stars rhea-sky-stars--late"></span>
+    </div>
+    <div class="lab-project-copy">
+      <div class="lab-project-meta">
+        <span class="lab-project-index">
+          {projectNumbers.get('rhea')}
+        </span>
+
+        <span class="lab-project-status" data-status="progress">
+          Em desenvolvimento
+        </span>
+      </div>
+
+      <p
+        class="lab-project-kicker lab-project-tags"
+        aria-label="Temas do projeto"
+      >
+        <span>código aberto</span>
+        <span>Google Drive</span>
+        <span>MCP</span>
+        <span>OAuth</span>
+      </p>
+
+      <ProjectHeading id="rhea-title">
+        RHEA
+      </ProjectHeading>
+
+      <div class="lab-project-book">
+        <p>
+          <cite>Seu Drive ao alcance dos assistentes.</cite>
+        </p>
+
+        <span>
+          e nenhum passo além.
+        </span>
+      </div>
+
+      <p class="lab-project-description">
+        Um espaço de trabalho auto-hospedado para bibliotecas digitais, armazenamento
+        em nuvem e assistentes de IA. Integra Google Drive, MEGA e Telegram, com
+        catalogação, metadados e reconstrução controlada de acervos. O acesso dos
+        assistentes via MCP permanece restrito a uma pasta dedicada, com permissões revogáveis.
+      </p>
+
+      <div class="lab-project-footer">
+        <span>
+          Licença MIT · auto-hospedado
+        </span>
+        <span class="lab-project-links">
+          <a class="lab-project-repo" href="/rhea/">
+            Conhecer a RHEA →
+          </a>
+          <a
+            class="lab-project-repo"
+            href="https://github.com/indiolibanes/RHEA"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repositório ↗<span class="sr-only"> (abre em nova aba)</span>
+          </a>
+        </span>
+      </div>
+    </div>
+
+    <div class="lab-project-system lab-project-system-rhea">
+      <div class="rhea-card-stage" aria-hidden="true">
+        <span class="rhea-card-orbit"><span class="rhea-card-moon-x"><span class="rhea-card-moon-y"><i class="rhea-card-moon"></i></span></span></span>
+        <RheaFace size={168} class="rhea-card-mark" />
+      </div>
+      <ol class="rhea-card-route" aria-label="Percurso de uma solicitação na RHEA">
+        <li><strong>Assistente</strong><small>cliente autorizado</small></li>
+        <li><strong>Gateway MCP</strong><small>OAuth revogável</small></li>
+        <li><strong>Pasta RHEA</strong><small>escopo drive.file</small></li>
+      </ol>
+    </div>
+  </article>}
+
+  {projectNumbers.has('reflexao') && <article
+    id="reflexao"
+    class="lab-project-card lab-project-card-essay"
+    data-scene="spacetime"
+    data-reveal
+    aria-labelledby="essay-title"
+  >
+    <div class="lab-project-copy">
+      <div class="lab-project-meta">
+        <span class="lab-project-index">
+          {projectNumbers.get('reflexao')}
+        </span>
+
+        <span class="lab-project-status" data-status="published">
+          Publicado
+        </span>
+      </div>
+
+      <p
+        class="lab-project-kicker lab-project-tags"
+        aria-label="Temas da reflexão"
+      >
+        <span>ensaio</span>
+        <span>metafísica</span>
+        <span>ética</span>
+        <span>filosofia da ciência</span>
+      </p>
+      <ProjectHeading id="essay-title">
+        REFLEXÃO
+      </ProjectHeading>
+
+      <span class="lab-sophia-presence" title="Algumas ideias preferem surgir como constelações.">
+        <SophiaSigil className="lab-sophia-presence__sigil" />
+        Algumas ideias preferem surgir como constelações.
+      </span>
+
+
+      <div class="lab-project-book">
+        <p>
+          <cite>E se</cite>
+        </p>
+
+        <span>
+          <i>Reflexões sobre a viagem no tempo e relações interpessoais segundo Aristóteles</i>
+        </span>
+      </div>
+
+      <p class="lab-project-description">
+        Memória, causalidade, livre-arbítrio e amizade virtuosa se encontram
+        numa reflexão sobre o desejo de reescrever o passado e a tarefa de
+        ordenar o presente.
+      </p>
+    </div>
+
+    <div class="lab-project-cover lab-project-cover-essay">
+      <div class="lab-project-cover-frame lab-project-cover-frame-essay">
+        <img
+          src="/assets/e-se-paris.jpg"
+          alt="Torre Eiffel sob céu dramático"
+          width="1280"
+          height="853"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </article>}
+
+  {projectNumbers.has('arquitetura') && <article
+    id="arquitetura"
+    class="lab-project-card lab-project-card-architecture"
+    data-project-scene
+    data-scene="network"
+    data-reveal
+    aria-labelledby="architecture-title"
+  >
+    <div class="lab-project-copy">
+      <div class="lab-project-meta">
+        <span class="lab-project-index">
+          {projectNumbers.get('arquitetura')}
+        </span>
+
+        <span class="lab-project-status" data-status="published">
+          Publicado
+        </span>
+      </div>
+
+      <p
+        class="lab-project-kicker lab-project-tags"
+        aria-label="Temas da arquitetura"
+      >
+        <span>arquitetura da informação</span>
+        <span>taxonomia</span>
+        <span>publicação</span>
+      </p>
+      <h3 id="architecture-title">
+        ARQUITETURA
+      </h3>
+      <span class="lab-sophia-presence">
+        <SophiaSigil className="lab-sophia-presence__sigil" />
+        Sophia procura caminhos entre os textos.
+      </span>
+
+      <div class="lab-project-book">
+        <p>
+          <cite>Sistema editorial</cite>
+        </p>
+
+        <span>
+          Do conteúdo disperso a um sistema editorial navegável.
+        </span>
+      </div>
+
+      <p class="lab-project-description">
+        Textos, notas e leituras foram organizados por função, assunto,
+        estado editorial e metadados. O resultado é um acervo encontrável,
+        consistente e reutilizável — sem depender da memória de quem o mantém.
+      </p>
+    </div>
+
+    <div
+      class="lab-project-system lab-project-system-architecture"
+      data-project-scene
+      data-scene="clockwork"
+      aria-hidden="true"
+    >
+      <div class="architecture-map">
+        <span class="architecture-root">
+          Conteúdo
+        </span>
+
+        <div class="architecture-branches">
+          <span class="architecture-node architecture-node-essays">Ensaios</span>
+          <span class="architecture-node architecture-node-notes">Notas</span>
+          <span class="architecture-node architecture-node-readings">Leituras</span>
+        </div>
+
+        <div class="architecture-meta">
+          <span class="architecture-meta-node">assunto</span>
+          <span class="architecture-meta-node">status</span>
+          <span class="architecture-meta-node">idioma</span>
+          <span class="architecture-meta-node">série</span>
+        </div>
+
+        <span class="architecture-output">
+          Publicação
+        </span>
+      </div>
+    </div>
+  </article>}
+
+  <script>
+    import { initRheaLamps } from '../scripts/rhea-lamps.mjs';
+    initRheaLamps();
+    const rheaCard = document.getElementById('rhea');
+    if (rheaCard && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => rheaCard.classList.toggle('is-offscreen', !entry.isIntersecting))
+        .observe(rheaCard);
+    }
+  </script>
+
+  <script>
+    const piCard = document.getElementById('curadoria');
+    if (piCard) {
+      piCard.addEventListener('pointerenter', () => document.documentElement.setAttribute('data-fiber-cursor', 'true'));
+      piCard.addEventListener('pointerleave', () => document.documentElement.removeAttribute('data-fiber-cursor'));
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => piCard.classList.toggle('is-offscreen', !entry.isIntersecting));
+        observer.observe(piCard);
+      }
+    }
+  </script>
+
+  {projectNumbers.has('documentacao') && <a
+    id="documentacao"
+    class="lab-project-card lab-project-card-documentation"
+    data-project-scene
+    data-scene="matrix"
+    data-reveal
+    href="https://github.com/indiolibanes/portfolio/blob/main/docs/publishing-workflow.md"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-labelledby="documentation-title documentation-title-new-tab"
+  >
+    <div class="lab-project-copy">
+      <div class="lab-project-meta">
+        <span class="lab-project-index">
+          {projectNumbers.get('documentacao')}
+        </span>
+
+        <span class="lab-project-status" data-status="published">
+          Publicado
+        </span>
+      </div>
+
+      <p
+        class="lab-project-kicker lab-project-tags"
+        aria-label="Temas da documentação"
+      >
+        <span>documentação técnica</span>
+        <span>fluxo</span>
+        <span>manutenção</span>
+      </p>
+
+      <span id="documentation-title-new-tab" class="sr-only">(abre em nova aba)</span>
+      <h3 id="documentation-title">
+        DOCUMENTAÇÃO
+      </h3>
+
+      <span class="lab-sophia-presence" title="Até o rigor pode ter mistério.">
+        <SophiaSigil className="lab-sophia-presence__sigil" />
+        Até o rigor pode ter mistério.
+      </span>
+
+
+      <div class="lab-project-book">
+        <p>
+          <cite>Fluxo de publicação</cite>
+        </p>
+
+        <span>
+          Obsidian → Git → Astro → Cloudflare Pages.
+        </span>
+      </div>
+
+      <p class="lab-project-description">
+        Um runbook curto torna explícitos fonte, versionamento, build,
+        publicação, atualização e recuperação do portfólio. A documentação
+        descreve o processo para que ele continue compreensível sem depender
+        da memória de quem o executa.
+      </p>
+
+      <div class="lab-project-footer">
+        <span>
+          Ler documentação
+        </span>
+
+        <span aria-hidden="true">
+          ↗
+        </span>
+      </div>
+    </div>
+
+    <div
+      class="lab-project-system lab-project-system-documentation"
+      aria-hidden="true"
+    >
+      <div class="documentation-pipeline">
+        <div class="documentation-step documentation-step-source">
+          <strong>Obsidian</strong>
+          <small>fonte</small>
+        </div>
+
+        <span class="documentation-arrow">→</span>
+
+        <div class="documentation-step documentation-step-version">
+          <strong>Git</strong>
+          <small>versão</small>
+        </div>
+
+        <span class="documentation-arrow">→</span>
+
+        <div class="documentation-step documentation-step-build">
+          <strong>Astro</strong>
+          <small>build</small>
+        </div>
+
+        <span class="documentation-arrow">→</span>
+
+        <div class="documentation-step documentation-step-deploy">
+          <strong>Pages</strong>
+          <small>deploy</small>
+        </div>
+      </div>
+
+      <p class="documentation-note">
+        fonte → histórico → geração → publicação
+      </p>
+    </div>
+  </a>}
+</section>
+
+<script>
+  // NIR card: the four stages light up on their own, one at a time, each in
+  // its own accent colour for 5 seconds, then the next one takes over
+  // (Pesquisa -> Revisão -> Reescrita -> Apresentação -> Pesquisa...).
+  // Clicking a stage jumps to it and restarts its 5 seconds. The cycle pauses
+  // while the pointer or keyboard focus is inside the group, while the card is
+  // off screen or the tab is hidden, and never runs with reduced motion (there
+  // the stages stay neutral until clicked, as a plain toggle).
+  // Buttons ship disabled so that, without JavaScript, nothing looks clickable.
+  const STAGE_HOLD_MS = 5000;
+  const knowledgeStages = Array.from(document.querySelectorAll<HTMLButtonElement>('.knowledge-stage'));
+  const knowledgeFlow = knowledgeStages[0]?.closest<HTMLElement>('.knowledge-flow');
+  if (knowledgeFlow) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current = -1;
+    let timer: number | undefined;
+    let hovered = false;
+    let focused = false;
+    let onScreen = true;
+
+    const light = (index: number, pulse: boolean) => {
+      knowledgeStages.forEach((stage, i) => {
+        const active = i === index;
+        stage.setAttribute('aria-pressed', String(active));
+        stage.classList.toggle('is-active', active);
+        stage.classList.remove('is-pulsing');
+        if (active && pulse) {
+          void stage.offsetWidth;
+          stage.classList.add('is-pulsing');
+        }
+      });
+      current = index;
+    };
+
+    const stop = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+    };
+
+    const start = () => {
+      stop();
+      if (reducedMotion.matches || hovered || focused || !onScreen || document.hidden) return;
+      // Stages are independent now: each one breathes on its own clock (CSS), no sequence.
+    };
+
+    knowledgeStages.forEach((stage, index) => {
+      stage.disabled = false;
+      stage.addEventListener('click', () => {
+        if (reducedMotion.matches && current === index) light(-1, false);
+        else light(index, true);
+        start();
+      });
+      stage.addEventListener('animationend', () => stage.classList.remove('is-pulsing'));
+    });
+
+    knowledgeFlow.addEventListener('pointerenter', () => { hovered = true; start(); });
+    knowledgeFlow.addEventListener('pointerleave', () => { hovered = false; start(); });
+    knowledgeFlow.addEventListener('focusin', () => { focused = true; start(); });
+    knowledgeFlow.addEventListener('focusout', () => { focused = false; start(); });
+    document.addEventListener('visibilitychange', start);
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) {
+        stop();
+        light(-1, false);
+      } else {
+        light(0, false);
+        start();
+      }
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        onScreen = entries.some((entry) => entry.isIntersecting);
+        start();
+      }, { threshold: 0.2 }).observe(knowledgeFlow);
+    }
+
+    if (!reducedMotion.matches) light(0, false);
+    start();
+  }
+</script>
+
+<script is:inline>
+  (() => {
+    const chips = [...document.querySelectorAll('.work-index a')];
+    const targets = chips
+      .filter((chip) => chip.pathname === window.location.pathname)
+      .map((chip) => document.getElementById(chip.hash.slice(1)))
+      .filter(Boolean);
+    if (!targets.length) return;
+    const update = () => {
+      const position = window.innerHeight * 0.4;
+      const current = targets.find((target) => {
+        const box = target.getBoundingClientRect();
+        return box.top <= position && box.bottom > position;
+      });
+      chips.forEach((chip) => {
+        if (current && chip.pathname === window.location.pathname && chip.hash === '#' + current.id) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      });
+    };
+    let queued = false;
+    window.addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { update(); queued = false; });
+    }, { passive: true });
+    update();
+  })();
+</script>

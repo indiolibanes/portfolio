@@ -37,12 +37,12 @@ html[data-serious-mode='true'] .block-name { font-family: var(--font-display); f
 html[data-serious-mode='true'] .role { color: var(--ink-soft); font-size: .9rem; }
 html[data-serious-mode='true'] .hero-statement { padding: 1rem 0; }
 html[data-serious-mode='true'] .hero-statement::before { content: none; }
-html[data-serious-mode='true'] .hero-statement h2 { font-size: clamp(2rem, 3.1vw, 3rem); line-height: 1.15; text-wrap: balance; }
+html[data-serious-mode='true'] .hero-statement :is(h1, h2) { font-size: clamp(2rem, 3.1vw, 3rem); line-height: 1.15; text-wrap: balance; }
 html[data-serious-mode='true'] .hero-statement > p:not(.eyebrow) { color: var(--ink-soft); font-size: .95rem; line-height: 1.8; }
 html[data-serious-mode='true'] .hero-note { width: 100%; grid-column: 1 / -1; margin: 0; transform: none; padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-soft); box-shadow: none; }
 html[data-serious-mode='true'] :is(.note-big, .note-small) { color: var(--ink); }
 html[data-serious-mode='true'] .lab { padding: clamp(1.5rem, 4vw, 3.5rem); gap: 1.5rem; }
-html[data-serious-mode='true'] .lab-heading h2 { font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.25; }
+html[data-serious-mode='true'] .lab-heading :is(h1, h2) { font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.25; }
 html[data-serious-mode='true'] .lab-note { color: var(--ink-soft); }
 html[data-serious-mode='true'] .lab-sophia-guide { background: var(--surface-soft); border: 1px solid var(--line); box-shadow: none; border-radius: var(--radius-sm); }
 html[data-serious-mode='true'] :is(.lab-sophia-guide strong, .lab-sophia-guide small, .lab-sophia-guide__sigil, .lab-sophia-guide > i) { color: var(--ink); }
@@ -51,7 +51,7 @@ html[data-serious-mode='true'] .sophia-animation { display: block; }
 html[data-serious-mode='true'] .lab-project-card { min-height: 0; margin: 0; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); border-color: var(--line); border-radius: 16px; }
 html[data-serious-mode='true'] .lab-project-card::before { content: none; }
 html[data-serious-mode='true'] .lab-project-card .lab-project-copy { justify-content: flex-start; min-height: 0; padding: clamp(1.4rem, 3.5vw, 3rem); }
-html[data-serious-mode='true'] .lab-project-card h3 { max-width: 100%; font-family: var(--font-ui); font-size: clamp(1.6rem, 3.5vw, 3rem); line-height: 1.1; letter-spacing: -.035em; word-break: normal; hyphens: none; text-shadow: none; }
+html[data-serious-mode='true'] .lab-project-card :is(h2, h3) { max-width: 100%; font-family: var(--font-ui); font-size: clamp(1.6rem, 3.5vw, 3rem); line-height: 1.1; letter-spacing: -.035em; word-break: normal; hyphens: none; text-shadow: none; }
 html[data-serious-mode='true'] .lab-project-meta { position: static; margin-bottom: 1.25rem; }
 html[data-serious-mode='true'] .lab-project-status { background: var(--surface-soft); border-color: var(--line); color: var(--ink); font-size: .7rem; }
 html[data-serious-mode='true'] .lab-project-card .lab-project-status { color: var(--ink); }
@@ -96,7 +96,7 @@ html[data-serious-mode='true'] :is(a, button) { cursor: pointer !important; }
 @media (max-width: 700px) {
   html[data-serious-mode='true'] :is(.lab-project-card, .github-feature-shannon) { grid-template-columns: minmax(0, 1fr); }
   html[data-serious-mode='true'] .lab-project-system { min-height: 260px; }
-  html[data-serious-mode='true'] .lab-heading h2 { font-size: 1.6rem; }
+  html[data-serious-mode='true'] .lab-heading :is(h1, h2) { font-size: 1.6rem; }
   html[data-serious-mode='true'] .github-board-stage { border-left: 0; }
 }
 /* Stronger selectors neutralize the documentation card's white-on-turquoise text. */

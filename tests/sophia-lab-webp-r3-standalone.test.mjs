@@ -32,7 +32,7 @@ function harness() {
 }
 
 test('o laboratório público carrega PNG/WebP, nunca GLB/Three.js', async () => {
-  const page = await read('src/pages/index.astro');
+  const page = await read('src/components/PortfolioLab.astro');
   const companion = page.slice(page.indexOf('<div class="lab-companion">'), page.indexOf('<nav class="work-index"'));
   assert.match(companion, /<SophiaLabWebP/);
   assert.doesNotMatch(companion, /SophiaAnimation|\.glb|<canvas|webgl/i);

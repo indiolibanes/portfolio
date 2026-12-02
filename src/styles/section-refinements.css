@@ -1,27 +1,27 @@
 /* Section-specific refinements; Music and Método remain independent. */
-#sobre .name-brick-plate { box-sizing: border-box; width: 100%; min-width: 0; justify-content: center; container-type: inline-size; }
-html:not([data-documentation-mode='true']):not([data-serious-mode='true']) #sobre .block-name { font-size: clamp(1.35rem, 8.6cqi, 3.25rem); white-space: nowrap; letter-spacing: -.055em; line-height: 1.15; }
-#sobre { overflow: clip; }
-#sobre .hero-cover-art { position: relative; }
-#sobre .hero-cover-art img { object-fit: fill; }
-#sobre .prism-spectrum { position: absolute; inset: 0; width: 100%; height: 100%; }
+:is(#sobre, #inicio) .name-brick-plate { box-sizing: border-box; width: 100%; min-width: 0; justify-content: center; container-type: inline-size; }
+html:not([data-documentation-mode='true']):not([data-serious-mode='true']) :is(#sobre, #inicio) .block-name { font-size: clamp(1.35rem, 8.6cqi, 3.25rem); white-space: nowrap; letter-spacing: -.055em; line-height: 1.15; }
+:is(#sobre, #inicio) { overflow: clip; }
+:is(#sobre, #inicio) .hero-cover-art { position: relative; }
+:is(#sobre, #inicio) .hero-cover-art img { object-fit: fill; }
+:is(#sobre, #inicio) .prism-spectrum { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Dark Side of the Moon, in three beats per 7 s loop: a pulse of white light
    travels along the incoming beam, the prism glows as it refracts, and the
    six rays draw out in spectral order, hold, then ease back. */
-#sobre .prism-ray { fill: none; stroke-width: 21; stroke-dasharray: 620; stroke-dashoffset: 0; animation: prism-dispersion 7s cubic-bezier(.45,.05,.25,1) infinite; animation-delay: calc(var(--ray) * .11s); }
+:is(#sobre, #inicio) .prism-ray { fill: none; stroke-width: 21; stroke-dasharray: 620; stroke-dashoffset: 0; animation: prism-dispersion 7s cubic-bezier(.45,.05,.25,1) infinite; animation-delay: calc(var(--ray) * .11s); }
 @keyframes prism-dispersion { 0%,16% { stroke-dashoffset: 620; opacity: .2; } 40%,78% { stroke-dashoffset: 0; opacity: 1; } 96%,100% { stroke-dashoffset: 0; opacity: .3; } }
-#sobre .prism-beam-pulse { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 14 120; stroke-dashoffset: 14; opacity: 0; animation: prism-beam-pulse 7s linear infinite; }
-#sobre .prism-beam-pulse--glow { stroke-width: 16; stroke: #f4fbff; }
+:is(#sobre, #inicio) .prism-beam-pulse { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 14 120; stroke-dashoffset: 14; opacity: 0; animation: prism-beam-pulse 7s linear infinite; }
+:is(#sobre, #inicio) .prism-beam-pulse--glow { stroke-width: 16; stroke: #f4fbff; }
 @keyframes prism-beam-pulse { 0% { stroke-dashoffset: 14; opacity: 0; } 2% { opacity: 1; } 16% { stroke-dashoffset: -100; opacity: 1; } 17%,100% { stroke-dashoffset: -100; opacity: 0; } }
-#sobre .prism-core { opacity: 0; mix-blend-mode: screen; animation: prism-core-glow 7s ease-in-out infinite; }
+:is(#sobre, #inicio) .prism-core { opacity: 0; mix-blend-mode: screen; animation: prism-core-glow 7s ease-in-out infinite; }
 @keyframes prism-core-glow { 0%,13% { opacity: 0; } 19% { opacity: .85; } 34% { opacity: .35; } 78% { opacity: .22; } 92%,100% { opacity: 0; } }
 /* Off-screen or capped by DecorativeMotion: hold the composed frame. */
-#sobre .hero-cover-art:not([data-motion-playing='true']) :is(.prism-ray, .prism-beam-pulse, .prism-core) { animation-play-state: paused; }
-#sobre .phrolova-underlay, #sobre:hover .phrolova-underlay { transform: rotate(7deg); transition: none; right: 0; }
+:is(#sobre, #inicio) .hero-cover-art:not([data-motion-playing='true']) :is(.prism-ray, .prism-beam-pulse, .prism-core) { animation-play-state: paused; }
+:is(#sobre, #inicio) .phrolova-underlay, :is(#sobre, #inicio):hover .phrolova-underlay { transform: rotate(7deg); transition: none; right: 0; }
 /* HeroMicroInteractions owns the internal baton motion. This rule only
    preserves the approved outer placement of the complete SVG composition. */
-#sobre .hero-statement { z-index: 4; }
-html:not([data-documentation-mode='true']):not([data-serious-mode='true']) #sobre .hero-statement::before { background: #fffaf0f7; }
+:is(#sobre, #inicio) .hero-statement { z-index: 4; }
+html:not([data-documentation-mode='true']):not([data-serious-mode='true']) :is(#sobre, #inicio) .hero-statement::before { background: #fffaf0f7; }
 /* Sophia no laboratório (refeita em 2026-10-12): de jaleco branco, anotando no
    caderno e andando de um lado a outro do espaço. Um ciclo de 12 s:
      0–8 %   escreve (à direita)        8–40 %  anda para a esquerda
@@ -189,7 +189,7 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #cura
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #documentacao { background: repeating-radial-gradient(ellipse at 85% -10%,transparent 0 29px,#eaffff40 31px 32px,transparent 35px 70px),linear-gradient(125deg,#a3e9de,#45b5c1 70%,#2996aa); }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab .lab-project-card::before { opacity: .15; }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab :is(#traducao,#reflexao,#arquitetura) .lab-project-copy { color: #fff3dd; background: linear-gradient(90deg,#080b1699,#080b1644); }
-html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab :is(#traducao,#reflexao,#arquitetura) :is(h3,.lab-project-description,.lab-project-book,.lab-project-book span,.lab-project-kicker,.lab-sophia-presence,.lab-project-footer) { color: #fff3dd; }
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab :is(#traducao,#reflexao,#arquitetura) :is(h2,h3,.lab-project-description,.lab-project-book,.lab-project-book span,.lab-project-kicker,.lab-sophia-presence,.lab-project-footer) { color: #fff3dd; }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab :is(#curadoria,#documentacao) .lab-project-copy { color: #202720; background: linear-gradient(90deg,#fff5daed,#fff5dacc); }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab :is(#curadoria,#documentacao) :is(h3,.lab-project-description,.lab-project-book,.lab-project-book span,.lab-project-kicker,.lab-sophia-presence,.lab-project-footer) { color: #202720; }
 /* Violet topographic field and a continuous route through the entries. */
@@ -199,8 +199,8 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #perc
 @keyframes triforce-light { 0%,60%,100% { fill: #dbad34; filter: brightness(1); } 24%,36% { fill: #fff0a2; filter: brightness(1.2) drop-shadow(0 0 7px #efc75a); } }
 html[data-serious-mode='true'] :is(.prism-spectrum,.closing-relics),html[data-documentation-mode='true'] :is(.prism-spectrum,.closing-relics) { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  #sobre :is(.prism-beam-pulse, .prism-core) { display: none; }
-  #sobre .prism-ray,
+  :is(#sobre, #inicio) :is(.prism-beam-pulse, .prism-core) { display: none; }
+  :is(#sobre, #inicio) .prism-ray,
   .sophia-animation--lab,
   .sophia-animation--lab .sophia-animation__frame,
   .closing-emil,
@@ -221,16 +221,16 @@ html[data-serious-mode='true'] :is(.prism-spectrum,.closing-relics),html[data-do
 }
 
 /* Give the source illustrations room of their own, away from text. */
-#sobre .hero-ornaments { position: relative; grid-column: 1 / -1; height: clamp(220px,23vw,300px); margin-top: -1rem; /* overflow stays visible for the butterfly's upward flight */ overflow: visible; }
-#sobre .hero-ornaments .phrolova-underlay,#sobre:hover .hero-ornaments .phrolova-underlay { top: 50%; right: 4%; bottom: auto; width: min(43%,340px); transform: translateY(-50%) rotate(7deg); }
-#sobre .hero-ornaments .shorekeeper-underlay,#sobre:hover .hero-ornaments .shorekeeper-underlay { top: 50%; left: 5%; bottom: auto; width: min(34%,245px); transform: translateY(-50%) rotate(-2deg); }
-#sobre .hero-note { z-index: 4; }
+:is(#sobre, #inicio) .hero-ornaments { position: relative; grid-column: 1 / -1; height: clamp(220px,23vw,300px); margin-top: -1rem; /* overflow stays visible for the butterfly's upward flight */ overflow: visible; }
+:is(#sobre, #inicio) .hero-ornaments .phrolova-underlay,:is(#sobre, #inicio):hover .hero-ornaments .phrolova-underlay { top: 50%; right: 4%; bottom: auto; width: min(43%,340px); transform: translateY(-50%) rotate(7deg); }
+:is(#sobre, #inicio) .hero-ornaments .shorekeeper-underlay,:is(#sobre, #inicio):hover .hero-ornaments .shorekeeper-underlay { top: 50%; left: 5%; bottom: auto; width: min(34%,245px); transform: translateY(-50%) rotate(-2deg); }
+:is(#sobre, #inicio) .hero-note { z-index: 4; }
 html[data-serious-mode='true'] .hero-ornaments,html[data-documentation-mode='true'] .hero-ornaments { display: none; }
-html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #percurso .background-title :is(h2,.eyebrow) { color: #2e1b42; }
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #percurso .background-title :is(h1, h2, .eyebrow) { color: #2e1b42; }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #percurso .background-list :is(h3,p,strong) { color: #302439; }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #percurso .background-list :is(.background-meta,.background-number,.background-case-study__label,a) { color: #614326; }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab { background: radial-gradient(ellipse at 90% 5%,#4b4b63,transparent 42%),#30333b; }
-@media(max-width:600px) { #sobre .hero-ornaments { height: 220px; margin-top: 0; } #sobre .hero-ornaments .phrolova-underlay { width: 55%; right: 0; } #sobre .hero-ornaments .shorekeeper-underlay { width: 43%; left: 0; } }
+@media(max-width:600px) { :is(#sobre, #inicio) .hero-ornaments { height: 220px; margin-top: 0; } :is(#sobre, #inicio) .hero-ornaments .phrolova-underlay { width: 55%; right: 0; } :is(#sobre, #inicio) .hero-ornaments .shorekeeper-underlay { width: 43%; left: 0; } }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #percurso .background-meta { color: #614326 !important; }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab :is(#curadoria,#documentacao) :is(.lab-project-book p,.lab-project-book cite,.lab-project-index,.lab-project-tags span) { color: #263c37; }
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #lab :is(#curadoria,#documentacao) :is(.lab-project-status,.lab-project-tags span) { color: #203c35; background: #e1eccc; border-color: #50796a; }
@@ -326,7 +326,7 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true'])
 }
 
 html:not([data-serious-mode='true']):not([data-documentation-mode='true'])
-#lab .lab-project-card h3 {
+#lab .lab-project-card :is(h2, h3) {
   margin: 0;
 }
 
@@ -498,7 +498,7 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true'])
 /* 5W2H was set in near-black when the lab heading sat on paper; on the
    current night-blue lab it disappeared (≈1.3:1). Reuse the lab eyebrow gold. */
 html:not([data-serious-mode='true']):not([data-documentation-mode='true'])
-.lab-heading h2 b {
+.lab-heading :is(h1, h2) b {
   color: #f2d384;
 }
 

@@ -263,7 +263,7 @@ html[data-documentation-mode='true'] :is(.section, .hero) + :is(.section, .hero)
 
 html[data-documentation-mode='true']:root body :is(h1, h2, h3, h4) { font-weight: 400 !important; }
 html[data-documentation-mode='true']:root body main :is(h2) { font-size: clamp(1.9rem, 3.2vw, 2.7rem) !important; max-width: 24ch; }
-html[data-documentation-mode='true']:root body main .hero-statement h2 { font-size: clamp(2rem, 3.6vw, 3.1rem) !important; max-width: none; }
+html[data-documentation-mode='true']:root body main .hero-statement :is(h1, h2) { font-size: clamp(2rem, 3.6vw, 3.1rem) !important; max-width: none; }
 html[data-documentation-mode='true']:root body main :is(h3) { font-size: clamp(1.35rem, 2.2vw, 1.8rem) !important; }
 
 /* 5. Cards: white, lifted off the window ------------------------------------ */
@@ -481,7 +481,7 @@ html[data-documentation-mode='true'] :is(.lab-project-cover-frame, .lab-project-
   overflow: hidden;
 }
 html[data-documentation-mode='true'] .lab-project-card .lab-project-title,
-html[data-documentation-mode='true'] .lab-project-card h3 { font-size: clamp(1.5rem, 2.6vw, 2.2rem) !important; }
+html[data-documentation-mode='true'] .lab-project-card :is(h2, h3) { font-size: clamp(1.5rem, 2.6vw, 2.2rem) !important; }
 html[data-documentation-mode='true'] .lab-project-tags { margin-bottom: 1rem; }
 html[data-documentation-mode='true'] .lab-project-book { border-left: 3px solid var(--tint, var(--tint-amber)) !important; padding-left: 1rem; margin-block: .75rem; }
 html[data-documentation-mode='true'] .curiosities-teaser { width: auto !important; max-width: none !important; margin-inline: 0 !important; }

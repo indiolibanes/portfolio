@@ -1,5 +1,9 @@
 ---
-import { PROFILE, PUBLIC_PAGES, SITE, SOCIALS, isCreativePath, isDocumentationPath, projectLandingPaths } from '../config';
+import { PROFILE, PUBLIC_PAGES, SITE, SOCIALS } from '../config';
+import {
+  CREATIVE_ANCHOR_PATHS, creativeProjectPaths, documentationModeAnchors,
+  documentationProjectPaths, portfolioLanding,
+} from '../creative-navigation.mjs';
 import DiscoveryLinks from './DiscoveryLinks.astro';
 
 interface Props {
@@ -14,15 +18,15 @@ const {
 
 const pathname = Astro.url.pathname;
 const isNotFound = pathname.replace(/\/$/, '') === '/404';
-const isCreativeLanding = isCreativePath(pathname);
+const landing = portfolioLanding(pathname);
 const creativePath = PUBLIC_PAGES.creative.path;
 const documentationPath = PUBLIC_PAGES.documentation.path;
-const canonicalUrl = new URL(isCreativeLanding ? creativePath : pathname, SITE.url).toString();
+const canonicalUrl = new URL(landing.creative && !landing.section ? creativePath : pathname, SITE.url).toString();
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).toString();
 // A página do palco experimental é acessível por URL direta, mas não é indexável.
-const isUnlistedStage = Astro.url.pathname.replace(/\/$/, '') === '/experimentos';
-// Canvas 2D scenes exist only on the landing page; omit their runtime elsewhere.
-const hasLandingScenes = isCreativeLanding || isDocumentationPath(pathname);
+const isUnlistedStage = pathname.replace(/\/$/, '') === '/experimentos';
+const creativeAnchors = CREATIVE_ANCHOR_PATHS;
+
 // Stable, public identity data for the portfolio's main page only.
 const personId = new URL('/#person', SITE.url).toString();
 const websiteId = new URL('/#website', SITE.url).toString();
@@ -59,26 +63,9 @@ const structuredData = {
 <meta name="robots" content={isNotFound || isUnlistedStage ? 'noindex, nofollow, noarchive' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
 <meta name="theme-color" content="#f6efdc" />
 
-<script is:inline define:vars={{ creativePath, documentationPath, isCreativeLanding, hasLandingScenes, projectLandingPaths }}>
+<script is:inline define:vars={{ creativePath, documentationPath, landing, creativeAnchors, creativeProjectPaths, documentationModeAnchors, documentationProjectPaths }}>
   (() => {
-    if (hasLandingScenes) {
-      const currentPath = isCreativeLanding ? creativePath : documentationPath;
-      const redirectProject = () => {
-        const destination = new URL(window.location.href);
-        const id = destination.hash.slice(1);
-        if (!Object.hasOwn(projectLandingPaths, id)) return false;
-        const projectPath = projectLandingPaths[id];
-        if (currentPath === projectPath) return false;
-        destination.pathname = projectPath;
-        destination.searchParams.delete('mode');
-        destination.searchParams.delete('serious');
-        window.location.replace(destination.pathname + destination.search + destination.hash);
-        return true;
-      };
-      if (redirectProject()) return;
-      window.addEventListener('hashchange', redirectProject);
-    }
-
+    const isPortfolioLanding = landing.creative || landing.documentation;
     const params = new URLSearchParams(window.location.search);
     const requested = params.get('mode');
     const seriousParam = params.get('serious');
@@ -90,21 +77,47 @@ const structuredData = {
     if (!mode && ['1', 'true'].includes(seriousParam)) mode = 'editorial';
     if (!mode && ['0', 'false'].includes(seriousParam)) mode = 'authorial';
 
-    // The landing URL determines both the rendered content and its visual mode.
-    if (hasLandingScenes && mode && (mode === 'authorial') !== isCreativeLanding) {
-      const destination = new URL(window.location.href);
-      const project = destination.hash.slice(1);
-      if (Object.hasOwn(projectLandingPaths, project)) destination.hash = '#lab';
-      destination.pathname = mode === 'authorial' ? creativePath : documentationPath;
-      destination.searchParams.delete('serious');
-      if (mode === 'editorial') destination.searchParams.set('mode', 'editorial');
-      else destination.searchParams.delete('mode');
-      window.location.replace(destination.pathname + destination.search + destination.hash);
-      return;
-    }
+    const move = (url, path, fragment, targetMode) => {
+      url.pathname = path;
+      url.hash = fragment;
+      url.searchParams.delete('mode');
+      url.searchParams.delete('serious');
+      if (targetMode === 'editorial') url.searchParams.set('mode', 'editorial');
+      window.location.replace(url.pathname + url.search + url.hash);
+      return true;
+    };
 
-    if (hasLandingScenes) {
-      mode ??= isCreativeLanding ? 'authorial' : 'documentation';
+    const redirect = (requestedMode) => {
+      const url = new URL(window.location.href);
+      let id;
+      try { id = decodeURIComponent(url.hash.slice(1)); } catch { return false; }
+      const at = (paths) => Object.hasOwn(paths, id) ? paths[id] : undefined;
+
+      // Old bookmarks can point to a project on the other landing.
+      const project = landing.creative ? at(documentationProjectPaths) : at(creativeProjectPaths);
+      if (project) return move(url, project, url.hash);
+
+      if (requestedMode && (requestedMode === 'authorial') !== landing.creative) {
+        if (requestedMode === 'authorial') {
+          const fragment = at(documentationProjectPaths) ? '#lab' : url.hash;
+          const path = fragment === '#lab' ? creativeAnchors.lab : at(creativeAnchors) ?? creativePath;
+          return move(url, path, fragment);
+        }
+        return move(url, documentationPath, at(documentationModeAnchors) ?? landing.section ?? '', requestedMode);
+      }
+
+      const target = landing.creative ? at(creativeAnchors) : undefined;
+      if (target && url.pathname.replace(/\/$/, '') !== target.slice(0, -1)) {
+        return move(url, target, url.hash);
+      }
+      return false;
+    };
+
+    if (isPortfolioLanding) {
+      if (redirect(mode)) return;
+      // Back/forward or an old same-page link can change just the fragment.
+      window.addEventListener('hashchange', () => redirect(null));
+      mode ??= landing.creative ? 'authorial' : 'documentation';
     } else if (!mode) {
       try {
         const stored = localStorage.getItem('portfolio-mode-v2');
@@ -118,14 +131,12 @@ const structuredData = {
     document.documentElement.dataset.portfolioMode = mode;
     document.documentElement.dataset.seriousMode = mode === 'editorial' ? 'true' : 'false';
     document.documentElement.dataset.documentationMode = mode === 'documentation' ? 'true' : 'false';
-    // Mark scripted navigation before the first style pass. Set later (in the
-    // header), the drawer's first computed state was "visible" and its closing
-    // transition played on load, so the creative drawer appeared open.
+    // Apply the scripted disclosure state before the first style pass.
     document.documentElement.dataset.navJs = 'true';
   })();
 </script>
 <script is:inline src="/scripts/reveal.js"></script>
-{hasLandingScenes && <script is:inline src="/scripts/scenes.js?v=project-scenes" defer></script>}
+{landing.hasScenes && <script is:inline src="/scripts/scenes.js?v=project-scenes" defer></script>}
 
 {!isNotFound && <link rel="canonical" href={canonicalUrl} />}
 {!isNotFound && !isUnlistedStage && <DiscoveryLinks />}

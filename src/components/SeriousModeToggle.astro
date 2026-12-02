@@ -1,9 +1,12 @@
 ---
-import { PUBLIC_PAGES, isCreativePath, isDocumentationPath, projectLandingPaths } from '../config';
+import { PUBLIC_PAGES } from '../config';
+import { CREATIVE_ANCHOR_PATHS, documentationModeAnchors, documentationProjectPaths, portfolioLanding } from '../creative-navigation.mjs';
 
-// Ω continua acessível nas duas páginas principais; não altera os modos de leitura.
-const isCreativeLanding = isCreativePath(Astro.url.pathname);
-const showOmega = isDocumentationPath(Astro.url.pathname) || isCreativeLanding;
+const landing = portfolioLanding(Astro.url.pathname);
+const isCreativeLanding = landing.creative;
+const showOmega = landing.documentation || isCreativeLanding;
+const creativeSection = landing.section;
+const creativeAnchors = CREATIVE_ANCHOR_PATHS;
 const landingModeName = isCreativeLanding ? 'Criativo' : 'Documentação';
 const creativePath = PUBLIC_PAGES.creative.path;
 const documentationPath = PUBLIC_PAGES.documentation.path;
@@ -208,7 +211,7 @@ const documentationPath = PUBLIC_PAGES.documentation.path;
   <span class="sr-only" role="status" aria-live="polite" data-mode-status></span>
 </div>
 
-<script is:inline define:vars={{ creativePath, documentationPath, isLanding: showOmega, projectLandingPaths }}>
+<script is:inline define:vars={{ creativePath, documentationPath, isLanding: showOmega, creativeSection, creativeAnchors, documentationModeAnchors, documentationProjectPaths }}>
   (() => {
     const key = 'portfolio-mode-v2';
     const oldKey = 'portfolio-mode';
@@ -989,20 +992,28 @@ const documentationPath = PUBLIC_PAGES.documentation.path;
       button.addEventListener('click', () => {
         const id = modes[i];
         if (id === current) return;
-        const pathname = window.location.pathname;
-        if (isLanding) {
-          const target = id === 'authorial' ? creativePath : documentationPath;
-          if (pathname !== target && pathname + '/' !== target) {
-            const destination = new URL(window.location.href);
-            destination.pathname = target;
-            if (Object.hasOwn(projectLandingPaths, destination.hash.slice(1))) destination.hash = '#lab';
-            destination.searchParams.delete('mode');
-            destination.searchParams.delete('serious');
-            if (id === 'editorial') destination.searchParams.set('mode', 'editorial');
-            try { localStorage.setItem(key, id); } catch {}
-            window.location.assign(destination.pathname + destination.search + destination.hash);
-            return;
+        if (isLanding && (id === 'authorial' || creativeSection || current === 'authorial')) {
+          const destination = new URL(window.location.href);
+          let anchor = destination.hash.slice(1);
+          try { anchor = decodeURIComponent(anchor); } catch {}
+          if (id === 'authorial') {
+            if (Object.hasOwn(documentationProjectPaths, anchor)) {
+              anchor = 'lab';
+              destination.hash = anchor;
+            }
+            destination.pathname = Object.hasOwn(creativeAnchors, anchor) ? creativeAnchors[anchor] : creativePath;
+          } else {
+            destination.pathname = documentationPath;
+            destination.hash = Object.hasOwn(documentationModeAnchors, anchor)
+              ? documentationModeAnchors[anchor]
+              : creativeSection ?? '';
           }
+          destination.searchParams.delete('mode');
+          destination.searchParams.delete('serious');
+          if (id === 'editorial') destination.searchParams.set('mode', 'editorial');
+          try { localStorage.setItem(key, id); } catch {}
+          window.location.assign(destination.pathname + destination.search + destination.hash);
+          return;
         }
         applyMode(id, { animate: true, announce: true });
       });

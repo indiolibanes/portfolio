@@ -1,4 +1,4 @@
-// Static playlist shelf contract: the home no longer depends on Last.fm API.
+// Static playlist shelf contract: the music shelf no longer depends on Last.fm API.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -8,7 +8,7 @@ const config = read('../src/config.ts');
 const dictionary = JSON.parse(read('../src/data/portfolio-en.json'));
 
 assert.match(source, /aria-labelledby="music-title"/);
-assert.match(source, /<h2 id="music-title">Minhas playlists favoritas<\/h2>/);
+assert.match(source, /<Heading id="music-title">Minhas playlists favoritas<\/Heading>/);
 assert.match(source, /href=\{SOCIALS\.lastfm\}[^>]*aria-label="Last.fm \(abre em nova aba\)"[^>]*>[\s\S]*?<svg/);
 assert.match(config, /lastfm: 'https:\/\/last\.fm\/user\/kauealencar123'/);
 assert.doesNotMatch(source, /data-recent-card|music-listening-panel|\/api\/music\/|hydrateMusic|setInterval\(|cover-fx\.js/);

@@ -30,7 +30,7 @@ html[data-serious-mode='true'] {
 
 /* Headings */
 html[data-serious-mode='true']
-:is(.method-section :is(h2, h3), .background-entry-copy h3, .background-case-study strong, .closing h2, .curiosities-hero h1, .curiosity__title, .curiosities-teaser__title) {
+:is(.method-section :is(h1, h2, h3), .background-entry-copy h3, .background-case-study strong, .closing :is(h1, h2), .curiosities-hero h1, .curiosity__title, .curiosities-teaser__title) {
   color: var(--mode-heading) !important;
   text-shadow: none !important;
 }

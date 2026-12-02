@@ -10,7 +10,7 @@
 
 ---
 
-Portfólio pessoal e laboratório de interfaces editoriais. O projeto combina conteúdo estático, três modos de leitura, cenas 2D em canvas, integrações com Last.fm e experiências 3D isoladas — sem transformar a página principal em uma SPA.
+Portfólio pessoal e laboratório de interfaces editoriais. O projeto combina conteúdo estático, três modos de leitura, cenas 2D em canvas, playlists do Apple Music e experiências 3D isoladas — sem transformar a página principal em uma SPA.
 
 A prioridade técnica é manter **leitura, acessibilidade, degradação graciosa e custo de execução previsível** mesmo quando o site incorpora movimento e WebGL.
 
@@ -20,24 +20,26 @@ A prioridade técnica é manter **leitura, acessibilidade, degradação graciosa
 - build: Astro estático, Node.js 22.12+;
 - experiências 3D públicas: **Hsin · The Moon Fox V2.0.1** e **Shorekeeper · laboratório de inspeção 3D** (entrega autenticada com alternativa de importação local);
 - personagem autoral do portfólio: **Sophia**, presente em `/sophia/`, na 404 e em protótipos isolados;
-- Música: nova composição centrada na Hsin, com transição cinematográfica para o palco 3D;
+- Música: seis playlists do Apple Music e link para o perfil no Last.fm;
 - QA: resultados gerados não são versionados em `main`; evidências volumosas devem permanecer como artifacts de CI.
 
 ## Rotas principais
 
 | Rota | Papel |
 | --- | --- |
-| `/` | home criativa do portfólio (γ), com narrativa, UX writing, roteiro e projetos interativos |
+| `/` | boas-vindas e entrada do modo Criativo (γ) |
+| `/criativo/{sobre,lab,percurso,metodo,bastidores,musica,contato}/` | sete páginas criativas na ordem editorial |
 | `/curiosidades/` | notas e curiosidades do autor |
 | `/sophia/` | registro narrativo da Sophia |
 | `/rhea/` | RHEA project page, a standalone identity in English |
 | `/experimentos/` | Hsin V2.0.1 no terraço lunar 3D; `noindex` |
 | `/experimentos/sk/` | laboratório Shorekeeper; entrega autenticada e importação local |
 | `/modo-documentacao/` | versão documental (α), com escrita técnica e organização da informação |
+| `/modo-documentacao/?mode=editorial` | modo Volume (β), sobre a mesma página documental |
 | `/modo-imersivo/` | experiência WebGL2 da Sophia, fora do índice |
 | `/404` | página de erro com Sophia e Tetris |
 
-A ordem das sete seções da página principal é definida em `src/section-order.ts`.
+O mapa em `src/creative-navigation.mjs` define a ordem criativa, os destinos anterior/próximo e os fragmentos antigos. Os aliases `/modo-criativo/` e `/modo-experimental/` passam pela home, que encaminha o fragmento para a seção ou o projeto correspondente. Com JavaScript desativado, o fragmento mostra um link direto para o mesmo destino.
 
 ## Três modos de leitura
 
@@ -53,14 +55,7 @@ A preferência é persistida no navegador. Movimento decorativo respeita `prefer
 
 ## Música e Hsin
 
-A seção Música combina:
-
-- atividade recente via Last.fm;
-- composição `public/assets/characters/hsin/music/music-stage-2026-11-02.avif`;
-- Hsin como a única personagem atualmente acessível na composição;
-- botão **Experimental mode** com fallback de link HTML direto;
-- transição curta em violeta, azul elétrico e branco lunar antes da navegação;
-- versão reduzida da transição para `prefers-reduced-motion`.
+A seção Música reúne seis playlists do Apple Music, com players em carregamento sob demanda e links diretos, além do perfil no Last.fm.
 
 A rota `/experimentos/` usa Three.js diretamente. A V2.0.1 inclui terraço de pedra, água, arquitetura distante, lanternas, lua dourada, flores periféricas, framing responsivo e atuação autônoma da personagem.
 

@@ -6,11 +6,11 @@ import { readFile, stat } from 'node:fs/promises';
 
 const read = p => readFile(new URL('../' + p, import.meta.url), 'utf8');
 const banner = await read('src/components/ImmersiveBanner.astro');
-const home = await read('src/pages/index.astro');
+const home = await read('src/components/PortfolioLab.astro');
 const headers = await read('public/_headers');
 
 test('banner is a featured creative work mounted once before the project cards', async () => {
-  assert.match(home, /import ImmersiveBanner from '..\/components\/ImmersiveBanner\.astro'/);
+  assert.match(home, /import ImmersiveBanner from '\.\/ImmersiveBanner\.astro'/);
   const at = home.indexOf('<ImmersiveBanner');
   assert.ok(at > home.indexOf('id="lab"') && at < home.indexOf('id="curadoria"'));
   assert.equal(home.split('<ImmersiveBanner').length - 1, 1, 'mounted once');
