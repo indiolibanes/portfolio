@@ -1,11 +1,11 @@
 ---
 import { englishCopy } from '../scripts/portfolio-copy.mjs';
-import { PROFILE, PUBLIC_PAGES, isCreativePath } from '../config';
+import { PROFILE, PUBLIC_PAGES, isCreativePath, isDocumentationPath } from '../config';
 import SeriousModeToggle from './SeriousModeToggle.astro';
 
 const onCuriosities = Astro.url.pathname.replace(/\/$/, '') === '/curiosidades';
 const isCreativeLanding = isCreativePath(Astro.url.pathname);
-const landingHref = isCreativeLanding ? PUBLIC_PAGES.creative.path : '/';
+const landingHref = isDocumentationPath(Astro.url.pathname) ? PUBLIC_PAGES.documentation.path : PUBLIC_PAGES.creative.path;
 
 // Tabela periódica do menu: cada destino é escrito com símbolos de elementos (Sobre = S·O·B·Re).
 // As letras que não existem na tabela ficam soltas, ao lado dos azulejos, como no logotipo de Breaking Bad.
@@ -171,7 +171,7 @@ const NAV = [
   })();
 </script>
 
-<script is:inline define:vars={{ isLanding: Astro.url.pathname === '/' || isCreativeLanding }}>
+<script is:inline define:vars={{ isLanding: isDocumentationPath(Astro.url.pathname) || isCreativeLanding }}>
   (() => {
     if (!isLanding) return;
 

@@ -27,13 +27,14 @@ A prioridade técnica é manter **leitura, acessibilidade, degradação graciosa
 
 | Rota | Papel |
 | --- | --- |
-| `/` | home documental do portfólio, com sete seções canônicas |
+| `/` | home criativa do portfólio (γ), com narrativa, UX writing, roteiro e projetos interativos |
 | `/curiosidades/` | notas e curiosidades do autor |
 | `/sophia/` | registro narrativo da Sophia |
 | `/rhea/` | RHEA project page, a standalone identity in English |
 | `/experimentos/` | Hsin V2.0.1 no terraço lunar 3D; `noindex` |
 | `/experimentos/sk/` | laboratório Shorekeeper; entrega autenticada e importação local |
-| `/modo-criativo/` | portfólio criativo com narrativa, UX writing, roteiro e projetos interativos |\n| `/modo-imersivo/` | experiência WebGL2 da Sophia, fora do índice |
+| `/modo-documentacao/` | versão documental (α), com escrita técnica e organização da informação |
+| `/modo-imersivo/` | experiência WebGL2 da Sophia, fora do índice |
 | `/404` | página de erro com Sophia e Tetris |
 
 A ordem das sete seções da página principal é definida em `src/section-order.ts`.
@@ -44,9 +45,9 @@ O portfólio preserva três estados visuais:
 
 | Modo | Característica |
 | --- | --- |
-| **Autoral** | papel quente, cor, ilustrações, cenas e movimento |
-| **Editorial** | leitura e-ink, contraste alto e redução de ornamentação |
-| **Legacy · 1998** | interface inspirada em Windows 95/98 |
+| **γ · Criativo** (padrão) | papel quente, cor, ilustrações, cenas e movimento |
+| **α · Documentação** | escrita técnica e organização da informação, com visual documental |
+| **β · Volume** | profundidade minimalista e movimento discreto |
 
 A preferência é persistida no navegador. Movimento decorativo respeita `prefers-reduced-motion`, visibilidade da página e modos que pedem uma apresentação mais quieta.
 
@@ -300,7 +301,7 @@ Detalhes e números estão em `docs/code-audit-2026-11-02.md`.
 
 A origem canônica deste portfólio é `https://indiolibanes.dev` (definida em `astro.config.mjs` e `src/config.ts`). Evite publicar uma segunda origem indexável sem redirecionamento permanente para a URL canônica.
 
-- **Indexáveis:** `/`, `/modo-criativo/`, `/curiosidades/`, `/sophia/` e `/rhea/`. Essas URLs constam no sitemap e usam o domínio canônico.
+- **Indexáveis:** `/`, `/modo-documentacao/`, `/curiosidades/`, `/sophia/` e `/rhea/`. Essas URLs constam no sitemap e usam o domínio canônico.
 - **Fora do índice:** `/404`, `/modo-imersivo/` e `/experimentos/**` (incluindo Hsin, Shorekeeper e o preview de dupla). A exclusão do índice não substitui autenticação.
 - **Metadados:** `src/components/BaseHead.astro` define título, descrição, canonical, Open Graph e Twitter Cards. A página inicial publica um grafo JSON-LD `Person` + `WebSite`; o cartão de compartilhamento continua a ser gerado por `scripts/generate-og.mjs`.
 - **Cabeçalhos:** `public/_headers` aplica `X-Robots-Tag: noindex` às rotas experimentais. Não aplicar `X-Robots-Tag: index` globalmente: isso conflita com páginas que solicitam `noindex`.

@@ -1,5 +1,5 @@
 ---
-import { PROFILE, PUBLIC_PAGES, SITE, SOCIALS, isCreativePath, projectLandingPaths } from '../config';
+import { PROFILE, PUBLIC_PAGES, SITE, SOCIALS, isCreativePath, isDocumentationPath, projectLandingPaths } from '../config';
 import DiscoveryLinks from './DiscoveryLinks.astro';
 
 interface Props {
@@ -16,12 +16,13 @@ const pathname = Astro.url.pathname;
 const isNotFound = pathname.replace(/\/$/, '') === '/404';
 const isCreativeLanding = isCreativePath(pathname);
 const creativePath = PUBLIC_PAGES.creative.path;
+const documentationPath = PUBLIC_PAGES.documentation.path;
 const canonicalUrl = new URL(isCreativeLanding ? creativePath : pathname, SITE.url).toString();
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).toString();
 // A página do palco experimental é acessível por URL direta, mas não é indexável.
 const isUnlistedStage = Astro.url.pathname.replace(/\/$/, '') === '/experimentos';
 // Canvas 2D scenes exist only on the landing page; omit their runtime elsewhere.
-const hasLandingScenes = pathname === '/' || isCreativeLanding;
+const hasLandingScenes = isCreativeLanding || isDocumentationPath(pathname);
 // Stable, public identity data for the portfolio's main page only.
 const personId = new URL('/#person', SITE.url).toString();
 const websiteId = new URL('/#website', SITE.url).toString();
@@ -57,10 +58,10 @@ const structuredData = {
 <meta name="robots" content={isNotFound || isUnlistedStage ? 'noindex, nofollow, noarchive' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
 <meta name="theme-color" content="#f6efdc" />
 
-<script is:inline define:vars={{ creativePath, isCreativeLanding, hasLandingScenes, projectLandingPaths }}>
+<script is:inline define:vars={{ creativePath, documentationPath, isCreativeLanding, hasLandingScenes, projectLandingPaths }}>
   (() => {
     if (hasLandingScenes) {
-      const currentPath = isCreativeLanding ? creativePath : '/';
+      const currentPath = isCreativeLanding ? creativePath : documentationPath;
       const redirectProject = () => {
         const destination = new URL(window.location.href);
         const id = destination.hash.slice(1);
@@ -93,7 +94,7 @@ const structuredData = {
       const destination = new URL(window.location.href);
       const project = destination.hash.slice(1);
       if (Object.hasOwn(projectLandingPaths, project)) destination.hash = '#lab';
-      destination.pathname = mode === 'authorial' ? creativePath : '/';
+      destination.pathname = mode === 'authorial' ? creativePath : documentationPath;
       destination.searchParams.delete('serious');
       if (mode === 'editorial') destination.searchParams.set('mode', 'editorial');
       else destination.searchParams.delete('mode');
@@ -112,7 +113,7 @@ const structuredData = {
       } catch {}
     }
 
-    mode ??= 'documentation';
+    mode ??= 'authorial';
     document.documentElement.dataset.portfolioMode = mode;
     document.documentElement.dataset.seriousMode = mode === 'editorial' ? 'true' : 'false';
     document.documentElement.dataset.documentationMode = mode === 'documentation' ? 'true' : 'false';

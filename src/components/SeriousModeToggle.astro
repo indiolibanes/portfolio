@@ -1,11 +1,12 @@
 ---
-import { PUBLIC_PAGES, isCreativePath, projectLandingPaths } from '../config';
+import { PUBLIC_PAGES, isCreativePath, isDocumentationPath, projectLandingPaths } from '../config';
 
 // Ω continua acessível nas duas páginas principais; não altera os modos de leitura.
 const isCreativeLanding = isCreativePath(Astro.url.pathname);
-const showOmega = Astro.url.pathname === '/' || isCreativeLanding;
+const showOmega = isDocumentationPath(Astro.url.pathname) || isCreativeLanding;
 const landingModeName = isCreativeLanding ? 'Criativo' : 'Documentação';
 const creativePath = PUBLIC_PAGES.creative.path;
+const documentationPath = PUBLIC_PAGES.documentation.path;
 ---
 <div
   class="serious-control"
@@ -192,9 +193,9 @@ const creativePath = PUBLIC_PAGES.creative.path;
   </button>
 
   <div class="serious-help-panel" id="serious-help-panel" data-mode-help-panel hidden>
-    <p data-help-row="documentation"><strong>α · Documentação</strong>: a home do portfólio, com foco em escrita técnica e organização da informação.</p>
+    <p data-help-row="documentation"><strong>α · Documentação</strong>: versão documental, com foco em escrita técnica e organização da informação.</p>
     <p data-help-row="editorial"><strong>β · Volume</strong>: planos em profundidade e movimento discreto, com o texto em primeiro plano.</p>
-    <p data-help-row="authorial"><strong>γ · Criativo</strong>: narrativas, interfaces e experimentos visuais com Sophia.</p>
+    <p data-help-row="authorial"><strong>γ · Criativo</strong>: modo padrão: narrativas, interfaces e experimentos visuais com Sophia.</p>
   </div>
 
   {showOmega && (
@@ -207,7 +208,7 @@ const creativePath = PUBLIC_PAGES.creative.path;
   <span class="sr-only" role="status" aria-live="polite" data-mode-status></span>
 </div>
 
-<script is:inline define:vars={{ creativePath, isLanding: showOmega, projectLandingPaths }}>
+<script is:inline define:vars={{ creativePath, documentationPath, isLanding: showOmega, projectLandingPaths }}>
   (() => {
     const key = 'portfolio-mode-v2';
     const oldKey = 'portfolio-mode';
@@ -990,7 +991,7 @@ const creativePath = PUBLIC_PAGES.creative.path;
         if (id === current) return;
         const pathname = window.location.pathname;
         if (isLanding) {
-          const target = id === 'authorial' ? creativePath : '/';
+          const target = id === 'authorial' ? creativePath : documentationPath;
           if (pathname !== target && pathname + '/' !== target) {
             const destination = new URL(window.location.href);
             destination.pathname = target;

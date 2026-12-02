@@ -107,12 +107,12 @@ check('curiosidades: creative process steps animate nothing (no motion to gate)'
 check('curiosidades: header link', header.includes("{ href: '/curiosidades/', id: '', label: 'Curiosidades' }"));
 check('curiosidades: home teaser link', home.includes('class="curiosities-teaser__link" href="/curiosidades/"'));
 check('curiosidades: listed in sitemap', sitemap.includes('https://indiolibanes.dev/curiosidades/'));
-check('modes: Documentation home and creative route are reloadable; old bookmarks redirect',
-  read('src/pages/modo-criativo.astro').includes("import Home from './index.astro'") &&
-  read('public/_redirects').includes('/modo-documentacao/ / 301') &&
-  read('public/_redirects').includes('/modo-experimental/ /modo-criativo/ 301') &&
+check('modes: Creative home and documentation route are reloadable; old bookmarks redirect',
+  read('src/pages/modo-documentacao.astro').includes("import Home from './index.astro'") &&
+  read('public/_redirects').includes('/modo-criativo/ / 301') &&
+  read('public/_redirects').includes('/modo-experimental/ / 301') &&
   read('src/components/BaseHead.astro').includes("stored === 'legacy'") &&
-  modes.includes("id === 'authorial' ? creativePath : '/'") &&
+  modes.includes("id === 'authorial' ? creativePath : documentationPath") &&
   read('src/components/ImmersiveModeEmblems.astro').includes('"href":PUBLIC_PAGES.creative.path') &&
   !modes.includes('data-legacy-mode'));
 check('modes: preserve three-state control',

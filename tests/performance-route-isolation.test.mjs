@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf
 const head = read('src/components/BaseHead.astro');
 const home = read('src/pages/index.astro');
 
-assert.match(head, /const hasLandingScenes = pathname === '\/' \|\| isCreativeLanding;/);
+assert.match(head, /const hasLandingScenes = isCreativeLanding \|\| isDocumentationPath\(pathname\);/);
 assert.match(head, /\{hasLandingScenes && <script is:inline src="\/scripts\/scenes\.js\?v=project-scenes" defer><\/script>\}/);
 assert.equal((head.match(/src="\/scripts\/scenes\.js\?v=project-scenes"/g) || []).length, 1);
 assert.match(home, /data-scene="/);

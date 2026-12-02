@@ -49,7 +49,7 @@ test('Immersivo keeps orbital trigger and shows animated original α/β/γ plus 
   assert.match(menu, /<ImmersiveModeEmblems \/>/);
   assert.doesNotMatch(menu, /variant="authorial"|NAV\.map|MODE_CHOICES/);
   assert.match(animatedIcons, /data-xm-mode-nav/);
-  for (const [id, href] of [['documentation','/'],['editorial','/?mode=editorial'],['authorial','/modo-criativo/']]) {
+  for (const [id, href] of [['documentation','/modo-documentacao/'],['editorial','/modo-documentacao/?mode=editorial'],['authorial','/']]) {
     assert.ok(animatedIcons.includes('"id":"' + id + '"'), 'Original emblem missing: ' + id);
     if (id === 'authorial') {
       assert.match(animatedIcons, /"id":"authorial","name":"Criativo","href":PUBLIC_PAGES\.creative\.path/);
@@ -57,7 +57,7 @@ test('Immersivo keeps orbital trigger and shows animated original α/β/γ plus 
       assert.ok(animatedIcons.includes('"href":"' + href + '"'), 'Link missing: ' + href);
     }
   }
-  assert.match(animatedIcons, /"id":"documentation","name":"Documentação","href":"\/"/);
+  assert.match(animatedIcons, /"id":"documentation","name":"Documentação","href":"\/modo-documentacao\/"/);
   assert.doesNotMatch(animatedIcons, /"id":"immersive"/);
   assert.match(animatedIcons, /serious-art/);
   assert.match(animatedIcons, /const loopsOf = \{/);
@@ -94,8 +94,8 @@ test('Immersivo orbital menu proportions and Omega portal remain unchanged', () 
   assert.match(mode, /<strong>γ · Criativo<\/strong>/);
 });
 
-test('Documentation is the canonical home; Creative is a separate route; old links migrate', () => {
-  const creative = read('src/pages/modo-criativo.astro');
+test('Creative is the canonical home; Documentation is a separate route; old links migrate', () => {
+  const creative = read('src/pages/modo-documentacao.astro');
   const head = read('src/components/BaseHead.astro');
   const css = read('src/styles/neumorphic.css');
   const redirects = read('public/_redirects');
@@ -104,9 +104,9 @@ test('Documentation is the canonical home; Creative is a separate route; old lin
   assert.match(head, /'legacy', '1998', 'neumorfismo'/);
   assert.match(head, /stored === 'legacy'/);
   assert.match(head, /isCreativeLanding \? 'authorial' : 'documentation'/);
-  assert.match(mode, /const target = id === 'authorial' \? creativePath : '\/'/);
+  assert.match(mode, /const target = id === 'authorial' \? creativePath : documentationPath/);
   assert.match(mode, /url\.searchParams\.set\('mode', mode === 'documentation' \? 'documentacao' : mode\)/);
-  assert.match(redirects, /\/modo-documentacao\/ \/ 301/);
+  assert.match(redirects, /\/modo-criativo\/ \/ 301/);
   assert.match(css, /data-documentation-mode/);
   assert.doesNotMatch(css, /data-legacy-mode/);
   assert.doesNotMatch(mode, /data-legacy-mode|data-mode-node="legacy"|\?mode=legacy/);
