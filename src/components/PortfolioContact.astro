@@ -3,6 +3,7 @@ import TriforceSystem from './TriforceSystem.astro';
 import CosmicStarfield from './CosmicStarfield.astro';
 import { PROFILE } from '../config';
 import { sectionNumber } from '../section-order';
+import { isDocumentationPath } from '../creative-navigation.mjs';
 
 const { isCreativeLanding = false } = Astro.props;
 const Heading = isCreativeLanding ? 'h1' : 'h2';
@@ -17,7 +18,7 @@ const Heading = isCreativeLanding ? 'h1' : 'h2';
   <CosmicStarfield />
   <div class="closing-copy" data-reveal>
     <p class="eyebrow">
-      {sectionNumber('contato')} / Contato
+      {sectionNumber('contato', isDocumentationPath(Astro.url.pathname))} / Contato
     </p>
 
     <Heading id="closing-title">
