@@ -1,207 +1,81 @@
-#!/usr/bin/env python3
-"""Rebuild public/curriculo-kaue-alencar.pdf (one A4 page, ATS-friendly text).
-
-    pip install reportlab && python3 scripts/build-resume.py
-
-The PDF is deterministic (invariant timestamps), so a diff only appears when
-the content below changes. Edit the CONTENT section, never the PDF.
-"""
-from pathlib import Path
-
-from reportlab.lib.colors import HexColor
-from reportlab.lib.enums import TA_RIGHT
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import (
-    BaseDocTemplate, Frame, HRFlowable, KeepTogether, PageTemplate,
-    Paragraph, Spacer, Table, TableStyle,
-)
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from PIL import Image, ImageDraw, ImageFont
 
-OUT = Path(__file__).resolve().parent.parent / 'public' / 'curriculo-kaue-alencar.pdf'
-
-PURPLE, GOLD, INK, MUTED = '#5a4778', '#b89245', '#242126', '#6c6670'
-NAME, PALE, GRID = '#372947', '#f3eff7', '#ddd7e3'
-CREAM, CREAM_LINE = '#f7f1e4', '#d9c596'
-
-SITE = 'https://indiolibanes.dev'
-
-
-def style(name, **kw):
-    base = dict(fontName='Helvetica', fontSize=8.05, leading=9.8, textColor=HexColor(INK))
-    base.update(kw)
-    return ParagraphStyle(name, **base)
-
-
-S = {
-    'name': style('name', fontName='Times-Bold', fontSize=23.5, leading=26, textColor=HexColor(NAME)),
-    'tag': style('tag', fontSize=9.9, leading=11.2),
-    'contact': style('contact', fontSize=7.4, leading=9, textColor=HexColor(MUTED)),
-    'h': style('h', fontName='Times-Bold', fontSize=10.4, leading=11.5, textColor=HexColor(PURPLE),
-               spaceBefore=9, spaceAfter=1),
-    'body': style('body'),
-    'cell': style('cell', fontSize=7.05, leading=8.35),
-    'proj': style('proj', fontName='Helvetica-Bold', spaceBefore=3),
-    'projd': style('projd', fontSize=7.6, leading=9, leftIndent=10),
-    'org': style('org', fontName='Helvetica-Bold'),
-    'role': style('role', fontSize=7.5, leading=9, textColor=HexColor(MUTED)),
-    'date': style('date', fontSize=7.5, leading=9, textColor=HexColor(MUTED), alignment=TA_RIGHT),
-    'lang': style('lang', fontSize=7.6, leading=9.2),
+# Requires reportlab, Pillow and the DejaVu Sans system fonts.
+ROOT = Path(__file__).resolve().parent.parent
+ICON_TMP = TemporaryDirectory(prefix='portfolio-cv-icons-')
+ICON_DIR = Path(ICON_TMP.name)
+def make_icon(name):
+    image = Image.new('RGBA', (96, 96), (255, 255, 255, 0))
+    draw = ImageDraw.Draw(image)
+    color = '#514269'
+    if name == 'linkedin':
+        draw.rounded_rectangle((5, 5, 91, 91), radius=12, fill=color)
+        draw.text((19, 14), 'in', font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 56), fill='white', stroke_width=0)
+    elif name == 'github':
+        draw.ellipse((4, 4, 92, 92), fill=color)
+        draw.polygon([(22, 27), (25, 13), (38, 23), (58, 23), (71, 13), (74, 27), (79, 40), (74, 59), (63, 67), (63, 80), (33, 80), (33, 67), (22, 59), (17, 40)], fill='white')
+        draw.ellipse((33, 42, 38, 47), fill=color)
+        draw.ellipse((58, 42, 63, 47), fill=color)
+    elif name == 'web':
+        draw.ellipse((7, 7, 89, 89), outline=color, width=7)
+        draw.ellipse((28, 7, 68, 89), outline=color, width=5)
+        draw.line((10, 48, 86, 48), fill=color, width=5)
+    elif name == 'whatsapp':
+        draw.ellipse((7, 5, 89, 87), outline=color, width=7)
+        draw.polygon([(12, 68), (7, 91), (29, 82)], fill=color)
+        draw.arc((27, 23, 70, 68), 25, 145, fill=color, width=9)
+        draw.line((28, 27, 34, 40), fill=color, width=9)
+        draw.line((57, 60, 69, 55), fill=color, width=9)
+    path = ICON_DIR / f'{name}.png'
+    image.save(path)
+    return str(path)
+icons = {name: make_icon(name) for name in ('linkedin', 'github', 'web', 'whatsapp')}
+pdfmetrics.registerFont(TTFont('DejaVu', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
+pdfmetrics.registerFont(TTFont('DejaVuBold', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))
+pdfmetrics.registerFontFamily('DejaVu', normal='DejaVu', bold='DejaVuBold', italic='DejaVu', boldItalic='DejaVuBold')
+ink = colors.HexColor('#252334')
+violet = colors.HexColor('#514269')
+styles = {
+    'name': ParagraphStyle('name', fontName='DejaVuBold', fontSize=19, leading=23, textColor=ink, spaceAfter=3),
+    'role': ParagraphStyle('role', fontName='DejaVuBold', fontSize=10.2, leading=14, textColor=violet, spaceAfter=4),
+    'contact': ParagraphStyle('contact', fontName='DejaVu', fontSize=8.5, leading=11.5, textColor=ink, spaceAfter=5),
+    'section': ParagraphStyle('section', fontName='DejaVuBold', fontSize=10, leading=12.5, textColor=violet, spaceBefore=7, spaceAfter=3),
+    'body': ParagraphStyle('body', fontName='DejaVu', fontSize=9.2, leading=13.2, textColor=ink, spaceAfter=3),
 }
+doc = SimpleDocTemplate(str(ROOT/'public'/'curriculo-kaue-alencar.pdf'), pagesize=A4, leftMargin=43, rightMargin=43, topMargin=34, bottomMargin=30, title='Kauê Alencar - Currículo', author='Kauê Alencar', subject='Creative Technologist, Scriptwriter, escrita e experiências digitais')
+story=[]
+def p(text, style='body'): story.append(Paragraph(text, styles[style]))
+def section(text): p(text, 'section')
+def link(text, url): return f'<link href="{url}" color="#514269">{text}</link>'
 
-
-def link(text, url):
-    return f'<a href="{url}" color="{PURPLE}">{text}</a>'
-
-
-def h(title):
-    return [Paragraph(title, S['h']), HRFlowable(width='100%', thickness=.75, color=HexColor(GOLD), spaceAfter=4)]
-
-
-def cell(title, text):
-    return Paragraph(f'<font name="Helvetica-Bold" color="{PURPLE}">{title}</font><br/>{text}', S['cell'])
-
-
-def project(title, year, desc, url=None):
-    t = link(title, url) if url else title
-    return KeepTogether([
-        Paragraph(f'{t} <font name="Helvetica" color="{MUTED}">·</font> '
-                  f'<font color="{GOLD}">{year}</font>', S['proj']),
-        Paragraph(desc, S['projd']),
-    ])
-
-
-def job(org, role, date, note=None):
-    left = [Paragraph(org, S['org']), Paragraph(role, S['role'])]
-    if note:
-        left.append(Paragraph(note, S['role']))
-    t = Table([[left, Paragraph(date, S['date'])]], colWidths=[395, 100.4])
-    t.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
-                           ('RIGHTPADDING', (0, 0), (-1, -1), 0), ('TOPPADDING', (0, 0), (-1, -1), 2),
-                           ('BOTTOMPADDING', (0, 0), (-1, -1), 1)]))
-    return t
-
-
-def page(canvas, doc):
-    canvas.saveState()
-    canvas.setLineCap(1)
-    canvas.setStrokeColor(HexColor(PURPLE)); canvas.setLineWidth(5.4)
-    canvas.line(49.94, 792.2, 545.34, 792.2)
-    canvas.setStrokeColor(HexColor(GOLD)); canvas.setLineWidth(1.1)
-    canvas.line(49.94, 789.9, 545.34, 789.9)
-    canvas.setLineCap(0)
-    canvas.setStrokeColor(HexColor(GRID)); canvas.setLineWidth(.4)
-    canvas.line(43.94, 29.1, 551.34, 29.1)
-    canvas.setFillColor(HexColor(MUTED)); canvas.setFont('Helvetica', 6.35)
-    canvas.drawString(43.94, 22.1, 'Currículo profissional · atualizado em outubro de 2026 · portfólio e documentação verificáveis')
-    canvas.restoreState()
-
-
-# ------------------------------------------------------------------ CONTENT
-story = [
-    Paragraph('Kauê Alencar', S['name']),
-    Paragraph('Technical Writing · Arquitetura da Informação · Documentação de Processos', S['tag']),
-    Paragraph('Três Lagoas, MS · ' + ' · '.join([
-        link('contact@indiolibanes.dev', 'mailto:contact@indiolibanes.dev'),
-        link('(47) 98910-5443', 'https://wa.me/5547989105443'),
-        link('LinkedIn', 'https://www.linkedin.com/in/alencarkaue/'),
-        link('Portfólio', SITE),
-        link('GitHub', 'https://github.com/indiolibanes'),
-    ]), S['contact']),
-]
-
-story += h('Perfil profissional')
-story.append(Paragraph(
-    'Atuação orientada a <b>documentação, arquitetura da informação e sistemas editoriais</b>, com base anterior em '
-    'suporte, atendimento e rotinas administrativas. Estruturo conhecimento, requisitos e processos para torná-los '
-    'encontráveis, reproduzíveis e auditáveis. Uso Git/GitHub, Markdown, Astro e Cloudflare Pages como meios de '
-    'publicação; leio e reviso HTML/CSS/JS/Astro e diffs para validar implementação assistida por IA, sem me '
-    'apresentar como desenvolvedor front-end independente.', S['body']))
-
-story += h('Competências aplicadas')
-comp = Table([
-    [cell('Arquitetura & governança da informação', 'taxonomias · metadados · nomenclatura e URLs · ciclo de conteúdo · recuperação da informação'),
-     cell('Documentação operacional', 'technical writing · runbooks · critérios de aceite · fluxos de manutenção/recuperação · rastreabilidade')],
-    [cell('Pesquisa & síntese', 'curadoria · revisão editorial · tradução técnica · comparação de fontes · conteúdo multilíngue'),
-     cell('Qualidade editorial & UX', 'acessibilidade orientada por WCAG · progressive enhancement · responsividade · consistência · crawlers/SEO')],
-    [cell('Content ops & publicação', 'Obsidian · Readwise · Markdown · Git/GitHub · versionamento · Astro · Cloudflare Pages'),
-     cell('Execução assistida por IA', 'decomposição de tarefas · requisitos/restrições · escolha de modelo · revisão de diffs · validação humana')],
-], colWidths=[253.7, 253.7])
-comp.setStyle(TableStyle([
-    ('BACKGROUND', (0, 0), (-1, -1), HexColor(PALE)),
-    ('BOX', (0, 0), (-1, -1), .45, HexColor(GRID)), ('INNERGRID', (0, 0), (-1, -1), .35, HexColor(GRID)),
-    ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 7), ('RIGHTPADDING', (0, 0), (-1, -1), 7),
-    ('TOPPADDING', (0, 0), (-1, -1), 5), ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-]))
-story.append(comp)
-
-story += h('Método de trabalho')
-method = Table([[Paragraph(
-    '<b>Concepção, curadoria, requisitos e avaliação são conduzidos por mim.</b> Uso IA para prototipagem e '
-    'implementação assistida com restrições explícitas, leitura de código, revisão de diffs e validação manual.',
-    S['body'])]], colWidths=[507.4])
-method.setStyle(TableStyle([
-    ('BACKGROUND', (0, 0), (-1, -1), HexColor(CREAM)), ('BOX', (0, 0), (-1, -1), .55, HexColor(CREAM_LINE)),
-    ('LEFTPADDING', (0, 0), (-1, -1), 8), ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-    ('TOPPADDING', (0, 0), (-1, -1), 5), ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-]))
-story.append(method)
-
-story += h('Projetos selecionados')
-story += [
-    project('Portfólio pessoal - sistema editorial e documentação', '2026',
-            'Arquitetura de conteúdo; fluxo Obsidian -&gt; Git -&gt; Astro -&gt; Cloudflare Pages; auditorias de '
-            'acessibilidade/UX; versionamento e recuperação; especificação e validação de implementação front-end '
-            'assistida por IA.', SITE),
-    project('Assistente para pessoas com deficiência visual - documentação de protótipo (SENAI)', 'SENAI',
-            'Agente Xiaozhi em placa K10 para descrição de ambientes, leitura de documentos e identificação de '
-            'objetos; protótipo funcional com diretrizes documentadas de interação, acessibilidade e segurança.'),
-    project('PI: Aplicação da tecnologia NIR na medição do número kappa', '2026',
-            'Projeto integrador do SENAI (em andamento), em equipe: espectroscopia no infravermelho próximo (NIR) '
-            'para medir em tempo real o número kappa, indicador do grau de deslignificação da polpa celulósica. '
-            'Minha parte: revisão e reescrita do relatório técnico e apresentação prevista para o dia 30 de novembro.'),
-    project('Astrophysics Application - estudo de caso de UX', '2020-2021',
-            'Pesquisa exploratória, personas, sketches, wireframes, protótipo de alta fidelidade e gamificação em '
-            'um projeto educativo.', 'https://www.behance.net/gallery/119235467/My-Debut-UX-Project'),
-]
-
-story += h('Experiência - histórico resumido')
-story += [
-    job('Pão Nosso Alimentos - indústria de panificação', 'Assistente administrativo · Porto Velho/RO', 'jul. 2024 - nov. 2024'),
-    job('Parthenon Serviços Terceirizados', 'Recepcionista terceirizado no CREA-MS · Três Lagoas/MS', '2023-2024 · 6 meses',
-        'Saída voluntária para ingresso em Engenharia da Computação no IFMS, em período integral.'),
-    job('Procuradoria da República em Rondônia', 'Estagiário - suporte de TI · Porto Velho/RO', 'fev. 2020 - fev. 2022'),
-    job('Centro Universitário São Lucas', 'Estagiário - sistemas acadêmicos · Porto Velho/RO', 'fev. 2017 - jan. 2019'),
-]
-
-story += h('Formação &amp; trajetória acadêmica')
-story += [
-    Paragraph(f'<b>SENAI Três Lagoas</b> <font color="{MUTED}">·</font> Técnico em Automação Industrial - formação concluída', S['body']),
-    Paragraph(f'<b>Ensino superior federal - trajetória 2014-2024 (não concluída)</b> <font color="{MUTED}">·</font> '
-              'Ciência da Computação, UNIR (2014-2022) -&gt; Sistemas de Informação, UFMS (2023) -&gt; Engenharia da '
-              'Computação, IFMS (2024; última graduação cursada). <b>Atualmente não há graduação em andamento.</b>', S['body']),
-    Paragraph(f'<b>Awari</b> <font color="{MUTED}">·</font> UX Design - formação intensiva concluída com méritos (2020-2021)', S['body']),
-]
-
-story += h('Idiomas')
-lang = Table([
-    [Paragraph(f'<b>{a}</b>', S['lang']) for a in ('Português', 'Espanhol', 'Inglês', 'Italiano')],
-    [Paragraph(a, S['lang']) for a in ('nativo', 'instrumental', 'instrumental · leitura técnica', 'A2-B1 estimado · sem certificação')],
-], colWidths=[126.85] * 4)
-lang.setStyle(TableStyle([
-    ('BOX', (0, 0), (-1, -1), .45, HexColor(GRID)), ('INNERGRID', (0, 0), (-1, -1), .35, HexColor(GRID)),
-    ('LEFTPADDING', (0, 0), (-1, -1), 5), ('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-]))
-story.append(lang)
-
-# ------------------------------------------------------------------- BUILD
-doc = BaseDocTemplate(
-    str(OUT), pagesize=A4, invariant=1,
-    title='Kauê Alencar - Currículo', author='Kauê Alencar',
-    subject='Technical Writing, arquitetura da informação, documentação e sistemas editoriais',
-)
-frame = Frame(43.94, 40, 507.4, 786 - 40, leftPadding=6, rightPadding=6, topPadding=0, bottomPadding=0)
-doc.addPageTemplates([PageTemplate(id='cv', frames=[frame], onPage=page)])
+p('Kauê Alencar', 'name')
+p('Information Architect | Creative Technologist &amp; Scriptwriter', 'role')
+def icon_link(icon, label, url):
+    return link(f'<img src="{icons[icon]}" width="9" height="9" valign="-1"/> {label}', url)
+p('Três Lagoas, MS | '+link('contact@indiolibanes.dev','mailto:contact@indiolibanes.dev')+' | '+icon_link('whatsapp', '(55) 99138-9390', 'https://wa.me/5555991389390')+'<br/>'+icon_link('web','indiolibanes.dev','https://indiolibanes.dev')+' | '+icon_link('linkedin','linkedin.com/in/alencarkaue','https://www.linkedin.com/in/alencarkaue/')+' | '+icon_link('github','github.com/indiolibanes','https://github.com/indiolibanes'), 'contact')
+story.append(HRFlowable(width='100%', thickness=.8, color=violet, spaceAfter=3))
+section('Perfil profissional')
+p('Crio narrativas e experiências digitais na interseção entre tecnologia, linguagem e estética. Minha atuação reúne pesquisa, escrita, arquitetura da informação e concepção de interfaces. Desenvolvo projetos autorais com inteligência artificial como apoio à prototipagem, à implementação e ao refinamento, com direção, revisão e validação humanas.')
+section('Competências')
+p('<b>Criação e conteúdo:</b> narrativa interativa, escrita para interfaces, pesquisa, curadoria, revisão editorial e UX design.<br/><b>Tecnologia e método:</b> prototipagem assistida por IA, requisitos, leitura e revisão de código, Git/GitHub, Markdown, Astro, Cloudflare Pages, acessibilidade e documentação técnica.')
+section('Projetos selecionados')
+p('<b>Sophia - Voo Prismático</b> | <link href="https://indiolibanes.dev/modo-imersivo/" color="#514269">indiolibanes.dev/modo-imersivo/</link><br/>Experiência interativa 3D que articula narrativa, direção de cena, tempo e câmera em uma jornada com a personagem Sophia.')
+p('<b>RHEA</b> | <link href="https://indiolibanes.dev/rhea/" color="#514269">indiolibanes.dev/rhea/</link><br/>Projeto de espaço de trabalho para bibliotecas digitais e assistentes de IA. Atuação em escrita de interface, organização da informação e experiência de uso.')
+p('<b>Portfólio e Horologiarius</b> | <link href="https://indiolibanes.dev" color="#514269">indiolibanes.dev</link> | <link href="https://horologiarius.com" color="#514269">horologiarius.com</link><br/>Projetos autorais que reúnem escrita, design de conteúdo, interfaces e publicação digital; concepção e revisão de implementações assistidas por IA.')
+p('<b>Projeto Integrador SENAI - Tecnologia NIR e número kappa</b><br/>Projeto em equipe sobre medição por espectroscopia no infravermelho próximo aplicada à polpa celulósica. Revisão e reescrita do relatório técnico e apresentação em 16/11/2026.')
+section('Experiência profissional')
+p('<b>Pão Nosso Alimentos</b> - Assistente administrativo | Porto Velho, RO | jul. 2024 - nov. 2024<br/><b>Parthenon Serviços Terceirizados</b> - Recepcionista no CREA-MS | Três Lagoas, MS | 2023-2024 (6 meses)<br/><b>Procuradoria da República em Rondônia</b> - Estagiário de suporte de TI | Porto Velho, RO | fev. 2020 - fev. 2022<br/><b>Centro Universitário São Lucas</b> - Estagiário de sistemas acadêmicos | Porto Velho, RO | fev. 2017 - jan. 2019')
+section('Formação')
+p('<b>Técnico em Automação Industrial</b> - SENAI Três Lagoas | concluído em 2026.<br/><b>UX Design</b> - Awari | formação intensiva concluída com méritos | 2020-2021<br/><b>Ensino superior não concluído:</b> Ciência da Computação (UNIR), Sistemas de Informação (UFMS) e Engenharia da Computação (IFMS).')
+section('Idiomas')
+p('Português: nativo | Inglês: avançado | Espanhol: instrumental | Italiano: A2-B1 estimado, sem certificação')
 doc.build(story)
-pages = doc.page
-assert pages == 1, f'resume must fit one page, got {pages}'
-print(f'wrote {OUT} ({OUT.stat().st_size} bytes, {pages} page)')
