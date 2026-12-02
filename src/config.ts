@@ -84,14 +84,16 @@ export const SOCIALS = {
   lastfmHandle: '@kauealencar123',
 
   // Preencha quando quiser expor os perfis públicos diretamente.
-  appleMusic: '',
+  appleMusic: 'https://music.apple.com/profile/indiolibanes',
   spotify: '',
 };
 
 export const MUSIC = {
   // O Last.fm fornece “agora tocando” / “ouvido recentemente”.
-  // As playlists continuam sendo links públicos do próprio Apple Music.
-  publicPlaylists: [] as Array<{
+  // Adicione URLs públicas de playlists do Apple Music para exibir os players.
+  publicPlaylists: [
+    { name: "Plato's Likely Favorites Songs", url: 'https://music.apple.com/br/playlist/platos-likely-favorites-songs/pl.u-mJy88R0Cy0LmR1?ls' },
+  ] as Array<{
     name: string;
     url: string;
     artwork?: string;

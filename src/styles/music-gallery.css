@@ -733,3 +733,11 @@ html[data-documentation-mode='true'] .music-shelf .music-heading--gallery .music
   color: #000;
   text-shadow: none;
 }
+
+/* The existing playlist section keeps the player's layout responsive. */
+.music-shelf .playlist-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.music-shelf .playlist-player { min-width: 0; display: grid; align-content: start; gap: .6rem; }
+.music-shelf .playlist-player h4, .music-shelf .playlist-player p { margin: 0; }
+.music-shelf .playlist-player iframe { display: block; width: 100%; height: 450px; border: 0; border-radius: var(--radius-md); }
+.music-shelf .playlist-player a { color: inherit; text-underline-offset: .2em; }
+.music-shelf .playlist-player a:focus-visible, .music-shelf .playlist-player iframe:focus-visible { outline: 3px solid var(--focus, #765238); outline-offset: 3px; }

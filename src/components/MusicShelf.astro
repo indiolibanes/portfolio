@@ -1,8 +1,10 @@
 ---
 import { MUSIC, SOCIALS } from '../config';
 import { sectionNumber } from '../section-order';
+import { appleMusicPlaylistEmbed } from '../apple-music-playlists.mjs';
 
-const hasPlaylists = MUSIC.publicPlaylists.length > 0;
+const playlists = MUSIC.publicPlaylists.map((playlist) => ({ ...playlist, embedUrl: appleMusicPlaylistEmbed(playlist.url) })).filter((playlist) => playlist.embedUrl);
+const hasPlaylists = playlists.length > 0;
 ---
 
 <section
@@ -117,6 +119,7 @@ const hasPlaylists = MUSIC.publicPlaylists.length > 0;
           Uma pequena janela para as audições registradas no Last.fm,
           independentemente do player usado.
         </p>
+        {SOCIALS.appleMusic && <a class="music-profile-link" href={SOCIALS.appleMusic} target="_blank" rel="noopener noreferrer">Meu perfil no Apple Music <span aria-hidden="true">↗</span><span class="sr-only"> (abre em nova aba)</span></a>}
       </div>
     </div>
   </div>
@@ -136,49 +139,26 @@ const hasPlaylists = MUSIC.publicPlaylists.length > 0;
           </div>
 
           <p>
-            As playlists continuam hospedadas no próprio Apple Music;
-            aqui ficam apenas atalhos para as seleções públicas.
+            Minhas seleções no Apple Music, para ouvir e explorar por aqui.
           </p>
         </div>
 
         <div class="playlist-grid">
-          {MUSIC.publicPlaylists.map((playlist) => (
-            <a
-              class="playlist-card"
-              href={playlist.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {playlist.artwork ? (
-                <img
-                  src={playlist.artwork}
-                  alt=""
-                  loading="lazy"
-                />
-              ) : (
-                <span
-                  class="playlist-artwork-fallback"
-                  aria-hidden="true"
-                >
-                  ♫
-                </span>
-              )}
-
-              <span class="playlist-card-copy">
-                <strong>{playlist.name}</strong>
-
-                <small>
-                  {playlist.note || 'Apple Music'}
-                </small>
-              </span>
-
-              <span
-                class="playlist-card-arrow"
-                aria-hidden="true"
-              >
-                ↗
-              </span>
-            </a>
+          {playlists.map((playlist) => (
+            <article class="playlist-player">
+              <h4>{playlist.name}</h4>
+              {playlist.note && <p>{playlist.note}</p>}
+              <iframe
+                src={playlist.embedUrl}
+                title={`Apple Music: ${playlist.name}`}
+                loading="lazy"
+                allow="autoplay; encrypted-media; fullscreen"
+                referrerpolicy="strict-origin-when-cross-origin"
+              ></iframe>
+              <a href={playlist.url} target="_blank" rel="noopener noreferrer">
+                Abrir no Apple Music <span aria-hidden="true">↗</span><span class="sr-only"> (abre em nova aba)</span>
+              </a>
+            </article>
           ))}
         </div>
       </div>
