@@ -1006,5 +1006,14 @@
   "Subdomínios reúnem conteúdos por propósito. Plugins e integrações apoiam a passagem do acervo para a publicação, com revisão editorial. A RHEA auxilia na busca e organização dos arquivos e permite o acesso de assistentes autorizados via MCP.": "Subdomains bring content together by purpose. Plugins and integrations support the move from collection to publication, with editorial review. RHEA helps search and organize files and gives authorized assistants access through MCP.",
   "Explorar o fluxo documental →": "Explore the documentation workflow →",
   "Primeira página · Início": "First page · Home",
-  "Última página · Contato": "Last page · Contact"
+  "Última página · Contato": "Last page · Contact",
+  "Como o sistema funciona": "How the system works",
+  "Captura e contexto": "Capture and context",
+  "Referências, leituras e ideias entram no acervo com contexto para serem retomadas.": "References, reading and ideas enter the collection with enough context to revisit them.",
+  "Organização e relações": "Organization and relationships",
+  "Pastas, links e metadados conectam notas a temas, projetos e estágios de revisão.": "Folders, links and metadata connect notes to topics, projects and review stages.",
+  "Revisão e publicação": "Review and publication",
+  "O conteúdo em Markdown é revisado e preparado para o espaço adequado, de acordo com seu propósito e visibilidade.": "Markdown content is reviewed and prepared for the appropriate space according to its purpose and visibility.",
+  "Integração e continuidade": "Integration and continuity",
+  "Obsidian, Git e integrações apoiam o percurso entre escrita, histórico e publicação. A RHEA ajuda a localizar e organizar arquivos acessíveis aos assistentes autorizados.": "Obsidian, Git and integrations support the path from writing to version history and publication. RHEA helps locate and organize files accessible to authorized assistants."
 }

@@ -130,8 +130,8 @@ html[data-documentation-mode='true'] :is(
   .hero-ornaments, .hero-cover-art .prism-spectrum, .lab-companion,
   .footer-math, .rhea-card-sky, .rhea-card-orbit, .rhea-card-moon,
   .curiosities-teaser .corrida, .closing-marks, .mm-splash, .lab-sophia-guide, .lab-sophia-presence,
-  .github-board-stage, .music-sophia-mini, .music-panorama, .music-panorama-action,
-  .music-panorama-effects, .music-panorama-glint, .listening-note-score, .method-presenter,
+  .music-sophia-mini, .music-panorama, .music-panorama-action,
+  .music-panorama-effects, .music-panorama-glint, .listening-note-score,
   .nav-plasma, .pi-map :is(.mm-arrow, .mm-splash, .mm-icon, .mm-brush), .hero-note .tape, .method-presenter__beam, .prism-ray, .prism-spectrum
 ) {
   display: none !important;
@@ -791,3 +791,17 @@ html[data-documentation-mode='true'] .sophia-404__actions a { color: var(--mode-
     align-items: flex-start;
   }
 }
+
+/* Restore the illustrations in the documental layout. */
+html[data-documentation-mode='true'] .method-presenter { max-width: 500px; }
+html[data-documentation-mode='true'] .github-board-stage { min-height: 240px; overflow: hidden; }
+@media (max-width: 700px) {
+  html[data-documentation-mode='true'] .method-presenter { justify-self: center; }
+  html[data-documentation-mode='true'] .github-board-stage { min-height: 200px; }
+}
+html[data-documentation-mode='true'] .architecture-workflow { margin-top: 1.5rem; }
+html[data-documentation-mode='true'] .architecture-workflow h4 { margin: 0 0 .75rem; }
+html[data-documentation-mode='true'] .architecture-workflow dl { display: grid; gap: .8rem; margin: 0; }
+html[data-documentation-mode='true'] .architecture-workflow dl > div { border-left: 2px solid var(--neu-accent); padding-left: .8rem; }
+html[data-documentation-mode='true'] .architecture-workflow dt { font-weight: 700; }
+html[data-documentation-mode='true'] .architecture-workflow dd { margin: .2rem 0 0; }
