@@ -16,7 +16,7 @@ export const PUBLIC_PAGES = {
   creative: {
     path: '/',
     title: SITE.title,
-    description: 'Portfólio criativo de Kauê Alencar com narrativas interativas, UX writing, roteiros e experimentos visuais, incluindo a experiência imersiva com Sophia.',
+    description: 'Kauê Alencar, Creative Technologist & Scriptwriter: roteiros, pesquisa editorial, interfaces e experiências digitais com inteligência artificial.',
   },
   documentation: {
     path: '/modo-documentacao/',

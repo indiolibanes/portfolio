@@ -120,21 +120,21 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobr
 }
 
 .creative-roles {
-  display: inline-grid;
+  display: grid;
+  gap: 0.3rem;
   max-width: 100%;
-  grid-template-columns: minmax(0, max-content) minmax(0, max-content);
-  gap: 0.2rem 1.1rem;
   text-align: start;
 }
 
-.creative-roles .role-item:nth-child(even) {
-  position: relative;
+.creative-role-primary {
+  color: var(--ink, #30251d);
+  font-size: 1.06rem;
+  font-weight: 700;
 }
 
-.creative-roles .role-item:nth-child(even)::before {
-  content: '▪︎' / '';
-  position: absolute;
-  inset-inline-start: -0.72rem;
+.creative-role-signature {
+  font-size: 0.82rem;
+  letter-spacing: 0.035em;
 }
 
 /* ---------- Enunciado: texto dominante, sem painel ---------- */
