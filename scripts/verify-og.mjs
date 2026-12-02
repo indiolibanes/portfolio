@@ -22,27 +22,24 @@ const expectedImage = new URL(imagePath, site).toString();
 assert.equal(new URL(site).protocol, 'https:');
 assert.match(imagePath, /^\/og-portfolio\.jpg\?v=[\w-]+$/);
 assert.match(alt, /Sophia/i);
-assert.doesNotMatch(alt, /não ironicamente/i);
-assert.match(alt, /pata erguida/i);
-assert.match(alt, /mundos possíveis/i);
-assert.match(alt, /óculos/i);
+assert.match(alt, /não ironicamente/i);
+assert.match(alt, /Creative Technologist & Scriptwriter/i);
 assert.match(head, /property="og:site_name"/);
 assert.match(head, /property="og:image:alt"[\s\S]*?content=\{SITE\.ogImageAlt\}/);
 assert.match(head, /name="twitter:image:alt"[\s\S]*?content=\{SITE\.ogImageAlt\}/);
 assert.ok(!/og-portfolio-animated\.gif/.test(head + config), 'GIF must not replace the JPG as an OG image');
-assert.match(generator, /sharp\('assets\/og-portfolio\.png'\)/);
+assert.match(generator, /sophia-lab-v121-write-384-r3\.png/);
 assert.match(generator, /\.composite\(/);
-assert.match(generator, /PORTFÓLIO \/ LABORATÓRIO AUTORAL/);
-assert.match(generator, /e mundos possíveis\./);
-assert.doesNotMatch(generator, /não ironicamente/i);
+assert.match(generator, /Creative Technologist/);
+assert.match(generator, /não ironicamente/i);
 assert.match(generator, /toFile\('public\/og-portfolio\.jpg'\)/);
 assert.ok(!existsSync(join(ROOT, 'assets/og-portfolio.svg')), 'Old OG SVG must not be revived');
 
-const png = readFileSync(join(ROOT, 'assets/og-portfolio.png'));
+const png = readFileSync(join(ROOT, 'public/assets/characters/sophia/lab/r3/sophia-lab-v121-write-384-r3.png'));
 assert.ok(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), 'Source OG image is not PNG');
-assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], 'Source PNG dimensions');
+assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [352, 384], 'Sophia source PNG dimensions');
 assert.ok(!existsSync(join(ROOT, 'public/og-portfolio-animated.gif')), 'Obsolete meme GIF must not be public');
-console.log('OG source: PASS (editorial Sophia card, PNG 1200x630, metadata wired)');
+console.log('OG source: PASS (3D Sophia render and creative metadata wired)');
 
 if (process.argv.includes('--dist')) {
   const distPath = join(ROOT, 'dist');

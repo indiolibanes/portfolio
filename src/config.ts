@@ -3,8 +3,8 @@ export const SITE = {
   description:
     'Portfólio criativo de Kauê Alencar: roteiros, narrativas, interfaces, inteligência artificial e experiências digitais interativas.',
   url: 'https://indiolibanes.dev',
-  ogImage: '/og-portfolio.jpg?v=20261121-domain',
-  ogImageAlt: 'Sophia, raposa cósmica de óculos redondos e pata erguida junto ao rosto, em cartão azul-noite estrelado de Kauê Alencar: Escrita, sistemas e mundos possíveis; documentação, interfaces e experiências interativas.',
+  ogImage: '/og-portfolio.jpg?v=20261202-creative',
+  ogImageAlt: 'Cartão cósmico de Kauê Alencar com a Sophia tridimensional escrevendo e os textos Creative Technologist & Scriptwriter, Technology · Language · Aesthetics e não ironicamente.',
 };
 
 export const RSS = {
