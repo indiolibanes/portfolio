@@ -1,8 +1,9 @@
-import { CREATIVE_SECTIONS } from './creative-navigation.mjs';
+import { CREATIVE_SECTIONS, DOCUMENTATION_SECTIONS } from './creative-navigation.mjs';
 
-// The same editorial order applies to the continuous documentary page.
+// Preserve the Creative order; the documentary order omits music.
 export const SECTION_ORDER = CREATIVE_SECTIONS.map(({ id }) => id);
 
-export function sectionNumber(section: string): string {
-  return String(SECTION_ORDER.indexOf(section) + 1).padStart(2, '0');
+export function sectionNumber(section: string, documentation = false): string {
+  const order = documentation ? DOCUMENTATION_SECTIONS.map(({ id }) => id) : SECTION_ORDER;
+  return String(order.indexOf(section) + 1).padStart(2, '0');
 }
