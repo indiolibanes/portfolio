@@ -1,10 +1,8 @@
-# The former Documentation landing is now the canonical home.
-/modo-documentacao / 301
-/modo-documentacao/ / 301
-
-# Retired creative landing URL.
-/modo-experimental /modo-criativo/ 301
-/modo-experimental/ /modo-criativo/ 301
+# Creative is the canonical home; former creative URLs remain valid aliases.
+/modo-criativo / 301
+/modo-criativo/ / 301
+/modo-experimental / 301
+/modo-experimental/ / 301
 
 /experimentos/modo-imersivo /modo-imersivo 301
 /experimentos/modo-imersivo/ /modo-imersivo 301

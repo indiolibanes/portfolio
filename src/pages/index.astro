@@ -11,7 +11,7 @@ import MethodPresenter from '../components/MethodPresenter.astro';
 import MarioNameTiles from '../components/MarioNameTiles.astro';
 import ImmersiveBanner from '../components/ImmersiveBanner.astro';
 import SophiaCorrida from '../components/SophiaCorridaWebP.astro';
-import { PROFILE, SOCIALS, SITE, PUBLIC_PAGES, PORTFOLIO_PROJECTS, isCreativePath } from '../config';
+import { PROFILE, SOCIALS, PUBLIC_PAGES, PORTFOLIO_PROJECTS, isCreativePath } from '../config';
 import '../styles/rhea-card.css';
 import '../styles/rhea-lamps.css';
 import RheaFace from '../components/rhea/RheaFace.astro';
@@ -73,8 +73,8 @@ const METHOD_FLOWS = [
 ---
 
 <BaseLayout
-  title={isCreativeLanding ? PUBLIC_PAGES.creative.title : SITE.title}
-  description={isCreativeLanding ? PUBLIC_PAGES.creative.description : SITE.description}
+  title={isCreativeLanding ? PUBLIC_PAGES.creative.title : PUBLIC_PAGES.documentation.title}
+  description={isCreativeLanding ? PUBLIC_PAGES.creative.description : PUBLIC_PAGES.documentation.description}
 >
   <main class="portfolio-main" id="conteudo">
       <div class="editorial-masthead" aria-label="Apresentação"><span>Portfólio pessoal</span><span>{isCreativeLanding ? "Narrativa · interfaces · experiências" : "Escrita · estrutura · curiosidade"}</span></div>
@@ -198,8 +198,8 @@ const METHOD_FLOWS = [
             )}
           </p>
 
-          <a class="editorial-text-link portfolio-view-link" href={isCreativeLanding ? '/' : PUBLIC_PAGES.creative.path}>
-            {isCreativeLanding ? 'Voltar à home documental' : 'Explorar o modo criativo'}
+          <a class="editorial-text-link portfolio-view-link" href={isCreativeLanding ? PUBLIC_PAGES.documentation.path : PUBLIC_PAGES.creative.path}>
+            {isCreativeLanding ? 'Explorar o modo documental' : 'Explorar o modo criativo'}
           </a>
         </div>
       </div>

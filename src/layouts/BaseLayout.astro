@@ -1,5 +1,5 @@
 ---
-import { isCreativePath } from '../config';
+import { isDocumentationPath } from '../config';
 import DecorativeMotion from '../components/DecorativeMotion.astro';
 import AtomCursor from '../components/AtomCursor.astro';
 import BaseHead from '../components/BaseHead.astro';
@@ -42,15 +42,15 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const isCreativeLanding = isCreativePath(Astro.url.pathname);
+const isDocumentaryLanding = isDocumentationPath(Astro.url.pathname);
 ---
 
 <!doctype html>
 <html
   lang="pt-BR"
-  data-portfolio-mode={isCreativeLanding ? 'authorial' : 'documentation'}
+  data-portfolio-mode={isDocumentaryLanding ? 'documentation' : 'authorial'}
   data-serious-mode="false"
-  data-documentation-mode={isCreativeLanding ? 'false' : 'true'}
+  data-documentation-mode={isDocumentaryLanding ? 'true' : 'false'}
 >
   <head>
     <BaseHead title={title} description={description} />

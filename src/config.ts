@@ -1,7 +1,7 @@
 export const SITE = {
-  title: 'Kauê Alencar | Escrita técnica e documentação',
+  title: 'Kauê Alencar | Creative Technologist & Scriptwriter',
   description:
-    'Portfólio de Kauê Alencar: escrita técnica, documentação, arquitetura da informação, UX e projetos interativos em tecnologia e 3D.',
+    'Portfólio criativo de Kauê Alencar: roteiros, narrativas, interfaces, inteligência artificial e experiências digitais interativas.',
   url: 'https://indiolibanes.dev',
   ogImage: '/og-portfolio.jpg?v=20261121-domain',
   ogImageAlt: 'Sophia, raposa cósmica de óculos redondos e pata erguida junto ao rosto, em cartão azul-noite estrelado de Kauê Alencar: Escrita, sistemas e mundos possíveis; documentação, interfaces e experiências interativas.',
@@ -14,9 +14,14 @@ export const RSS = {
 
 export const PUBLIC_PAGES = {
   creative: {
-    path: '/modo-criativo/',
-    title: 'Modo Criativo | Kauê Alencar',
+    path: '/',
+    title: SITE.title,
     description: 'Portfólio criativo de Kauê Alencar com narrativas interativas, UX writing, roteiros e experimentos visuais, incluindo a experiência imersiva com Sophia.',
+  },
+  documentation: {
+    path: '/modo-documentacao/',
+    title: 'Modo Documental | Kauê Alencar',
+    description: 'Escrita técnica, documentação, arquitetura da informação, pesquisa e organização do conhecimento.',
   },
   curiosidades: {
     path: '/curiosidades/',
@@ -36,7 +41,11 @@ export const PUBLIC_PAGES = {
 };
 
 export function isCreativePath(pathname: string) {
-  const { path } = PUBLIC_PAGES.creative;
+  return pathname === '/' || pathname.replace(/\/$/, '') === '/modo-criativo';
+}
+
+export function isDocumentationPath(pathname: string) {
+  const { path } = PUBLIC_PAGES.documentation;
   return pathname === path || pathname + '/' === path;
 }
 
@@ -52,7 +61,7 @@ export const PORTFOLIO_PROJECTS = [
 ] as const;
 
 export const projectLandingPaths = Object.fromEntries(
-  PORTFOLIO_PROJECTS.map(({ id, track }) => [id, track === 'creative' ? PUBLIC_PAGES.creative.path : '/']),
+  PORTFOLIO_PROJECTS.map(({ id, track }) => [id, track === 'creative' ? PUBLIC_PAGES.creative.path : PUBLIC_PAGES.documentation.path]),
 );
 
 export const PROFILE = {
