@@ -130,7 +130,7 @@ assets/
   about/            fontes de geração do Sobre
   fonts/            fontes locais e licenças
   phrolova/         material de referência preservado
-  og-portfolio.png  fonte canônica para geração da OG
+  og-portfolio.png  matriz histórica da OG
 
 functions/
   api/music/         proxy Last.fm e capas
@@ -240,7 +240,7 @@ Ver `docs/asset-storage/README.md` para o catálogo e o contrato de armazenament
 - assets de terceiros mantêm seus créditos e não implicam transferência de direitos;
 - nenhuma credencial é versionada.
 
-Essa política evita repetir o problema em que a remoção acidental de `assets/og-portfolio.png` interrompeu builds do Pages.
+A OG é gerada a partir da arte vetorial em `scripts/generate-og.mjs` e do retrato 3D público de Sophia; o JPG final é produzido durante o build.
 
 ## Last.fm
 

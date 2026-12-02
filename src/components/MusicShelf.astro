@@ -41,6 +41,7 @@ const hasPlaylists = playlists.length > 0;
             <article class="playlist-player">
               <h3>{playlist.name}</h3>
               {playlist.note && <p>{playlist.note}</p>}
+              <div class="playlist-player__frame">
               <iframe
                 src={playlist.embedUrl}
                 title={`Apple Music: ${playlist.name}`}
@@ -48,6 +49,7 @@ const hasPlaylists = playlists.length > 0;
                 allow="autoplay; encrypted-media; fullscreen"
                 referrerpolicy="strict-origin-when-cross-origin"
               ></iframe>
+              </div>
               <a href={playlist.url} target="_blank" rel="noopener noreferrer">
                 Abrir no Apple Music <span aria-hidden="true">↗</span><span class="sr-only"> (abre em nova aba)</span>
               </a>
@@ -60,3 +62,4 @@ const hasPlaylists = playlists.length > 0;
 </section>
 
 <script is:inline src="/scripts/music-note-cursor.js" defer></script>
+<script is:inline src="/scripts/playlist-motion.js" defer></script>
