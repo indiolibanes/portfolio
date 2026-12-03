@@ -5,8 +5,8 @@ export const SITE = {
   description:
     'Portfólio criativo de Kauê Alencar: roteiros, narrativas, interfaces, inteligência artificial e experiências digitais interativas.',
   url: 'https://indiolibanes.dev',
-  ogImage: '/og-portfolio.jpg?v=20261202-creative',
-  ogImageAlt: 'Cartão cósmico de Kauê Alencar com a Sophia tridimensional escrevendo e os textos Creative Technologist & Scriptwriter, Technology · Language · Aesthetics e não ironicamente.',
+  ogImage: '/og-portfolio.jpg?v=20261203-information-architect',
+  ogImageAlt: 'Cartão cósmico de Kauê Alencar com a Sophia tridimensional escrevendo e os textos Information Architect, Creative Technologist & Scriptwriter, Technology · Language · Aesthetics e não ironicamente.',
 };
 
 export const RSS = {
