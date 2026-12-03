@@ -17,7 +17,6 @@ const background = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1
 <text x="64" y="291" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="33" fill="#f4e9d9">Creative Technologist</text>
 <text x="64" y="333" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="33" fill="#f4e9d9">&amp; Scriptwriter</text>
 <text x="64" y="385" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#c6d7ea">Technology · Language · Aesthetics</text>
-<text x="64" y="477" font-family="DejaVu Sans, sans-serif" font-size="33" fill="#8ed1f5">não ironicamente</text>
 <path d="M64 526 H538" stroke="#e3c890" stroke-opacity=".5"/><text x="64" y="568" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#e7c993">indiolibanes.dev</text>
 </svg>`);
 const sophia = await sharp('public/assets/characters/sophia/lab/r3/sophia-lab-v121-write-384-r3.png')
