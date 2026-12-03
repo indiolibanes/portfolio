@@ -22,8 +22,9 @@ const expectedImage = new URL(imagePath, site).toString();
 assert.equal(new URL(site).protocol, 'https:');
 assert.match(imagePath, /^\/og-portfolio\.jpg\?v=[\w-]+$/);
 assert.match(alt, /Sophia/i);
-assert.match(alt, /não ironicamente/i);
+assert.doesNotMatch(alt, /não ironicamente/i);
 assert.match(alt, /Creative Technologist & Scriptwriter/i);
+assert.match(alt, /Information Architect/i);
 assert.match(head, /property="og:site_name"/);
 assert.match(head, /property="og:image:alt"[\s\S]*?content=\{SITE\.ogImageAlt\}/);
 assert.match(head, /name="twitter:image:alt"[\s\S]*?content=\{SITE\.ogImageAlt\}/);
@@ -31,7 +32,8 @@ assert.ok(!/og-portfolio-animated\.gif/.test(head + config), 'GIF must not repla
 assert.match(generator, /sophia-lab-v121-write-384-r3\.png/);
 assert.match(generator, /\.composite\(/);
 assert.match(generator, /Creative Technologist/);
-assert.match(generator, /não ironicamente/i);
+assert.match(generator, /Information Architect/);
+assert.doesNotMatch(generator, /não ironicamente/i);
 assert.match(generator, /toFile\('public\/og-portfolio\.jpg'\)/);
 assert.ok(!existsSync(join(ROOT, 'assets/og-portfolio.svg')), 'Old OG SVG must not be revived');
 
