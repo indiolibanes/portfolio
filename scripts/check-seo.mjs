@@ -24,10 +24,10 @@ const rssUrl = new URL('/rss.xml', base).href;
 
 const sitemap = read('public/sitemap.xml');
 const documentationPath = DOCUMENTATION_PATH;
-const editorialPaths = ['/curiosidades/', '/sophia/', '/rhea/'];
+const editorialPaths = ['/curiosidades/', '/sophia/', '/rhea/', '/praxis/'];
 const sitemapPaths = ['/', ...CREATIVE_SECTIONS.map(({ path }) => path), documentationPath, ...editorialPaths];
-// RHEA is a standalone, English-language project page.
-const pageLang = pathname => pathname === '/rhea/' ? 'en' : 'pt-BR';
+// RHEA and Praxis are standalone, English-language project pages.
+const pageLang = pathname => ['/rhea/', '/praxis/'].includes(pathname) ? 'en' : 'pt-BR';
 const expectedUrls = sitemapPaths.map(path => new URL(path, base).toString());
 const urls = [...sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(m => m[1].trim());
 assert.deepEqual(urls, expectedUrls, 'Sitemap must list exactly the public indexable pages');

@@ -24,6 +24,8 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const STANDALONE = new Set([
   'src/pages/rhea/index.astro',
   'src/styles/rhea-kinetic.css',
+  'src/pages/praxis/index.astro',
+  'src/styles/praxis-page.css',
   'src/pages/modo-imersivo.astro',
   'src/pages/experimentos/combate/index.astro',
   'src/layouts/HsinStageLayout.astro',

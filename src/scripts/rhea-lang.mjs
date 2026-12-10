@@ -8,7 +8,7 @@
 //   data-pt-aria-label="…"    the Portuguese for its aria-label
 // English stays in the HTML (search engines, no-JS); Portuguese lives in attributes.
 //
-// The choice is remembered in localStorage (rhea.lang).
+// The choice is remembered in localStorage (rhea.lang by default; other pages pass their own key).
 
 import { motionOn, readOwnText, turn } from './rhea-kinetic.mjs';
 
@@ -16,9 +16,9 @@ const root = document.documentElement;
 const IGNORE = 'a, button, input, textarea, select, summary, label, pre, code, [contenteditable]';
 
 /**
- * @param {{ button?: HTMLElement|null, onChange?: (lang: 'en'|'pt', dir: 1|-1, animate: boolean) => void }} options
+ * @param {{ button?: HTMLElement|null, onChange?: (lang: 'en'|'pt', dir: 1|-1, animate: boolean) => void, storageKey?: string }} options
  */
-export function initRheaLang({ button = null, onChange } = {}) {
+export function initRheaLang({ button = null, onChange, storageKey = 'rhea.lang' } = {}) {
   const hosts = [...document.querySelectorAll('[data-pt]')];
   const labelled = [...document.querySelectorAll('[data-pt-aria-label]')];
   const english = new Map(hosts.map((host) => [host, readOwnText(host)]));
@@ -55,7 +55,7 @@ export function initRheaLang({ button = null, onChange } = {}) {
       busy = false;
     }
     try {
-      localStorage.setItem('rhea.lang', next);
+      localStorage.setItem(storageKey, next);
     } catch {}
   }
 
@@ -114,7 +114,7 @@ export function initRheaLang({ button = null, onChange } = {}) {
 
   let saved = null;
   try {
-    saved = localStorage.getItem('rhea.lang');
+    saved = localStorage.getItem(storageKey);
   } catch {}
   if (saved === 'pt') set('pt', { animate: false });
 
