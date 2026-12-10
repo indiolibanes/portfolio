@@ -40,6 +40,11 @@ export const PUBLIC_PAGES = {
     title: 'RHEA: Google Drive for MCP assistants, within one folder',
     description: 'RHEA is an open-source, self-hosted workspace that connects Google Drive to MCP-compatible assistants through one dedicated folder, with revocable grants and reviewed changes.',
   },
+  praxis: {
+    path: '/praxis/',
+    title: 'Praxis: the tedious part is on me, the decisions stay yours',
+    description: 'Praxis is an open-source assistant that takes over job applications, forms, paperwork, file conversions and professional email, and leaves only the decisions to you.',
+  },
 };
 
 export function isCreativePath(pathname: string) {

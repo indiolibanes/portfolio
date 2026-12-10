@@ -2,7 +2,7 @@ import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { PUBLIC_PAGES, RSS, SITE } from '../config';
 
-const entries = [PUBLIC_PAGES.rhea, PUBLIC_PAGES.sophia, PUBLIC_PAGES.curiosidades];
+const entries = [PUBLIC_PAGES.praxis, PUBLIC_PAGES.rhea, PUBLIC_PAGES.sophia, PUBLIC_PAGES.curiosidades];
 
 export const GET: APIRoute = ({ site = new URL(SITE.url) }) =>
   rss({

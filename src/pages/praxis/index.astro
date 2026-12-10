@@ -1,0 +1,300 @@
+---
+// Praxis: standalone project page, English first. Like /rhea/, it does not use
+// BaseLayout, so the portfolio's modes, cursor and sprites stay out of it.
+// A double tap (or double click) turns the page into Portuguese (data-pt).
+import { PUBLIC_PAGES, SITE } from '../../config';
+import DiscoveryLinks from '../../components/DiscoveryLinks.astro';
+import '../../styles/rhea-kinetic.css';
+import '../../styles/praxis-page.css';
+
+const REPO = 'https://github.com/indiolibanes/Praxis';
+const DOCS = REPO + '/blob/main/docs/';
+
+const { title, description } = PUBLIC_PAGES.praxis;
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
+const ogImageUrl = new URL('/praxis/og-praxis.jpg', SITE.url).toString();
+const ogImageAlt =
+  'The Praxis mark, a white four-pointed star inside a dotted gold ring, above the words "The tedious part is on me. The decisions stay yours." on purple.';
+
+const status = {
+  available: { en: 'Available', pt: 'Disponível' },
+  production: { en: 'In use', pt: 'Em uso' },
+  planned: { en: 'Planned', pt: 'Planejado' },
+};
+
+// Every string carries its Brazilian Portuguese twin for the language switch.
+const modules = [
+  {
+    name: 'Open with Gemini', state: 'available',
+    text: 'Turns a file, a folder or a plain request into one package that Gemini, Claude or ChatGPT reads without friction. Secrets are stripped before anything leaves your device.',
+    pt: { name: 'Abrir com o Gemini', text: 'Transforma um arquivo, uma pasta ou um pedido simples num pacote único que o Gemini, o Claude ou o ChatGPT leem sem atrito. Segredos são removidos antes de qualquer coisa sair do seu aparelho.' },
+  },
+  {
+    name: 'Applications', state: 'production',
+    text: 'One record per application, with an immutable copy of what was actually submitted, a status history and Markdown export.',
+    pt: { name: 'Candidaturas', text: 'Um registro por candidatura, com uma cópia imutável do que foi realmente enviado, histórico de status e exportação em Markdown.' },
+  },
+  {
+    name: 'Opportunities', state: 'production',
+    text: 'A curated feed of openings. Praxis prepares everything; the final submit on someone else’s site is always one tap by you.',
+    pt: { name: 'Oportunidades', text: 'Um feed curado de vagas. A Praxis prepara tudo; o envio final no site de terceiros é sempre um toque seu.' },
+  },
+  {
+    name: 'Answers', state: 'production',
+    text: 'Versioned answers to the questions every application asks again, searchable and ready to reuse.',
+    pt: { name: 'Respostas', text: 'Respostas versionadas às perguntas que toda candidatura repete, pesquisáveis e prontas para reutilizar.' },
+  },
+  {
+    name: 'Remote MCP', state: 'production',
+    text: 'The same operations for AI assistants, over OAuth with separate read and write scopes.',
+    pt: { name: 'MCP remoto', text: 'As mesmas operações para assistentes de IA, via OAuth com escopos separados de leitura e escrita.' },
+  },
+  {
+    name: 'Mail', state: 'planned',
+    text: 'Reads your professional inboxes over IMAP, links recruiter replies to applications and drafts answers and follow-ups. Nothing is sent without approval.',
+    pt: { name: 'Correio', text: 'Lê suas caixas profissionais por IMAP, liga respostas de recrutadores às candidaturas e rascunha respostas e follow-ups. Nada é enviado sem aprovação.' },
+  },
+  {
+    name: 'Profile and CVs', state: 'planned',
+    text: 'One canonical profile that produces ATS-friendly CVs and cover letters per track, in English, Portuguese and Italian. It never invents experience.',
+    pt: { name: 'Perfil e currículos', text: 'Um perfil canônico que gera currículos e cartas compatíveis com ATS por trilha, em inglês, português e italiano. Nunca inventa experiência.' },
+  },
+  {
+    name: 'Paperwork', state: 'planned',
+    text: 'Documents, renewal deadlines, file conversions and form filling, with reminders before anything expires.',
+    pt: { name: 'Burocracia', text: 'Documentos, prazos de renovação, conversões de arquivo e preenchimento de formulários, com lembretes antes de algo vencer.' },
+  },
+  {
+    name: 'Playground', state: 'planned',
+    text: 'Small rewards, gentle animations and one-to-three-minute games to take the edge off a tedious day. Serious mode turns it all off.',
+    pt: { name: 'Recreio', text: 'Pequenas recompensas, animações leves e jogos de um a três minutos para aliviar um dia chato. O modo sério desliga tudo.' },
+  },
+];
+
+const handoff = [
+  { step: 'Choose', text: 'Pick a request type and add files, a folder or just a few lines.', pt: { step: 'Escolha', text: 'Escolha o tipo de pedido e adicione arquivos, uma pasta ou só algumas linhas.' } },
+  { step: 'Pack', text: 'Praxis lists every file and fences its contents in one Markdown package.', pt: { step: 'Empacote', text: 'A Praxis lista cada arquivo e cerca o conteúdo num único pacote Markdown.' } },
+  { step: 'Clean', text: 'Credential files are skipped; keys, tokens and passwords are redacted.', pt: { step: 'Limpe', text: 'Arquivos de credenciais ficam de fora; chaves, tokens e senhas são apagados.' } },
+  { step: 'Paste', text: 'The package is copied and the assistant opens in a new tab. Paste, send, done.', pt: { step: 'Cole', text: 'O pacote é copiado e o assistente abre numa nova aba. Cole, envie, pronto.' } },
+];
+
+const principles = [
+  { term: 'You decide', text: 'Praxis prepares, fills in and drafts. It never submits, sends or confirms on your behalf.', pt: { term: 'Você decide', text: 'A Praxis prepara, preenche e rascunha. Nunca envia, dispara ou confirma no seu lugar.' } },
+  { term: 'Fail closed', text: 'Missing configuration, preview hosts and unknown identities are rejected, not tolerated.', pt: { term: 'Falha fechada', text: 'Configuração ausente, hosts de prévia e identidades desconhecidas são recusados, não tolerados.' } },
+  { term: 'Data stays apart', text: 'Each deployment has its own database and access policy. Praxis never reads other projects’ storage.', pt: { term: 'Dados separados', text: 'Cada instalação tem seu próprio banco e política de acesso. A Praxis nunca lê o armazenamento de outros projetos.' } },
+  { term: 'Code is public, data is not', text: 'The source is open under the AGPL. Personal records never enter the repository; tests use synthetic data.', pt: { term: 'Código aberto, dados não', text: 'O código é aberto sob a AGPL. Registros pessoais nunca entram no repositório; os testes usam dados sintéticos.' } },
+  { term: 'Calm by default', text: 'Motion follows your system setting and can be switched off. Serious mode removes the playful layer entirely.', pt: { term: 'Calma por padrão', text: 'O movimento segue a configuração do sistema e pode ser desligado. O modo sério remove a camada lúdica por completo.' } },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#7a12c4" />
+    <script is:inline>
+      {
+        const html = document.documentElement;
+        let motion = null;
+        let lang = null;
+        try {
+          motion = localStorage.getItem('rhea.motion');
+          lang = localStorage.getItem('praxis.lang');
+        } catch {}
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const on = motion ? motion === 'on' : !reduce;
+        html.dataset.motion = on ? 'on' : 'off';
+        if (lang === 'pt') html.lang = 'pt-BR';
+        if (on || lang === 'pt') {
+          html.classList.add('kx-pending');
+          setTimeout(() => html.classList.remove('kx-pending'), 2500);
+        }
+      }
+    </script>
+    <link rel="canonical" href={canonicalUrl} />
+    <DiscoveryLinks />
+    <link rel="icon" type="image/svg+xml" href="/praxis/praxis-icon.svg" />
+
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Praxis" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+  </head>
+
+  <body class="px-site">
+    <a class="px-skip" href="#px-main" data-pt="Ir para o conteúdo">Skip to content</a>
+
+    <header class="px-bar">
+      <a class="px-bar__brand" href="/praxis/" aria-label="Praxis, home" data-pt-aria-label="Praxis, início">
+        <img src="/praxis/praxis-mark.svg" alt="" width="40" height="40" />
+        <span aria-hidden="true">Praxis</span>
+      </a>
+      <nav class="px-bar__nav" aria-label="Praxis">
+        <a href="#modules" data-pt="O que faz">What it does</a>
+        <a href="#principles" data-pt="Princípios">Principles</a>
+        <a href="#start" data-pt="Começar">Get started</a>
+        <a href={REPO} rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+      <button type="button" class="px-lang" lang="pt-BR" aria-label="Ler esta página em português" hidden>PT</button>
+      <button type="button" class="px-motion" aria-pressed="true" data-pt="Movimento" hidden>Motion</button>
+    </header>
+
+    <main id="px-main">
+      <section class="px-hero" aria-labelledby="px-hero-title">
+        <div class="px-hero__sky" aria-hidden="true">
+          <span class="px-ring"></span>
+          <span class="px-spark px-spark--a"></span>
+          <span class="px-spark px-spark--b"></span>
+        </div>
+        <img class="px-hero__mark" src="/praxis/praxis-mark.svg" alt="" width="120" height="120" data-kx-reveal="zoom" />
+        <p class="px-label" data-kx="neon" data-kx-wait="250" data-pt="Em desenvolvimento · Código aberto · AGPL-3.0">In development · Open source · AGPL-3.0</p>
+        <h1 id="px-hero-title" data-kx="run" data-kx-loop="off" data-kx-wait="450" data-pt="A parte chata fica comigo.">
+          The tedious part is on me.
+          <em data-kx="neon" data-kx-wait="1900" data-pt="As decisões continuam suas.">The decisions stay yours.</em>
+        </h1>
+        <p class="px-hero__lead" data-kx-reveal="up" data-kx-delay="900" data-pt="A Praxis assume o trabalho cansativo do dia a dia, como candidaturas, formulários, burocracia, conversões de arquivo e e-mail profissional, e deixa para você só as escolhas.">
+          Praxis takes over the draining work of everyday life — job applications, forms,
+          paperwork, file conversions, professional email — and leaves you only the choices.
+        </p>
+        <p class="px-hero__actions" data-kx-reveal="up" data-kx-delay="1300">
+          <a class="px-button px-button--primary" href={REPO} rel="noopener noreferrer"><span data-pt="Ver o repositório">View the repository</span> <span aria-hidden="true">↗</span></a>
+          <a class="px-button" href={DOCS + 'roadmap.md'} rel="noopener noreferrer"><span data-pt="Ler o roteiro">Read the roadmap</span> <span aria-hidden="true">↗</span></a>
+        </p>
+      </section>
+
+      <figure class="px-motto" data-kx-reveal="up">
+        <blockquote>
+          <p data-pt="Um preguiçoso criativo e com QI é muito mais perigoso do que um esforçado na média.">A creative, clever lazy person is far more dangerous than an average hard worker.</p>
+        </blockquote>
+        <figcaption data-pt="O lema da Praxis">The Praxis motto</figcaption>
+      </figure>
+
+      <section id="modules" class="px-section" aria-labelledby="modules-title">
+        <div class="px-section__head">
+          <p class="px-eyebrow" data-kx="neon" data-pt="01 · O que faz">01 · What it does</p>
+          <h2 id="modules-title" data-kx="flip" data-pt="Um lugar para tudo o que cansa.">One place for everything tiring.</h2>
+          <p data-kx-reveal="up" data-pt="Parte já está em uso; o resto chega uma fase por vez, cada uma revisada antes de entrar.">
+            Some of it is already in use; the rest arrives one phase at a time, each reviewed before it lands.
+          </p>
+        </div>
+        <ul class="px-modules">
+          {modules.map((item) => (
+            <li class={`px-module px-module--${item.state}`} data-kx-reveal>
+              <span class="px-chip" data-pt={status[item.state].pt}>{status[item.state].en}</span>
+              <h3 data-pt={item.pt.name}>{item.name}</h3>
+              <p data-pt={item.pt.text}>{item.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="px-section px-section--deep" aria-labelledby="handoff-title">
+        <div class="px-section__head">
+          <p class="px-eyebrow" data-kx="neon" data-pt="02 · Abrir com o Gemini">02 · Open with Gemini</p>
+          <h2 id="handoff-title" data-kx="melt" data-pt="Quatro passos, nenhum segredo vazado.">Four steps, no leaked secrets.</h2>
+          <p data-kx-reveal="up" data-pt="Tudo roda no seu navegador. Nada é enviado à Praxis e nenhuma API é chamada; você só cola o pacote no assistente que já usa.">
+            Everything runs in your browser. Nothing is uploaded to Praxis and no API is called; you
+            just paste the package into the assistant you already use.
+          </p>
+        </div>
+        <ol class="px-steps">
+          {handoff.map((item, index) => (
+            <li style={`--i:${index}`} data-kx-reveal>
+              <span class="px-steps__n" aria-hidden="true">{index + 1}</span>
+              <h3 data-pt={item.pt.step}>{item.step}</h3>
+              <p data-pt={item.pt.text}>{item.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="principles" class="px-section" aria-labelledby="principles-title">
+        <div class="px-section__head">
+          <p class="px-eyebrow" data-kx="neon" data-pt="03 · Princípios">03 · Principles</p>
+          <h2 id="principles-title" data-kx="swap" data-pt="Ajuda que sabe onde parar.">Help that knows where to stop.</h2>
+        </div>
+        <dl class="px-principles">
+          {principles.map((item) => (
+            <div data-kx-reveal>
+              <dt data-pt={item.pt.term}>{item.term}</dt>
+              <dd data-pt={item.pt.text}>{item.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="start" class="px-section px-section--soft" aria-labelledby="start-title">
+        <div class="px-section__head">
+          <p class="px-eyebrow" data-kx="neon" data-pt="04 · Começar">04 · Get started</p>
+          <h2 id="start-title" data-kx="atoms" data-pt="Leia, rode os testes, faça um fork.">Read it, run the tests, fork it.</h2>
+          <p data-kx-reveal="up" data-pt="O código roda no Cloudflare Workers, Pages Functions e D1. Os testes usam só dados sintéticos e não tocam a nuvem.">
+            The code runs on Cloudflare Workers, Pages Functions and D1. The tests use synthetic data only
+            and never touch the cloud.
+          </p>
+        </div>
+        <div class="px-code" data-kx-reveal="tilt">
+          <p class="px-code__label" data-pt="Testes locais · Node.js 22 ou mais recente">Local tests · Node.js 22 or later</p>
+          <pre><code>git clone https://github.com/indiolibanes/Praxis.git
+cd Praxis
+npm install
+npm test</code></pre>
+          <p class="px-code__note" data-pt="O servidor MCP remoto tem dependências próprias, em mcp/remote. Uma instalação real precisa do seu próprio Cloudflare Access e do seu banco D1.">
+            The remote MCP server has its own dependencies, in mcp/remote. A real deployment needs your own
+            Cloudflare Access application and D1 database.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="px-footer">
+      <img src="/praxis/praxis-mark.svg" alt="" width="48" height="48" />
+      <p>
+        <span data-pt="A Praxis é de código aberto, sob a">Praxis is open source under the</span>{' '}
+        <a href={REPO + '/blob/main/LICENSE'} rel="noopener noreferrer">GNU AGPL v3</a><span data-pt=". Forks são bem-vindos. Está em desenvolvimento, então interfaces e instalação ainda podem mudar.">. Forks are welcome. It is in development, so interfaces and setup may still change.</span>
+      </p>
+      <p class="px-footer__by">
+        <span data-pt="Um projeto de">A project by</span> <a href="/">Kauê Alencar</a> · <a href={REPO} rel="noopener noreferrer">indiolibanes/Praxis</a> · <a href="/rhea/" data-pt="Conheça também a RHEA">See also RHEA</a>
+      </p>
+    </footer>
+
+    <script>
+      import { initRheaKinetic } from '../../scripts/rhea-kinetic.mjs';
+      import { initRheaLang } from '../../scripts/rhea-lang.mjs';
+
+      const kinetic = initRheaKinetic();
+      const titles = { en: document.title, pt: 'Praxis: a parte chata fica comigo, as decisões continuam suas' };
+      initRheaLang({
+        button: document.querySelector('.px-lang'),
+        storageKey: 'praxis.lang',
+        onChange: (lang) => { document.title = titles[lang]; },
+      });
+
+      const motionButton = document.querySelector('.px-motion');
+      if (motionButton) {
+        motionButton.hidden = false;
+        const sync = () => motionButton.setAttribute('aria-pressed', String(kinetic.motionOn()));
+        sync();
+        motionButton.addEventListener('click', () => {
+          kinetic.setMotion(!kinetic.motionOn());
+          sync();
+        });
+      }
+    </script>
+  </body>
+</html>
