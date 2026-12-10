@@ -83,7 +83,7 @@ const principles = [
   { term: 'Fail closed', text: 'Missing configuration, preview hosts and unknown identities are rejected, not tolerated.', pt: { term: 'Falha fechada', text: 'Configuração ausente, hosts de prévia e identidades desconhecidas são recusados, não tolerados.' } },
   { term: 'Data stays apart', text: 'Each deployment has its own database and access policy. Praxis never reads other projects’ storage.', pt: { term: 'Dados separados', text: 'Cada instalação tem seu próprio banco e política de acesso. A Praxis nunca lê o armazenamento de outros projetos.' } },
   { term: 'Code is public, data is not', text: 'The source is open under the AGPL. Personal records never enter the repository; tests use synthetic data.', pt: { term: 'Código aberto, dados não', text: 'O código é aberto sob a AGPL. Registros pessoais nunca entram no repositório; os testes usam dados sintéticos.' } },
-  { term: 'Calm by default', text: 'Motion follows your system setting and can be switched off. Serious mode removes the playful layer entirely.', pt: { term: 'Calma por padrão', text: 'O movimento segue a configuração do sistema e pode ser desligado. O modo sério remove a camada lúdica por completo.' } },
+  { term: 'Calm by default', text: 'Animations respect your system’s reduced-motion preference. Serious mode removes the playful layer entirely.', pt: { term: 'Calma por padrão', text: 'As animações respeitam a preferência de movimento reduzido do sistema. O modo sério remove a camada lúdica por completo.' } },
 ];
 ---
 
@@ -99,14 +99,17 @@ const principles = [
     <script is:inline>
       {
         const html = document.documentElement;
-        let motion = null;
+        let amoled = false;
         let lang = null;
         try {
-          motion = localStorage.getItem('rhea.motion');
+          amoled = localStorage.getItem('praxis.theme') === 'amoled';
           lang = localStorage.getItem('praxis.lang');
         } catch {}
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const on = motion ? motion === 'on' : !reduce;
+        if (amoled) {
+          html.dataset.theme = 'amoled';
+          document.querySelector('meta[name="theme-color"]').content = '#000000';
+        }
+        const on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
         html.dataset.motion = on ? 'on' : 'off';
         if (lang === 'pt') html.lang = 'pt-BR';
         if (on || lang === 'pt') {
@@ -152,7 +155,7 @@ const principles = [
         <a href={REPO} rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
       <button type="button" class="px-lang" lang="pt-BR" aria-label="Ler esta página em português" hidden>PT</button>
-      <button type="button" class="px-motion" aria-pressed="true" data-pt="Movimento" hidden>Motion</button>
+      <button type="button" class="px-theme" aria-pressed="false" aria-label="AMOLED night mode" data-pt-aria-label="Modo noturno AMOLED" hidden>AMOLED</button>
     </header>
 
     <main id="px-main">
@@ -286,6 +289,11 @@ npm test</code></pre>
       import { initRheaLang } from '../../scripts/rhea-lang.mjs';
 
       const kinetic = initRheaKinetic();
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      reducedMotion.addEventListener('change', ({ matches }) => {
+        document.documentElement.dataset.motion = matches ? 'off' : 'on';
+        if ('IntersectionObserver' in window) kinetic.syncMotion();
+      });
       const titles = { en: document.title, pt: 'Praxis: a parte chata fica comigo, as decisões continuam suas' };
       initRheaLang({
         button: document.querySelector('.px-lang'),
@@ -293,13 +301,25 @@ npm test</code></pre>
         onChange: (lang) => { document.title = titles[lang]; },
       });
 
-      const motionButton = document.querySelector('.px-motion');
-      if (motionButton) {
-        motionButton.hidden = false;
-        const sync = () => motionButton.setAttribute('aria-pressed', String(kinetic.motionOn()));
+      const themeButton = document.querySelector('.px-theme');
+      if (themeButton instanceof HTMLButtonElement) {
+        const html = document.documentElement;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const sync = () => {
+          const amoled = html.dataset.theme === 'amoled';
+          themeButton.setAttribute('aria-pressed', String(amoled));
+          themeColor?.setAttribute('content', amoled ? '#000000' : '#7a12c4');
+        };
         sync();
-        motionButton.addEventListener('click', () => {
-          kinetic.setMotion(!kinetic.motionOn());
+        themeButton.hidden = false;
+        themeButton.addEventListener('click', () => {
+          const amoled = html.dataset.theme !== 'amoled';
+          if (amoled) html.dataset.theme = 'amoled';
+          else delete html.dataset.theme;
+          try {
+            if (amoled) localStorage.setItem('praxis.theme', 'amoled');
+            else localStorage.removeItem('praxis.theme');
+          } catch {}
           sync();
         });
       }
