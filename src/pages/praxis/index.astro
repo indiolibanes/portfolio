@@ -4,8 +4,10 @@
 // A double tap (or double click) turns the page into Portuguese (data-pt).
 import { PUBLIC_PAGES, SITE } from '../../config';
 import DiscoveryLinks from '../../components/DiscoveryLinks.astro';
+import PraxisMark from '../../components/PraxisMark.astro';
 import '../../styles/rhea-kinetic.css';
 import '../../styles/praxis-page.css';
+import '../../styles/praxis-mark.css';
 
 const REPO = 'https://github.com/indiolibanes/Praxis';
 const DOCS = REPO + '/blob/main/docs/';
@@ -165,7 +167,7 @@ const principles = [
           <span class="px-spark px-spark--a"></span>
           <span class="px-spark px-spark--b"></span>
         </div>
-        <img class="px-hero__mark" src="/praxis/praxis-mark.svg" alt="" width="120" height="120" data-kx-reveal="zoom" />
+        <PraxisMark class="px-hero__mark" size={120} live data-kx-reveal="zoom" />
         <p class="px-label" data-kx="neon" data-kx-wait="250" data-pt="Em desenvolvimento · Código aberto · AGPL-3.0">In development · Open source · AGPL-3.0</p>
         <h1 id="px-hero-title" data-kx="run" data-kx-loop="off" data-kx-wait="450" data-pt="A parte chata fica comigo.">
           The tedious part is on me.

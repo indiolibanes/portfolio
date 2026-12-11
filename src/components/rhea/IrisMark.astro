@@ -1,0 +1,41 @@
+---
+// Íris mark as inline SVG, so CSS can open and close its six blades like an aperture.
+// Artwork: original, from docs/brand/iris-mark.svg in the RHEA repository (redesign merged in RHEA #198).
+// Motion lives in src/styles/iris-mark.css and only runs with the `live` prop.
+interface Props {
+  class?: string;
+  size?: number;
+  live?: boolean;
+  gradientId?: string;
+}
+const { class: className = '', size = 96, live = false, gradientId = 'iris-ring' } = Astro.props;
+---
+
+<svg
+  class:list={['iris-mark', live && 'iris-mark--live', className]}
+  viewBox="0 0 48 48"
+  width={size}
+  height={size}
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={gradientId} x1="7" y1="5" x2="43" y2="45" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ead7ff"></stop>
+      <stop offset=".51" stop-color="#c4a2ff"></stop>
+      <stop offset="1" stop-color="#8debff"></stop>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" fill="#30204f"></circle>
+  <circle class="ir-ring" cx="24" cy="24" r="20.9" stroke={`url(#${gradientId})`} stroke-width="1.6"></circle>
+  <g stroke="#30204f" stroke-width="2" stroke-linejoin="round" paint-order="stroke">
+    <path class="ir-blade" fill="#f4c6ff" d="M24 31.39 11.71 38.49A19 19 0 0 1 5.31 20.6Z"></path>
+    <path class="ir-blade" fill="#d6b0ff" d="M17.6 27.7 5.31 20.6A19 19 0 0 1 17.6 6.11Z"></path>
+    <path class="ir-blade" fill="#b4a4ff" d="M17.6 20.3V6.11A19 19 0 0 1 36.29 9.51Z"></path>
+    <path class="ir-blade" fill="#92b8ff" d="M24 16.61 36.29 9.51A19 19 0 0 1 42.69 27.4Z"></path>
+    <path class="ir-blade" fill="#82dcff" d="M30.4 20.3 42.69 27.4A19 19 0 0 1 30.4 41.89Z"></path>
+    <path class="ir-blade" fill="#9af0d8" d="M30.4 27.7V41.89A19 19 0 0 1 11.71 38.49Z"></path>
+  </g>
+  <circle class="ir-glint" cx="22.1" cy="22.1" r="1.35" fill="#fff"></circle>
+</svg>

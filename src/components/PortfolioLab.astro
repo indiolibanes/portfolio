@@ -3,12 +3,16 @@ import SophiaSigil from './SophiaSigil.astro';
 import SophiaLabWebP from './SophiaLabWebP.astro';
 import ImmersiveBanner from './ImmersiveBanner.astro';
 import RheaFace from './rhea/RheaFace.astro';
+import IrisMark from './rhea/IrisMark.astro';
+import PraxisMark from './PraxisMark.astro';
 import { PORTFOLIO_PROJECTS } from '../config';
 import { CREATIVE_ANCHOR_PATHS, creativeAnchorHref } from '../creative-navigation.mjs';
 import { sectionNumber } from '../section-order';
 import '../styles/rhea-card.css';
 import '../styles/praxis-card.css';
 import '../styles/rhea-lamps.css';
+import '../styles/iris-mark.css';
+import '../styles/praxis-mark.css';
 
 const { isCreativeLanding = false } = Astro.props;
 const projects = PORTFOLIO_PROJECTS.filter(({ track }) => track === (isCreativeLanding ? 'creative' : 'documentation'));
@@ -346,6 +350,7 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
   {projectNumbers.has('rhea') && <article
     id="rhea"
     class="lab-project-card lab-project-card-rhea"
+    data-scene="rhea"
     data-reveal
     data-rhea-host
     aria-labelledby="rhea-title"
@@ -355,6 +360,7 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
       <span class="rhea-sky-glow rhea-sky-glow--gold"></span>
       <span class="rhea-sky-stars"></span>
       <span class="rhea-sky-stars rhea-sky-stars--late"></span>
+      <IrisMark class="rhea-card-iris" size={132} gradientId="iris-ring-card" live />
     </div>
     <div class="lab-project-copy">
       <div class="lab-project-meta">
@@ -434,6 +440,7 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
   {projectNumbers.has('praxis') && <article
     id="praxis"
     class="lab-project-card lab-project-card-praxis"
+    data-scene="praxis"
     data-reveal
     aria-labelledby="praxis-title"
   >
@@ -497,7 +504,7 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
     </div>
 
     <div class="lab-project-system lab-project-system-praxis">
-      <img class="praxis-card-mark" src="/praxis/praxis-mark.svg" alt="" width="128" height="128" loading="lazy" decoding="async" />
+      <PraxisMark class="praxis-card-mark" size={128} live />
       <ol class="rhea-card-route" aria-label="Percurso de uma candidatura na Praxis">
         <li><strong>Praxis prepara</strong><small>dados e rascunho</small></li>
         <li><strong>Você revisa</strong><small>a decisão é sua</small></li>
@@ -669,10 +676,12 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
   <script>
     import { initRheaLamps } from '../scripts/rhea-lamps.mjs';
     initRheaLamps();
-    const rheaCard = document.getElementById('rhea');
-    if (rheaCard && 'IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => rheaCard.classList.toggle('is-offscreen', !entry.isIntersecting))
-        .observe(rheaCard);
+    for (const id of ['rhea', 'praxis']) {
+      const card = document.getElementById(id);
+      if (card && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => card.classList.toggle('is-offscreen', !entry.isIntersecting))
+          .observe(card);
+      }
     }
   </script>
 

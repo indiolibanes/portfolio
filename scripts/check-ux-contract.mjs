@@ -62,6 +62,29 @@ check('rhea: card links to its own page and repository',
   /<article\s+id="rhea"[\s\S]*?href="\/rhea\/"[\s\S]*?href="https:\/\/github\.com\/indiolibanes\/RHEA"[\s\S]*?<\/article>/.test(lab));
 check('praxis: both cards link to the project page and the repository, and each track has its own anchor',
   ['praxis', 'praxis-fluxo'].every(id => new RegExp('<article\\s+id="' + id + '"[\\s\\S]*?href="/praxis/"[\\s\\S]*?href="https://github\\.com/indiolibanes/Praxis"[\\s\\S]*?</article>').test(lab)));
+const scenesJs = read('public/scripts/scenes.js');
+const sceneRegistry = (scenesJs.match(/const SCENES = \{([^}]*)\}/) || [, ''])[1].split(',').map((name) => name.trim()).filter(Boolean);
+check('scenes: rhea and praxis are registered in the scene engine', ['rhea', 'praxis'].every((name) => sceneRegistry.includes(name)));
+check('scenes: every data-scene used by the lab has an implementation',
+  [...lab.matchAll(/data-scene="([a-z]+)"/g)].every(([, name]) => sceneRegistry.includes(name)));
+check('scenes: RHEA and the Criativo Praxis card carry a scene; the Documentação Praxis card stays still',
+  /<article\s+id="rhea"[^>]*?data-scene="rhea"/.test(lab.replace(/\n\s*/g, ' '))
+  && /<article\s+id="praxis"[^>]*?data-scene="praxis"/.test(lab.replace(/\n\s*/g, ' '))
+  && !/<article\s+id="praxis-fluxo"[^>]*?data-scene=/.test(lab.replace(/\n\s*/g, ' ')));
+check('scenes: neither project scene is marked data-project-scene, so Documentação and Editorial keep them off',
+  !/<article\s+id="(?:rhea|praxis)"[^>]*?data-project-scene/.test(lab.replace(/\n\s*/g, ' ')));
+check('scenes: Praxis send point answers only to a person (pointer or focus), never on its own',
+  scenesJs.includes("c.pointer.on || c.host.matches(':focus-within')") && /send = c\.reduced \? 0 : st\.send/.test(scenesJs));
+check('marks: live Praxis and Íris marks only run in Criativo, without a reduced-motion preference',
+  ['src/styles/praxis-mark.css', 'src/styles/iris-mark.css'].every((file) => {
+    const css = read(file);
+    return css.includes('@media (prefers-reduced-motion: no-preference)')
+      && css.includes(":not([data-serious-mode='true']):not([data-documentation-mode='true'])")
+      && css.includes(":not([data-motion='off'])");
+  }));
+check('marks: Íris appears in the RHEA card sky and in the RHEA page hero; Praxis mark is live in the Criativo card and the page hero',
+  /<IrisMark[^>]*rhea-card-iris[^>]*live/.test(lab) && /<IrisMark[^>]*rhea-hero__iris[^>]*live/.test(read('src/pages/rhea/index.astro'))
+  && /<PraxisMark[^>]*praxis-card-mark[^>]*live/.test(lab) && /<PraxisMark[^>]*px-hero__mark[^>]*live/.test(read('src/pages/praxis/index.astro')));
 check('music: static section anchor', hasId(music, 'section', 'musica'));
 check('music: favorite playlists title labels the section', music.includes('aria-labelledby="music-title"') && music.includes('<Heading id="music-title">Minhas playlists favoritas</Heading>'));
 check('music: Last.fm is a static accessible profile link with SVG', music.includes('href={SOCIALS.lastfm}') && music.includes('aria-label="Last.fm (abre em nova aba)"') && music.includes('<svg viewBox="0 0 24 24"'));

@@ -1,0 +1,48 @@
+/*
+ * Íris mark motion (IrisMark.astro, `live` only).
+ * The six blades breathe inward a little and, every few seconds, close like a shutter and reopen.
+ * The ring turns very slowly (its gradient turns with it) and the glint follows the shutter.
+ * Transform only. Same gating as praxis-mark.css.
+ *
+ * Blade directions are the unit vectors from the centre to each blade's centroid.
+ */
+
+.iris-mark .ir-ring,
+.iris-mark .ir-blade,
+.iris-mark .ir-glint {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.iris-mark .ir-blade:nth-child(1) { --ix: -0.86; --iy: 0.51; --i: 0; }
+.iris-mark .ir-blade:nth-child(2) { --ix: -0.87; --iy: -0.49; --i: 1; }
+.iris-mark .ir-blade:nth-child(3) { --ix: -0.01; --iy: -1; --i: 2; }
+.iris-mark .ir-blade:nth-child(4) { --ix: 0.86; --iy: -0.51; --i: 3; }
+.iris-mark .ir-blade:nth-child(5) { --ix: 0.87; --iy: 0.49; --i: 4; }
+.iris-mark .ir-blade:nth-child(6) { --ix: 0.01; --iy: 1; --i: 5; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='off']):not([data-serious-mode='true']):not([data-documentation-mode='true']) .iris-mark--live .ir-ring {
+    animation: ir-spin 70s linear infinite;
+  }
+  html:not([data-motion='off']):not([data-serious-mode='true']):not([data-documentation-mode='true']) .iris-mark--live .ir-blade {
+    animation: ir-shutter 9s ease-in-out calc(var(--i) * 0.035s) infinite;
+  }
+  html:not([data-motion='off']):not([data-serious-mode='true']):not([data-documentation-mode='true']) .iris-mark--live .ir-glint {
+    animation: ir-glint 9s ease-in-out infinite;
+  }
+  .is-offscreen .iris-mark--live :is(.ir-ring, .ir-blade, .ir-glint) {
+    animation-play-state: paused !important;
+  }
+}
+
+@keyframes ir-spin { to { transform: rotate(360deg); } }
+@keyframes ir-shutter {
+  0%, 70%, 94%, 100% { transform: translate(0, 0); }
+  35% { transform: translate(calc(var(--ix) * -0.5px), calc(var(--iy) * -0.5px)); }
+  78%, 84% { transform: translate(calc(var(--ix) * -2.6px), calc(var(--iy) * -2.6px)); }
+}
+@keyframes ir-glint {
+  0%, 70%, 94%, 100% { transform: translate(0, 0); opacity: 1; }
+  78%, 84% { transform: translate(0.9px, 0.7px); opacity: 0.55; }
+}
