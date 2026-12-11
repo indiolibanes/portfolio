@@ -11,3 +11,9 @@
 /experimentos/hsin /experimentos/ 301
 /experimentos/hsin-lab/* /experimentos/ 301
 /experimentos/hsin-lab /experimentos/ 301
+
+# Short recruiter links, one per profile (kept out of the sitemap).
+/documental /modo-documentacao/ 301
+/documental/ /modo-documentacao/ 301
+/criativo /criativo/sobre/ 301
+/criativo/ /criativo/sobre/ 301

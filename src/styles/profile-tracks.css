@@ -1,0 +1,71 @@
+/* Home: two recruiter entry points. The whole card is clickable through the
+   title link's ::after, so there is a single link per card for screen readers. */
+.profile-tracks {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.profile-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--elevation-1);
+  transition: transform var(--duration-base) var(--ease-emphasized), box-shadow var(--duration-base) var(--ease-emphasized);
+}
+
+.profile-track:hover { transform: translateY(-2px); box-shadow: var(--elevation-2); }
+.profile-track:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-on-light); outline-offset: var(--focus-ring-offset); }
+
+.profile-track__eyebrow {
+  margin: 0;
+  font-size: .78rem;
+  letter-spacing: .04em;
+  color: var(--color-text-subtle);
+}
+
+.profile-track__title { margin: 0; font-size: 1.25rem; line-height: 1.25; }
+.profile-track__link { color: inherit; text-decoration: none; }
+.profile-track__link:focus-visible { outline: none; }
+.profile-track__link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+
+.profile-track__solves { margin: 0; font-size: .92rem; line-height: 1.6; color: var(--color-text-subtle); }
+
+.profile-track__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .8rem;
+}
+
+.profile-track__skills li {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.profile-track__cta { margin-top: auto; padding-top: var(--space-2); font-weight: 600; }
+
+/* Keep the last card's call to action clear of the floating language button. */
+@media (max-width: 640px) {
+  .profile-tracks { margin-bottom: var(--space-7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-track { transition: none; }
+  .profile-track:hover { transform: none; }
+}
