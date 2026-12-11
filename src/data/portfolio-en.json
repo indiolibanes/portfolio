@@ -1015,5 +1015,19 @@
   "Revisão e publicação": "Review and publication",
   "O conteúdo em Markdown é revisado e preparado para o espaço adequado, de acordo com seu propósito e visibilidade.": "Markdown content is reviewed and prepared for the appropriate space according to its purpose and visibility.",
   "Integração e continuidade": "Integration and continuity",
-  "Obsidian, Git e integrações apoiam o percurso entre escrita, histórico e publicação. A RHEA ajuda a localizar e organizar arquivos acessíveis aos assistentes autorizados.": "Obsidian, Git and integrations support the path from writing to version history and publication. RHEA helps locate and organize files accessible to authorized assistants."
+  "Obsidian, Git e integrações apoiam o percurso entre escrita, histórico e publicação. A RHEA ajuda a localizar e organizar arquivos acessíveis aos assistentes autorizados.": "Obsidian, Git and integrations support the path from writing to version history and publication. RHEA helps locate and organize files accessible to authorized assistants.",
+  "automação": "automation",
+  "candidaturas": "applications",
+  "A parte chata fica comigo.": "The tedious part is on me.",
+  "as decisões continuam suas.": "the decisions stay yours.",
+  "Assistente de código aberto que assume o trabalho repetitivo de candidaturas, formulários, burocracia, conversões de arquivo e e-mail profissional. A Praxis prepara e rascunha, mas nunca envia, confirma ou decide por você: o envio final é sempre um gesto humano.": "An open-source assistant that takes on the repetitive work of job applications, forms, paperwork, file conversions and professional email. Praxis prepares and drafts, but never sends, confirms or decides for you: the final submission is always a human gesture.",
+  "AGPL-3.0 · código aberto": "AGPL-3.0 · open source",
+  "Conhecer a Praxis →": "Explore Praxis →",
+  "Percurso de uma candidatura na Praxis": "How an application travels through Praxis",
+  "Praxis prepara": "Praxis prepares",
+  "dados e rascunho": "data and draft",
+  "Você revisa": "You review",
+  "a decisão é sua": "the decision is yours",
+  "Você envia": "You send",
+  "gesto humano": "a human gesture"
 }

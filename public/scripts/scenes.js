@@ -16,6 +16,8 @@
 //   cosmos     Contato       céu profundo: estrelas, nebulosas, planetas, asteroides, cometas e estrelas cadentes
 //   zoom       Percurso      a equação de Dirac: da tinta no papel ao átomo, aos quarks e ao mar de Dirac
 //   rhea       Laboratório   RHEA: fontes → catálogo de lâmpadas → pasta dedicada, com o portão MCP
+//                            (RHEA e Praxis levam ainda a radiação cósmica de fundo e palavras que se condensam
+//                            de subpartículas até o estado sólido pleno e voltam a se dissolver)
 //   praxis     Laboratório   Praxis: vagas lidas e rascunhadas; o envio só responde a uma pessoa
 //
 // Orçamento de desenho (o que mantém as cenas vivas sem sobrecarregar a página):
@@ -1845,6 +1847,266 @@
     ctx.closePath();
   };
 
+  // ======================================================================================================
+  // Camadas de RHEA e Praxis
+  //   - radiação cósmica de fundo em micro-ondas (CMB): mapa de anisotropia de temperatura que respira
+  //     (ondas acústicas estacionárias, granulado que evolui devagar e anéis de oscilação acústica);
+  //   - palavras que se condensam de subpartículas até o estado sólido pleno e voltam a se dissolver.
+  // As duas são funções fechadas do tempo (sem estado acumulado): o quadro de movimento reduzido mostra a
+  // palavra já sólida e renderAt() é determinístico.
+  // ======================================================================================================
+  const CMB_COLS = 88;
+  const CMB_PAL = {
+    rhea: { cold: [26, 112, 140], mid: [14, 50, 42], hot: [214, 178, 92], a: 0.4 },
+    praxis: { cold: [70, 58, 190], mid: [28, 14, 56], hot: [240, 156, 218], a: 0.5 },
+  };
+  const valueNoise = (cols, rows, gx, gy, seed) => {
+    const r = rngFrom(seed);
+    const grid = Array.from({ length: (gx + 2) * (gy + 2) }, () => r() * 2 - 1);
+    const out = new Float32Array(cols * rows);
+    for (let j = 0; j < rows; j++) {
+      const fy = (j / rows) * gy;
+      const y0 = Math.floor(fy);
+      const ty = smooth(0, 1, fy - y0);
+      for (let i = 0; i < cols; i++) {
+        const fx = (i / cols) * gx;
+        const x0 = Math.floor(fx);
+        const tx = smooth(0, 1, fx - x0);
+        const a = grid[y0 * (gx + 2) + x0];
+        const b = grid[y0 * (gx + 2) + x0 + 1];
+        const cc = grid[(y0 + 1) * (gx + 2) + x0];
+        const d = grid[(y0 + 1) * (gx + 2) + x0 + 1];
+        out[j * cols + i] = lerp(lerp(a, b, tx), lerp(cc, d, tx), ty);
+      }
+    }
+    return out;
+  };
+  const cmbInit = (c, seed, ox, oy) => {
+    const { w, h } = c;
+    const cols = CMB_COLS;
+    const rows = Math.max(20, Math.round((cols * h) / w));
+    const n = cols * rows;
+    const aspect = h / w;
+    const r = rngFrom(seed);
+    const off = document.createElement('canvas');
+    off.width = cols;
+    off.height = rows;
+    const octx = off.getContext('2d');
+    if (!octx) return;
+    const modes = Array.from({ length: 6 }, () => {
+      const k = 9 + r() * 22;
+      const ang = r() * TAU;
+      const kx = Math.cos(ang) * k;
+      const ky = Math.sin(ang) * k;
+      const ph = r() * TAU;
+      const basis = new Float32Array(n);
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) basis[j * cols + i] = Math.cos(kx * (i / cols) + ky * (j / rows) * aspect + ph);
+      }
+      return { basis, a: 1 / (1 + (k / 18) ** 2), w: (0.34 + 0.5 * (k / 31)) * (0.9 + r() * 0.2), p: r() * TAU };
+    });
+    const dist = new Float32Array(n);
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) dist[j * cols + i] = Math.hypot(i / cols - ox, (j / rows - oy) * aspect);
+    }
+    c.st.cmb = {
+      cols, rows, n, off, octx, img: octx.createImageData(cols, rows), modes, bases: modes.map((md) => md.basis), dist, at: -1,
+      na: valueNoise(cols, rows, 17, Math.max(5, Math.round(17 * aspect)), seed + 1),
+      nb: valueNoise(cols, rows, 17, Math.max(5, Math.round(17 * aspect)), seed + 2),
+    };
+  };
+  const cmbDraw = (c, key, t) => {
+    const m = c.st.cmb;
+    if (!m) return;
+    if (m.at < 0 || Math.abs(t - m.at) > 0.09) {
+      m.at = t;
+      const pal = CMB_PAL[key];
+      const amps = m.modes.map((md) => md.a * Math.cos(md.w * t + md.p));
+      const bases = m.bases;
+      const th = t * 0.1;
+      const ca = Math.cos(th) * 0.5;
+      const sb = Math.sin(th) * 0.5;
+      const reach = 1.15;
+      const r1 = (t * 0.05) % reach;
+      const r2 = (t * 0.05 + reach / 2) % reach;
+      const f1 = 1.15 * (1 - r1 / reach);
+      const f2 = 1.15 * (1 - r2 / reach);
+      const data = m.img.data;
+      const [cr, cg, cb] = pal.cold;
+      const [mr, mg, mb] = pal.mid;
+      const [hr, hg, hb] = pal.hot;
+      for (let p = 0; p < m.n; p++) {
+        let v = m.na[p] * ca + m.nb[p] * sb;
+        for (let k = 0; k < amps.length; k++) v += amps[k] * bases[k][p];
+        const d = m.dist[p];
+        const u1 = (d - r1) / 0.06;
+        const u2 = (d - r2) / 0.06;
+        v += f1 * u1 * Math.exp(-u1 * u1) + f2 * u2 * Math.exp(-u2 * u2);
+        v = clamp(v / 1.5, -1, 1);
+        const av = Math.abs(v);
+        const q = p * 4;
+        const cold = v < 0;
+        data[q] = mr + ((cold ? cr : hr) - mr) * av;
+        data[q + 1] = mg + ((cold ? cg : hg) - mg) * av;
+        data[q + 2] = mb + ((cold ? cb : hb) - mb) * av;
+        data[q + 3] = (0.05 + 0.75 * av ** 0.85) * pal.a * 255;
+      }
+      m.octx.putImageData(m.img, 0, 0);
+    }
+    c.ctx.imageSmoothingEnabled = true;
+    c.ctx.drawImage(m.off, 0, 0, c.w, c.h);
+  };
+
+  const WORD_PERIOD = 10.4;
+  const W_COND = 2.6;
+  const W_SOLID = 3.2;
+  const W_DISS = 2.0;
+  const WORD_SETS = {
+    rhea: { 'pt-BR': ['RHEA', 'Drive', 'MCP', 'sua pasta'], en: ['RHEA', 'Drive', 'MCP', 'your folder'] },
+    praxis: { 'pt-BR': ['PRAXIS', 'prepara', 'você revisa', 'você envia'], en: ['PRAXIS', 'prepares', 'you review', 'you send'] },
+  };
+  const WORD_INK = {
+    rhea: { dust: '255,228,146', a: '#fff0bf', b: '#e9c75b', line: '255,226,140' },
+    praxis: { dust: '208,162,255', a: '#fff1c4', b: '#c79bff', line: '224,190,255' },
+  };
+  const GLYPH_W = 240;
+  const GLYPH_H = 96;
+  const GLYPH_FONT = (px) => `800 ${px}px Georgia, 'Times New Roman', serif`;
+  const glyphCache = new Map();
+  const glyphPoints = (text) => {
+    const hit = glyphCache.get(text);
+    if (hit) return hit;
+    const cv = document.createElement('canvas');
+    cv.width = GLYPH_W;
+    cv.height = GLYPH_H;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    const pts = [];
+    let fs = 80;
+    if (g) {
+      g.font = GLYPH_FONT(80);
+      fs = Math.min(84, (80 * GLYPH_W * 0.92) / Math.max(1, g.measureText(text).width));
+      g.font = GLYPH_FONT(fs);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = '#000';
+      g.fillText(text, GLYPH_W / 2, GLYPH_H / 2);
+      let data = null;
+      try { data = g.getImageData(0, 0, GLYPH_W, GLYPH_H).data; } catch { data = null; }
+      if (data) {
+        for (let y = 1; y < GLYPH_H; y += 2) {
+          for (let x = 1; x < GLYPH_W; x += 2) {
+            if (data[(y * GLYPH_W + x) * 4 + 3] > 140) pts.push([(x - GLYPH_W / 2) / GLYPH_W, (y - GLYPH_H / 2) / GLYPH_W]);
+          }
+        }
+      }
+    }
+    const r = rngFrom(text.length * 977 + text.charCodeAt(0));
+    for (let i = pts.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [pts[i], pts[j]] = [pts[j], pts[i]];
+    }
+    const n = Math.min(pts.length, 560);
+    const p = new Float32Array(n * 2);
+    const s = new Float32Array(n * 8);
+    for (let i = 0; i < n; i++) {
+      p[i * 2] = pts[i][0];
+      p[i * 2 + 1] = pts[i][1];
+      const a = r() * TAU;
+      const rad = 0.28 + Math.sqrt(r()) * 0.62;
+      s[i * 8] = Math.cos(a) * rad;
+      s[i * 8 + 1] = Math.sin(a) * rad * 0.5;
+      s[i * 8 + 2] = r() * TAU;
+      s[i * 8 + 3] = 0.6 + r() * 1.8;
+      s[i * 8 + 4] = r();
+      s[i * 8 + 5] = r() * TAU;
+      s[i * 8 + 6] = 0.18 + r() * 0.5;
+      s[i * 8 + 7] = r() * TAU;
+    }
+    const out = { n, p, s, fs: fs / GLYPH_W };
+    glyphCache.set(text, out);
+    return out;
+  };
+  // Âncora das palavras: o painel direito, onde há espaço; no celular, a faixa do painel de baixo.
+  const wordAnchor = (c, key) => {
+    const { w, h } = c;
+    if (w < 720) return { cx: w * 0.5, cy: h * 0.82, bw: w * 0.8, bh: h * 0.1 };
+    return key === 'rhea'
+      ? { cx: w * 0.806, cy: h * 0.485, bw: w * 0.34, bh: h * 0.17 }
+      : { cx: w * 0.806, cy: h * 0.915, bw: w * 0.34, bh: h * 0.13 };
+  };
+  const wordsDraw = (c, key, t, shift) => {
+    const { ctx } = c;
+    const set = WORD_SETS[key][/^en/i.test(root.lang) ? 'en' : 'pt-BR'];
+    const u = t + shift + WORD_PERIOD * set.length * 4;
+    const ph = u % WORD_PERIOD;
+    if (ph > W_COND + W_SOLID + W_DISS) return;
+    const text = set[Math.floor(u / WORD_PERIOD) % set.length];
+    const gp = glyphPoints(text);
+    if (!gp.n) return;
+    const { cx, cy, bw, bh } = wordAnchor(c, key);
+    const sc = Math.min(bw, bh / (GLYPH_H / GLYPH_W));
+    const ink = WORD_INK[key];
+    const cond = clamp(ph / W_COND, 0, 1);
+    const dv = clamp((ph - W_COND - W_SOLID) / W_DISS, 0, 1);
+    const fadeIn = smooth(0, 0.35, ph);
+    const solid = smooth(0.7, 1, cond) * (1 - smooth(0, 0.28, dv));
+    const { p, s, n } = gp;
+    ctx.fillStyle = `rgb(${ink.dust})`;
+    for (let i = 0; i < n; i++) {
+      const k = i * 8;
+      const tx = cx + p[i * 2] * sc;
+      const ty = cy + p[i * 2 + 1] * sc;
+      let x;
+      let y;
+      let a;
+      if (dv > 0) {
+        const e = 1 - (1 - dv) * (1 - dv);
+        x = tx + Math.cos(s[k + 5]) * s[k + 6] * sc * 1.6 * e;
+        y = ty + Math.sin(s[k + 5]) * s[k + 6] * sc * 1.1 * e;
+        a = 0.75 * (1 - dv) ** 1.4;
+      } else {
+        const ui = smooth(s[k + 4] * 0.45, s[k + 4] * 0.45 + 0.55, cond);
+        const sx = cx + (s[k] + Math.cos(t * s[k + 3] + s[k + 2]) * 0.035) * sc;
+        const sy = cy + (s[k + 1] + Math.sin(t * s[k + 3] * 0.8 + s[k + 2]) * 0.035) * sc;
+        const shiver = 0.6 * ui * (1 - solid) * Math.sin(t * 9 + s[k + 7]);
+        x = lerp(sx, tx, ui) + shiver;
+        y = lerp(sy, ty, ui) + shiver;
+        a = (0.16 + 0.62 * ui) * fadeIn * (1 - 0.6 * solid);
+      }
+      if (a < 0.02) continue;
+      ctx.globalAlpha = a;
+      ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
+    }
+    ctx.globalAlpha = 1;
+    if (solid > 0.01) {
+      const px = gp.fs * sc;
+      ctx.save();
+      ctx.font = GLYPH_FONT(px);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const half = sc * 0.46;
+      const g = ctx.createLinearGradient(cx - half, 0, cx + half, 0);
+      g.addColorStop(0, ink.a);
+      g.addColorStop(1, ink.b);
+      ctx.globalAlpha = 0.3 * solid;
+      ctx.fillStyle = g;
+      ctx.fillText(text, cx, cy);
+      ctx.globalAlpha = 0.5 * solid;
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = `rgb(${ink.line})`;
+      ctx.strokeText(text, cx, cy);
+      const sw = ((t * 0.22) % 1.5) - 0.25;
+      const sh = ctx.createLinearGradient(cx - half, 0, cx + half, 0);
+      sh.addColorStop(clamp(sw - 0.12, 0, 1), 'rgba(255,255,255,0)');
+      sh.addColorStop(clamp(sw, 0, 1), 'rgba(255,255,255,0.7)');
+      sh.addColorStop(clamp(sw + 0.12, 0, 1), 'rgba(255,255,255,0)');
+      ctx.globalAlpha = 0.22 * solid;
+      ctx.fillStyle = sh;
+      ctx.fillText(text, cx, cy);
+      ctx.restore();
+    }
+  };
+
   // RHEA — três fontes (formas neutras, sem marcas de terceiros) mandam arquivos ao núcleo; cada chegada
   // acende uma onda na grade de lâmpadas (catalogação). Assistentes orbitam fora da pasta dedicada: só
   // o pedido que passa pelo portão MCP chega ao núcleo; os demais batem na fronteira, que só aparece no impacto.
@@ -1863,6 +2125,7 @@
       const narrow = w < 720;
       st.core = narrow ? { x: w * 0.5, y: h * 0.74 } : { x: w * 0.806, y: h * 0.27 };
       st.rb = Math.min(w, h) * (narrow ? 0.2 : 0.33);
+      cmbInit(c, 4101, narrow ? 0.5 : 0.806, narrow ? 0.74 : 0.27);
       const step = narrow ? 22 : 26;
       const rowH = step * 0.866;
       st.lamps = [];
@@ -1873,6 +2136,7 @@
     draw(c, t) {
       const { ctx, w, h, st } = c;
       const { core, rb } = st;
+      cmbDraw(c, 'rhea', t);
       const reach = Math.max(w, h) * 0.55;
       const gate = [core.x - rb, core.y];
       const ripples = [];
@@ -1923,6 +2187,8 @@
         for (let i = 0; i < pts.length; i += 2) ctx.fillRect(pts[i] - s / 2, pts[i + 1] - s / 2, s, s);
       });
       ctx.globalAlpha = 1;
+
+      wordsDraw(c, 'rhea', t, 0);
 
       glow(ctx, core.x, core.y, rb * 1.15, 'rgba(255,224,138,', 0.08 + 0.12 * flash);
 
@@ -2053,6 +2319,7 @@
       st.loop = Math.ceil((w + st.cw * 2 + 40) / st.slots) * st.slots;
       st.ringR = narrow ? 66 : 84;
       st.send = 0;
+      cmbInit(c, 5207, narrow ? 0.5 : 0.806, narrow ? 0.72 : 0.29);
       const r = rngFrom(23);
       st.stars = Array.from({ length: narrow ? 9 : 16 }, () => ({ x: r() * w, y: r() * h, s: 2 + r() * 3.2, f: 0.5 + r() * 0.9, p: r() * TAU, gold: r() < 0.4 }));
     },
@@ -2063,6 +2330,9 @@
       const hovering = c.pointer.on || c.host.matches(':focus-within');
       st.send += ((hovering ? 1 : 0) - st.send) * Math.min(1, (dt || 0.016) * 3.2);
       const send = c.reduced ? 0 : st.send;
+
+      cmbDraw(c, 'praxis', t);
+      wordsDraw(c, 'praxis', t, -2.6);
 
       st.stars.forEach((s) => {
         ctx.fillStyle = s.gold ? 'rgba(233,199,91,' + (0.12 + 0.2 * Math.abs(Math.sin(t * s.f + s.p))) + ')' : 'rgba(190,150,255,' + (0.1 + 0.2 * Math.abs(Math.sin(t * s.f + s.p))) + ')';
