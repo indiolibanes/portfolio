@@ -18,6 +18,13 @@
 //   rhea       Laboratório   RHEA: fontes → catálogo de lâmpadas → pasta dedicada, com o portão MCP
 //   praxis     Laboratório   Praxis: vagas lidas e rascunhadas; o envio só responde a uma pessoa
 //
+// Orçamento de desenho (o que mantém as cenas vivas sem sobrecarregar a página):
+//   - hospedeiros muito mais altos que a tela (a seção inteira do Laboratório) pintam só uma janela de
+//     canvas em volta da viewport, reposicionada com transform; o resto nunca é rasterizado;
+//   - a posição dos hospedeiros fica em cache (nenhuma cena lê layout dentro de draw());
+//   - um regulador cai para 30 quadros por segundo quando o aparelho está sofrendo ou a gaveta do menu
+//     está aberta, e volta a 60 sozinho; as cenas são medidas em tempo, então a velocidade não muda.
+//
 (() => {
   'use strict';
 
@@ -908,13 +915,17 @@
       const { ctx, w, h } = c;
       // O palco é um espaço reservado no HTML (.method-stage): o bloco de rascunho fica ali, em paisagem.
       let sx = w * 0.1; let sy = h * 0.3; let sw = w * 0.8; let sh = Math.min(h * 0.4, 460);
-      try {
-        const stage = c.host.querySelector('.method-stage');
-        if (stage) {
-          const sr = stage.getBoundingClientRect(); const hr = c.host.getBoundingClientRect();
-          sx = sr.left - hr.left; sy = sr.top - hr.top; sw = sr.width; sh = sr.height;
-        }
-      } catch {}
+      // medido no máximo a cada 1,5 s: o palco só muda com o layout, não a cada quadro
+      if (!c.st.stage || (!c.frozen && t - c.st.stage.t > 1.5)) {
+        try {
+          const stage = c.host.querySelector('.method-stage');
+          if (stage) {
+            const sr = stage.getBoundingClientRect(); const hr = c.host.getBoundingClientRect();
+            c.st.stage = { t, v: [sr.left - hr.left, sr.top - hr.top, sr.width, sr.height] };
+          } else c.st.stage = { t, v: null };
+        } catch { c.st.stage = { t, v: null }; }
+      }
+      if (c.st.stage.v) [sx, sy, sw, sh] = c.st.stage.v;
       const H = Math.min(sh * 0.86, sw / 1.62);
       const W = H * 1.6;
       const bx = sx + (sw - W) / 2;
@@ -1011,11 +1022,7 @@
       const cx = st.cx;
       // o foco acompanha o meio da janela, para a animação ficar sempre à vista
       let cy = h * 0.5;
-      try {
-        const rc = c.host.getBoundingClientRect();
-        const mid = window.innerHeight * 0.5 - rc.top;
-        cy = clamp(mid, U * 1.7, Math.max(U * 1.7, h - U * 1.7));
-      } catch {}
+      if (typeof c.top === 'number') cy = clamp(window.innerHeight * 0.5 - c.top, U * 1.7, Math.max(U * 1.7, h - U * 1.7));
       if (c.frozen) cy = Math.min(h * 0.5, Math.max(h * 0.3, U * 1.7));
       for (const s of st.stars) {
         ctx.fillStyle = `rgba(214,226,255,${0.18 + 0.2 * Math.sin(t * s.f + s.p)})`;
@@ -1689,10 +1696,7 @@
       const { ctx, w, h, st } = c;
       const narrow = w < 720;
       let cy = h * 0.5;
-      try {
-        const rc = c.host.getBoundingClientRect();
-        cy = clamp(window.innerHeight * 0.5 - rc.top, h * 0.06, h * 0.94);
-      } catch {}
+      if (typeof c.top === 'number') cy = clamp(window.innerHeight * 0.5 - c.top, h * 0.06, h * 0.94);
       if (c.frozen) cy = Math.min(h * 0.3, 520);
       const cx = w * 0.5;
       const rx = Math.min(w * (narrow ? 0.46 : 0.44), 720);
@@ -2195,55 +2199,115 @@
   const modeOn = (item) => !isEditorial() && (!isDocumentary() || (item.projectScene && !contrast.matches));
   const isPlaying = (item) => item.visible && !item.frozen && modeOn(item);
 
+  const viewH = () => window.innerHeight || 800;
+  // window.scrollY pode forçar layout quando o DOM está sujo (gaveta animando); o scroll é guardado
+  // num listener passivo e o resto do motor lê só esta variável.
+  let scrollNow = window.scrollY;
+  window.addEventListener('scroll', () => { scrollNow = window.scrollY; }, { passive: true });
+  // Posição do hospedeiro sem tocar no layout: mede-se de vez em quando (resize, entrada na tela,
+  // a cada 1,5 s) e o resto é aritmética com o scroll.
+  const measure = (c) => {
+    const r = c.host.getBoundingClientRect();
+    scrollNow = window.scrollY;
+    c.pageTop = r.top + scrollNow;
+    c.measuredAt = performance.now();
+  };
+  const place = (c) => {
+    const scrollY = scrollNow;
+    c.top = c.pageTop - scrollY;
+    if (!c.win) return;
+    const off = clamp(Math.round(scrollY - c.pageTop - (c.win - viewH()) / 2), 0, c.h - c.win);
+    if (off !== c.off) {
+      c.off = off;
+      c.canvas.style.transform = `translate3d(0,${off}px,0)`;
+    }
+  };
+
   const resize = (c) => {
     const r = c.host.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width));
     const h = Math.max(1, Math.round(r.height));
-    if (w === c.w && h === c.h) return;
+    if (w === c.w && h === c.h && !c.stale) return;
+    c.stale = false;
     c.w = w; c.h = h;
-    c.dpr = Math.min(window.devicePixelRatio || 1, w * h > 700000 ? 1.25 : 1.5);
+    scrollNow = window.scrollY;
+    c.pageTop = r.top + scrollNow;
+    c.measuredAt = performance.now();
+    // Hospedeiro bem mais alto que a tela: o canvas cobre só uma janela de ~1,5 viewport.
+    const tall = !c.scene.persistent && h > viewH() * 1.7;
+    c.win = tall ? Math.min(h, Math.ceil(viewH() * 1.5)) : 0;
+    c.off = 0;
+    c.vh = viewH();
+    c.dpr = Math.min(window.devicePixelRatio || 1, tall ? 1 : (w * h > 700000 ? 1.25 : 1.5), c.lowQuality ? 1 : 9);
     c.canvas.width = Math.round(w * c.dpr);
-    c.canvas.height = Math.round(h * c.dpr);
+    c.canvas.height = Math.round((c.win || h) * c.dpr);
+    c.canvas.style.height = c.win ? `${c.win}px` : '';
+    c.canvas.style.bottom = c.win ? 'auto' : '';
+    c.canvas.style.willChange = c.win ? 'transform' : '';
+    c.canvas.style.transform = '';
     c.st = {};
     c.scene.init(c);
+    place(c);
     c.dirty = true;
   };
 
   const paint = (c, t, dt) => {
     const { ctx } = c;
-    ctx.setTransform(c.dpr, 0, 0, c.dpr, 0, 0);
-    if (!c.scene.persistent) ctx.clearRect(0, 0, c.w, c.h);
+    ctx.setTransform(c.dpr, 0, 0, c.dpr, 0, -c.off * c.dpr);
+    if (!c.scene.persistent) ctx.clearRect(0, c.off, c.w, c.win || c.h);
     ctx.save();
     c.scene.draw(c, t, dt);
     ctx.restore();
+  };
+
+  // Regulador de taxa: o intervalo entre quadros do navegador (média móvel) diz se o aparelho aguenta.
+  let rafGap = 1 / 60;
+  let lastRaf = 0;
+  let halfRate = false;
+  let skip = false;
+  const navOpen = () => root.dataset.navOpen === 'true';
+  const govern = (now) => {
+    if (lastRaf) rafGap += (Math.min(0.2, (now - lastRaf) / 1000) - rafGap) * 0.06;
+    lastRaf = now;
+    halfRate = navOpen() || (halfRate ? rafGap > 0.0215 : rafGap > 0.029);
   };
 
   const tick = (now) => {
     frame = 0;
     if (reduce || document.hidden) {
       last = 0;
+      lastRaf = 0;
       return;
     }
-    const dt = last ? (now - last) / 1000 : 0.016;
-    last = now;
-    let any = false;
-    for (const c of items) {
-      if (!isPlaying(c)) continue;
-      any = true;
-      c.t += dt;
-      paint(c, c.t, dt);
+    govern(now);
+    // Em meia taxa, desenha um quadro sim, outro não; o relógio das cenas segue o tempo real.
+    skip = halfRate && !skip;
+    if (!skip) {
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016;
+      last = now;
+      for (const c of items) {
+        if (!isPlaying(c)) continue;
+        c.t += dt;
+        if (now - c.measuredAt > 1500) measure(c);
+        place(c);
+        paint(c, c.t, dt);
+      }
     }
-    if (any && !document.hidden) frame = requestAnimationFrame(tick);
-    else last = 0;
+    if (items.some(isPlaying) && !document.hidden) frame = requestAnimationFrame(tick);
+    else {
+      last = 0;
+      lastRaf = 0;
+    }
   };
   const wake = () => {
     if (frame || document.hidden || reduce || !items.some(isPlaying)) return;
     last = 0;
+    lastRaf = 0;
     frame = requestAnimationFrame(tick);
   };
   const refresh = () => {
     if (reduce) {
-      for (const c of items) if (modeOn(c) && !c.frozen) paint(c, c.scene.still || 0, 0.016);
+      for (const c of items) if (modeOn(c) && !c.frozen) { place(c); paint(c, c.scene.still || 0, 0.016); }
     } else {
       wake();
     }
@@ -2293,6 +2357,22 @@
       items.forEach((c) => { c.visible = true; });
       wake();
     }
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        for (const c of items) if (c.win || Math.abs(viewH() - c.vh) > 120) { c.stale = true; resize(c); }
+        refresh();
+      }, 150);
+    }, { passive: true });
+    let scrollFrame = 0;
+    window.addEventListener('scroll', () => {
+      if (!reduce || scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        for (const c of items) if (c.win && modeOn(c) && !c.frozen) { place(c); paint(c, c.scene.still || 0, 0.016); }
+      });
+    }, { passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (frame) cancelAnimationFrame(frame);
@@ -2302,7 +2382,7 @@
         wake();
       }
     });
-    new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ['data-serious-mode', 'data-documentation-mode'] });
+    new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ['data-serious-mode', 'data-documentation-mode', 'data-nav-open'] });
     motion.addEventListener('change', () => {
       reduce = motion.matches;
       for (const c of items) c.reduced = reduce;
@@ -2311,7 +2391,7 @@
     contrast.addEventListener('change', refresh);
     window.addEventListener('portfolio:language', refresh);
     window.PortfolioScenes = {
-      renderAt(host, t) { const c = host._scene; if (!c) return false; c.frozen = true; resize(c); if (c.scene.persistent) { c.st = {}; c.scene.init(c); } c.reduced = true; paint(c, t, 0.016); c.reduced = reduce; return true; },
+      renderAt(host, t) { const c = host._scene; if (!c) return false; c.frozen = true; resize(c); place(c); if (c.scene.persistent) { c.st = {}; c.scene.init(c); } c.reduced = true; paint(c, t, 0.016); c.reduced = reduce; return true; },
     };
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

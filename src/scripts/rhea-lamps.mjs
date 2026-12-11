@@ -185,8 +185,11 @@ function setup(host) {
   let blinkAt = -1;
   let nextGlance = 3;
   let size = 0;
+  let boxCache = null;
+  let boxAt = 0;
 
   const resize = () => {
+    boxCache = null;
     const box = host.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     size = box.width;
@@ -232,7 +235,10 @@ function setup(host) {
     last = t;
 
     if (pointer) {
-      const box = host.getBoundingClientRect();
+      // The face only moves when the page scrolls or resizes, so the rect is re-read a few times a
+      // second instead of on every frame (a forced layout while the page is animating).
+      if (!boxCache || now - boxAt > 250) { boxCache = host.getBoundingClientRect(); boxAt = now; }
+      const box = boxCache;
       const reach = Math.max(box.width, 120) * 2;
       state.tx = Math.max(-1, Math.min(1, (pointer.x - box.left - box.width / 2) / reach));
       state.ty = Math.max(-1, Math.min(1, (pointer.y - box.top - box.height / 2) / reach));
