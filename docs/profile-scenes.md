@@ -50,32 +50,57 @@ The strip is about 2.1:1 on desktop and 3.2:1 on phones, while Flow outputs
 Keep all action inside the central horizontal band (25-75 % of the height) and
 the central 85 % of the width.
 
-## Prompt for Flow / Veo
+## Prompt for Flow / Veo (v2)
 
-Use 3-4 reference images of Sophia (front, three-quarter, back) as ingredients,
-16:9, highest quality, audio off. Generate several takes and keep the best.
-If the tool caps clips at 8 s, use this timeline as is; for 10 s stretch each
-step by 1.25.
+The first take failed because the prompt described clothes, ribbons and hair
+that Sophia does not have, and asked for a sideways walk. She is a fur-only fox
+mascot, and she approaches the viewer in depth, along the centre line.
+
+### Step 1: views of the character
+
+Flow takes a few reference images. Generate extra views from the canonical
+front image first, then use all of them as ingredients.
 
 ```text
-An 8-second seamless-loop animation. Locked-off static camera, 16:9, medium-wide shot at eye level. No cuts, no zoom, no camera shake, no panning. Silent.
+Use the attached image as the exact character reference. Generate the same character with identical proportions, fur, colours and golden star marks, full body on the same plain off-white background, neutral standing pose with the arms slightly away from the body: (A) three-quarter view turned 35 degrees; (B) full back view showing the back of the ears and the entire tail. She is fur-only: no clothes, no hair, no ribbons, no accessories.
+```
 
-CHARACTER (use the attached reference images and keep her design exactly consistent): Sophia, a small fluffy white-and-cream fox girl with large pointed ears tipped in deep navy blue, golden amber eyes, a tiny golden four-pointed star mark on her forehead, red silk ribbons in her hair, a white ceremonial robe with gold embroidery and a red sash with a small gold charm, navy-blue paws and boots, and a big fluffy tail fading from white to deep navy blue with a constellation of tiny golden stars. Polished, stylised 3D-render look with soft, gentle fur motion.
+### Step 2: the loop
 
-SETTING: an empty, flat deep-violet night backdrop, a gradient from #170c30 at the bottom to #0b0718 at the top, with a few tiny faint stars and a soft violet glow at the bottom edge. No floor line, no props except the camera she carries. The backdrop stays identical and static for the whole clip.
+Ingredients: front, three-quarter and back views. 16:9, highest quality, audio
+off. Generate several takes and keep the best. If the clip is capped at 8 s,
+multiply every timing by 0.8.
 
-COMPOSITION: keep all action inside the central horizontal band of the frame (between 25% and 75% of the frame height) and inside the central 85% of the width, because the clip will be cropped to a wide strip. Sophia is about 45% of the frame height when fully visible.
+```text
+A 10-second seamless-loop animation. Locked-off static camera at eye level, 16:9. No cuts, no zoom, no camera shake, no pan, no dolly. Silent.
+
+CHARACTER: Sophia, exactly as in the attached reference images. Do not redesign her. She is a fur-covered fox character, an animal mascot, not a human. She wears NO clothes, NO robe, NO sash, NO ribbons, NO jewelry. She has NO hair, NO hairstyle, NO bangs, NO bob cut. Her only accessory is the camera described below.
+- Proportions: chibi, standing upright on two legs; the head is about one third of her total height; slender small body; short legs; very large ears; a huge tail.
+- Fur: warm cream white, slightly peach in the shadows, dense and soft, built from layered feather-like tufts. The whole head, including the top, is covered by the same short fluffy cream fur as the face, with only a small soft tuft of fur between the ears. A big fluffy heart-shaped ruff of fur covers her neck and chest.
+- Ears: very tall, wide at the base, sharply pointed. The back of each ear is deep indigo-navy fading softly to cream towards the base; the inside is lined with layered, wing-like cream feather tufts. The ears are expressive and move independently.
+- Face: short snout; large almond-shaped amber-gold eyes with thick dark-brown upper eyeliner and a small outward flick; warm golden-orange eyebrows; a small dark-brown triangular nose; a tiny closed cat-like smile; a faint blush on the cheeks.
+- Forehead mark: a golden four-pointed star in a tall diamond shape, with a smaller golden four-pointed sparkle above and another below it, forming a vertical chain of three.
+- Arms: slim, cream fur. The hands are deep indigo-navy mitten-like paws with small pads.
+- Legs: cream thighs; the lower legs and feet are deep indigo-navy fur like soft boots, fading into cream at the knees; a small golden four-pointed star on the front of each lower leg; the feet are paws with pale toe pads.
+- Tail: enormous and fluffy, curving up behind her. Cream white at the base and underside; the outer sweep is deep indigo-navy with a swirl at the top. A golden constellation (thin dotted golden chains with small beads and three or four softly glowing golden four-pointed stars) is drawn over the navy part.
+- Look: polished, high-quality stylised 3D animation that keeps the reference's soft layered fur. Warm, storybook feeling. Gentle fur motion. Not photorealistic.
+
+PROP: a small vintage twin-lens reflex camera with a waist-level viewfinder: ivory-cream body, deep indigo leather panels, gold lens rings. It hangs from a short strap around her neck at chest height from the start.
+
+SETTING: a calm violet night. Sky: a smooth gradient from #0b0718 at the top to #2a1458 near the bottom, with a few tiny faint white stars. Ground: a soft misty violet glow fading into the sky, no hard horizon line, no objects, no text. Sophia casts a very soft contact shadow. The backdrop never changes.
+
+COMPOSITION: everything happens on the exact centre line of the frame. Keep all action inside the central horizontal band (between 25% and 75% of the frame height), because the clip will be cropped to a wide strip.
 
 ACTION (approximate timings):
-0.0-0.5s: the scene is empty.
-0.5-2.5s: Sophia walks in from the left edge along a small curved path toward the viewer, soft steps, tail swaying, getting slightly closer until she stands left of center, looking curious.
-2.5-4.0s: she lifts a small vintage camera (cream and brass body, navy leather, round lens) in both paws, looks through the viewfinder, tilts her head and twists the lens ring to adjust it, ears twitching with concentration.
-4.0-4.5s: she aims the lens straight at the viewer and presses the shutter button with her thumb. Only a tiny glint on the lens. NO flash, NO brightening, NO exposure change.
-4.5-5.3s: she lowers the camera with a small pleased smile, ears perk up, one little happy bounce.
-5.3-7.4s: she turns and walks away to the right, tail swaying, and leaves the frame completely.
-7.4-8.0s: the scene is empty again, identical to the first frame.
+0.0-0.6s: the scene is empty.
+0.6-3.4s: APPROACH IN DEPTH. Sophia appears very far away and tiny (about 8% of the frame height) in the misty distance at the centre, facing the viewer, and walks straight toward the viewer along the centre line. Small, bouncy, slightly waddling steps; her arms swing gently; the camera swings a little on its strap; the tail sways side to side and shows beside her body; her ears bounce with each step. She grows steadily larger and her feet move lower in the frame, until she stops at the centre with her feet at about 72% of the frame height and her total height about 45% of the frame height. She never walks sideways and never crosses the frame.
+3.4-4.0s: she stops; her ears pivot forward; she tilts her head and blinks, curious.
+4.0-6.0s: ADJUSTING THE CAMERA. She lifts the camera to chest level with both paws and looks down into the top viewfinder (her face stays visible, the lens points at the viewer). Her right paw turns the focus knob on the side of the camera while her left paw steadies it. She takes one tiny step forward and one tiny step back to frame the shot; her tail lifts and curls; her ears flick as she concentrates.
+6.0-6.6s: SHUTTER. She raises her eyes to the viewer, gives a small confident smile and presses the shutter button with her right paw. Only a tiny glint on the lens. NO flash, NO brightening, NO exposure change.
+6.6-7.4s: she lowers the camera against her chest, a pleased smile, ears perk up, one little happy bounce, tail swish.
+7.4-8.0s: she turns around on the spot, about 180 degrees, her tail sweeping in a wide arc, so that we see the back of her ears and the whole tail.
+8.0-9.5s: EXIT IN DEPTH. She walks straight away from the viewer toward the misty centre of the horizon with a springy walk, tail held high and swaying, glancing back over her shoulder once. She shrinks steadily with distance and fades into the violet mist.
+9.5-10.0s: the scene is empty again, identical to the first frame.
 
-MOOD: charming, calm, unhurried, premium. Soft front-left key light with a subtle violet rim light.
-
-AVOID: text, subtitles, logos, watermarks, extra characters, extra limbs or fingers, camera movement, cuts, flashes, motion-blur smearing, any change to her outfit or colours, a visible floor line, humans, photorealism.
+AVOID: hair, hairstyle, bangs, human features, clothes, robe, kimono, sash, ribbons, jewelry, extra accessories, extra characters, text, subtitles, logos, watermarks, flashes, camera movement, cuts, walking left to right or sideways, extra limbs or fingers, motion-blur smearing, any change to her design or colours, photorealism.
 ```
