@@ -60,3 +60,16 @@ test('both palettes and word inks are defined for each scene', () => {
     assert.match(layers, new RegExp(`${key}: \\{ dust: '`));
   }
 });
+
+test('default letter animation grows from an atomic cluster to macroscopic letters', () => {
+  assert.match(layers, /const ATOM_SPREAD = 0\.1;/);
+  assert.match(layers, /s\[k\] \* ATOM_SPREAD/);
+  assert.match(layers, /size = 0\.8 \+ 1\.2 \* ui;/);
+  assert.match(layers, /ctx\.fillRect\(x - size \/ 2, y - size \/ 2, size, size\);/);
+});
+
+test('the CMB background is still drawn in both cards', () => {
+  assert.match(sceneBody('rhea'), /cmbDraw\(c, 'rhea', t\)/);
+  assert.match(sceneBody('praxis'), /cmbDraw\(c, 'praxis', t\)/);
+});
+
