@@ -1,0 +1,28 @@
+---
+import { PROFILE_SCENE_VIDEO as video } from '../../config';
+// Placeholder night: two drifting star layers, a breathing violet glow and a
+// camera flash that fires once per loop. When PROFILE_SCENE_VIDEO is set the
+// video covers the placeholder, and the script fires the flash at video.flashAt.
+---
+
+<div class="profile-scene profile-scene--creative" data-profile-scene="creative" aria-hidden="true">
+  <div class="profile-scene__stars profile-scene__stars--far"></div>
+  <div class="profile-scene__stars profile-scene__stars--near"></div>
+  <div class="profile-scene__glow"></div>
+  {video && (
+    <video
+      class="profile-scene__video"
+      muted
+      loop
+      playsinline
+      disablepictureinpicture
+      preload="none"
+      tabindex="-1"
+      poster={video.poster}
+      data-webm={video.webm}
+      data-mp4={video.mp4}
+      data-flash-at={video.flashAt}
+    ></video>
+  )}
+  <div class="profile-scene__flash"></div>
+</div>
