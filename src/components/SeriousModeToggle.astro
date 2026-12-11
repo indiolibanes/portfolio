@@ -725,13 +725,29 @@ const documentationPath = PUBLIC_PAGES.documentation.path;
       rate: 0.35,
       dir: 1,
       phase: 0.7 + i * 1.9,
+      width: 100,
     }));
+    // The link width only feeds the loop's aspect. Reading it every frame, right after the path
+    // writes, forced a synchronous layout 60 times a second in every mode; now it is measured when
+    // the link is resized.
+    const measureStrings = () => {
+      strings.forEach((s) => {
+        s.width = s.link.getBoundingClientRect().width || 100;
+      });
+    };
+    measureStrings();
+    if ('ResizeObserver' in window) {
+      const stringSizes = new ResizeObserver(measureStrings);
+      strings.forEach((s) => stringSizes.observe(s.link));
+    } else {
+      window.addEventListener('resize', measureStrings);
+    }
     const drawStrings = (dt) => {
       strings.forEach((s) => {
         s.clock += dt * s.rate * s.dir;
         if (s.a) s.a.setAttribute('d', strandD(s.clock, s.phase, 0));
         if (s.b) s.b.setAttribute('d', strandD(s.clock, s.phase + 0.9, Math.PI / 2));
-        if (s.loop) s.loop.setAttribute('d', loopD(s, s.link.getBoundingClientRect().width));
+        if (s.loop) s.loop.setAttribute('d', loopD(s, s.width));
       });
     };
     let stringRaf = 0;

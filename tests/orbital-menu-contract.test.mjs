@@ -24,7 +24,7 @@ test('Creative mode restores original trigger + periodic navigation, borrowing o
   assert.match(base, /import '\.\.\/styles\/experimental\.css';/);
   assert.match(header, /src="\/scripts\/authorial-glass-drawer\.js"/);
   assert.match(header, /clip-path: inset\(0 0 100% 100% round 22px\)/);
-  assert.match(header, /clip-path 500ms cubic-bezier\(0\.2, 0\.85, 0\.25, 1\)/);
+  assert.match(header, /clip-path 280ms cubic-bezier\(0\.2, 0\.85, 0\.25, 1\)/);
   assert.match(header, /html:not\(\[data-nav-js='true'\]\) \.site-header \.nav-sections \.xm-glass/);
   assert.doesNotMatch(css, /\.xm-header--authorial/);
   assert.doesNotMatch(js, /keepDrawerInView/);
@@ -34,10 +34,12 @@ test('Creative mode adopts original five-hop choreography while retaining its ow
   assert.match(header, /const reveal = \(\) =>/);
   assert.match(header, /data-nav-sections/);
   assert.match(header, /event\.key === 'Escape'/);
-  assert.match(authorialHop, /const HOP_MS = 2500;/);
+  // Same five hops as the Immersivo drawer, played at a little under half the time (2.5 s before).
   assert.match(authorialHop, /const HOPS = 5;/);
-  assert.match(authorialHop, /const HOP_PERIOD = 470;/);
-  assert.match(authorialHop, /const STAGGER_MS = 18;/);
+  assert.match(authorialHop, /const HOP_PERIOD = 215;/);
+  assert.match(authorialHop, /const SETTLE_MS = 35;/);
+  assert.match(authorialHop, /const HOP_MS = HOPS \* HOP_PERIOD \+ 2 \* SETTLE_MS;/);
+  assert.match(authorialHop, /const STAGGER_MS = 9;/);
   assert.match(authorialHop, /drawer\.querySelectorAll\('\.el, \.ch'\)/);
   assert.match(authorialHop, /drawer\.querySelector\('\.xm-glass'\)/);
   assert.match(authorialHop, /const observer = new MutationObserver\(sync\)/);

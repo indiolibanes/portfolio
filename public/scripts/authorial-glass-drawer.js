@@ -6,10 +6,11 @@
   if (!drawer) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const HOP_MS = 2500;
   const HOPS = 5;
-  const HOP_PERIOD = 470; // 5 × 470 ms de saltos + 150 ms para assentar
-  const STAGGER_MS = 18; // pequena onda dentro da palavra
+  const HOP_PERIOD = 215; // 5 × 215 ms de saltos + 2 × 35 ms para assentar (2,5 s antes, 1,15 s agora)
+  const SETTLE_MS = 35;
+  const HOP_MS = HOPS * HOP_PERIOD + 2 * SETTLE_MS;
+  const STAGGER_MS = 9; // pequena onda dentro da palavra
   const STEPS = 12;
   const SHARE = (() => {
     const w = Array.from({ length: HOPS }, (_, k) => Math.pow(0.74, k));
@@ -39,7 +40,7 @@
       }
       travelled += length;
     }
-    frames.push({ offset: (HOPS * HOP_PERIOD + 75) / HOP_MS, transform: 'translate(0,0) scale(0.97,1.05)' });
+    frames.push({ offset: (HOPS * HOP_PERIOD + SETTLE_MS) / HOP_MS, transform: 'translate(0,0) scale(0.97,1.05)' });
     frames.push({ offset: 1, transform: 'none' });
     return frames;
   };
