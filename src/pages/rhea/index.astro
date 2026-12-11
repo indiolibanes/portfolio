@@ -10,9 +10,9 @@ import '../../styles/rhea-kinetic.css';
 const REPO = 'https://github.com/indiolibanes/RHEA';
 const DOCS = REPO + '/blob/main/docs/';
 
-const title = 'RHEA: digital libraries, cloud storage and AI assistants';
+const title = 'RHEA: organize your private digital libraries';
 const description =
-  'RHEA is an open-source, self-hosted workspace for cloud files, Telegram libraries, character discovery and MCP assistants.';
+  'RHEA is an open-source, self-hosted workspace to organize private, custom digital libraries across Google Drive, MEGA and Telegram, with optional AI assistant connections.';
 const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
 const ogImageUrl = new URL('/rhea/og-rhea.jpg', SITE.url).toString();
 const ogImageAlt =
@@ -221,11 +221,22 @@ const steps = [
           Your Drive, within reach of your assistants.
           <em data-kx="neon" data-kx-wait="2100" data-pt="E nenhum passo além.">And no further.</em>
         </h1>
-        <p class="rhea-hero__lead" data-kx-reveal="up" data-kx-delay="900" data-pt="A RHEA reúne arquivos do Google Drive, navegação no MEGA, uma biblioteca de anime no Telegram e a Íris, que aprende com correções confirmadas. O gateway MCP conecta assistentes ao Drive com permissões revogáveis e acesso à pasta autorizada.">
-          RHEA brings together Google Drive files, MEGA browsing, a Telegram anime library and Íris,
-          which learns from confirmed corrections. Its MCP gateway connects assistants to the authorized
-          Drive folder with revocable permissions.
+        <p class="rhea-hero__lead" data-kx-reveal="up" data-kx-delay="900" data-pt="A RHEA ajuda você a organizar bibliotecas digitais privadas e customizadas, mantidas por você. Integra Google Drive, MEGA e Telegram; o módulo de biblioteca do Telegram inclui ferramentas especializadas para anime, como consultas ao MyAnimeList. Conecte ChatGPT, Claude e Gemini pelo MCP, com permissões controladas por você.">
+          RHEA helps you organize private, custom digital libraries that you manage yourself.
+          It connects Google Drive, MEGA and Telegram; its Telegram Library includes specialized
+          anime tools such as MyAnimeList lookup. Connect ChatGPT, Claude and Gemini over MCP,
+          with permissions you control.
         </p>
+        <div class="rhea-ecosystem" aria-label="Connected storage services and AI assistants" data-pt-aria-label="Serviços de armazenamento e assistentes de IA integráveis">
+          <span class="rhea-sr" data-pt="Integrações:">Integrations:</span>
+          <a href="https://telegram.org/" aria-label="Telegram" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram" width="30" height="30" loading="lazy" /></a>
+          <a href="https://mega.io/" aria-label="MEGA" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/mega/D9272E" alt="MEGA" width="30" height="30" loading="lazy" /></a>
+          <a href="https://drive.google.com/" aria-label="Google Drive" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/googledrive/4285F4" alt="Google Drive" width="30" height="30" loading="lazy" /></a>
+          <span class="rhea-ecosystem__divider" aria-hidden="true"></span>
+          <a href="https://chatgpt.com/" aria-label="ChatGPT" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/openai/10A37F" alt="ChatGPT" width="30" height="30" loading="lazy" /></a>
+          <a href="https://claude.ai/" aria-label="Claude" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/claude/D97757" alt="Claude" width="30" height="30" loading="lazy" /></a>
+          <a href="https://gemini.google.com/" aria-label="Gemini" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/googlegemini/8E75FF" alt="Gemini" width="30" height="30" loading="lazy" /></a>
+        </div>
         <p class="rhea-hero__actions" data-kx-reveal="up" data-kx-delay="1300" data-kx-watch>
           <a class="rhea-button rhea-button--primary kx-rim kx-magnet kx-nudge" data-kx-magnet data-pt="Ver o repositório" href={REPO} rel="noopener noreferrer">
             View the repository <span aria-hidden="true">↗</span>
@@ -694,6 +705,15 @@ npm run dev</code></pre>
     color: var(--on-deep);
   }
   .rhea-hero h1 em { display: block; color: var(--on-deep-accent); font-style: italic; }
+  .rhea-ecosystem {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: 1rem; margin: 1.5rem auto 0; width: min(100%, 30rem);
+  }
+  .rhea-ecosystem a { display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; opacity: 0.84; transition: opacity 180ms ease, transform 180ms ease; }
+  .rhea-ecosystem a:hover { opacity: 1; transform: translateY(-2px); }
+  .rhea-ecosystem img { display: block; max-width: 1.9rem; max-height: 1.9rem; }
+  .rhea-ecosystem__divider { width: 1px; height: 1.8rem; background: var(--rule-deep); }
+
   .rhea-hero__lead { max-width: 56ch; margin-top: 1.6rem; font-size: clamp(1.05rem, 1.5vw, 1.2rem); color: var(--on-deep-muted); }
   .rhea-hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-top: 2.2rem; }
 
