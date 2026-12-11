@@ -9,6 +9,7 @@ import '../../styles/rhea-kinetic.css';
 import '../../styles/praxis-page.css';
 import '../../styles/praxis-mark.css';
 
+const WORKSPACE_URL = 'https://praxis.indiolibanes.dev/';
 const REPO = 'https://github.com/indiolibanes/Praxis';
 const DOCS = REPO + '/blob/main/docs/';
 
@@ -53,8 +54,8 @@ const modules = [
   },
   {
     name: 'Mail', state: 'planned',
-    text: 'Reads your professional inboxes over IMAP, links recruiter replies to applications and drafts answers and follow-ups. Nothing is sent without approval.',
-    pt: { name: 'Correio', text: 'Lê suas caixas profissionais por IMAP, liga respostas de recrutadores às candidaturas e rascunha respostas e follow-ups. Nada é enviado sem aprovação.' },
+    text: 'Webmail is awaiting activation. It connects supported inboxes over IMAP and sends messages over SMTP after you confirm.',
+    pt: { name: 'Correio', text: 'O Correio aguarda ativação. Ele conecta caixas compatíveis por IMAP e envia mensagens por SMTP após sua confirmação.' },
   },
   {
     name: 'Profile and CVs', state: 'planned',
@@ -178,12 +179,12 @@ const principles = [
           paperwork, file conversions, professional email — and leaves you only the choices.
         </p>
         <p class="px-hero__actions" data-kx-reveal="up" data-kx-delay="1300">
-          <a class="px-button px-button--primary px-button--go" href="https://praxis.indiolibanes.dev/"><span data-pt="Pôr a Praxis para trabalhar">Put Praxis to work</span> <span class="px-button__arrow" aria-hidden="true">→</span></a>
+          <a class="px-button px-button--primary px-button--go" href={WORKSPACE_URL}><span data-pt="Abrir o espaço de trabalho da Praxis">Open Praxis workspace</span> <span class="px-button__arrow" aria-hidden="true">→</span></a>
           <a class="px-button" href={REPO} rel="noopener noreferrer"><span data-pt="Ler o código">Read the source</span> <span aria-hidden="true">↗</span></a>
           <a class="px-button" href={DOCS + 'roadmap.md'} rel="noopener noreferrer"><span data-pt="Ver o roteiro">See the roadmap</span> <span aria-hidden="true">↗</span></a>
         </p>
-        <p class="px-hero__note" data-kx-reveal="up" data-kx-delay="1500" data-pt="Acesso antecipado: o espaço de trabalho abre para contas convidadas. Qualquer pessoa pode hospedar a própria cópia a partir do repositório.">
-          Early access: the workspace opens for invited accounts. Anyone can host their own copy from the repository.
+        <p class="px-hero__note" data-kx-reveal="up" data-kx-delay="1500" data-pt="Esta página apresenta a Praxis. O espaço de trabalho em praxis.indiolibanes.dev é aberto a contas convidadas. Qualquer pessoa pode hospedar a própria cópia a partir do repositório.">
+          This page introduces Praxis. The workspace at praxis.indiolibanes.dev is open to invited accounts. Anyone can host their own copy from the repository.
         </p>
       </section>
 
@@ -269,7 +270,7 @@ npm test</code></pre>
           </p>
         </div>
         <p class="px-hero__actions px-start__actions" data-kx-reveal="up">
-          <a class="px-button px-button--primary px-button--go" href="https://praxis.indiolibanes.dev/"><span data-pt="Pôr a Praxis para trabalhar">Put Praxis to work</span> <span class="px-button__arrow" aria-hidden="true">→</span></a>
+          <a class="px-button px-button--primary px-button--go" href={WORKSPACE_URL}><span data-pt="Abrir o espaço de trabalho da Praxis">Open Praxis workspace</span> <span class="px-button__arrow" aria-hidden="true">→</span></a>
           <a class="px-button px-button--ghost" href={REPO + '/fork'} rel="noopener noreferrer"><span data-pt="Fazer um fork">Fork it</span> <span aria-hidden="true">↗</span></a>
         </p>
       </section>
