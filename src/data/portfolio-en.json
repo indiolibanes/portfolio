@@ -326,7 +326,6 @@
   "Do voo da Sophia à interface da RHEA, o laboratório reúne projetos em que escrita, design e tecnologia se encontram.": "From Sophia’s flight to RHEA’s interface, the lab brings together projects where writing, design and technology meet.",
   "Da automação ao design de experiências.": "From automation to experience design.",
   "Narrativas e experiências interativas": "Narratives and interactive experiences",
-  "Narrativas, roteiros, escrita para interfaces e protótipos interativos com Sophia.": "Narratives, scripts, interface writing and interactive prototypes with Sophia.",
   "Narrativas, interfaces e experiências interativas.": "Narratives, interfaces and interactive experiences.",
   "Curiosidades — Portfólio de Kauê Alencar": "Curiosities — Kauê Alencar’s Portfolio",
   "Pequenas curiosidades que não cabem em um currículo, mas ajudam a entender o tom deste portfólio: música, jogos, línguas, escrita e método.": "Small curiosities that don’t fit on a résumé but set the tone of this portfolio: music, games, languages, writing and method.",
@@ -1044,5 +1043,6 @@
   "Acessibilidade e performance": "Accessibility and performance",
   "Narrativa interativa": "Interactive narrative",
   "Ver o perfil criativo": "See the creative profile",
-  "Ou comece pela seção Sobre": "Or start with About"
+  "Ou comece pela seção Sobre": "Or start with About",
+  "Interfaces, motion e narrativa interativa com Sophia, com testes automatizados, acessibilidade e performance como parte do processo.": "Interfaces, motion and interactive narrative with Sophia, with automated testing, accessibility and performance built into the process."
 }
