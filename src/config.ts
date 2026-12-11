@@ -1,12 +1,12 @@
 import { CREATIVE_HOME, DOCUMENTATION_PATH, creativePageForPath } from './creative-navigation.mjs';
 
 export const SITE = {
-  title: 'Kauê Alencar | Creative Developer & QA',
+  title: 'Kauê Alencar | Creative Technologist & Information Architect',
   description:
-    'Portfólio de Kauê Alencar: desenvolvimento criativo, QA, interfaces, motion e narrativa interativa, com um perfil documental de gestão da informação.',
+    'Portfólio de Kauê Alencar: desenvolvimento criativo, QA, interfaces e narrativa interativa, ao lado de documentação e gestão da informação.',
   url: 'https://indiolibanes.dev',
-  ogImage: '/og-portfolio.jpg?v=20261211-profiles',
-  ogImageAlt: 'Cartão cósmico de Kauê Alencar com a Sophia tridimensional escrevendo e os textos Information Architect, Creative Developer & QA, Technology · Language · Aesthetics.',
+  ogImage: '/og-portfolio.jpg?v=20261211-technologist',
+  ogImageAlt: 'Cartão cósmico de Kauê Alencar com a Sophia tridimensional escrevendo e os textos Creative Technologist & Information Architect, Technology · Language · Aesthetics.',
 };
 
 export const RSS = {

@@ -15,7 +15,9 @@
 
 @font-face {
   font-family: "Portfolio Roguepunk";
-  src: url("../../assets/fonts/Roguepunk.ttf") format("truetype");
+  src:
+    url("../../assets/fonts/Roguepunk.woff2") format("woff2"),
+    url("../../assets/fonts/Roguepunk.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -23,7 +25,7 @@
 
 /* ---------- Criativo ---------- */
 
-html:not([data-serious-mode='true']):not([data-documentation-mode='true']) #sobre .block-name {
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#sobre, #inicio) .block-name {
   font-family: "Portfolio Roguepunk", Impact, "Arial Black", sans-serif;
   font-weight: 400;
   font-size: clamp(2.6rem, 5.4vw, 4.8rem);

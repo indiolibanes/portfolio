@@ -59,10 +59,6 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#
 
 /* Nome: tipografia direta, sem placa de tijolos. */
 
-html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#sobre, #inicio) .mario-name-tiles {
-  display: none;
-}
-
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#sobre, #inicio) .name-brick-plate {
   padding: 0;
   border: 0;
@@ -77,24 +73,11 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#
 
 /* Without the tiles, MarioNameTiles' dark veil (::after) would sit over the name
    as a translucent box. The doubled class outranks the component's scoped rule. */
-html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#sobre, #inicio) .name-brick-plate.name-brick-plate::after {
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#sobre, #inicio) .name-brick-plate.name-brick-plate::after,
+html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#sobre, #inicio) .name-brick-plate.name-brick-plate::before {
   content: none;
 }
 
-/* Bloco-pergunta discreto (referência ao Super Mario), acima do nome. */
-html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#sobre, #inicio) .name-brick-plate::before {
-  content: '';
-  position: static;
-  inset: auto;
-  display: block;
-  width: 22px;
-  height: 22px;
-  margin-bottom: 0.9rem;
-  border: 2px solid #6f3526;
-  border-radius: 3px;
-  background: #e8b84e;
-  box-shadow: inset -3px -3px 0 #c4882e;
-}
 
 html:not([data-serious-mode='true']):not([data-documentation-mode='true']) :is(#sobre, #inicio) .block-name {
   font-family: var(--font-display);

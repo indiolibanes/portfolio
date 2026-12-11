@@ -1,0 +1,139 @@
+/*
+ * Paleta por modo (2026-12-11).
+ * Criativo (γ) puxa para roxo/violeta; Documentação (α) para azul-turquesa.
+ * Cada modo ganha um fundo de aurora animado (.mode-aurora em BaseLayout):
+ * só transform, desligado com movimento reduzido, oculto em Volume (β).
+ * Carregado por último: a Documentação neutraliza decoração com !important,
+ * então as regras dela aqui também precisam de !important.
+ */
+
+/* ---------- Aurora (comum) ---------- */
+.mode-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mode-aurora span {
+  position: absolute;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  opacity: .34;
+  filter: blur(72px);
+  animation: mode-aurora-drift 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.mode-aurora span:nth-child(1) { top: -14vmax; left: -12vmax; }
+.mode-aurora span:nth-child(2) { top: 28vh; right: -18vmax; animation-duration: 38s; animation-delay: -12s; }
+.mode-aurora span:nth-child(3) { bottom: -22vmax; left: 28vw; animation-duration: 44s; animation-delay: -20s; }
+
+@keyframes mode-aurora-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(7vmax, 5vmax, 0) scale(1.12); }
+  100% { transform: translate3d(-5vmax, 9vmax, 0) scale(.94); }
+}
+
+/* ---------- γ Criativo: roxo/violeta ---------- */
+html[data-portfolio-mode='authorial']:not([data-serious-mode='true']) {
+  --bg: #f4f0fb;
+  --mode-accent: #6d3fc4;
+  background:
+    linear-gradient(rgba(76, 48, 128, .03) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(76, 48, 128, .025) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(170deg, #f7f3fd 0%, #efe8fa 55%, #f5eefb 100%);
+}
+
+html[data-portfolio-mode='authorial']:not([data-serious-mode='true']) body { background: transparent; }
+html[data-portfolio-mode='authorial']:not([data-serious-mode='true']) .ambient { display: none; }
+html[data-portfolio-mode='authorial']:not([data-serious-mode='true']) .mode-aurora { display: block; }
+html[data-portfolio-mode='authorial'] .mode-aurora span:nth-child(1) { background: #8b5cf6; }
+html[data-portfolio-mode='authorial'] .mode-aurora span:nth-child(2) { background: #c084fc; }
+html[data-portfolio-mode='authorial'] .mode-aurora span:nth-child(3) { background: #6d28d9; opacity: .22; }
+
+html[data-portfolio-mode='authorial']:not([data-serious-mode='true']) :is(#sobre, #inicio) .hero-statement::before { background: #fbf8fff2; }
+html[data-portfolio-mode='authorial']:not([data-serious-mode='true']) .editorial-primary { background: #3b2766; border-color: #3b2766; }
+
+/* Laboratório: a noite azul-marinho vira noite violeta. */
+html[data-portfolio-mode='authorial']:not([data-serious-mode='true']) #lab {
+  background:
+    radial-gradient(ellipse at 50% 0%, #3b1f6ecc, transparent 58%),
+    radial-gradient(ellipse at 100% 100%, #2a1150aa, transparent 50%),
+    linear-gradient(180deg, #0b0718, #120a26 55%, #08050f);
+  border-color: #3d2a6b;
+}
+
+/* ---------- α Documentação: azul-turquesa ---------- */
+html[data-documentation-mode='true'] {
+  --neu-base: #eef8f8;
+  --neu-panel: #f6fbfb;
+  --neu-well: #dceeee;
+  --neu-accent: #0b6872;
+  --neu-accent-fill: #0e8794;
+  --mode-accent: #0b6872;
+  /* As cores por projeto continuam distintas, mas dentro da família turquesa-azul. */
+  --tint-amber: #2dd4bf;
+  --tint-sky: #38bdf8;
+  --tint-rose: #22d3ee;
+  --tint-violet: #60a5fa;
+  --tint-mint: #5eead4;
+  background: linear-gradient(170deg, #f1fafa 0%, #e6f5f6 55%, #eef7fb 100%);
+}
+
+html[data-documentation-mode='true'] body { background: transparent !important; }
+html[data-documentation-mode='true'] .mode-aurora { display: block !important; }
+html[data-documentation-mode='true'] .mode-aurora span {
+  opacity: .26;
+  filter: blur(80px) !important;
+  animation: mode-aurora-drift 34s ease-in-out infinite alternate !important;
+}
+html[data-documentation-mode='true'] .mode-aurora span:nth-child(1) { background-color: #2dd4bf !important; }
+html[data-documentation-mode='true'] .mode-aurora span:nth-child(2) { background-color: #22b8d8 !important; animation-duration: 42s !important; animation-delay: -12s !important; }
+html[data-documentation-mode='true'] .mode-aurora span:nth-child(3) { background-color: #3b82c4 !important; opacity: .18; animation-duration: 48s !important; animation-delay: -20s !important; }
+
+html[data-documentation-mode='true'] .hero {
+  background:
+    radial-gradient(55% 70% at 8% 6%, rgba(45, 212, 191, .28), transparent 62%),
+    radial-gradient(48% 62% at 96% 12%, rgba(34, 184, 216, .22), transparent 62%),
+    radial-gradient(60% 70% at 62% 104%, rgba(59, 130, 196, .16), transparent 64%),
+    var(--neu-panel) !important;
+}
+
+/* Ações principais em turquesa. */
+html[data-documentation-mode='true'] body :is(.button.primary, .editorial-primary, .immersive-banner__cta, .nav-cta, .closing-email-button, .hero-actions .button:first-child) {
+  background: linear-gradient(180deg, var(--neu-accent-fill), var(--neu-accent)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 2px rgba(11, 104, 114, .3), 0 10px 20px -6px rgba(11, 104, 114, .5) !important;
+}
+
+/* Cada janela recebe um fio turquesa no topo. */
+html[data-documentation-mode='true'] body :is(.lab, .background, .method-section, .github-showcase, .curiosities-teaser) {
+  box-shadow: inset 0 3px 0 #18a3ad, var(--elev-window) !important;
+}
+
+/* ---------- Cartões de perfil da home, um tom por perfil ---------- */
+.profile-track[data-track='documentation'] {
+  border-top: 4px solid #14a3ad;
+  background: linear-gradient(160deg, rgba(20, 163, 173, .12), transparent 60%), var(--color-surface);
+}
+.profile-track[data-track='documentation'] .profile-track__eyebrow { color: #0b6872; }
+.profile-track[data-track='creative'] {
+  border-top: 4px solid #7c3aed;
+  background: linear-gradient(160deg, rgba(124, 58, 237, .12), transparent 60%), var(--color-surface);
+}
+.profile-track[data-track='creative'] .profile-track__eyebrow { color: #6d3fc4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-aurora span,
+  html[data-documentation-mode='true'] .mode-aurora span { animation: none !important; }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .mode-aurora { display: none !important; }
+}
+
+/* A pergunta do topo documental acompanha o turquesa. */
+html[data-documentation-mode='true'] body .hero-question { background: linear-gradient(135deg, rgba(178, 240, 236, .8), rgba(186, 226, 247, .65)) !important; }

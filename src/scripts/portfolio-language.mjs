@@ -110,7 +110,7 @@ export function initPortfolioLanguage(button) {
     button.textContent = target === 'en' ? 'PT' : 'EN';
     button.lang = target === 'en' ? 'pt-BR' : 'en';
     button.setAttribute('aria-label', target === 'en' ? 'Ler em português do Brasil' : 'Read in English');
-    try { localStorage.setItem(STORAGE_KEY, target); } catch {}
+    try { sessionStorage.setItem(STORAGE_KEY, target); } catch {}
     window.dispatchEvent(new CustomEvent('portfolio:language', { detail: { language } }));
   }
 
@@ -173,14 +173,14 @@ export function initPortfolioLanguage(button) {
 
   button.addEventListener('click', () => void toggle());
   let saved;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch {}
+  try { saved = sessionStorage.getItem(STORAGE_KEY); localStorage.removeItem(STORAGE_KEY); } catch {}
   if (saved === 'en') apply('en');
   button.hidden = false;
   observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
   addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = sessionStorage.getItem(STORAGE_KEY);
       const target = saved === 'en' ? 'en' : 'pt-BR';
       if (target !== language) apply(target);
     } catch {}

@@ -1,6 +1,5 @@
 ---
 import HeroMicroInteractions from './HeroMicroInteractions.astro';
-import MarioNameTiles from './MarioNameTiles.astro';
 import { PROFILE, PROFILE_TRACKS, PUBLIC_PAGES } from '../config';
 import '../styles/profile-tracks.css';
 import { creativeAnchorHref, creativeNeighbours } from '../creative-navigation.mjs';
@@ -112,8 +111,6 @@ const about = creativeNeighbours('inicio').next;
         </div>
 
         <div class="name-brick-plate">
-          <MarioNameTiles />
-
           <h1
             id="hero-title"
             class="block-name"
@@ -125,7 +122,7 @@ const about = creativeNeighbours('inicio').next;
         <p class="role">
           {isCreativeLanding ? (
             <span class="creative-roles" lang="en">
-              <span class="creative-role-primary">Creative Developer &amp; QA</span>
+              <span class="creative-role-primary">Creative Technologist &amp; Information Architect</span>
               <span class="creative-role-signature">Technology · Language · Aesthetics</span>
             </span>
           ) : (
