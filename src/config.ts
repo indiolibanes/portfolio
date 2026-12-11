@@ -47,9 +47,14 @@ export const PUBLIC_PAGES = {
   },
 };
 
-// Sophia photo-shoot loop for the creative profile card. Leave null until the
-// files exist in public/assets/profile-scenes/ (see docs/profile-scenes.md).
-export const PROFILE_SCENE_VIDEO: null | { webm: string; mp4: string; poster: string; flashAt: number } = null;
+// Sophia photo-shoot loop for the creative profile card (see docs/profile-scenes.md).
+// flashAt is the second of the loop where the shutter glints; the CSS flash fires then.
+export const PROFILE_SCENE_VIDEO: null | { webm: string; mp4: string; poster: string; flashAt: number } = {
+  webm: '/assets/profile-scenes/sophia-night-loop.webm',
+  mp4: '/assets/profile-scenes/sophia-night-loop.mp4',
+  poster: '/assets/profile-scenes/sophia-night-poster.webp',
+  flashAt: 2.62,
+};
 
 // Recruiter entry points shown on the home: one door per kind of role.
 export const PROFILE_TRACKS = [

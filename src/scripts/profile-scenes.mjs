@@ -1,6 +1,7 @@
 // Starts and stops the profile-card scenes. Offscreen scenes pause their CSS
-// animation; the Sophia video (when configured) is only fetched once its card
-// is visible, and never with reduced motion, data saver or a hidden tab.
+// animation; the Sophia video (when configured) is only fetched once the page
+// has loaded and its card is visible, and never with reduced motion, data saver
+// or a hidden tab. In those cases the card shows the still poster instead.
 export function initProfileScenes(root = document) {
   const scenes = [...root.querySelectorAll('[data-profile-scene]')];
   if (!scenes.length) return;
@@ -8,11 +9,22 @@ export function initProfileScenes(root = document) {
   const saveData = Boolean(navigator.connection?.saveData);
   const visible = new Set();
 
-  const wantsVideo = () => !reduce.matches && !saveData && !document.hidden;
+  const wantsVideo = () => !reduce.matches && !saveData && !document.hidden && document.readyState === 'complete';
+  if (document.readyState !== 'complete') {
+    addEventListener('load', () => scenes.forEach(sync), { once: true });
+  }
+
+  // Still frame for visitors who should not get motion or the download.
+  function showPoster(video) {
+    if (!video.dataset.poster) return;
+    video.poster = video.dataset.poster;
+    video.parentElement.toggleAttribute('data-has-video', true);
+  }
 
   function loadVideo(video) {
     if (video.dataset.loaded) return;
     video.dataset.loaded = '1';
+    video.poster = video.dataset.poster || '';
     const webm = video.canPlayType('video/webm; codecs="vp9"');
     video.src = (webm && video.dataset.webm) || video.dataset.mp4;
     video.load();
@@ -21,8 +33,7 @@ export function initProfileScenes(root = document) {
     const flashAt = Number(video.dataset.flashAt);
     if (!Number.isFinite(flashAt)) return;
     let previous = 0;
-    video.addEventListener('timeupdate', () => {
-      const now = video.currentTime;
+    const check = (now) => {
       if (previous < flashAt && now >= flashAt) {
         const flash = video.parentElement.querySelector('.profile-scene__flash');
         flash?.classList.remove('is-flashing');
@@ -30,7 +41,14 @@ export function initProfileScenes(root = document) {
         flash?.classList.add('is-flashing');
       }
       previous = now;
-    });
+    };
+    // Frame-accurate where supported, so the flash lands on the shutter glint.
+    if ('requestVideoFrameCallback' in video) {
+      const tick = (_now, meta) => { check(meta.mediaTime); video.requestVideoFrameCallback(tick); };
+      video.requestVideoFrameCallback(tick);
+    } else {
+      video.addEventListener('timeupdate', () => check(video.currentTime));
+    }
   }
 
   function sync(scene) {
@@ -43,6 +61,7 @@ export function initProfileScenes(root = document) {
       video.play()?.catch(() => {});
     } else {
       video.pause();
+      if (on && (reduce.matches || saveData)) showPoster(video);
     }
   }
 
