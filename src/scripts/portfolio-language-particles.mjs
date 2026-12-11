@@ -3,6 +3,10 @@ const segmenter = typeof Intl.Segmenter === 'function'
   ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
   : null;
 
+// Only the RHEA and Praxis lab cards spin their letters while the language changes.
+const SPIN_CARDS = new Set(['rhea', 'praxis']);
+const spinsHere = (host) => SPIN_CARDS.has(host.closest('.lab-project-card')?.id ?? '');
+
 function snapshot(nodes) {
   const particles = [];
   const hosts = new Set();
@@ -32,10 +36,13 @@ function snapshot(nodes) {
       if (rect.top < 0 || rect.bottom > innerHeight || rect.left < 0 || rect.right > innerWidth || rect.width === 0) continue;
       const angle = Math.random() * Math.PI * 2;
       const distance = 12 + Math.random() * 42;
+      const spin = spinsHere(host) ? (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 1.5) * Math.PI * 2 : 0;
       particles.push({
         glyph: style.textTransform === 'uppercase' ? glyph.toUpperCase() : glyph,
         x: rect.left,
         y: (rect.top + rect.bottom) / 2,
+        half: rect.width / 2,
+        spin,
         dx: Math.cos(angle) * distance,
         dy: Math.sin(angle) * distance,
         color: style.color,
@@ -75,7 +82,18 @@ function phase(context, scene, assembling, reducedMotion) {
       for (const point of scene.particles) {
         context.fillStyle = point.color;
         context.font = point.font;
-        context.fillText(point.glyph, point.x + point.dx * amount, point.y + point.dy * amount);
+        const cx = point.x + point.dx * amount;
+        const cy = point.y + point.dy * amount;
+        if (point.spin) {
+          // Rotate each letter about its own centre, so the spin reads as the glyph turning in place.
+          context.save();
+          context.translate(cx + point.half, cy);
+          context.rotate(point.spin * amount);
+          context.fillText(point.glyph, -point.half, 0);
+          context.restore();
+        } else {
+          context.fillText(point.glyph, cx, cy);
+        }
       }
       requestAnimationFrame(tick);
     };
