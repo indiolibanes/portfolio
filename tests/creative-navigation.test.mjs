@@ -24,9 +24,11 @@ test('section aliases and project anchors retain their target, including the cro
     const anchors = track === 'creative' ? CREATIVE_PROJECT_ANCHORS : DOCUMENTATION_PROJECT_ANCHORS;
     assert.ok(anchors[id]?.includes(id), id);
   }
-  for (const anchor of ['voo-prismatico', 'rhea', 'reflexao', 'essay-title']) {
+  for (const anchor of ['voo-prismatico', 'rhea', 'praxis', 'praxis-title', 'reflexao', 'essay-title']) {
     assert.equal(creativeAnchorHref('#' + anchor), '/criativo/lab/#' + anchor);
   }
+  // The documentation card has its own anchors, so the creative router never claims them.
+  assert.equal(creativeAnchorHref('#praxis-fluxo'), undefined);
   assert.equal(creativeAnchorHref('#astrofisica'), '/criativo/percurso/#astrofisica');
   assert.equal(creativeAnchorHref('#projetos'), '/criativo/bastidores/#projetos');
   assert.equal(creativeAnchorHref('#curiosities-teaser-title'), '/criativo/bastidores/#curiosities-teaser-title');

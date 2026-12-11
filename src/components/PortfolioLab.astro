@@ -7,6 +7,7 @@ import { PORTFOLIO_PROJECTS } from '../config';
 import { CREATIVE_ANCHOR_PATHS, creativeAnchorHref } from '../creative-navigation.mjs';
 import { sectionNumber } from '../section-order';
 import '../styles/rhea-card.css';
+import '../styles/praxis-card.css';
 import '../styles/rhea-lamps.css';
 
 const { isCreativeLanding = false } = Astro.props;
@@ -430,6 +431,81 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
     </div>
   </article>}
 
+  {projectNumbers.has('praxis') && <article
+    id="praxis"
+    class="lab-project-card lab-project-card-praxis"
+    data-reveal
+    aria-labelledby="praxis-title"
+  >
+    <div class="lab-project-copy">
+      <div class="lab-project-meta">
+        <span class="lab-project-index">
+          {projectNumbers.get('praxis')}
+        </span>
+
+        <span class="lab-project-status" data-status="progress">
+          Em desenvolvimento
+        </span>
+      </div>
+
+      <p
+        class="lab-project-kicker lab-project-tags"
+        aria-label="Temas do projeto"
+      >
+        <span>código aberto</span>
+        <span>automação</span>
+        <span>candidaturas</span>
+        <span>MCP</span>
+      </p>
+
+      <ProjectHeading id="praxis-title">
+        PRAXIS
+      </ProjectHeading>
+
+      <div class="lab-project-book">
+        <p>
+          <cite>A parte chata fica comigo.</cite>
+        </p>
+
+        <span>
+          as decisões continuam suas.
+        </span>
+      </div>
+
+      <p class="lab-project-description">
+        Assistente de código aberto que assume o trabalho repetitivo de candidaturas, formulários, burocracia, conversões de arquivo e e-mail profissional. A Praxis prepara e rascunha, mas nunca envia, confirma ou decide por você: o envio final é sempre um gesto humano.
+      </p>
+
+      <div class="lab-project-footer">
+        <span>
+          AGPL-3.0 · código aberto
+        </span>
+        <span class="lab-project-links">
+          <a class="lab-project-repo" href="/praxis/">
+            Conhecer a Praxis →
+          </a>
+          <a
+            class="lab-project-repo"
+            href="https://github.com/indiolibanes/Praxis"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repositório ↗<span class="sr-only"> (abre em nova aba)</span>
+          </a>
+        </span>
+      </div>
+    </div>
+
+    <div class="lab-project-system lab-project-system-praxis">
+      <img class="praxis-card-mark" src="/praxis/praxis-mark.svg" alt="" width="128" height="128" loading="lazy" decoding="async" />
+      <ol class="rhea-card-route" aria-label="Percurso de uma candidatura na Praxis">
+        <li><strong>Praxis prepara</strong><small>dados e rascunho</small></li>
+        <li><strong>Você revisa</strong><small>a decisão é sua</small></li>
+        <li><strong>Você envia</strong><small>gesto humano</small></li>
+      </ol>
+    </div>
+  </article>}
+
   {projectNumbers.has('reflexao') && <article
     id="reflexao"
     class="lab-project-card lab-project-card-essay"
@@ -719,6 +795,80 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
       </p>
     </div>
   </a>}
+
+  {projectNumbers.has('praxis-fluxo') && <article
+    id="praxis-fluxo"
+    class="lab-project-card lab-project-card-praxis lab-project-card-praxis-flow"
+    data-reveal
+    aria-labelledby="praxis-fluxo-title"
+  >
+    <div class="lab-project-copy">
+      <div class="lab-project-meta">
+        <span class="lab-project-index">
+          {projectNumbers.get('praxis-fluxo')}
+        </span>
+
+        <span class="lab-project-status" data-status="progress">
+          Em desenvolvimento
+        </span>
+      </div>
+
+      <p
+        class="lab-project-kicker lab-project-tags"
+        aria-label="Temas do caso"
+      >
+        <span>arquitetura da informação</span>
+        <span>registros</span>
+        <span>versionamento</span>
+      </p>
+
+      <ProjectHeading id="praxis-fluxo-title">
+        PRAXIS
+      </ProjectHeading>
+
+      <div class="lab-project-book">
+        <p>
+          <cite>Candidaturas como registros.</cite>
+        </p>
+
+        <span>
+          cada envio guarda uma cópia imutável.
+        </span>
+      </div>
+
+      <p class="lab-project-description">
+        Um caso de organização da informação aplicado à busca de trabalho: vagas, respostas e candidaturas viram registros estruturados. Cada candidatura guarda o que foi realmente enviado, o histórico de status e uma exportação em Markdown; as respostas que toda candidatura repete ficam versionadas, pesquisáveis e prontas para reutilizar.
+      </p>
+
+      <div class="lab-project-footer">
+        <span>
+          AGPL-3.0 · código aberto
+        </span>
+        <span class="lab-project-links">
+          <a class="lab-project-repo" href="/praxis/">
+            Conhecer a Praxis →
+          </a>
+          <a
+            class="lab-project-repo"
+            href="https://github.com/indiolibanes/Praxis"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repositório ↗<span class="sr-only"> (abre em nova aba)</span>
+          </a>
+        </span>
+      </div>
+    </div>
+
+    <div class="lab-project-system lab-project-system-praxis">
+      <img class="praxis-card-mark" src="/praxis/praxis-mark.svg" alt="" width="128" height="128" loading="lazy" decoding="async" />
+      <ol class="rhea-card-route" aria-label="Percurso da informação na Praxis">
+        <li><strong>Oportunidade</strong><small>feed curado</small></li>
+        <li><strong>Candidatura</strong><small>cópia imutável</small></li>
+        <li><strong>Resposta</strong><small>versionada e reutilizável</small></li>
+      </ol>
+    </div>
+  </article>}
 </section>
 
 <script>

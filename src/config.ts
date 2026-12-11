@@ -56,10 +56,12 @@ export const PORTFOLIO_PROJECTS = [
   { id: 'traducao', track: 'documentation', index: '02', label: 'Tradução' },
   { id: 'arquitetura', track: 'documentation', index: '03', label: 'Arquitetura' },
   { id: 'documentacao', track: 'documentation', index: '04', label: 'Documentação' },
+  { id: 'praxis-fluxo', track: 'documentation', index: '05', label: 'Praxis' },
   { id: 'voo-prismatico', track: 'creative', index: '✦', label: 'Voo Prismático' },
   { id: 'rhea', track: 'creative', index: '01', label: 'RHEA' },
-  { id: 'reflexao', track: 'creative', index: '02', label: 'Reflexão' },
-  { id: 'astrofisica', track: 'creative', index: '03', label: 'Astrophysics Application' },
+  { id: 'praxis', track: 'creative', index: '02', label: 'Praxis' },
+  { id: 'reflexao', track: 'creative', index: '03', label: 'Reflexão' },
+  { id: 'astrofisica', track: 'creative', index: '04', label: 'Astrophysics Application' },
 ] as const;
 
 export const PROFILE = {
