@@ -78,6 +78,10 @@ Regras que a estrutura impõe:
 - **Praxis está nos dois modos, com textos diferentes.** No Criativo, é o assistente que prepara e rascunha enquanto a decisão e o envio ficam com a pessoa. Na Documentação, é um caso de organização da informação: candidaturas como registros, cópia imutável do que foi enviado, histórico de status e respostas versionadas.
 - Os dois cartões usam ids distintos (`praxis` e `praxis-fluxo`) para que as âncoras de cada página continuem únicas e o roteador criativo nunca reivindique a âncora da Documentação.
 - Cada cartão leva à página do projeto e ao repositório; nenhum descreve recurso que a página do projeto não liste.
+- **Fundos animados do Laboratório (Criativo).** RHEA e Praxis têm cena própria em `public/scripts/scenes.js` (`data-scene="rhea"` e `data-scene="praxis"`). Nenhuma leva `data-project-scene`, então Documentação e Editorial as mantêm desligadas; o cartão da Praxis na Documentação (`praxis-fluxo`) não tem cena. As cenas são funções puras do tempo, então o quadro estático de `prefers-reduced-motion` e a animação são a mesma cena, e elas só rodam enquanto o cartão está na tela.
+  - **RHEA:** três fontes neutras mandam arquivos ao núcleo (o rosto de lâmpadas); cada chegada acende uma onda na grade, que é a catalogação. Assistentes orbitam fora da pasta dedicada e só o pedido que passa pelo portão MCP chega ao núcleo; os demais batem numa fronteira que só aparece no impacto.
+  - **Praxis:** cartões de vaga cruzam uma linha de leitura; os que combinam viram rascunho e são absorvidos pelo selo, acendendo "prepara" e "revisa". O terceiro ponto, "envia", nunca acende sozinho: só reage a ponteiro ou foco sobre o cartão. É uma reação visual, e a cena não envia nada.
+- **Marcas vivas.** `PraxisMark.astro` e `rhea/IrisMark.astro` são SVG inline (a arte estática continua em `public/praxis/`). O anel da Praxis gira, a estrela respira e gira um quarto de volta de tempos em tempos, e o brilho pequeno cintila. A Íris abre e fecha as lâminas como um obturador. A Íris também aparece, bem discreta, no céu do cartão da RHEA e no banner de `/rhea/`. O movimento (`praxis-mark.css`, `iris-mark.css`) só roda sem preferência de movimento reduzido, fora do Sério e da Documentação e quando a página não o desligou (`html[data-motion='off']`).
 - Ao adicionar um projeto: incluir em `PORTFOLIO_PROJECTS`, declarar as âncoras em `creative-navigation.mjs`, criar o cartão em `PortfolioLab.astro` e atualizar `scripts/check-ux-contract.mjs` (cartão e contagem de status) e `tests/creative-navigation.test.mjs`.
 
 ## RHEA e Praxis
@@ -89,7 +93,7 @@ São projetos de código aberto de Kauê Alencar com páginas independentes. Ela
 | Rota | `/rhea/` | `/praxis/` |
 | Em uma frase | espaço de trabalho auto-hospedado que liga o Google Drive a assistentes MCP por uma única pasta, com permissões revogáveis e mudanças revisadas | assistente que assume candidaturas, formulários, burocracia, conversões de arquivo e e-mail profissional e deixa só as decisões com a pessoa |
 | Repositório | [indiolibanes/RHEA](https://github.com/indiolibanes/RHEA) · licença MIT | [indiolibanes/Praxis](https://github.com/indiolibanes/Praxis) · licença AGPL-3.0 |
-| Arquivos aqui | `src/pages/rhea/`, `src/components/rhea/`, `public/rhea/` | `src/pages/praxis/`, `src/styles/praxis-page.css`, `public/praxis/` |
+| Arquivos aqui | `src/pages/rhea/`, `src/components/rhea/` (rosto e Íris), `public/rhea/` | `src/pages/praxis/`, `src/components/PraxisMark.astro`, `src/styles/praxis-page.css`, `public/praxis/` |
 | No portfólio | Laboratório (Criativo) e menção no Método | Laboratório (Criativo e Documentação) |
 
 As duas páginas são indexáveis (constam no sitemap e no RSS), têm Open Graph próprio e entram em `check:seo` com `lang="en"`. O estado real de cada projeto, o que está em uso, disponível ou planejado, é mantido nos repositórios; a página do portfólio só descreve o que o projeto já lista.

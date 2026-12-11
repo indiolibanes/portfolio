@@ -4,8 +4,10 @@
 import { SITE } from '../../config';
 import DiscoveryLinks from '../../components/DiscoveryLinks.astro';
 import RheaFace from '../../components/rhea/RheaFace.astro';
+import IrisMark from '../../components/rhea/IrisMark.astro';
 import '../../styles/rhea-lamps.css';
 import '../../styles/rhea-kinetic.css';
+import '../../styles/iris-mark.css';
 
 const REPO = 'https://github.com/indiolibanes/RHEA';
 const DOCS = REPO + '/blob/main/docs/';
@@ -208,6 +210,7 @@ const steps = [
           <span class="rhea-glow rhea-glow--a"></span>
           <span class="rhea-glow rhea-glow--b"></span>
           <span class="rhea-stars"></span>
+          <IrisMark class="rhea-hero__iris" size={200} gradientId="iris-ring-hero" live />
         </div>
         <div class="rhea-hero__face" data-kx-reveal="zoom">
           <button class="rhea-hero__poke" type="button" aria-describedby="rhea-greet">
@@ -687,6 +690,12 @@ npm run dev</code></pre>
     animation: rhea-twinkle 5s ease-in-out infinite;
   }
   :root[data-tone='ivory'] .rhea-stars { opacity: 0.35; }
+  /* Íris is RHEA's image module: a faint aperture in the sky, off to one side so it never competes with the face. */
+  .rhea-hero__iris {
+    position: absolute; right: clamp(0.5rem, 8vw, 9rem); top: clamp(1.5rem, 7vw, 5rem);
+    width: clamp(88px, 15vw, 210px); height: auto; opacity: 0.15;
+  }
+  :root[data-tone='ivory'] .rhea-hero__iris { opacity: 0.1; }
   :root[data-tone='earth'] .rhea-lamps { --rhea-lamp-disc: #1f130b; --rhea-lamp-off: #6a4329; --rhea-lamp-on: #ffc46b; }
   :root[data-tone='ivory'] .rhea-lamps { --rhea-lamp-disc: #12302a; }
 

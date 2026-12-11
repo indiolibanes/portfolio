@@ -15,6 +15,8 @@
 //   collider   Laboratório   colisor de neutrinos
 //   cosmos     Contato       céu profundo: estrelas, nebulosas, planetas, asteroides, cometas e estrelas cadentes
 //   zoom       Percurso      a equação de Dirac: da tinta no papel ao átomo, aos quarks e ao mar de Dirac
+//   rhea       Laboratório   RHEA: fontes → catálogo de lâmpadas → pasta dedicada, com o portão MCP
+//   praxis     Laboratório   Praxis: vagas lidas e rascunhadas; o envio só responde a uma pessoa
 //
 (() => {
   'use strict';
@@ -1812,7 +1814,375 @@
     },
   };
 
-  const SCENES = { supernova, spacetime, network, matrix, synapses, zoom, flipbook, cosmos, clockwork, collider };
+  // ======================================================================================================
+  // Laboratório — RHEA e Praxis
+  // Ambas são funções puras do tempo (sem estado de partículas): o quadro estático de prefers-reduced-motion
+  // e a animação são a mesma cena, e pausar/retomar nunca desincroniza nada.
+  // ======================================================================================================
+  const hash2 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const easeIO = (u) => { const k = clamp(u, 0, 1); return k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2; };
+  const qbez = (p0, p1, p2, u) => { const k = 1 - u; return [k * k * p0[0] + 2 * k * u * p1[0] + u * u * p2[0], k * k * p0[1] + 2 * k * u * p1[1] + u * u * p2[1]]; };
+  const sparkle = (ctx, x, y, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y);
+    ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.closePath();
+  };
+  const roundedRect = (ctx, x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  // RHEA — três fontes (formas neutras, sem marcas de terceiros) mandam arquivos ao núcleo; cada chegada
+  // acende uma onda na grade de lâmpadas (catalogação). Assistentes orbitam fora da pasta dedicada: só
+  // o pedido que passa pelo portão MCP chega ao núcleo; os demais batem na fronteira, que só aparece no impacto.
+  const RHEA_SOURCES = [{ x: 0.34, y: 0.035, shape: 0, off: 0.2 }, { x: 0.1, y: 0.965, shape: 1, off: 1.8 }, { x: 0.52, y: 0.965, shape: 2, off: 3.3 }];
+  const RHEA_PERIOD = 4.8;
+  const RHEA_TRAVEL = 2.5;
+  const RHEA_ASSISTANTS = [
+    { base: 2.2, swing: 0.3, w: 0.21, p: 0.4, period: 6.3, off: 0.8 },
+    { base: 2.85, swing: 0.3, w: 0.17, p: 2.1, period: 7.1, off: 3.0 },
+    { base: 3.45, swing: 0.28, w: 0.23, p: 4.0, period: 8.2, off: 5.1 },
+  ];
+  const rhea = {
+    still: 3.4,
+    init(c) {
+      const { w, h, st } = c;
+      const narrow = w < 720;
+      st.core = narrow ? { x: w * 0.5, y: h * 0.74 } : { x: w * 0.806, y: h * 0.27 };
+      st.rb = Math.min(w, h) * (narrow ? 0.2 : 0.33);
+      const step = narrow ? 22 : 26;
+      const rowH = step * 0.866;
+      st.lamps = [];
+      for (let j = 0, y = rowH * 0.5; y < h + rowH; j += 1, y += rowH) {
+        for (let x = j % 2 ? step / 2 : 0; x < w + step; x += step) st.lamps.push(x, y, hash2(x, y));
+      }
+    },
+    draw(c, t) {
+      const { ctx, w, h, st } = c;
+      const { core, rb } = st;
+      const reach = Math.max(w, h) * 0.55;
+      const gate = [core.x - rb, core.y];
+      const ripples = [];
+      let flash = 0;
+      RHEA_SOURCES.forEach((s) => {
+        const cyc = (t + s.off) % RHEA_PERIOD;
+        if (cyc >= RHEA_TRAVEL) {
+          const age = cyc - RHEA_TRAVEL;
+          ripples.push({ r: age * 150, a: Math.exp(-age / 1.5) });
+          flash = Math.max(flash, Math.exp(-age / 0.5));
+        }
+      });
+      // pedidos dos assistentes: calculados antes da grade para que o pedido aceito também acenda lâmpadas
+      const asst = RHEA_ASSISTANTS.map((a) => {
+        const ang = a.base + a.swing * Math.sin(t * a.w + a.p);
+        const ra = rb * 1.55;
+        const pos = [core.x + Math.cos(ang) * ra, core.y + Math.sin(ang) * ra];
+        const u = t + a.off;
+        const cyc = u % a.period;
+        const n = Math.floor(u / a.period);
+        return { pos, cyc, allowed: n % 2 === 0 };
+      });
+      asst.forEach((a) => {
+        if (a.allowed && a.cyc > 1.1 && a.cyc < 3.2) {
+          const age = a.cyc - 1.1;
+          ripples.push({ r: age * 120, a: 0.8 * Math.exp(-age / 0.9) });
+          flash = Math.max(flash, 0.8 * Math.exp(-age / 0.5));
+        }
+      });
+
+      // grade de lâmpadas (o mesmo desenho do rosto da RHEA, em escala de cartão), agrupada por brilho
+      const buckets = Array.from({ length: 8 }, () => []);
+      const L = st.lamps;
+      for (let i = 0; i < L.length; i += 3) {
+        const x = L[i];
+        const y = L[i + 1];
+        const d = Math.hypot(x - core.x, y - core.y);
+        let a = 0.085 + 0.1 * Math.exp(-(d * d) / (reach * reach * 0.5)) + 0.03 * Math.sin(t * 0.9 + L[i + 2] * TAU);
+        for (const rp of ripples) { const e = d - rp.r; a += 0.62 * rp.a * Math.exp(-(e * e) / 2200); }
+        buckets[clamp(Math.floor(a / 0.09), 0, 7)].push(x, y);
+      }
+      buckets.forEach((pts, b) => {
+        if (!pts.length) return;
+        const k = b / 7;
+        ctx.globalAlpha = Math.min(0.95, 0.1 + b * 0.11);
+        ctx.fillStyle = `rgb(${Math.round(lerp(120, 255, k))},${Math.round(lerp(190, 224, k))},${Math.round(lerp(150, 138, k))})`;
+        const s = b >= 5 ? 3.2 : 2.2;
+        for (let i = 0; i < pts.length; i += 2) ctx.fillRect(pts[i] - s / 2, pts[i + 1] - s / 2, s, s);
+      });
+      ctx.globalAlpha = 1;
+
+      glow(ctx, core.x, core.y, rb * 1.15, 'rgba(255,224,138,', 0.08 + 0.12 * flash);
+
+      // portão MCP: duas marcas na fronteira, sempre discretas
+      ctx.strokeStyle = 'rgba(233,199,91,0.3)';
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      [-1, 1].forEach((side) => {
+        ctx.beginPath();
+        ctx.arc(core.x, core.y, rb, Math.PI + side * 0.17, Math.PI + side * 0.3, side < 0);
+        ctx.stroke();
+      });
+
+      // assistentes e pedidos
+      asst.forEach((a) => {
+        const [ax, ay] = a.pos;
+        ctx.strokeStyle = 'rgba(241,232,210,0.38)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(ax, ay, 5.5, 0, TAU); ctx.stroke();
+        ctx.fillStyle = 'rgba(241,232,210,0.5)';
+        ctx.beginPath(); ctx.arc(ax, ay, 1.4, 0, TAU); ctx.fill();
+        const REQ = 1.3;
+        if (a.cyc > REQ + 1.9) return;
+        if (a.allowed) {
+          const l1 = Math.hypot(gate[0] - ax, gate[1] - ay);
+          const l2 = Math.hypot(core.x - gate[0], core.y - gate[1]);
+          const head = easeIO(a.cyc / REQ) * (l1 + l2);
+          const fade = a.cyc < REQ ? 1 : 1 - smooth(REQ + 0.5, REQ + 1.9, a.cyc);
+          const pt = (d) => (d <= l1
+            ? [ax + (gate[0] - ax) * (d / l1), ay + (gate[1] - ay) * (d / l1)]
+            : [gate[0] + (core.x - gate[0]) * ((d - l1) / l2), gate[1] + (core.y - gate[1]) * ((d - l1) / l2)]);
+          ctx.strokeStyle = `rgba(255,224,138,${0.55 * fade})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          if (head > l1) ctx.lineTo(gate[0], gate[1]);
+          const [hx, hy] = pt(Math.min(head, l1 + l2));
+          ctx.lineTo(hx, hy);
+          ctx.stroke();
+          glow(ctx, hx, hy, 9, 'rgba(255,224,138,', 0.5 * fade);
+        } else {
+          const dist = Math.hypot(core.x - ax, core.y - ay);
+          const hitAt = clamp((dist - rb) / dist, 0, 1);
+          const head = Math.min(easeIO(a.cyc / 0.9), hitAt);
+          const hx = ax + (core.x - ax) * head;
+          const hy = ay + (core.y - ay) * head;
+          const since = a.cyc - 0.9 * 0.55;
+          const fade = 1 - smooth(1.0, 2.2, a.cyc);
+          ctx.strokeStyle = `rgba(241,232,210,${0.3 * fade})`;
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(hx, hy); ctx.stroke();
+          ctx.setLineDash([]);
+          if (since > 0) {
+            // a fronteira só aparece no impacto: um arco pontilhado que se apaga
+            const ia = Math.atan2(ay - core.y, ax - core.x);
+            const al = Math.exp(-since / 0.7);
+            ctx.strokeStyle = `rgba(255,190,120,${0.7 * al})`;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([2, 5]);
+            ctx.beginPath(); ctx.arc(core.x, core.y, rb, ia - 0.6, ia + 0.6); ctx.stroke();
+            ctx.setLineDash([]);
+            for (let k = 0; k < 5; k++) {
+              const sa = ia + (k - 2) * 0.22;
+              const sr = rb + 4 + since * (18 + k * 3);
+              ctx.fillStyle = `rgba(255,200,140,${0.6 * al})`;
+              ctx.fillRect(core.x + Math.cos(sa) * sr - 1, core.y + Math.sin(sa) * sr - 1, 2, 2);
+            }
+          }
+        }
+      });
+
+      // fontes e arquivos a caminho do núcleo
+      RHEA_SOURCES.forEach((s) => {
+        const sx = s.x * w;
+        const sy = s.y * h;
+        const cyc = (t + s.off) % RHEA_PERIOD;
+        const near = cyc < 0.5 ? 1 - cyc / 0.5 : 0;
+        ctx.strokeStyle = `rgba(241,232,210,${0.3 + 0.35 * near})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        if (s.shape === 0) ctx.arc(sx, sy, 5, 0, TAU);
+        else if (s.shape === 1) { ctx.moveTo(sx, sy - 6); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx, sy + 6); ctx.lineTo(sx - 6, sy); ctx.closePath(); }
+        else { ctx.moveTo(sx, sy - 6); ctx.lineTo(sx + 5.5, sy + 4); ctx.lineTo(sx - 5.5, sy + 4); ctx.closePath(); }
+        ctx.stroke();
+        if (cyc >= RHEA_TRAVEL) return;
+        const p0 = [sx, sy];
+        const p1 = [sx + (core.x - sx) * 0.7, sy + (core.y - sy) * 0.06];
+        const p2 = [core.x, core.y];
+        const u = easeIO(cyc / RHEA_TRAVEL);
+        for (let k = 5; k >= 0; k--) {
+          const uu = Math.max(0, u - k * 0.022);
+          const [x, y] = qbez(p0, p1, p2, uu);
+          const [x2, y2] = qbez(p0, p1, p2, Math.min(1, uu + 0.01));
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(Math.atan2(y2 - y, x2 - x));
+          ctx.globalAlpha = (k === 0 ? 0.85 : 0.5 - k * 0.07) * (1 - smooth(0.9, 1, u));
+          ctx.fillStyle = k === 0 ? '#ffe9a8' : '#e9c75b';
+          ctx.fillRect(-4, -2.6, 8, 5.2);
+          ctx.restore();
+        }
+        const [hx, hy] = qbez(p0, p1, p2, u);
+        glow(ctx, hx, hy, 11, 'rgba(255,224,138,', 0.32 * (1 - smooth(0.9, 1, u)));
+      });
+
+      veil(c, 0.6, 0.5);
+    },
+  };
+
+  // Praxis — vagas (cartões) passam por uma linha de leitura; as que combinam viram rascunho e são
+  // absorvidas pelo selo ("prepara", depois "revisa"). O terceiro ponto ("envia") nunca se acende sozinho:
+  // só responde quando uma pessoa aponta ou foca o cartão. É só reação visual; a cena não envia nada.
+  const PX_LANES = [0.12, 0.37, 0.63, 0.88];
+  const PX_SPEED = [34, 46, 28, 40];
+  const PX_OFFSET = [0, 330, 140, 520];
+  const PX_FLIGHT = 1.4;
+  const praxis = {
+    still: 6.2,
+    init(c) {
+      const { w, h, st } = c;
+      const narrow = w < 720;
+      st.xs = narrow ? w * 0.5 : w * 0.61;
+      st.core = narrow ? { x: w * 0.5, y: h * 0.72 } : { x: w * 0.806, y: h * 0.29 };
+      st.cw = narrow ? 52 : 66;
+      st.ch = narrow ? 32 : 40;
+      st.slots = 4;
+      st.loop = Math.ceil((w + st.cw * 2 + 40) / st.slots) * st.slots;
+      st.ringR = narrow ? 66 : 84;
+      st.send = 0;
+      const r = rngFrom(23);
+      st.stars = Array.from({ length: narrow ? 9 : 16 }, () => ({ x: r() * w, y: r() * h, s: 2 + r() * 3.2, f: 0.5 + r() * 0.9, p: r() * TAU, gold: r() < 0.4 }));
+    },
+    draw(c, t, dt) {
+      const { ctx, w, h, st } = c;
+      const { core, xs, cw, ch, loop, slots, ringR } = st;
+      const gap = loop / slots;
+      const hovering = c.pointer.on || c.host.matches(':focus-within');
+      st.send += ((hovering ? 1 : 0) - st.send) * Math.min(1, (dt || 0.016) * 3.2);
+      const send = c.reduced ? 0 : st.send;
+
+      st.stars.forEach((s) => {
+        ctx.fillStyle = s.gold ? 'rgba(233,199,91,' + (0.12 + 0.2 * Math.abs(Math.sin(t * s.f + s.p))) + ')' : 'rgba(190,150,255,' + (0.1 + 0.2 * Math.abs(Math.sin(t * s.f + s.p))) + ')';
+        sparkle(ctx, s.x, s.y, s.s);
+        ctx.fill();
+      });
+
+      // linha de leitura
+      const lg = ctx.createLinearGradient(0, 0, 0, h);
+      lg.addColorStop(0, 'rgba(168,85,247,0)');
+      lg.addColorStop(0.5, 'rgba(168,85,247,0.34)');
+      lg.addColorStop(1, 'rgba(168,85,247,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(xs - 0.5, 0, 1, h);
+      glow(ctx, xs, h * (0.5 + 0.4 * Math.sin(t * 0.45)), 48, 'rgba(200,140,255,', 0.15);
+
+      // cartões de vaga
+      let n1 = 0;
+      let n2 = 0;
+      const lineAt = (x, y, wd, a) => { ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fillRect(x, y, wd, 2); };
+      PX_LANES.forEach((ly, i) => {
+        const v = PX_SPEED[i];
+        const y = ly * h;
+        for (let j = 0; j < slots; j++) {
+          const ph = v * t + PX_OFFSET[i] + j * gap;
+          const idx = Math.floor(ph / loop);
+          const x = -cw + (ph - idx * loop);
+          const cx = x + cw / 2;
+          const match = hash2(i * 13 + j, idx) > 0.4;
+          if (cx < xs) {
+            const near = smooth(xs - 70, xs, cx);
+            ctx.strokeStyle = `rgba(190,160,255,${0.11 + 0.24 * near})`;
+            ctx.lineWidth = 1;
+            roundedRect(ctx, x, y - ch / 2, cw, ch, 6);
+            ctx.stroke();
+            lineAt(x + 8, y - 8, cw * 0.62, 0.07 + 0.11 * near);
+            lineAt(x + 8, y + 1, cw * 0.4, 0.05 + 0.08 * near);
+            continue;
+          }
+          const tau = (cx - xs) / v;
+          if (!match) {
+            const al = 0.35 * (1 - smooth(0, 90, cx - xs));
+            if (al < 0.01) continue;
+            ctx.strokeStyle = `rgba(190,160,255,${al})`;
+            ctx.lineWidth = 1;
+            roundedRect(ctx, x, y - ch / 2, cw, ch, 6);
+            ctx.stroke();
+            ctx.fillStyle = `rgba(255,255,255,${al * 0.5})`;
+            ctx.fillRect(x + 8, y - 8, cw * 0.62, 2);
+            ctx.fillRect(x + 6, y - 1, cw - 12, 1);
+            continue;
+          }
+          if (tau < PX_FLIGHT) {
+            const u = easeIO(tau / PX_FLIGHT);
+            const [fx, fy] = qbez([xs, y], [xs + (core.x - xs) * 0.4, y], [core.x, core.y], u);
+            const s = 1 - 0.72 * u;
+            const al = 1 - 0.9 * smooth(0.82, 1, u);
+            ctx.save();
+            ctx.translate(fx, fy);
+            ctx.scale(s, s);
+            ctx.strokeStyle = `rgba(233,199,91,${0.9 * al})`;
+            ctx.fillStyle = `rgba(122,18,196,${0.35 * al})`;
+            ctx.lineWidth = 1.3 / s;
+            roundedRect(ctx, -cw / 2, -ch / 2, cw, ch, 6);
+            ctx.fill();
+            ctx.stroke();
+            lineAt(-cw / 2 + 8, -8, cw * 0.62, 0.55 * al);
+            lineAt(-cw / 2 + 8, 1, cw * 0.4, 0.4 * al);
+            ctx.restore();
+            glow(ctx, fx, fy, 16, 'rgba(233,199,91,', 0.18 * al);
+          } else if (tau < PX_FLIGHT + 4) {
+            const a = tau - PX_FLIGHT;
+            n1 = Math.max(n1, Math.exp(-a / 1.1));
+            n2 = Math.max(n2, smooth(0.7, 1.0, a) * Math.exp(-(a - 0.7) / 1.4));
+          }
+        }
+      });
+
+      // selo: halo, anel e os três pontos (prepara, revisa, envia)
+      glow(ctx, core.x, core.y, ringR * 1.8, 'rgba(122,18,196,', 0.26 + 0.14 * n1);
+      ctx.strokeStyle = 'rgba(233,199,91,0.22)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([2, 6]);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(core.x, core.y, ringR, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      const nodeAt = (a) => [core.x + Math.cos(a) * ringR, core.y + Math.sin(a) * ringR];
+      const [n1x, n1y] = nodeAt(-Math.PI / 2);
+      const [n2x, n2y] = nodeAt(Math.PI / 6);
+      const [n3x, n3y] = nodeAt((5 * Math.PI) / 6);
+      glow(ctx, n1x, n1y, 20, 'rgba(168,85,247,', 0.5 * n1);
+      ctx.fillStyle = `rgba(190,120,255,${0.3 + 0.7 * n1})`;
+      ctx.beginPath(); ctx.arc(n1x, n1y, 4.5, 0, TAU); ctx.fill();
+      glow(ctx, n2x, n2y, 20, 'rgba(233,199,91,', 0.5 * n2);
+      ctx.fillStyle = `rgba(233,199,91,${0.26 + 0.74 * n2})`;
+      ctx.beginPath(); ctx.arc(n2x, n2y, 4.5, 0, TAU); ctx.fill();
+      // "envia": espera por uma pessoa
+      ctx.strokeStyle = `rgba(255,255,255,${0.32 + 0.14 * Math.sin(t * 1.6) + 0.4 * send})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(n3x, n3y, 5.5 + 1.2 * Math.sin(t * 1.6) * (1 - send), 0, TAU); ctx.stroke();
+      if (send > 0.03) {
+        glow(ctx, n3x, n3y, 18 + 26 * send, 'rgba(255,255,255,', 0.28 * send);
+        ctx.fillStyle = `rgba(255,255,255,${send})`;
+        ctx.beginPath(); ctx.arc(n3x, n3y, 5.5, 0, TAU); ctx.fill();
+        ctx.strokeStyle = `rgba(58,10,100,${send})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(n3x - 2.6, n3y + 0.2);
+        ctx.lineTo(n3x - 0.7, n3y + 2.2);
+        ctx.lineTo(n3x + 2.8, n3y - 2);
+        ctx.stroke();
+        for (let k = 0; k < 4; k++) {
+          const a = (k / 4) * TAU + 0.6;
+          const r = 12 + 22 * send;
+          ctx.fillStyle = `rgba(255,236,170,${0.85 * send * (1 - 0.4 * send)})`;
+          sparkle(ctx, n3x + Math.cos(a) * r, n3y + Math.sin(a) * r, 2 + 2.4 * send);
+          ctx.fill();
+        }
+      }
+      veil(c, 0.58, 0.5);
+    },
+  };
+
+  const SCENES = { supernova, spacetime, network, matrix, synapses, zoom, flipbook, cosmos, clockwork, collider, rhea, praxis };
 
   // ======================================================================================================
   // Motor
