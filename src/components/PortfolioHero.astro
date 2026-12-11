@@ -1,7 +1,8 @@
 ---
 import HeroMicroInteractions from './HeroMicroInteractions.astro';
 import MarioNameTiles from './MarioNameTiles.astro';
-import { PROFILE, PUBLIC_PAGES } from '../config';
+import { PROFILE, PROFILE_TRACKS, PUBLIC_PAGES } from '../config';
+import '../styles/profile-tracks.css';
 import { creativeAnchorHref, creativeNeighbours } from '../creative-navigation.mjs';
 import { sectionNumber } from '../section-order';
 
@@ -141,13 +142,28 @@ const about = creativeNeighbours('inicio').next;
 
   {isHome ? (
     <div class="hero-statement">
-      <h2>Boas-vindas ao meu portfólio.</h2>
-      <p>Aqui você encontra meus roteiros, projetos de interface e experiências interativas.</p>
+      <h2>Dois perfis, um portfólio.</h2>
+      <p>Escolha o caminho que corresponde à vaga: cada um reúne só os trabalhos que importam para ela.</p>
+      <ul class="profile-tracks" aria-label="Perfis profissionais">
+        {PROFILE_TRACKS.map((track) => (
+          <li class="profile-track" data-track={track.id}>
+            <p class="profile-track__eyebrow">{track.eyebrow}</p>
+            <h3 class="profile-track__title">
+              <a class="profile-track__link" href={track.path}>{track.title}</a>
+            </h3>
+            <p class="profile-track__solves">{track.solves}</p>
+            <ul class="profile-track__skills">
+              {track.skills.map((skill) => <li>{skill}</li>)}
+            </ul>
+            <span class="profile-track__cta" aria-hidden="true">{track.cta} →</span>
+          </li>
+        ))}
+      </ul>
       <div class="hero-actions">
-        <a class="button editorial-primary" href={about.path} rel="next">
-          Começar pela seção Sobre <span aria-hidden="true">→</span>
+        <a class="cv-download-button" href={PROFILE.resumePdf} download="Kaue-Alencar-Curriculo.pdf">
+          Currículo PDF <span aria-hidden="true">↓</span>
         </a>
-        <a class="editorial-text-link portfolio-view-link" href={PUBLIC_PAGES.documentation.path}>Explorar o modo documental</a>
+        <a class="editorial-text-link" href={about.path} rel="next">Ou comece pela seção Sobre</a>
       </div>
     </div>
   ) : (

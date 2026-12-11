@@ -47,6 +47,28 @@ export const PUBLIC_PAGES = {
   },
 };
 
+// Recruiter entry points shown on the home: one door per kind of role.
+export const PROFILE_TRACKS = [
+  {
+    id: 'documentation',
+    eyebrow: 'α · Perfil documental',
+    title: 'Documentação & gestão da informação',
+    solves: 'Para vagas de documentação técnica, arquitetura da informação e gestão do conhecimento: transformo conhecimento disperso em algo que se encontra, se entende e se mantém.',
+    skills: ['Escrita técnica', 'Arquitetura da informação', 'Curadoria e tradução'],
+    cta: 'Ver o perfil documental',
+    path: DOCUMENTATION_PATH,
+  },
+  {
+    id: 'creative',
+    eyebrow: 'γ · Perfil criativo',
+    title: 'Desenvolvimento criativo & QA',
+    solves: 'Para vagas de front-end criativo, motion, design de interação e QA: construo interfaces narrativas e as testo até que se comportem como prometem.',
+    skills: ['Interfaces e motion', 'QA e testes automatizados', 'Acessibilidade e performance', 'Narrativa interativa'],
+    cta: 'Ver o perfil criativo',
+    path: '/criativo/sobre/',
+  },
+] as const;
+
 export function isCreativePath(pathname: string) {
   return Boolean(creativePageForPath(pathname));
 }
