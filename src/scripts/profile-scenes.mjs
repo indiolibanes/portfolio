@@ -1,7 +1,8 @@
 // Starts and stops the profile-card scenes. Offscreen scenes pause their CSS
 // animation; the Sophia video (when configured) is only fetched once the page
 // has loaded and its card is visible, and never with reduced motion, data saver
-// or a hidden tab. In those cases the card shows the still poster instead.
+// or a hidden tab. In those cases, and when autoplay is blocked, the card shows the
+// still poster instead; a blocked video retries on the first touch.
 export function initProfileScenes(root = document) {
   const scenes = [...root.querySelectorAll('[data-profile-scene]')];
   if (!scenes.length) return;
@@ -21,15 +22,26 @@ export function initProfileScenes(root = document) {
     video.parentElement.toggleAttribute('data-has-video', true);
   }
 
+  // Autoplay refused: try again on the visitor's first touch or click.
+  function retryOnGesture(video, scene) {
+    if (video.dataset.retry) return;
+    video.dataset.retry = '1';
+    document.addEventListener('pointerdown', () => {
+      delete video.dataset.retry;
+      if (visible.has(scene) && wantsVideo()) video.play()?.catch(() => {});
+    }, { once: true, passive: true });
+  }
+
   function loadVideo(video) {
     if (video.dataset.loaded) return;
     video.dataset.loaded = '1';
     video.poster = video.dataset.poster || '';
+    // Show the poster right away: if the browser blocks autoplay (data saver,
+    // battery saver) the card still shows Sophia instead of the placeholder.
+    video.parentElement.toggleAttribute('data-has-video', true);
     const webm = video.canPlayType('video/webm; codecs="vp9"');
     video.src = (webm && video.dataset.webm) || video.dataset.mp4;
     video.load();
-    // Hide the placeholder only once frames are really on screen.
-    video.addEventListener('playing', () => video.parentElement.toggleAttribute('data-has-video', true), { once: true });
     const flashAt = Number(video.dataset.flashAt);
     if (!Number.isFinite(flashAt)) return;
     let previous = 0;
@@ -58,7 +70,7 @@ export function initProfileScenes(root = document) {
     if (!video) return;
     if (on && wantsVideo()) {
       loadVideo(video);
-      video.play()?.catch(() => {});
+      video.play()?.catch(() => retryOnGesture(video, scene));
     } else {
       video.pause();
       if (on && (reduce.matches || saveData)) showPoster(video);
