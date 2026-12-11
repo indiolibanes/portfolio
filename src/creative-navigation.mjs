@@ -25,6 +25,7 @@ const homeAliases = ['/modo-criativo', '/modo-experimental'];
 export const CREATIVE_PROJECT_ANCHORS = {
   'voo-prismatico': ['voo-prismatico', 'immersive-banner-title'],
   rhea: ['rhea', 'rhea-title'],
+  praxis: ['praxis', 'praxis-title'],
   reflexao: ['reflexao', 'essay-title'],
   astrofisica: ['astrofisica'],
 };
@@ -34,11 +35,13 @@ export const DOCUMENTATION_PROJECT_ANCHORS = {
   traducao: ['traducao', 'translation-title'],
   arquitetura: ['arquitetura', 'architecture-title'],
   documentacao: ['documentacao', 'documentation-title', 'documentation-title-new-tab'],
+  // Same project as the creative `praxis`, told as a documentation case: distinct ids keep both pages' anchors unique.
+  'praxis-fluxo': ['praxis-fluxo', 'praxis-fluxo-title'],
 };
 
 const sectionAnchors = {
   sobre: ['about-title'],
-  lab: ['lab-title', ...CREATIVE_PROJECT_ANCHORS['voo-prismatico'], ...CREATIVE_PROJECT_ANCHORS.rhea, ...CREATIVE_PROJECT_ANCHORS.reflexao],
+  lab: ['lab-title', ...CREATIVE_PROJECT_ANCHORS['voo-prismatico'], ...CREATIVE_PROJECT_ANCHORS.rhea, ...CREATIVE_PROJECT_ANCHORS.praxis, ...CREATIVE_PROJECT_ANCHORS.reflexao],
   percurso: ['background-title', ...CREATIVE_PROJECT_ANCHORS.astrofisica],
   metodo: ['method-title', 'method-projector-light', 'method-projection-face', 'method-screen-paper', 'method-flow-arrow', 'fl-rough'],
   bastidores: ['projetos', 'projects-title', 'curiosities-teaser-title'],

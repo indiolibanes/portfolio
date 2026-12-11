@@ -1,0 +1,20 @@
+/*
+ * Praxis lab card. One card shape in both tracks (Criativo and Documentação):
+ * the text changes, the layout does not. It borrows the RHEA route list
+ * (.rhea-card-route) and adds only the mark and the grid around it.
+ */
+
+.lab-project-card-praxis .lab-project-links { display: inline-flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
+
+.lab-project-system-praxis {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.6rem;
+}
+
+.praxis-card-mark {
+  width: clamp(96px, 11vw, 128px);
+  height: auto;
+  aspect-ratio: 1;
+}

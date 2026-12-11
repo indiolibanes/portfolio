@@ -38,13 +38,15 @@ const hasId = (source, tag, id) =>
 for (const [section, title] of [
   ['traducao', 'translation-title'],
   ['rhea', 'rhea-title'],
+  ['praxis', 'praxis-title'],
+  ['praxis-fluxo', 'praxis-fluxo-title'],
   ['reflexao', 'essay-title'],
   ['arquitetura', 'architecture-title'],
   ['curadoria', 'knowledge-title'],
   ['documentacao', 'documentation-title'],
 ]) {
   check(section + ': section exists', hasId(lab, section === 'documentacao' ? 'a' : 'article', section));
-  check(section + ': project heading exists', hasId(lab, ['rhea', 'reflexao'].includes(section) ? 'ProjectHeading' : 'h3', title));
+  check(section + ': project heading exists', hasId(lab, ['rhea', 'praxis', 'praxis-fluxo', 'reflexao'].includes(section) ? 'ProjectHeading' : 'h3', title));
 }
 for (const [id, title] of [
   ['reflexao', 'essay-title'],
@@ -54,10 +56,12 @@ for (const [id, title] of [
   check(id + ': static card, no outbound link', card.length > 0 && !/\bhref=|target="_blank"/.test(card));
   check(id + ': no new-tab notice left behind', !lab.includes('id="' + title + '-new-tab"'));
 }
-check('lab cards: 6 standardized statuses',
-  (lab.match(/data-status="(?:progress|published)"/g) || []).length === 6);
+check('lab cards: 8 standardized statuses',
+  (lab.match(/data-status="(?:progress|published)"/g) || []).length === 8);
 check('rhea: card links to its own page and repository',
   /<article\s+id="rhea"[\s\S]*?href="\/rhea\/"[\s\S]*?href="https:\/\/github\.com\/indiolibanes\/RHEA"[\s\S]*?<\/article>/.test(lab));
+check('praxis: both cards link to the project page and the repository, and each track has its own anchor',
+  ['praxis', 'praxis-fluxo'].every(id => new RegExp('<article\\s+id="' + id + '"[\\s\\S]*?href="/praxis/"[\\s\\S]*?href="https://github\\.com/indiolibanes/Praxis"[\\s\\S]*?</article>').test(lab)));
 check('music: static section anchor', hasId(music, 'section', 'musica'));
 check('music: favorite playlists title labels the section', music.includes('aria-labelledby="music-title"') && music.includes('<Heading id="music-title">Minhas playlists favoritas</Heading>'));
 check('music: Last.fm is a static accessible profile link with SVG', music.includes('href={SOCIALS.lastfm}') && music.includes('aria-label="Last.fm (abre em nova aba)"') && music.includes('<svg viewBox="0 0 24 24"'));
