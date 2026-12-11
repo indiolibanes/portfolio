@@ -10,9 +10,9 @@ import '../../styles/rhea-kinetic.css';
 const REPO = 'https://github.com/indiolibanes/RHEA';
 const DOCS = REPO + '/blob/main/docs/';
 
-const title = 'RHEA: Google Drive for MCP assistants, within one folder';
+const title = 'RHEA: digital libraries, cloud storage and AI assistants';
 const description =
-  'RHEA is an open-source, self-hosted workspace that connects Google Drive to MCP-compatible assistants through one dedicated folder, with revocable grants and reviewed changes.';
+  'RHEA is an open-source, self-hosted workspace for cloud files, Telegram libraries, character discovery and MCP assistants.';
 const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
 const ogImageUrl = new URL('/rhea/og-rhea.jpg', SITE.url).toString();
 const ogImageAlt =
@@ -221,10 +221,10 @@ const steps = [
           Your Drive, within reach of your assistants.
           <em data-kx="neon" data-kx-wait="2100" data-pt="E nenhum passo além.">And no further.</em>
         </h1>
-        <p class="rhea-hero__lead" data-kx-reveal="up" data-kx-delay="900" data-pt="A RHEA conecta o Google Drive a assistentes compatíveis com MCP por uma única pasta dedicada. Você hospeda a instância, aprova cada assistente e toda solicitação é conferida contra a única pasta que ele pode alcançar.">
-          RHEA connects Google Drive to MCP-compatible assistants through one dedicated folder.
-          You run the instance, you approve each assistant, and every request is checked against
-          the only folder it is allowed to reach.
+        <p class="rhea-hero__lead" data-kx-reveal="up" data-kx-delay="900" data-pt="A RHEA reúne arquivos do Google Drive, navegação no MEGA, uma biblioteca de anime no Telegram e a Íris, que aprende com correções confirmadas. O gateway MCP conecta assistentes ao Drive com permissões revogáveis e acesso à pasta autorizada.">
+          RHEA brings together Google Drive files, MEGA browsing, a Telegram anime library and Íris,
+          which learns from confirmed corrections. Its MCP gateway connects assistants to the authorized
+          Drive folder with revocable permissions.
         </p>
         <p class="rhea-hero__actions" data-kx-reveal="up" data-kx-delay="1300" data-kx-watch>
           <a class="rhea-button rhea-button--primary kx-rim kx-magnet kx-nudge" data-kx-magnet data-pt="Ver o repositório" href={REPO} rel="noopener noreferrer">
