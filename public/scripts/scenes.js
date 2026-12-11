@@ -1957,6 +1957,8 @@
     c.ctx.drawImage(m.off, 0, 0, c.w, c.h);
   };
 
+  // Raio do aglomerado atômico inicial, em fração do tamanho da palavra (a RCFM de fundo não muda).
+  const ATOM_SPREAD = 0.1;
   const WORD_PERIOD = 10.4;
   const W_COND = 2.6;
   const W_SOLID = 3.2;
@@ -2059,6 +2061,7 @@
       let x;
       let y;
       let a;
+      let size = 1.8;
       if (dv > 0) {
         const e = 1 - (1 - dv) * (1 - dv);
         x = tx + Math.cos(s[k + 5]) * s[k + 6] * sc * 1.6 * e;
@@ -2066,16 +2069,19 @@
         a = 0.75 * (1 - dv) ** 1.4;
       } else {
         const ui = smooth(s[k + 4] * 0.45, s[k + 4] * 0.45 + 0.55, cond);
-        const sx = cx + (s[k] + Math.cos(t * s[k + 3] + s[k + 2]) * 0.035) * sc;
-        const sy = cy + (s[k + 1] + Math.sin(t * s[k + 3] * 0.8 + s[k + 2]) * 0.035) * sc;
+        // Átomos: no início o pó é um aglomerado microscópico (raio ~0,1 da letra); cada ponto cresce
+        // até a posição da letra macroscópica conforme chega.
+        const sx = cx + (s[k] * ATOM_SPREAD + Math.cos(t * s[k + 3] + s[k + 2]) * 0.01) * sc;
+        const sy = cy + (s[k + 1] * ATOM_SPREAD + Math.sin(t * s[k + 3] * 0.8 + s[k + 2]) * 0.01) * sc;
         const shiver = 0.6 * ui * (1 - solid) * Math.sin(t * 9 + s[k + 7]);
         x = lerp(sx, tx, ui) + shiver;
         y = lerp(sy, ty, ui) + shiver;
+        size = 0.8 + 1.2 * ui;
         a = (0.16 + 0.62 * ui) * fadeIn * (1 - 0.6 * solid);
       }
       if (a < 0.02) continue;
       ctx.globalAlpha = a;
-      ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
+      ctx.fillRect(x - size / 2, y - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
     if (solid > 0.01) {
