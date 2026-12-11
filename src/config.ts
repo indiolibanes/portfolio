@@ -47,6 +47,10 @@ export const PUBLIC_PAGES = {
   },
 };
 
+// Sophia photo-shoot loop for the creative profile card. Leave null until the
+// files exist in public/assets/profile-scenes/ (see docs/profile-scenes.md).
+export const PROFILE_SCENE_VIDEO: null | { webm: string; mp4: string; poster: string; flashAt: number } = null;
+
 // Recruiter entry points shown on the home: one door per kind of role.
 export const PROFILE_TRACKS = [
   {

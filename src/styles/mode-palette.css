@@ -114,18 +114,6 @@ html[data-documentation-mode='true'] body :is(.lab, .background, .method-section
   box-shadow: inset 0 3px 0 #18a3ad, var(--elev-window) !important;
 }
 
-/* ---------- Cartões de perfil da home, um tom por perfil ---------- */
-.profile-track[data-track='documentation'] {
-  border-top: 4px solid #14a3ad;
-  background: linear-gradient(160deg, rgba(20, 163, 173, .12), transparent 60%), var(--color-surface);
-}
-.profile-track[data-track='documentation'] .profile-track__eyebrow { color: #0b6872; }
-.profile-track[data-track='creative'] {
-  border-top: 4px solid #7c3aed;
-  background: linear-gradient(160deg, rgba(124, 58, 237, .12), transparent 60%), var(--color-surface);
-}
-.profile-track[data-track='creative'] .profile-track__eyebrow { color: #6d3fc4; }
-
 @media (prefers-reduced-motion: reduce) {
   .mode-aurora span,
   html[data-documentation-mode='true'] .mode-aurora span { animation: none !important; }

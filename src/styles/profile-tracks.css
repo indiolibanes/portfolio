@@ -22,6 +22,7 @@
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--elevation-1);
+  overflow: hidden;
   transition: transform var(--duration-base) var(--ease-emphasized), box-shadow var(--duration-base) var(--ease-emphasized);
 }
 
@@ -68,4 +69,136 @@
 @media (prefers-reduced-motion: reduce) {
   .profile-track { transition: none; }
   .profile-track:hover { transform: none; }
+}
+
+/* ---------- Per-profile identity: tint, scene strip, tags ---------- */
+.profile-track[data-track='documentation'] {
+  border-top: 4px solid #14a3ad;
+  background: linear-gradient(160deg, rgba(20, 163, 173, .16), transparent 55%), #f2fbfb;
+}
+.profile-track[data-track='creative'] {
+  border-top: 4px solid #7c3aed;
+  background: linear-gradient(160deg, rgba(124, 58, 237, .16), transparent 55%), #f7f3fe;
+}
+.profile-track[data-track='documentation'] .profile-track__eyebrow { color: #0b6872; }
+.profile-track[data-track='creative'] .profile-track__eyebrow { color: #6d3fc4; }
+
+/* The scene bleeds to the card edges and sits above the text. */
+.profile-scene {
+  position: relative;
+  height: 150px;
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-3);
+  overflow: hidden;
+  isolation: isolate;
+}
+.profile-scene--documentation { background: linear-gradient(160deg, #042a31, #08505c 70%, #0a6672); }
+.profile-scene--documentation svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.profile-scene--creative { background: radial-gradient(ellipse at 50% 0%, #3b1f6e, transparent 70%), linear-gradient(180deg, #0b0718, #170c30); }
+
+/* Documentation: with no motion everything rests on the organised tree. */
+.ps-ficha { transform-box: fill-box; transform-origin: center; }
+.ps-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ps-scan { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-ficha { animation: ps-ficha 11s ease-in-out var(--d, 0s) infinite both; }
+  .ps-line { animation: ps-line 11s ease-in-out infinite both; }
+  .ps-line--2 { animation-delay: .55s; }
+  .ps-scan { animation: ps-scan 11s linear infinite both; }
+  .profile-scene[data-paused] :is(.ps-ficha, .ps-line, .ps-scan) { animation-play-state: paused; }
+}
+
+@keyframes ps-ficha {
+  0% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+  6% { opacity: 1; }
+  34%, 84% { transform: none; opacity: 1; }
+  96%, 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes ps-line {
+  0%, 32% { stroke-dashoffset: 1; opacity: 0; }
+  34% { opacity: 1; }
+  52%, 84% { stroke-dashoffset: 0; opacity: 1; }
+  96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes ps-scan {
+  0%, 56% { transform: translateX(0); opacity: 0; }
+  58% { opacity: 1; }
+  76% { opacity: 1; }
+  78%, 100% { transform: translateX(620px); opacity: 0; }
+}
+
+/* Creative: placeholder night, replaced by the video once it is configured. */
+.profile-scene__stars {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + 240px);
+  background-repeat: repeat;
+}
+.profile-scene__stars--far {
+  background-image:
+    radial-gradient(circle at 20px 30px, #e9ddff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 90px 80px, #c4b5fd 0 1px, transparent 1.5px),
+    radial-gradient(circle at 150px 20px, #f5f0ff 0 1.2px, transparent 1.8px);
+  background-size: 160px 150px;
+  opacity: .8;
+}
+.profile-scene__stars--near {
+  background-image:
+    radial-gradient(circle at 40px 60px, #fff 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 170px 110px, #ddd0ff 0 1.4px, transparent 2.2px);
+  background-size: 240px 150px;
+}
+.profile-scene__glow {
+  position: absolute;
+  inset: auto -10% -45% -10%;
+  height: 90%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(168, 85, 247, .55), transparent 65%);
+}
+.profile-scene__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.profile-scene[data-has-video] .profile-scene__video { display: block; }
+.profile-scene[data-has-video] :is(.profile-scene__stars, .profile-scene__glow) { display: none; }
+.profile-scene__flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, #fff, rgba(255, 255, 255, .55) 40%, transparent 75%); opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-scene__stars--far { animation: ps-drift-far 60s linear infinite; }
+  .profile-scene__stars--near { animation: ps-drift-near 32s linear infinite; }
+  .profile-scene__glow { animation: ps-breathe 8s ease-in-out infinite alternate; }
+  .profile-scene:not([data-has-video]) .profile-scene__flash { animation: ps-flash 10s ease-out infinite; }
+  .profile-scene__flash.is-flashing { animation: ps-flash-once .5s ease-out 1; }
+  .profile-scene[data-paused] :is(.profile-scene__stars, .profile-scene__glow, .profile-scene__flash) { animation-play-state: paused; }
+}
+
+@keyframes ps-drift-far { to { transform: translateX(-160px); } }
+@keyframes ps-drift-near { to { transform: translateX(-240px); } }
+@keyframes ps-breathe { from { opacity: .55; transform: scale(1); } to { opacity: 1; transform: scale(1.08); } }
+@keyframes ps-flash { 0%, 70%, 80%, 100% { opacity: 0; } 72% { opacity: .85; } }
+@keyframes ps-flash-once { 0% { opacity: .9; } 100% { opacity: 0; } }
+
+/* ---------- Tags: one gradient each, white text (>= 4.5:1 at both ends) ---------- */
+.profile-track__skills li {
+  border: 0;
+  color: #fff;
+  font-weight: 600;
+  background-size: 160% 100%;
+  background-position: 0 0;
+  transition: background-position var(--duration-slower) var(--ease-emphasized);
+}
+.profile-track:hover .profile-track__skills li, .profile-track:focus-within .profile-track__skills li { background-position: 100% 0; }
+
+.profile-track[data-track='documentation'] .profile-track__skills li:nth-child(4n + 1) { background-image: linear-gradient(120deg, #0f766e, #0e7490); }
+.profile-track[data-track='documentation'] .profile-track__skills li:nth-child(4n + 2) { background-image: linear-gradient(120deg, #0e7490, #1d4ed8); }
+.profile-track[data-track='documentation'] .profile-track__skills li:nth-child(4n + 3) { background-image: linear-gradient(120deg, #0369a1, #115e59); }
+.profile-track[data-track='documentation'] .profile-track__skills li:nth-child(4n) { background-image: linear-gradient(120deg, #047857, #0e7490); }
+
+.profile-track[data-track='creative'] .profile-track__skills li:nth-child(4n + 1) { background-image: linear-gradient(120deg, #6d28d9, #a21caf); }
+.profile-track[data-track='creative'] .profile-track__skills li:nth-child(4n + 2) { background-image: linear-gradient(120deg, #4338ca, #6d28d9); }
+.profile-track[data-track='creative'] .profile-track__skills li:nth-child(4n + 3) { background-image: linear-gradient(120deg, #7e22ce, #be185d); }
+.profile-track[data-track='creative'] .profile-track__skills li:nth-child(4n) { background-image: linear-gradient(120deg, #5b21b6, #a21caf); }
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-track__skills li { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .profile-scene { height: 120px; }
 }

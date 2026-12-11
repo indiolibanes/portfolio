@@ -2,6 +2,8 @@
 import HeroMicroInteractions from './HeroMicroInteractions.astro';
 import { PROFILE, PROFILE_TRACKS, PUBLIC_PAGES } from '../config';
 import '../styles/profile-tracks.css';
+import CreativeScene from './profile-scenes/CreativeScene.astro';
+import DocumentationScene from './profile-scenes/DocumentationScene.astro';
 import { creativeAnchorHref, creativeNeighbours } from '../creative-navigation.mjs';
 import { sectionNumber } from '../section-order';
 
@@ -144,6 +146,7 @@ const about = creativeNeighbours('inicio').next;
       <ul class="profile-tracks" aria-label="Perfis profissionais">
         {PROFILE_TRACKS.map((track) => (
           <li class="profile-track" data-track={track.id}>
+            {track.id === 'documentation' ? <DocumentationScene /> : <CreativeScene />}
             <p class="profile-track__eyebrow">{track.eyebrow}</p>
             <h3 class="profile-track__title">
               <a class="profile-track__link" href={track.path}>{track.title}</a>
@@ -249,3 +252,8 @@ const about = creativeNeighbours('inicio').next;
     </aside>
   )}
 </section>
+
+<script>
+  import { initProfileScenes } from '../scripts/profile-scenes.mjs';
+  initProfileScenes();
+</script>
