@@ -1,4 +1,12 @@
 import { Quaternion, Vector3, type Object3D } from 'three';
+import { glideFrame } from './studio-glide.ts';
+
+// What the upper body needs from the legs: a beat-locked arm swing (-1..1) and the body's turn about the vertical.
+export interface StepState {
+  arms: number;
+  turn: number;
+}
+const still: StepState = { arms: 0, turn: 0 };
 
 // Two-link solve in world space. Each step has one stationary supporting foot.
 export function jazzSteps(fox: Object3D) {
@@ -49,15 +57,11 @@ export function jazzSteps(fox: Object3D) {
     };
   });
   let active = false;
-  const ease = (n: number) => {
-    const x = Math.max(0, Math.min(1, n));
-    return x * x * (3 - 2 * x);
-  };
   // Turn around the body centre only after solving both legs in bind space.
   const pivot = new Vector3(-0.175, 0, 0.14),
     offset = new Vector3();
   const restTurn = fox.quaternion.clone();
-  return (bar: number, glide = false) => {
+  return (bar: number, glide = false): StepState => {
     if (active) fox.quaternion.copy(restTurn);
     if (bar >= 1 || bar <= 0) {
       if (active) {
@@ -65,38 +69,23 @@ export function jazzSteps(fox: Object3D) {
         legs.forEach((pose) => pose(0, 0, 0, true));
         active = false;
       }
-      return;
+      return still;
     }
     active = true;
     if (glide) {
-      // Two phrases of four alternating slides with a half-turn between them.
-      // Hold the supporting toe while its heel rises and the flat sole slides back.
-      const back = bar >= 0.5,
-        phase = (bar % 0.5) * 2,
-        direction = back ? 1 : -1;
-      const turn = ease(phase / 0.14) * ease((1 - phase) / 0.14);
-      const count = 4 * Math.min(1, Math.max(0, (phase - 0.14) / 0.72));
-      const beat = Math.min(3, Math.floor(count)),
-        f = count - beat;
-      const stride = 0.067;
-      const progress = (beat + ease(f)) / 4;
-      const travel = 4 * stride * (back ? 1 - progress : progress);
+      // The timing lives in studio-glide.ts: steady body speed, planted supporting toe, smooth sliding sole.
+      const frame = glideFrame(bar);
       fox.position.copy(origin);
-      fox.position.y -= 0.012 * turn + 0.008 * Math.sin(Math.PI * f) ** 2;
+      fox.position.y -= frame.sink;
       legs.forEach((pose, i) => {
-        const support = beat % 2 === i;
-        const heel = support ? 0.52 * Math.sin(Math.PI * f) ** 0.8 : 0;
-        // The toe box sits 12 cm ahead and 9.6 cm below the ankle.
-        const lift = 0.12 * Math.sin(heel) - 0.096 * (1 - Math.cos(heel));
-        const roll = 0.096 * Math.sin(heel) + 0.12 * (1 - Math.cos(heel));
-        const slide = (support ? 1 : -1) * stride * (ease(f) - 0.5) * turn;
-        pose(0, lift, roll + slide, false, heel);
+        const foot = frame.feet[i];
+        pose(0, foot.lift, foot.roll + foot.slide, false, foot.heel);
       });
-      fox.rotation.y = direction * 1.31 * turn;
+      fox.rotation.y = frame.direction * 1.31 * frame.turn;
       offset.copy(pivot).applyQuaternion(fox.quaternion);
       fox.position.add(pivot).sub(offset);
-      fox.position.x += travel;
-      return;
+      fox.position.x += frame.travel;
+      return { arms: frame.arms, turn: fox.rotation.y };
     }
     // Step together, return, then mirror the phrase. Ease in and out of each landing.
     const beat = bar * 8,
@@ -119,5 +108,6 @@ export function jazzSteps(fox: Object3D) {
       const up = lead === (step === 0 || step === 3) ? lift : 0;
       pose(travel * (lead ? leading : trailing), 0.048 * up, (step % 2 ? 0.09 : 0.046) * up, false);
     });
+    return still;
   };
 }
