@@ -10,6 +10,7 @@ import {
 } from '../creative-navigation.mjs';
 import '../styles/design-tokens.css';
 import '../styles/studio.css';
+import '../styles/studio-sections.css';
 
 const title = 'Kauê Alencar | Tecnologia criativa e arquitetura da informação';
 const description =
@@ -43,71 +44,266 @@ const canonicalUrl = new URL(STUDIO_PATH, SITE.url).href;
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
 const legacy = { ...CREATIVE_ANCHOR_PATHS, ...documentationProjectPaths };
 const doc = PUBLIC_PAGES.documentation.path;
+// Copy pairs: Portuguese on the page, English through data-locale-en.
+type Copy = readonly [string, string];
+// A sentence split into runs; the third item marks a keyword.
+type Run = readonly [string, string, boolean?];
+// Each practice lists only its own work. Projects that belong to both live in the intersection.
 const tracks = [
   {
     id: 'criacao',
     label: 'Tecnologia criativa',
+    index: '01',
+    kicker: ['Criação', 'Creative'] as Copy,
     heading: 'Desenvolvimento criativo',
-    summary:
-      'Escrevo código para contar histórias. Trabalho com front-end, animação e 3D e testo como cada interação funciona no celular, no teclado e no computador.',
+    summary: [
+      ['Escrevo código para contar histórias: ', 'I write code that tells stories: '],
+      ['front-end', 'front-end', true],
+      [', ', ', '],
+      ['motion', 'motion', true],
+      [' e ', ' and '],
+      ['3D', '3D', true],
+      [', testados no celular, no teclado e no computador.', ', tested on phones, with keyboards and on desktops.'],
+    ] as Run[],
+    offers: ['Interfaces e motion', 'Narrativa interativa', 'QA e testes automatizados', 'Acessibilidade e performance'],
     more: 'Explorar o laboratório criativo',
     href: creativeAnchorHref('lab'),
     projects: [
-      [
-        'Voo Prismático',
-        'Direção de cena e Three.js',
-        'Da contagem regressiva até Saturno, a câmera e o ritmo da decolagem contam a história da Sophia sem diálogo.',
-        creativeAnchorHref('voo-prismatico'),
-        '/assets/immersive-banner/sophia-rocket-still.webp',
-      ],
-      [
-        'Praxis',
-        'Design de interação',
-        'Separei o preparo da candidatura da confirmação de envio. A interface deixa a decisão final com quem se candidata.',
-        creativeAnchorHref('praxis'),
-        '/praxis/praxis-mark.svg',
-      ],
-      [
-        'RHEA',
-        'Interfaces para automação',
-        'Desenhei um percurso para revisar o que um assistente pretende alterar no Drive antes de autorizar a operação.',
-        creativeAnchorHref('rhea'),
-        '/rhea/rhea-mark.svg',
-      ],
+      {
+        name: 'Voo Prismático',
+        tag: ['Direção de cena e Three.js', 'Scene direction and Three.js'] as Copy,
+        text: [
+          'Da contagem regressiva até Saturno, a câmera e o ritmo da decolagem contam a história da Sophia sem diálogo.',
+          'From the countdown to Saturn, the camera and the rhythm of the launch tell Sophia’s story without dialogue.',
+        ] as Copy,
+        href: creativeAnchorHref('voo-prismatico'),
+        art: 'rocket',
+      },
+      {
+        name: 'Astrophysics Application',
+        tag: ['UX e gamificação', 'UX and gamification'] as Copy,
+        text: [
+          'Da pesquisa exploratória ao protótipo de alta fidelidade: personas, wireframes e missões diárias que tiram a física do pedestal.',
+          'From exploratory research to a high-fidelity prototype: personas, wireframes and daily missions that bring physics down to earth.',
+        ] as Copy,
+        href: creativeAnchorHref('astrofisica'),
+        art: 'orbit',
+      },
+      {
+        name: 'Este portfólio',
+        tag: ['Código aberto', 'Open source'] as Copy,
+        text: [
+          'Construído em público: cada decisão de design, teste e publicação está no histórico de commits.',
+          'Built in public: every design, testing and publishing decision is in the commit history.',
+        ] as Copy,
+        href: creativeAnchorHref('projetos'),
+        art: 'commits',
+        nameEn: 'This portfolio',
+      },
     ],
   },
   {
     id: 'informacao',
     label: 'Arquitetura da informação',
+    index: '02',
+    kicker: ['Informação', 'Information'] as Copy,
     heading: 'Arquitetura da informação',
-    summary:
-      'Organizo acervos, defino como o conteúdo se conecta e escrevo documentação técnica para que outras pessoas encontrem, entendam e atualizem o que precisam.',
+    summary: [
+      ['Organizo ', 'I organize '],
+      ['acervos', 'collections', true],
+      [', desenho ', ', design '],
+      ['taxonomias', 'taxonomies', true],
+      [' e escrevo ', ' and write '],
+      ['documentação técnica', 'technical documentation', true],
+      [
+        ' para que outras pessoas encontrem, entendam e mantenham o que precisam.',
+        ' so other people can find, understand and maintain what they need.',
+      ],
+    ] as Run[],
+    offers: ['Escrita técnica', 'Arquitetura da informação', 'Gestão do conhecimento', 'Curadoria e tradução'],
     more: 'Explorar o perfil documental',
     href: doc + '#lab',
     projects: [
-      [
-        'Tecnologia NIR',
-        'Pesquisa e escrita técnica',
-        'Onde se mede o número kappa na produção de celulose? Um diagrama situa a medição no processo e dá contexto à pesquisa.',
-        doc + '#curadoria',
-        '',
-      ],
-      [
-        'RHEA',
-        'Curadoria de acervos',
-        'Organizei a busca por arquivos em torno de pastas, metadados e permissões de acesso.',
-        doc + '#rhea-acervo',
-        '/rhea/rhea-mark.svg',
-      ],
-      [
-        'Praxis',
-        'Fluxos de informação',
-        'Mapeei a relação entre vagas, candidaturas e respostas para preservar o histórico de cada oportunidade.',
-        doc + '#praxis-fluxo',
-        '/praxis/praxis-mark.svg',
-      ],
+      {
+        name: 'Tecnologia NIR',
+        tag: ['Pesquisa e escrita técnica', 'Research and technical writing'] as Copy,
+        text: [
+          'Onde se mede o número kappa na produção de celulose? Um diagrama situa a medição no processo e dá contexto à pesquisa.',
+          'Where is the kappa number measured in pulp production? A process diagram places the measurement and gives the research context.',
+        ] as Copy,
+        href: doc + '#curadoria',
+        art: 'nir',
+      },
+      {
+        name: 'Sistema editorial',
+        nameEn: 'Editorial system',
+        tag: ['Taxonomia e metadados', 'Taxonomy and metadata'] as Copy,
+        text: [
+          'Notas, leituras e projetos organizados por assunto, função e estado editorial, do rascunho à publicação.',
+          'Notes, readings and projects organized by topic, purpose and editorial status, from draft to publication.',
+        ] as Copy,
+        href: doc + '#arquitetura',
+        art: 'tree',
+      },
+      {
+        name: 'Fluxo de publicação',
+        nameEn: 'Publishing workflow',
+        tag: ['Runbook', 'Runbook'] as Copy,
+        text: [
+          'Obsidian → Git → Astro → Cloudflare Pages, documentado para funcionar sem depender da memória de quem publica.',
+          'Obsidian → Git → Astro → Cloudflare Pages, documented so it works without relying on whoever publishes.',
+        ] as Copy,
+        href: doc + '#documentacao',
+        art: 'pipeline',
+      },
+      {
+        name: 'The Big Picture',
+        tag: ['Tradução EN → PT-BR', 'EN → PT-BR translation'] as Copy,
+        text: [
+          'Tradução em andamento do livro de Sean Carroll, entre física, filosofia e cosmologia.',
+          'An ongoing translation of Sean Carroll’s book, between physics, philosophy and cosmology.',
+        ] as Copy,
+        href: doc + '#traducao',
+        art: 'cover',
+      },
     ],
   },
+] as const;
+// Shared projects: one case study per practice, read through a lens.
+const lenses = [
+  { id: 'code', label: ['Criação', 'Creative'] as Copy },
+  { id: 'info', label: ['Informação', 'Information'] as Copy },
+] as const;
+const question: Run[] = [
+  ['RHEA e Praxis nasceram da mesma pergunta: como deixar a ', 'RHEA and Praxis grew from the same question: how do you make '],
+  ['automação útil', 'automation useful', true],
+  [' sem tirar a ', ' without taking the '],
+  ['decisão', 'decision', true],
+  [' de quem usa?', ' away from the people who use it?'],
+];
+const shared = [
+  {
+    id: 'rhea-shared',
+    name: 'RHEA',
+    mark: '/rhea/rhea-mark.svg',
+    status: 'Em desenvolvimento',
+    motto: ['Seu Drive ao alcance dos assistentes.', 'Your Drive, within reach of assistants.'] as Copy,
+    code: {
+      tag: 'Interfaces para automação',
+      text: 'Desenhei um percurso para revisar o que um assistente pretende alterar no Drive antes de autorizar a operação.',
+      flow: [
+        ['Assistente', 'cliente autorizado'],
+        ['Gateway MCP', 'OAuth revogável'],
+        ['Pasta RHEA', 'escopo drive.file'],
+      ],
+      href: creativeAnchorHref('rhea'),
+    },
+    info: {
+      tag: 'Curadoria de acervos',
+      text: 'Organizei a busca por arquivos em torno de pastas, metadados e permissões de acesso.',
+      flow: [
+        [['Pastas', 'Folders'], ['onde o arquivo vive', 'where the file lives']],
+        [['Metadados', 'Metadata'], ['o que ele é', 'what it is']],
+        [['Permissões', 'Permissions'], ['quem pode acessar', 'who can open it']],
+      ],
+      href: doc + '#rhea-acervo',
+    },
+  },
+  {
+    id: 'praxis-shared',
+    name: 'Praxis',
+    mark: '/praxis/praxis-mark.svg',
+    status: 'Em desenvolvimento',
+    motto: ['A parte chata fica comigo.', 'The tedious part is on me.'] as Copy,
+    code: {
+      tag: 'Design de interação',
+      text: 'Separei o preparo da candidatura da confirmação de envio. A interface deixa a decisão final com quem se candidata.',
+      flow: [
+        ['Praxis prepara', 'dados e rascunho'],
+        ['Você revisa', 'a decisão é sua'],
+        ['Você envia', 'gesto humano'],
+      ],
+      href: creativeAnchorHref('praxis'),
+    },
+    info: {
+      tag: 'Fluxos de informação',
+      text: 'Mapeei a relação entre vagas, candidaturas e respostas para preservar o histórico de cada oportunidade.',
+      flow: [
+        [['Vaga', 'Opening'], ['a oportunidade', 'the opportunity']],
+        [['Candidatura', 'Application'], ['o que foi enviado', 'what was sent']],
+        [['Histórico', 'History'], ['o que aconteceu depois', 'what happened next']],
+      ],
+      href: doc + '#praxis-fluxo',
+    },
+  },
+] as const;
+const steps = [
+  [
+    ['Concepção', 'Conception'],
+    ['Dar forma à ideia', 'Give the idea shape'],
+    [
+      'Pesquisa, objetivos, referências e critérios de sucesso antes da primeira linha.',
+      'Research, goals, references and success criteria before the first line.',
+    ],
+  ],
+  [
+    ['Execução assistida', 'Assisted execution'],
+    ['Experimentar possibilidades', 'Explore possibilities'],
+    [
+      'Protótipos e código assistidos por IA, guiados por escolhas e restrições explícitas.',
+      'AI-assisted prototypes and code, guided by explicit choices and constraints.',
+    ],
+  ],
+  [
+    ['Avaliação', 'Evaluation'],
+    ['Confrontar o resultado', 'Test the result'],
+    [
+      'Hierarquia, legibilidade, acessibilidade e testes automatizados conferem o que foi feito.',
+      'Hierarchy, readability, accessibility and automated tests check what was built.',
+    ],
+  ],
+  [
+    ['Documentação', 'Documentation'],
+    ['Deixar um caminho', 'Leave a path to follow'],
+    [
+      'Decisões registradas e fluxos mapeados para que outra pessoa continue o trabalho.',
+      'Recorded decisions and mapped workflows so someone else can carry the work on.',
+    ],
+  ],
+] as const;
+const path = [
+  [
+    ['Fev/2020 – fev/2022', 'Feb 2020 – Feb 2022'],
+    'MPF/RO',
+    [
+      'Suporte de TI na Procuradoria da República em Rondônia, durante a graduação em Ciência da Computação.',
+      'IT support at the Federal Prosecutor’s Office in Rondônia while studying computer science.',
+    ],
+  ],
+  [
+    ['2020 – 2021', '2020 – 2021'],
+    'Awari',
+    [
+      'UX Design: pesquisa, arquitetura da informação e interfaces, com o estudo de caso Astrophysics Application.',
+      'UX Design: research, information architecture and interfaces, with the Astrophysics Application case study.',
+    ],
+  ],
+  [
+    ['Formação técnica', 'Technical training'],
+    'SENAI',
+    [
+      'Automação Industrial: processos, lógica e sistemas, a base para pensar fluxos.',
+      'Industrial Automation: processes, logic and systems, the groundwork for thinking in flows.',
+    ],
+  ],
+  [
+    ['Direção atual', 'Current focus'],
+    'Creative Technologist & Information Architect',
+    [
+      'Interfaces, motion e narrativa interativa, com testes, acessibilidade e documentação no processo.',
+      'Interfaces, motion and interactive narrative, with testing, accessibility and documentation built in.',
+    ],
+  ],
 ] as const;
 ---
 
@@ -127,6 +323,9 @@ const tracks = [
         if (choice) night = choice === 'night';
       } catch {}
       document.documentElement.dataset.theme = night ? 'night' : 'day';
+      // Set before first paint so highlights and step sequences never flash in their final state.
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.documentElement.dataset.motion = 'on';
       if (night) document.querySelector('meta[name="theme-color"]').content = '#131027';
     </script>
     <link rel="canonical" href={new URL(STUDIO_PATH, SITE.url)} />
@@ -218,6 +417,8 @@ const tracks = [
       <nav aria-label="Navegação principal">
         <a href="#criacao">Criação</a>
         <a href="#informacao">Informação</a>
+        <a href="#intersecao" data-locale-en="Intersection">Interseção</a>
+        <a href="#processo">Método</a>
         <a href="#contato">Contato</a>
       </nav>
       <div class="controls">
@@ -272,8 +473,8 @@ const tracks = [
             </em>
           </h1>
           <p class="intro-copy">
-            <span data-locale-en="I’m a">Sou</span> <strong>tecnólogo criativo</strong>{' '}
-            <span data-locale-en="and">e</span> <strong>arquiteto da informação</strong>. Desenvolvo
+            <span data-locale-en="I’m a">Sou</span> <strong class="key">tecnólogo criativo</strong>{' '}
+            <span data-locale-en="and">e</span> <strong class="key">arquiteto da informação</strong>. Desenvolvo
             experiências interativas e organizo o conhecimento que as sustenta.
           </p>
           <nav class="paths" aria-label="Áreas de atuação">
@@ -306,30 +507,74 @@ const tracks = [
       </section>
       {tracks.map((track) => (
         <section class="track" id={track.id} aria-labelledby={track.id + '-title'}>
+          <p class="kicker">
+            <span class="index">{track.index}</span>
+            <span data-locale-en={track.kicker[1]}>{track.kicker[0]}</span>
+          </p>
           <h2 id={track.id + '-title'}>{track.heading}</h2>
-          <p class="summary">{track.summary}</p>
-          {track.projects.map(([name, tag, text, href, art]) => (
-            <a class="project" href={href}>
-              {art ? (
-                <img
-                  class:list={{ flight: art.includes('sophia') }}
-                  src={art}
-                  width="64"
-                  height="64"
-                  alt=""
-                  loading="lazy"
-                />
-              ) : (
-                <svg class="nir" viewBox="0 0 64 64" aria-hidden="true">
+          <p class="summary">
+            {track.summary.map(([pt, en, key]) =>
+              key ? <mark data-locale-en={en}>{pt}</mark> : <span data-locale-en={en}>{pt}</span>,
+            )}
+          </p>
+          <ul class="offers" aria-label={track.id === 'criacao' ? 'O que entrego em criação' : 'O que entrego em informação'}>
+            {track.offers.map((offer) => <li>{offer}</li>)}
+          </ul>
+          {track.projects.map((project) => (
+            <a class="project" href={project.href}>
+              {project.art === 'rocket' && (
+                <img class="flight" src="/assets/immersive-banner/sophia-rocket-still.webp" width="64" height="64" alt="" loading="lazy" />
+              )}
+              {project.art === 'cover' && (
+                <img class="cover" src="/assets/the-big-picture-cover.jpg" width="43" height="64" alt="" loading="lazy" />
+              )}
+              {project.art === 'nir' && (
+                <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
                   <circle cx="32" cy="32" r="29" fill="#245965" />
                   <path d="M8 35h10l5-12 7 22 7-29 6 19h12" stroke="#ffd988" stroke-width="3" fill="none" />
                 </svg>
               )}
+              {project.art === 'orbit' && (
+                <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29" fill="#2b2257" />
+                  <ellipse cx="32" cy="32" rx="22" ry="8" fill="none" stroke="#c9a6ff" stroke-width="2" transform="rotate(-24 32 32)" />
+                  <circle cx="32" cy="32" r="9" fill="#ffcf7a" />
+                  <circle class="moon" cx="51" cy="24" r="3.4" fill="#fff4dc" />
+                </svg>
+              )}
+              {project.art === 'commits' && (
+                <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29" fill="#25243e" />
+                  <path d="M22 14v36M22 26c0 8 20 4 20 14v10" fill="none" stroke="#c9a6ff" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="22" cy="18" r="4" fill="#ffcf7a" />
+                  <circle cx="22" cy="34" r="4" fill="#ffcf7a" />
+                  <circle cx="42" cy="46" r="4" fill="#fff4dc" />
+                </svg>
+              )}
+              {project.art === 'tree' && (
+                <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29" fill="#1f4f5a" />
+                  <path d="M32 19v9M18 37v-5h28v5M32 32v5" fill="none" stroke="#9fe0d5" stroke-width="2.4" />
+                  <rect x="25" y="13" width="14" height="7" rx="2" fill="#ffd988" />
+                  <rect x="12" y="37" width="12" height="7" rx="2" fill="#e9fbf7" />
+                  <rect x="26" y="37" width="12" height="7" rx="2" fill="#e9fbf7" />
+                  <rect x="40" y="37" width="12" height="7" rx="2" fill="#e9fbf7" />
+                </svg>
+              )}
+              {project.art === 'pipeline' && (
+                <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29" fill="#21394f" />
+                  <path d="M15 32h34" stroke="#9fe0d5" stroke-width="2.4" stroke-dasharray="3 4" />
+                  <circle cx="15" cy="32" r="5" fill="#e9fbf7" />
+                  <circle cx="32" cy="32" r="5" fill="#e9fbf7" />
+                  <circle cx="49" cy="32" r="5" fill="#ffd988" />
+                </svg>
+              )}
               <div>
-                <h3>{name}</h3>
-                <small>{tag}</small>
+                <h3 data-locale-en={'nameEn' in project ? project.nameEn : undefined}>{project.name}</h3>
+                <small data-locale-en={project.tag[1]}>{project.tag[0]}</small>
               </div>
-              <p>{text}</p>
+              <p data-locale-en={project.text[1]}>{project.text[0]}</p>
               <span aria-hidden="true">
                 <svg viewBox="0 0 20 20" width="20" height="20">
                   <use href="#diagonal" />
@@ -343,6 +588,85 @@ const tracks = [
           </a>
         </section>
       ))}
+      <section class="intersection" id="intersecao" aria-labelledby="intersecao-title">
+        <div class="intersection-head">
+          <div>
+            <p class="kicker">
+              <span class="index">03</span>
+              <span data-locale-en="Intersection">Interseção</span>
+            </p>
+            <h2 id="intersecao-title" data-locale-en="Two lenses, one project.">Dois olhares, o mesmo projeto.</h2>
+            <p class="summary">
+              {question.map(([pt, en, key]) =>
+                key ? <mark data-locale-en={en}>{pt}</mark> : <span data-locale-en={en}>{pt}</span>,
+              )}
+            </p>
+          </div>
+          <fieldset class="lens">
+            <legend data-locale-en="Read the projects as">Ler os projetos como</legend>
+            {lenses.map((lens, i) => (
+              <label>
+                <input type="radio" name="lens" value={lens.id} checked={i === 0} />
+                <span data-locale-en={lens.label[1]}>{lens.label[0]}</span>
+              </label>
+            ))}
+            <p class="note" aria-hidden="true">
+              <span data-locale-en="same piece, another reading">mesma peça, outra leitura</span>
+              <svg viewBox="0 0 34 26">
+                <path d="M2 22C14 22 24 16 28 4m0 0-6 5m6-5 2 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </p>
+          </fieldset>
+        </div>
+        <div class="shared">
+          {shared.map((project) => (
+            <article class="case" aria-labelledby={project.id + '-title'}>
+              <header>
+                <img src={project.mark} width="52" height="52" alt="" loading="lazy" />
+                <div>
+                  <h3 id={project.id + '-title'}>{project.name}</h3>
+                  <p class="status">{project.status}</p>
+                </div>
+              </header>
+              <p class="motto" data-locale-en={project.motto[1]}>{project.motto[0]}</p>
+              {(['code', 'info'] as const).map((lens) => {
+                const view = project[lens];
+                return (
+                  <div class:list={['view', lens]}>
+                    <p class="tag">{view.tag}</p>
+                    <p class="text">{view.text}</p>
+                    <ol class="flow">
+                      {view.flow.map(([title, detail]) =>
+                        typeof title === 'string' ? (
+                          <li>
+                            <strong>{title}</strong>
+                            <span>{detail}</span>
+                          </li>
+                        ) : (
+                          <li>
+                            <strong data-locale-en={title[1]}>{title[0]}</strong>
+                            <span data-locale-en={detail[1]}>{detail[0]}</span>
+                          </li>
+                        ),
+                      )}
+                    </ol>
+                    <a class="case-link" href={view.href}>
+                      <span data-locale-en={lens === 'code' ? 'Read the creative case' : 'Read the documentation case'}>
+                        {lens === 'code' ? 'Ler o caso criativo' : 'Ler o caso documental'}
+                      </span>
+                      <span aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="18" height="18">
+                          <use href="#diagonal" />
+                        </svg>
+                      </span>
+                    </a>
+                  </div>
+                );
+              })}
+            </article>
+          ))}
+        </div>
+      </section>
       <section class="example" aria-labelledby="example-title">
         <div>
           <p class="caption">Onde as duas áreas se encontram</p>
@@ -376,6 +700,57 @@ const tracks = [
             </div>
           </div>
         </fieldset>
+      </section>
+
+      <section class="process" id="processo" aria-labelledby="processo-title">
+        <p class="kicker">
+          <span class="index">04</span>
+          <span>Método</span>
+        </p>
+        <h2 id="processo-title">Da ideia à estrutura.</h2>
+        <p class="summary">
+          Escrevo, planejo, organizo, testo e reviso. A tecnologia permite possibilidades de execução. No entanto, as
+          decisões permanecem como sentença humana.
+        </p>
+        <ol class="steps">
+          {steps.map(([phase, title, text], i) => (
+            <li style={'--step:' + i}>
+              <span class="dot" aria-hidden="true">{i + 1}</span>
+              <p class="phase" data-locale-en={phase[1]}>{phase[0]}</p>
+              <h3 data-locale-en={title[1]}>{title[0]}</h3>
+              <p data-locale-en={text[1]}>{text[0]}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="authorship">
+          <p>
+            <strong data-locale-en="Authorship and AI, without mystique.">Autoria e IA, sem mistificação.</strong>{' '}
+            <span data-locale-en="Concept, curation, requirements and evaluation are mine; the technical implementation is AI-assisted.">
+              Concepção, curadoria, requisitos e avaliação são meus; a implementação técnica conta com assistência de
+              inteligência artificial.
+            </span>
+          </p>
+          <blockquote>
+            <p>A ferramenta auxilia na execução; a responsabilidade pelas escolhas permanece comigo.</p>
+          </blockquote>
+        </div>
+      </section>
+
+      <section class="trajectory" id="trajetoria" aria-labelledby="trajetoria-title">
+        <p class="kicker">
+          <span class="index">05</span>
+          <span>Percurso</span>
+        </p>
+        <h2 id="trajetoria-title">Da automação ao design de experiências.</h2>
+        <ol>
+          {path.map(([when, where, text], i) => (
+            <li style={'--step:' + i}>
+              <p class="when" data-locale-en={when[1]}>{when[0]}</p>
+              <h3 lang={i === path.length - 1 ? 'en' : undefined}>{where}</h3>
+              <p data-locale-en={text[1]}>{text[0]}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section id="contato" aria-labelledby="contact-title">
@@ -412,6 +787,14 @@ const tracks = [
         Currículo PDF
       </a>
       <a href="#top">Voltar ao topo ↑</a>
+      <a class="margin" href="https://horologiarius.com/" rel="noopener">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="13.5" r="8" fill="none" stroke="currentColor" stroke-width="1.4" />
+          <path d="M10 3.5h4M12 3.5v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          <path class="hand" d="M12 13.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <span>Ensaios</span>
+      </a>
     </footer>
     <script>
       // Repeat the creative mode's rise and bloom on re-entry. Content stays
@@ -456,8 +839,26 @@ const tracks = [
           }
         });
         document
-          .querySelectorAll('.pitch > *, .skills > *, .track > *, .example > *, #contato > *')
+          .querySelectorAll(
+            '.pitch > *, .skills > *, .track > *, .intersection-head, .case, .example > *, .process > :not(.steps), .trajectory > :not(ol), #contato > *',
+          )
           .forEach((el) => reveal.observe(el));
+      }
+      // Highlights, kickers and step sequences play once, when they first come into view.
+      if (document.documentElement.dataset.motion === 'on') {
+        const show = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.setAttribute('data-shown', '');
+              show.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -12% 0px' },
+        );
+        document
+          .querySelectorAll('.kicker, .summary, .intro-copy, .steps, .trajectory ol')
+          .forEach((element) => show.observe(element));
       }
       const theme = document.querySelector<HTMLButtonElement>('.theme')!;
       const root = document.documentElement;

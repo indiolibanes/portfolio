@@ -1,0 +1,574 @@
+/* Studio sections brought over from the creative and documentary modes:
+ * numbered kickers, keyword highlights, the shared-project lenses, method and path.
+ * Motion only starts once the page script sets data-motion="on"; without JS or with
+ * reduced motion every element is shown in its final state. */
+:root {
+  --mark: #ffe1a3;
+  --lens-code: #6532aa;
+  --lens-info: #1e6f70;
+  --sunken: inset 4px 5px 12px #64505224, inset -4px -4px 8px white;
+}
+:root[data-theme='night'] {
+  --mark: #6b4a1d;
+  --lens-code: #e0b9ff;
+  --lens-info: #8fe3d6;
+  --sunken: inset 2px 3px 12px #030410, 0 1px 1px #41476b;
+}
+
+/* ◇ 01 / Criação — the creative mode's section numbering, set in mono. */
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin: 0 0 0.6rem;
+  font:
+    400 clamp(0.72rem, 1vw, 0.84rem) StudioMono,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brick);
+}
+.kicker::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  border: 1.5px solid var(--gold);
+  transform: rotate(45deg);
+  flex: none;
+}
+.kicker .index::after {
+  content: ' /';
+  color: var(--gold);
+}
+
+/* Keywords: a highlighter stroke under the words that carry the pitch. */
+mark,
+.intro-copy .key {
+  color: inherit;
+  background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%) no-repeat 0 0 / 100% 100%;
+  padding-inline: 0.08em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+mark {
+  font-weight: 650;
+}
+.summary {
+  max-width: 36em;
+  font-size: 1.08rem;
+}
+
+.offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.4rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.offers li {
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-full);
+  background: var(--paper);
+  box-shadow: var(--raised);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+#informacao .offers li {
+  color: var(--lens-info);
+}
+#criacao .offers li {
+  color: var(--lens-code);
+}
+.project .glyph {
+  display: block;
+  width: 100%;
+  max-width: 64px;
+  height: auto;
+}
+.project .cover {
+  display: block;
+  width: 67%;
+  max-width: 43px;
+  height: auto;
+  aspect-ratio: 43 / 64;
+  margin-inline: auto;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+  box-shadow: 0 4px 10px #25243e33;
+}
+
+/* 03 — the shared projects, each read through one lens at a time. */
+.intersection {
+  padding-block: clamp(4rem, 7vw, 7rem);
+  border-top: 1px solid var(--edge);
+}
+.intersection-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.4rem;
+}
+.intersection-head h2 {
+  margin: 0 0 0.4em;
+}
+fieldset.lens {
+  position: relative;
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  border-radius: var(--radius-full);
+  box-shadow: var(--sunken);
+}
+fieldset.lens label {
+  min-width: 8.5rem;
+  padding-inline: 1rem;
+  transition:
+    background var(--duration-slower) var(--ease-emphasized),
+    color var(--duration-slower) var(--ease-emphasized);
+}
+.lens label:has([value='code']:checked) {
+  background: var(--lens-code);
+}
+.lens label:has([value='info']:checked) {
+  background: var(--lens-info);
+}
+[data-theme='night'] .lens label:has(:checked) {
+  color: #131027;
+}
+.lens .note {
+  position: absolute;
+  right: 0.5rem;
+  top: 100%;
+  display: flex;
+  align-items: end;
+  gap: 0.2rem;
+  margin: 0.2rem 0 0;
+  color: var(--brick);
+  font:
+    500 1.15rem/1 StudioScript,
+    cursive;
+  white-space: nowrap;
+}
+.lens .note svg {
+  width: 1.9rem;
+  margin-bottom: 0.35rem;
+}
+.shared {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+.case {
+  --accent: var(--lens-code);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  box-shadow: var(--raised);
+}
+.intersection:has([value='info']:checked) .case {
+  --accent: var(--lens-info);
+}
+.case header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  position: static;
+  justify-content: flex-start;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.case header img {
+  width: 52px;
+  height: 52px;
+}
+.case h3 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+.case .status {
+  margin: 0;
+  font:
+    400 0.75rem StudioMono,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--copy);
+}
+.case .motto {
+  margin: 1.1rem 0 0.6rem;
+  font:
+    italic 1.35rem/1.3 StudioItalic,
+    Georgia,
+    serif;
+  color: var(--accent);
+}
+.case .tag {
+  margin: 0;
+  font:
+    400 0.8rem StudioMono,
+    monospace;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+}
+.case .text {
+  margin: 0.4rem 0 1.4rem;
+  color: var(--copy);
+}
+.intersection:has([value='code']:checked) .view.info,
+.intersection:has([value='info']:checked) .view.code {
+  display: none;
+}
+.view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.view + .view {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px dashed var(--edge);
+}
+.intersection:has(:checked) .view + .view {
+  margin-top: 0;
+  padding-top: 0;
+  border: 0;
+}
+.flow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin: 0 0 1.4rem;
+  padding: 0.6rem;
+  list-style: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sunken);
+}
+.flow li {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0.7rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: 0 2px 6px #25243e14;
+  text-align: center;
+}
+.flow li + li::before {
+  content: '';
+  position: absolute;
+  left: -0.6rem;
+  top: 50%;
+  width: 0.6rem;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+}
+.flow strong {
+  font-size: 0.93rem;
+}
+.flow span {
+  font-size: 0.78rem;
+  color: var(--copy);
+}
+.case-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--target-min);
+  margin-top: auto;
+  align-self: start;
+  font-weight: 700;
+  color: var(--accent);
+  border-bottom: 1px solid currentColor;
+}
+
+/* 04 — method: four steps on a rail that fills as the section comes into view. */
+.process,
+.trajectory {
+  padding-block: clamp(4rem, 7vw, 7rem);
+  border-top: 1px solid var(--edge);
+}
+.process h2,
+.trajectory h2 {
+  margin: 0 0 0.4em;
+}
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1rem, 2.4vw, 2rem);
+  margin: 2.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps::before,
+.steps::after {
+  content: '';
+  position: absolute;
+  left: 1.2rem;
+  right: 1.2rem;
+  top: 1.2rem;
+  height: 2px;
+  background: var(--edge);
+}
+.steps::after {
+  background: linear-gradient(90deg, var(--lens-code), var(--lens-info));
+  transform-origin: left;
+}
+.steps li {
+  position: relative;
+  z-index: 1;
+}
+.steps .dot {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--raised);
+  font:
+    400 0.9rem StudioMono,
+    monospace;
+  color: var(--brick);
+}
+.steps .phase {
+  margin: 1.1rem 0 0.2rem;
+  font:
+    400 0.76rem StudioMono,
+    monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--brick);
+}
+.steps h3 {
+  margin: 0 0 0.35em;
+  font-size: 1.3rem;
+}
+.steps p:last-child {
+  margin: 0;
+  color: var(--copy);
+  font-size: 0.96rem;
+}
+.authorship {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  margin-top: 3rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sunken);
+}
+.authorship > p {
+  margin: 0;
+  color: var(--copy);
+}
+.authorship strong {
+  color: var(--ink);
+}
+.authorship blockquote {
+  margin: 0;
+  font:
+    italic clamp(1.2rem, 2vw, 1.5rem) / 1.35 StudioItalic,
+    Georgia,
+    serif;
+  color: var(--brick);
+}
+.authorship blockquote p {
+  margin: 0;
+}
+
+/* 05 — path: a quiet timeline. */
+.trajectory ol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1rem, 2.4vw, 2rem);
+  margin: 2.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.trajectory li {
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--edge);
+  position: relative;
+}
+.trajectory li::before {
+  content: '';
+  position: absolute;
+  top: -0.42rem;
+  left: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px var(--paper);
+}
+.trajectory li:last-child {
+  border-top-color: var(--brick);
+}
+.trajectory li:last-child::before {
+  background: var(--brick);
+}
+.trajectory .when {
+  margin: 0;
+  font:
+    400 0.76rem StudioMono,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--copy);
+}
+.trajectory h3 {
+  margin: 0.3rem 0 0.4rem;
+  font-size: 1.25rem;
+}
+.trajectory li p:last-child {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--copy);
+}
+
+/* The essays live elsewhere; one quiet link is enough. */
+footer .margin {
+  gap: 0.35rem;
+  color: var(--copy);
+  font-weight: 500;
+}
+
+@media (max-width: 60rem) {
+  .steps,
+  .trajectory ol {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 2.2rem;
+  }
+  .steps::before,
+  .steps::after {
+    display: none;
+  }
+  .authorship {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 36rem) {
+  .steps,
+  .trajectory ol,
+  .flow {
+    grid-template-columns: 1fr;
+  }
+  .flow li + li::before {
+    left: 50%;
+    top: -0.6rem;
+    width: 2px;
+    height: 0.6rem;
+    transform-origin: top;
+  }
+  fieldset.lens {
+    width: 100%;
+  }
+  fieldset.lens label {
+    flex: 1;
+    min-width: 0;
+  }
+  .lens .note {
+    display: none;
+  }
+}
+@media (max-width: 50rem) {
+  header > nav {
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  header > nav a {
+    flex: none;
+  }
+}
+
+/* Motion: clinical, one pass, in the order the eye reads. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='on'] :is(mark, .intro-copy .key) {
+    background-size: 0 100%;
+    transition: background-size 700ms var(--ease-emphasized) 250ms;
+  }
+  [data-motion='on'] [data-shown] :is(mark, .key) {
+    background-size: 100% 100%;
+  }
+  [data-motion='on'] .kicker::before {
+    transition: transform 600ms var(--ease-emphasized);
+    transform: rotate(-45deg) scale(0.4);
+  }
+  [data-motion='on'] .kicker[data-shown]::before {
+    transform: rotate(45deg);
+  }
+  [data-motion='on'] .steps::after {
+    transform: scaleX(0);
+    transition: transform 1400ms var(--ease-emphasized) 200ms;
+  }
+  [data-motion='on'] .steps[data-shown]::after {
+    transform: scaleX(1);
+  }
+  [data-motion='on'] :is(.steps, .trajectory ol) > li {
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition:
+      opacity 500ms var(--ease-emphasized),
+      transform 500ms var(--ease-emphasized);
+    transition-delay: calc(var(--step) * 280ms + 150ms);
+  }
+  [data-motion='on'] :is(.steps, .trajectory ol)[data-shown] > li {
+    opacity: 1;
+    transform: none;
+  }
+  [data-motion='on'] .steps .dot {
+    transition: box-shadow 400ms var(--ease-emphasized) calc(var(--step) * 280ms + 450ms);
+  }
+  /* A lens change re-renders the view: its nodes come in left to right. */
+  .view {
+    animation: lens-in var(--duration-slower) var(--ease-emphasized);
+  }
+  .flow li {
+    animation: lens-in 360ms var(--ease-emphasized) backwards;
+  }
+  .flow li:nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .flow li:nth-child(3) {
+    animation-delay: 180ms;
+  }
+  .flow li + li::before {
+    animation: connect 260ms var(--ease-emphasized) backwards;
+    animation-delay: inherit;
+  }
+  footer .margin .hand {
+    transform-origin: 12px 13.5px;
+    transition: transform 900ms var(--ease-emphasized);
+  }
+  footer .margin:is(:hover, :focus-visible) .hand {
+    transform: rotate(360deg);
+  }
+  @keyframes lens-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.4rem);
+    }
+  }
+  @keyframes connect {
+    from {
+      transform: scale(0);
+    }
+  }
+}
+[data-theme='night'] :is(.flow li, .offers li) {
+  background: #1f2240;
+}
