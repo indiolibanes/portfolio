@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const page=readFileSync(new URL('../src/pages/experimentos/sk/index.astro',import.meta.url),'utf8');
+const page=readFileSync(new URL('../src/pages/experiments/sk/index.astro',import.meta.url),'utf8');
 const app=readFileSync(new URL('../src/scripts/shorekeeper-sk-lab.mjs',import.meta.url),'utf8');
 test('private library panel and manual Burst launchers are wired, not decorative',()=>{
  assert.match(page,/data-r2-connection-state/);

@@ -73,7 +73,7 @@ if (process.argv.includes('--dist')) {
     }
     return null;
   }
-  for (const [page, pathname] of [['index.html', '/'], ['sophia/index.html', '/sophia/'], ['curiosidades/index.html', '/curiosidades/']]) {
+  for (const [page, pathname] of [['studio/index.html', '/studio/'], ['creative/index.html', '/creative/'], ['sophia/index.html', '/sophia/'], ['curiosities/index.html', '/curiosities/']]) {
     const html = readFileSync(join(distPath, page), 'utf8');
     assert.equal(meta(html, 'og:type'), 'website', page);
     assert.equal(meta(html, 'og:locale'), 'pt_BR', page);

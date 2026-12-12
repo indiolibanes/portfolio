@@ -24,8 +24,8 @@ const rssUrl = new URL('/rss.xml', base).href;
 
 const sitemap = read('public/sitemap.xml');
 const documentationPath = DOCUMENTATION_PATH;
-const editorialPaths = ['/curiosidades/', '/sophia/', '/rhea/', '/praxis/'];
-const sitemapPaths = ['/', ...CREATIVE_SECTIONS.map(({ path }) => path), documentationPath, ...editorialPaths];
+const editorialPaths = ['/curiosities/', '/sophia/', '/rhea/', '/praxis/'];
+const sitemapPaths = ['/studio/', '/creative/', ...CREATIVE_SECTIONS.map(({ path }) => path), documentationPath, ...editorialPaths];
 // RHEA and Praxis are standalone, English-language project pages.
 const pageLang = pathname => ['/rhea/', '/praxis/'].includes(pathname) ? 'en' : 'pt-BR';
 const expectedUrls = sitemapPaths.map(path => new URL(path, base).toString());
@@ -45,24 +45,24 @@ const headers = read('public/_headers');
 const globalHeaders = headers.split(/\r?\n\r?\n/)[0];
 assert.doesNotMatch(globalHeaders, /^\s*X-Robots-Tag:/mi,
   'Global indexing header can contradict noindex on experiments and 404');
-assert.match(headers, /\/experimentos\/\*\s*\r?\n\s*X-Robots-Tag:\s*noindex,\s*nofollow/i);
-assert.match(headers, /\/modo-imersivo\*\s*\r?\n\s*X-Robots-Tag:\s*noindex,\s*nofollow/i);
+assert.match(headers, /\/experiments\/\*\s*\r?\n\s*X-Robots-Tag:\s*noindex,\s*nofollow/i);
+assert.match(headers, /\/immersive\*\s*\r?\n\s*X-Robots-Tag:\s*noindex,\s*nofollow/i);
 
 const head = read('src/components/BaseHead.astro');
 assert.match(head, /const isNotFound =/);
 assert.match(head, /isNotFound \|\| isUnlistedStage \? 'noindex/);
 assert.match(head, /!isNotFound && <link rel="canonical"/);
-assert.match(head, /application\/ld\+json/);
+assert.match(read('src/pages/studio.astro'), /application\/ld\+json/);
 
-const sk = read('src/pages/experimentos/sk/index.astro');
+const sk = read('src/pages/experiments/sk/index.astro');
 assert.match(sk, /<meta\s+name="robots"\s+content="noindex,\s*nofollow,\s*noarchive"\s*\/>/i,
   'Shorekeeper experiment must not ask crawlers to index private-lab copy');
 
 // The documentary route includes music and keeps the restored
 // illustrations and the four bilingual architecture workflow steps.
-const documentarySource = read('src/pages/modo-documentacao.astro');
+const documentarySource = read('src/pages/documentation.astro');
 assert.match(documentarySource, /<MusicShelf\s*\/>/);
-assert.match(read('src/pages/criativo/musica.astro'), /<MusicShelf standalone\s*\/>/);
+assert.match(read('src/pages/creative/music.astro'), /<MusicShelf standalone\s*\/>/);
 const playlistConfig = siteConfig.match(/publicPlaylists:\s*\[([\s\S]*?)\]\s*as Array/)?.[1] ?? '';
 const expectedPlaylistEmbeds = [...playlistConfig.matchAll(/url:\s*'([^']+)'/g)]
   .map(([, url]) => appleMusicPlaylistEmbed(url));
@@ -147,25 +147,24 @@ if (process.argv.includes('--dist')) {
     assert.equal(meta(html, 'og:description'), meta(html, 'twitter:description'), 'Social description mismatch');
     assert.ok(meta(html, 'og:image')?.startsWith(base), 'Off-domain OG image: ' + pathname);
     assert.match(html, new RegExp('<html\\b[^>]*\\blang="' + pageLang(pathname) + '"', 'i'), 'Wrong page language: ' + pathname);
-    if (pathname !== '/') {
+    if (pathname !== '/studio/') {
       assert.doesNotMatch(html, /type="application\/ld\+json"/i, 'Only the home page declares identity schema');
     }
   }
 
   const htmlAt = pathname => read('dist' + pathname + 'index.html');
-  const landing = htmlAt('/');
+  const landing = htmlAt('/creative/');
   const documentation = htmlAt(documentationPath);
 
-  // Studio remains an opt-in beta. Check the built links and actual browser
-  // entry points so the mode cannot replace either established landing.
-  const studioPath = '/modo-estudio/';
+  // Check the primary Studio landing and its links to the other modes.
+  const studioPath = '/studio/';
   const studio = htmlAt(studioPath);
-  assert.equal(meta(studio, 'robots'), 'noindex, follow');
+  assert.match(read('public/_redirects'), /^\/ \/studio\/ 302$/m);
   assert.equal(linkHref(studio, 'canonical'), new URL(studioPath, base).href);
   assert.match(studio, /data-portfolio-mode="studio"/);
   // Hybrid work has a distinct case study for each practice.
   for (const [track, path, cases] of [
-    ['criacao', '/criativo/lab/', ['voo-prismatico', 'praxis', 'rhea']],
+    ['criacao', '/creative/lab/', ['voo-prismatico', 'praxis', 'rhea']],
     ['informacao', documentationPath, ['curadoria', 'rhea-acervo', 'praxis-fluxo']],
   ]) {
     const section = studio.split('id="' + track + '"')[1]?.split('</section>')[0];
@@ -176,7 +175,7 @@ if (process.argv.includes('--dist')) {
     }
   }
 
-  for (const [path, page] of [['/', landing], [documentationPath, documentation]]) {
+  for (const [path, page] of [['/creative/', landing], [documentationPath, documentation]]) {
     assert.ok(page.includes('href="' + studioPath + '"'), 'Missing Studio link on ' + path);
     assert.ok(studio.includes('href="' + path + '"'), 'Missing Studio exit to ' + path);
   }
@@ -189,7 +188,7 @@ if (process.argv.includes('--dist')) {
   const sectionIds = html => (html.match(/<section\b[^>]*>/g) ?? []).map(tag => attributes(tag).id);
   assert.match(documentation, /data-music-shelf\b/);
   assert.equal((documentation.match(/<details\b[^>]*class="playlist-disclosure"/g) ?? []).length, expectedPlaylistEmbeds.length);
-  assert.match(documentation, /href="(?:\/modo-documentacao\/)?#musica"/);
+  assert.match(documentation, /href="(?:\/documentation\/)?#musica"/);
   for (const { id } of DOCUMENTATION_SECTIONS) {
     assert.ok(sectionIds(documentation).includes(id), 'Missing documentary section: ' + id);
   }
@@ -227,20 +226,20 @@ if (process.argv.includes('--dist')) {
     assert.ok(landing.includes('href="' + path + '#' + id + '"'), 'Missing old bookmark fallback for #' + id);
   }
 
-  const home = read('dist/index.html');
+  const home = studio;
   const jsonLd = [...home.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
   assert.equal(jsonLd.length, 1, 'Home must contain one JSON-LD identity graph');
   const graph = JSON.parse(jsonLd[0][1]);
   assert.equal(graph['@context'], 'https://schema.org');
   const person = graph['@graph']?.find(node => node['@type'] === 'Person');
   const website = graph['@graph']?.find(node => node['@type'] === 'WebSite');
-  assert.ok(person?.name && person?.url === base, 'Person identity missing');
-  assert.ok(website?.url === base && website?.author?.['@id'] === person['@id'],
+  assert.ok(person?.name && person?.url === new URL(studioPath,base).href, 'Person identity missing');
+  assert.ok(website?.url === new URL(studioPath,base).href && website?.author?.['@id'] === person['@id'],
     'WebSite must point to public author identity');
 
-  for (const file of ['dist/404.html', 'dist/experimentos/index.html',
-    'dist/experimentos/sk/index.html', 'dist/experimentos/duo/index.html',
-    'dist/modo-imersivo/index.html']) {
+  for (const file of ['dist/404.html', 'dist/experiments/index.html',
+    'dist/experiments/sk/index.html', 'dist/experiments/duo/index.html',
+    'dist/immersive/index.html']) {
     const html = read(file);
     assert.match(meta(html, 'robots') ?? '', /\bnoindex\b/i, file + ' is indexable');
     if (file === 'dist/404.html') {

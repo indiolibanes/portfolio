@@ -17,15 +17,15 @@
   font-weight: 400 700;
 }
 :root {
-  --paper: #faf6ee;
+  --paper: #faf7ff;
   --ink: #25243e;
   --copy: #524e5b;
-  --brick: #a63f28;
+  --brick: #6532aa;
   --gold: #d59034;
   --edge: #dcd4c9;
   --raised: inset 1px 1px 1px white, -5px -6px 14px #fff, 5px 6px 13px #5b464325;
   font:
-    100%/1.55 system-ui,
+    100%/1.55 StudioReading,system-ui,
     sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -37,8 +37,8 @@
 body {
   margin: 0;
   background:
-    radial-gradient(ellipse 40% 30rem at 77% 22rem, #ddd8f073, transparent),
-    radial-gradient(ellipse 40% 28rem at 8% 28rem, #ffe8c94f, transparent);
+    radial-gradient(ellipse 56% 39rem at 84% 23rem, #ab76ff9e, transparent),
+    radial-gradient(ellipse 40% 28rem at 8% 28rem, #e3cdff68, transparent);
 }
 header,
 main,
@@ -97,7 +97,7 @@ summary {
     serif;
   letter-spacing: -0.035em;
 }
-.identity img {
+.identity video {
   border-radius: 50%;
   box-shadow:
     0 0 0 3px var(--paper),
@@ -509,7 +509,7 @@ footer a {
     font-size: 1.12rem;
     gap: 0.5rem;
   }
-  .identity img {
+  .identity video {
     width: 2rem;
     height: 2rem;
   }
@@ -593,9 +593,7 @@ footer a {
     font-size: 0.62rem;
     letter-spacing: 0.045em;
   }
-  .identity img {
-    display: none;
-  }
+
   .identity {
     font-size: 1.05rem;
   }
@@ -685,18 +683,18 @@ footer a {
 :root[data-theme='night'] {
   color-scheme: dark;
   --ink: #fff2dc;
-  --paper: #101325;
+  --paper: #131027;
   --edge: #424564;
   --copy: #d1d6eb;
   --gold: #ffcc71;
-  --brick: #ffad84;
+  --brick: #e0b9ff;
   --raised: inset 1px 1px 1px #ffffff29, -4px -4px 16px #454a782e, 5px 6px 14px #0506199c;
 }
 [data-theme='night'] body {
   background:
-    radial-gradient(ellipse 43% 37rem at 78% 22rem, #493d88a8, transparent),
-    radial-gradient(ellipse 48% 25rem at 4% 52rem, #23465c59, transparent),
-    radial-gradient(ellipse 60% 30rem at 90% 90%, #5426494a, transparent);
+    radial-gradient(ellipse 43% 37rem at 78% 22rem, #7641cfcd, transparent),
+    radial-gradient(ellipse 48% 25rem at 4% 52rem, #6337ac59, transparent),
+    radial-gradient(ellipse 60% 30rem at 90% 90%, #7d3eb46b, transparent);
 }
 [data-theme='night']
   :is(
@@ -722,7 +720,7 @@ footer a {
     0 1px 1px #41476b;
 }
 [data-theme='night'] label:has(:checked) {
-  color: #101325;
+  color: #131027;
 }
 [data-theme='night'] .primary {
   background: #393962;
@@ -785,9 +783,7 @@ footer a {
   .theme {
     width: 2.75rem;
   }
-  .identity img {
-    display: none;
-  }
+
   .controls {
     gap: 0.25rem;
   }
@@ -881,3 +877,18 @@ footer a {
     grid-template-columns: 1fr;
   }
 }
+
+@font-face {font-family:StudioReading;src:url('/rhea/fonts/atkinson-regular.woff') format('woff');font-display:swap}
+@font-face {font-family:StudioReading;src:url('/rhea/fonts/atkinson-bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face {font-family:StudioBook;src:url('../../assets/fonts/Bookman Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face {font-family:StudioMono;src:url('/rhea/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-display:swap}
+.caption,.project small{font-family:StudioMono,monospace;font-weight:400;letter-spacing:.09em}
+h2,h3{font-family:StudioBook,Georgia,serif}
+h3{letter-spacing:-.025em}
+.identity video{object-fit:cover;flex:none}
+@media(max-width:50rem){
+  body{background:radial-gradient(ellipse 90% 23rem at 72% 34rem,#b58aff99,transparent)}
+  [data-theme='night'] body{background:radial-gradient(ellipse 95% 26rem at 68% 37rem,#7234c1bf,transparent)}
+  .identity{gap:.38rem;font-size:1rem}
+}
+@media(max-width:26rem){.identity span{max-width:5em;line-height:1.03}}

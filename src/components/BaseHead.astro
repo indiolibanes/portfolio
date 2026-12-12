@@ -1,5 +1,5 @@
 ---
-import { PROFILE, PUBLIC_PAGES, SITE, SOCIALS } from '../config';
+import { PUBLIC_PAGES, SITE } from '../config';
 import {
   CREATIVE_ANCHOR_PATHS, creativeProjectPaths, documentationModeAnchors,
   documentationProjectPaths, portfolioLanding,
@@ -24,34 +24,9 @@ const documentationPath = PUBLIC_PAGES.documentation.path;
 const canonicalUrl = new URL(landing.creative && !landing.section ? creativePath : pathname, SITE.url).toString();
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).toString();
 // A página do palco experimental é acessível por URL direta, mas não é indexável.
-const isUnlistedStage = pathname.replace(/\/$/, '') === '/experimentos';
+const isUnlistedStage = pathname.replace(/\/$/, '') === '/experiments';
 const creativeAnchors = CREATIVE_ANCHOR_PATHS;
 
-// Stable, public identity data for the portfolio's main page only.
-const personId = new URL('/#person', SITE.url).toString();
-const websiteId = new URL('/#website', SITE.url).toString();
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Person',
-      '@id': personId,
-      name: PROFILE.name,
-      jobTitle: 'Creative Technologist & Information Architect',
-      url: new URL('/', SITE.url).toString(),
-      sameAs: [PROFILE.linkedin, SOCIALS.github],
-    },
-    {
-      '@type': 'WebSite',
-      '@id': websiteId,
-      name: SITE.title,
-      description: SITE.description,
-      url: new URL('/', SITE.url).toString(),
-      inLanguage: 'pt-BR',
-      author: { '@id': personId },
-    },
-  ],
-};
 ---
 
 <meta charset="UTF-8" />
@@ -141,7 +116,7 @@ const structuredData = {
 {!isNotFound && <link rel="canonical" href={canonicalUrl} />}
 {!isNotFound && !isUnlistedStage && <DiscoveryLinks />}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-{!pathname.startsWith('/experimentos') && (
+{!pathname.startsWith('/experiments') && (
   <>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -149,9 +124,7 @@ const structuredData = {
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" /></noscript>
   </>
 )}
-{pathname === '/' && (
-  <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
-)}
+
 
 <meta property="og:locale" content="pt_BR" />
 <meta property="og:type" content="website" />

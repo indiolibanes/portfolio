@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const h=await readFile('src/scripts/hsin-stage.ts','utf8');
-const source=await readFile('src/pages/experimentos/duo/index.astro','utf8');
-const solo=await readFile('src/pages/experimentos/index.astro','utf8');
+const source=await readFile('src/pages/experiments/duo/index.astro','utf8');
+const solo=await readFile('src/pages/experiments/index.astro','utf8');
 test('S6 private duet has one Hsin stage, uses original renderer and existing frame step',()=>{
  assert.match(source,/data-hsin-stage data-s6-duo="true"/);
  assert.match(source,/HsinStageLayout/);

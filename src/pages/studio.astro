@@ -1,14 +1,43 @@
 ---
 import PortfolioLanguage from '../components/PortfolioLanguage.astro';
 import StudioSophia from '../components/StudioSophia.astro';
-import { PROFILE, PUBLIC_PAGES, SITE, STUDIO_PATH } from '../config';
-import { creativeAnchorHref } from '../creative-navigation.mjs';
+import { PROFILE, PUBLIC_PAGES, SITE, STUDIO_PATH, SOCIALS } from '../config';
+import DiscoveryLinks from '../components/DiscoveryLinks.astro';
+import { CREATIVE_ANCHOR_PATHS, documentationProjectPaths, creativeAnchorHref } from '../creative-navigation.mjs';
 import '../styles/design-tokens.css';
 import '../styles/studio.css';
 
 const title = 'Kauê Alencar | Tecnologia criativa e arquitetura da informação';
 const description =
   'Desenvolvimento criativo, interfaces em 3D e narrativa interativa. Arquitetura da informação, curadoria e documentação técnica.';
+// Stable, public identity data for the portfolio's main page only.
+const personId = new URL('/#person', SITE.url).toString();
+const websiteId = new URL('/#website', SITE.url).toString();
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: PROFILE.name,
+      jobTitle: 'Creative Technologist & Information Architect',
+      url: new URL(STUDIO_PATH, SITE.url).toString(),
+      sameAs: [PROFILE.linkedin, SOCIALS.github],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': websiteId,
+      name: SITE.title,
+      description: SITE.description,
+      url: new URL(STUDIO_PATH, SITE.url).toString(),
+      inLanguage: 'pt-BR',
+      author: { '@id': personId },
+    },
+  ],
+};
+const canonicalUrl=new URL(STUDIO_PATH,SITE.url).href;
+const ogImageUrl=new URL(SITE.ogImage,SITE.url).href;
+const legacy={...CREATIVE_ANCHOR_PATHS,...documentationProjectPaths};
 const doc = PUBLIC_PAGES.documentation.path;
 const tracks = [
   {
@@ -85,8 +114,8 @@ const tracks = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, follow" />
-    <meta name="theme-color" content="#faf6ee" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#faf7ff" />
     <script is:inline>
       let night = matchMedia('(prefers-color-scheme: dark)').matches;
       try {
@@ -94,13 +123,45 @@ const tracks = [
         if (choice) night = choice === 'night';
       } catch {}
       document.documentElement.dataset.theme = night ? 'night' : 'day';
-      if (night) document.querySelector('meta[name="theme-color"]').content = '#101325';
+      if (night) document.querySelector('meta[name="theme-color"]').content = '#131027';
     </script>
     <link rel="canonical" href={new URL(STUDIO_PATH, SITE.url)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(SITE.ogImage, SITE.url)} />
+    <DiscoveryLinks />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
+    <script is:inline define:vars={{ legacy }}>
+      // Root bookmarks once targeted the creative and documentary portfolios.
+      const params=new URLSearchParams(location.search);
+      let key;
+      try {key=decodeURIComponent(location.hash.slice(1))}catch{}
+      const requested=params.get('mode');
+      const explicit=['authorial','creative','criativo','experimental','editorial','documentation','documentacao','legacy','1998','neumorphism','neumorfismo'].includes(requested)||params.has('serious');
+      const target=explicit?'/creative/':key!=='contato'&&Object.hasOwn(legacy,key)?legacy[key]:null;
+      if(target)location.replace(target+location.search+location.hash);
+    </script>
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Portfólio de Kauê Alencar" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta
+  property="og:image:alt"
+  content={SITE.ogImageAlt}
+/>
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+<meta
+  name="twitter:image:alt"
+  content={SITE.ogImageAlt}
+/>
   </head>
   <body id="top">
     <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -121,8 +182,11 @@ const tracks = [
     </a>
     <header>
       <a href="#top" class="identity">
-        <img src="/brand/avatar-poster.jpg" alt="" width="46" height="46" />
-        {PROFILE.name}
+        <video width="46" height="46" aria-hidden="true" poster="/brand/avatar-poster.jpg" muted loop playsinline preload="none" disablepictureinpicture>
+          <source src="/brand/avatar.webm" type="video/webm" />
+          <source src="/brand/avatar.mp4" type="video/mp4" />
+        </video>
+        <span>{PROFILE.name}</span>
       </a>
       <nav aria-label="Navegação principal">
         <a href="#criacao">Criação</a>
@@ -133,7 +197,7 @@ const tracks = [
         <details>
           <summary>
             <span>Estúdio</span>
-            <small>Beta</small>
+
             <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
               <path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" />
             </svg>
@@ -326,6 +390,19 @@ const tracks = [
       // Repeat the creative mode's rise and bloom on re-entry. Content stays
       // visible without JS and when visitors opt out of motion.
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const avatar=document.querySelector<HTMLVideoElement>('.identity video')!;
+      const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
+      let inView=false;
+      const syncAvatar=()=>{
+        if(!inView || motion.matches || document.hidden || connection?.saveData) avatar.pause();
+        else {avatar.muted=true;avatar.play().catch(()=>{});}
+      };
+      motion.addEventListener('change',syncAvatar);
+      document.addEventListener('visibilitychange',syncAvatar);
+      if ('IntersectionObserver' in window) new IntersectionObserver(([entry])=>{
+        inView=entry.isIntersecting;
+        syncAvatar();
+      }).observe(avatar);
       if ('IntersectionObserver' in window) {
         const reveal = new IntersectionObserver((entries) => {
           let order = 0;
@@ -360,8 +437,8 @@ const tracks = [
         root.dataset.theme = night ? 'night' : 'day';
         theme.setAttribute('aria-pressed', String(night));
         document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = night
-          ? '#101325'
-          : '#faf6ee';
+          ? '#131027'
+          : '#faf7ff';
         try {
           localStorage.setItem('studio.theme', root.dataset.theme);
         } catch {}

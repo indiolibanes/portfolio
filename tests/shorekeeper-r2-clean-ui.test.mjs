@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const html=readFileSync(new URL('../src/pages/experimentos/sk/index.astro', import.meta.url),'utf8');
+const html=readFileSync(new URL('../src/pages/experiments/sk/index.astro', import.meta.url),'utf8');
 const code=readFileSync(new URL('../src/scripts/shorekeeper-sk-lab.mjs', import.meta.url),'utf8');
 const css=readFileSync(new URL('../src/styles/shorekeeper-material3.css', import.meta.url),'utf8');
 test('authenticated R2 model and libraries stay visible and functional',()=>{

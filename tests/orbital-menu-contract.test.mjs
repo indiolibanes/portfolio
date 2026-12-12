@@ -7,7 +7,7 @@ const menu = read('src/components/ExperimentalMenu.astro');
 const animatedIcons = read('src/components/ImmersiveModeEmblems.astro');
 const header = read('src/components/PortfolioHeader.astro');
 const base = read('src/layouts/BaseLayout.astro');
-const immersive = read('src/pages/modo-imersivo.astro');
+const immersive = read('src/pages/immersive.astro');
 const mode = read('src/components/SeriousModeToggle.astro');
 const css = read('src/styles/experimental.css');
 const js = read('public/scripts/experimental-menu.js');
@@ -51,7 +51,7 @@ test('Immersivo keeps orbital trigger and shows animated original α/β/γ plus 
   assert.match(menu, /<ImmersiveModeEmblems \/>/);
   assert.doesNotMatch(menu, /variant="authorial"|NAV\.map|MODE_CHOICES/);
   assert.match(animatedIcons, /data-xm-mode-nav/);
-  for (const [id, href] of [['documentation','/modo-documentacao/'],['editorial','/modo-documentacao/?mode=editorial'],['authorial','/']]) {
+  for (const [id, href] of [['documentation','/documentation/'],['editorial','/documentation/?mode=editorial'],['authorial','/']]) {
     assert.ok(animatedIcons.includes('"id":"' + id + '"'), 'Original emblem missing: ' + id);
     if (id === 'authorial') {
       assert.match(animatedIcons, /"id":"authorial","name":"Criativo","href":PUBLIC_PAGES\.creative\.path/);
@@ -59,7 +59,7 @@ test('Immersivo keeps orbital trigger and shows animated original α/β/γ plus 
       assert.ok(animatedIcons.includes('"href":"' + href + '"'), 'Link missing: ' + href);
     }
   }
-  assert.match(animatedIcons, /"id":"documentation","name":"Documentação","href":"\/modo-documentacao\/"/);
+  assert.match(animatedIcons, /"id":"documentation","name":"Documentação","href":"\/documentation\/"/);
   assert.doesNotMatch(animatedIcons, /"id":"immersive"/);
   assert.match(animatedIcons, /serious-art/);
   assert.match(animatedIcons, /const loopsOf = \{/);
@@ -87,7 +87,7 @@ test('Immersivo orbital menu proportions and Omega portal remain unchanged', () 
   assert.match(js, /const HOPS = 5/);
   assert.match(js, /event\.key === 'Escape'/);
   assert.match(js, /drawer\.inert = !open/);
-  assert.match(mode, /href="\/modo-imersivo\/" data-omega-portal/);
+  assert.match(mode, /href="\/immersive\/" data-omega-portal/);
   assert.doesNotMatch(mode, /class="serious-omega-caption"/);
   assert.match(mode, /const modes = \['documentation', 'editorial', 'authorial'\];/);
   assert.match(mode, /data-mode-node="documentation" data-state=\{isCreativeLanding \? 'idle' : 'active'\}/);
@@ -96,8 +96,8 @@ test('Immersivo orbital menu proportions and Omega portal remain unchanged', () 
   assert.match(mode, /<strong>γ · Criativo<\/strong>/);
 });
 
-test('Creative is the canonical home; Documentation is a separate route; old links migrate', () => {
-  const documentation = read('src/pages/modo-documentacao.astro');
+test('Creative has its own home; Documentation is a separate route; old links migrate', () => {
+  const documentation = read('src/pages/documentation.astro');
   const head = read('src/components/BaseHead.astro');
   const css = read('src/styles/neumorphic.css');
   const redirects = read('public/_redirects');
@@ -108,7 +108,7 @@ test('Creative is the canonical home; Documentation is a separate route; old lin
   assert.match(mode, /destination.pathname = documentationPath/);
   assert.match(mode, /creativeAnchors\[anchor\] : creativePath/);
   assert.match(mode, /url\.searchParams\.set\('mode', mode === 'documentation' \? 'documentacao' : mode\)/);
-  assert.match(redirects, /\/modo-criativo\/ \/ 301/);
+  assert.match(redirects, /\/modo-criativo\/ \/creative\/ 301/);
   assert.match(css, /data-documentation-mode/);
   assert.doesNotMatch(css, /data-legacy-mode/);
   assert.doesNotMatch(mode, /data-legacy-mode|data-mode-node="legacy"|\?mode=legacy/);

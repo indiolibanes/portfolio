@@ -13,7 +13,7 @@ assert.equal((head.match(/src="\/scripts\/scenes\.js\?v=project-scenes"/g) || []
 assert.doesNotMatch(home, /data-scene="/);
 assert.match(lab, /data-scene="/);
 
-for (const path of ['src/pages/curiosidades.astro', 'src/pages/sophia.astro', 'src/pages/404.astro']) {
+for (const path of ['src/pages/curiosities.astro', 'src/pages/sophia.astro', 'src/pages/404.astro']) {
   assert.doesNotMatch(read(path), /data-scene="/, `${path} now needs a scene runtime audit`);
 }
 

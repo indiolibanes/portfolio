@@ -29,32 +29,33 @@ A prioridade técnica é manter **leitura, acessibilidade, degradação graciosa
 
 | Rota | Papel |
 | --- | --- |
-| `/` | boas-vindas e entrada do modo Criativo (γ) |
-| `/criativo/{sobre,lab,percurso,metodo,bastidores,musica,contato}/` | sete páginas criativas na ordem editorial |
-| `/curiosidades/` | notas e curiosidades do autor |
+| `/` → `/studio/` | Estúdio, entrada principal |
+| `/creative/` | boas-vindas e entrada do modo Criativo (γ) |
+| `/creative/{about,lab,journey,method,backstage,music,contact}/` | sete páginas criativas na ordem editorial |
+| `/curiosities/` | notas e curiosidades do autor |
 | `/sophia/` | registro narrativo da Sophia |
 | `/rhea/` | página do projeto RHEA, identidade própria em inglês (troca para português por toque duplo) |
 | `/praxis/` | página do projeto Praxis, em inglês primeiro, com a mesma troca de idioma |
-| `/experimentos/` | Hsin V2.0.1 no terraço lunar 3D; `noindex` |
-| `/experimentos/sk/` | laboratório Shorekeeper; entrega autenticada e importação local |
-| `/experimentos/combate/` · `/experimentos/duo/` | laboratórios de QA da Hsin (combate) e do palco compartilhado com a Shorekeeper; `noindex` |
+| `/experiments/` | Hsin V2.0.1 no terraço lunar 3D; `noindex` |
+| `/experiments/sk/` | laboratório Shorekeeper; entrega autenticada e importação local |
+| `/experiments/combat/` · `/experiments/duo/` | laboratórios de QA da Hsin (combate) e do palco compartilhado com a Shorekeeper; `noindex` |
 | `/rss.xml` | feed das páginas editoriais e de projetos |
-| `/modo-documentacao/` | versão documental (α), com escrita técnica e organização da informação |
-| `/modo-documentacao/?mode=editorial` | modo Volume (β), sobre a mesma página documental |
-| `/modo-imersivo/` | experiência WebGL2 da Sophia, fora do índice |
+| `/documentation/` | versão documental (α), com escrita técnica e organização da informação |
+| `/documentation/?mode=editorial` | modo Volume (β), sobre a mesma página documental |
+| `/immersive/` | experiência WebGL2 da Sophia, fora do índice |
 | `/404` | página de erro com Sophia e Tetris |
 
 Os aliases históricos (`/modo-criativo/`, `/modo-experimental/` e `/experimentos/modo-imersivo/`) e as URLs antigas da Hsin são redirecionamentos 301 em `public/_redirects`.
 
-O mapa em `src/creative-navigation.mjs` define a ordem criativa, os destinos anterior/próximo e os fragmentos antigos. Os aliases `/modo-criativo/` e `/modo-experimental/` passam pela home, que encaminha o fragmento para a seção ou o projeto correspondente. Com JavaScript desativado, o fragmento mostra um link direto para o mesmo destino.
+O mapa em `src/creative-navigation.mjs` define a ordem criativa, os destinos anterior/próximo e os fragmentos antigos. Os aliases `/modo-criativo/` e `/modo-experimental/` passam pela página criativa, que encaminha o fragmento para a seção ou o projeto correspondente. Com JavaScript desativado, o fragmento mostra um link direto para o mesmo destino.
 
-## Três modos de leitura
+## Estúdio e modos de leitura
 
-O portfólio preserva três estados visuais:
+O Estúdio apresenta as duas áreas de atuação e oferece acesso a três modos de leitura.
 
 | Modo | Característica |
 | --- | --- |
-| **γ · Criativo** (padrão) | papel quente, cor, ilustrações, cenas e movimento |
+| **γ · Criativo** | papel quente, cor, ilustrações, cenas e movimento |
 | **α · Documentação** | escrita técnica e organização da informação, com visual documental |
 | **β · Volume** | profundidade minimalista e movimento discreto |
 
@@ -66,7 +67,7 @@ Cada projeto aparece onde o seu papel faz sentido. A numeração vem de `PORTFOL
 
 | Projeto | Criativo (γ) | Documentação (α) e Volume (β) | Página própria |
 | --- | --- | --- | --- |
-| Voo Prismático | Laboratório (✦) | — | `/modo-imersivo/` |
+| Voo Prismático | Laboratório (✦) | — | `/immersive/` |
 | RHEA | Laboratório 01 | — | `/rhea/` |
 | **Praxis** | Laboratório 02 | Laboratório 05 (caso de organização da informação) | `/praxis/` |
 | Reflexão | Laboratório 03 | — | — |
@@ -104,9 +105,9 @@ As duas páginas são indexáveis (constam no sitemap e no RSS), têm Open Graph
 
 A seção Música reúne seis playlists do Apple Music, com players em carregamento sob demanda e links diretos, além do perfil no Last.fm.
 
-A rota `/experimentos/` usa Three.js diretamente. A V2.0.1 inclui terraço de pedra, água, arquitetura distante, lanternas, lua dourada, flores periféricas, framing responsivo e atuação autônoma da personagem.
+A rota `/experiments/` usa Three.js diretamente. A V2.0.1 inclui terraço de pedra, água, arquitetura distante, lanternas, lua dourada, flores periféricas, framing responsivo e atuação autônoma da personagem.
 
-O runtime limita custo de renderização e pausa quando apropriado. O antigo palco intermediário e o laboratório local de upload de GLB foram removidos; `/experimentos/` é agora a experiência canônica da Hsin.
+O runtime limita custo de renderização e pausa quando apropriado. O antigo palco intermediário e o laboratório local de upload de GLB foram removidos; `/experiments/` é agora a experiência canônica da Hsin.
 
 ### Pavilhão musical e atuação
 
@@ -154,7 +155,7 @@ src/
   components/       componentes Astro e interações de interface (rhea/ guarda a face animada da RHEA)
   data/             manifests e dados derivados da Hsin
   layouts/          layouts gerais e layouts isolados das experiências
-  pages/            rotas públicas e experimentais; /experimentos é Hsin; rhea/ e praxis/ são as páginas de projeto
+  pages/            rotas públicas e experimentais; /experiments é Hsin; rhea/ e praxis/ são as páginas de projeto
   scripts/          runtimes de cliente, Hsin e Sophia
   styles/           tokens, modos, seções e experiências (praxis-page.css, praxis-card.css, rhea-card.css)
 
@@ -354,8 +355,8 @@ Detalhes e números estão em `docs/code-audit-2026-11-02.md`.
 
 A origem canônica deste portfólio é `https://indiolibanes.dev` (definida em `astro.config.mjs` e `src/config.ts`). Evite publicar uma segunda origem indexável sem redirecionamento permanente para a URL canônica.
 
-- **Indexáveis:** `/`, `/modo-documentacao/`, `/curiosidades/`, `/sophia/`, `/rhea/` e `/praxis/`. Essas URLs constam no sitemap e usam o domínio canônico.
-- **Fora do índice:** `/404`, `/modo-imersivo/` e `/experimentos/**` (incluindo Hsin, Shorekeeper e o preview de dupla). A exclusão do índice não substitui autenticação.
+- **Indexáveis:** `/`, `/documentation/`, `/curiosities/`, `/sophia/`, `/rhea/` e `/praxis/`. Essas URLs constam no sitemap e usam o domínio canônico.
+- **Fora do índice:** `/404`, `/immersive/` e `/experiments/**` (incluindo Hsin, Shorekeeper e o preview de dupla). A exclusão do índice não substitui autenticação.
 - **Metadados:** `src/components/BaseHead.astro` define título, descrição, canonical, Open Graph e Twitter Cards. A página inicial publica um grafo JSON-LD `Person` + `WebSite`; o cartão de compartilhamento continua a ser gerado por `scripts/generate-og.mjs`.
 - **Cabeçalhos:** `public/_headers` aplica `X-Robots-Tag: noindex` às rotas experimentais. Não aplicar `X-Robots-Tag: index` globalmente: isso conflita com páginas que solicitam `noindex`.
 - **Sitemap:** manter apenas as URLs públicas canônicas. Não preencher `lastmod` com a data do build nem datas estimadas; só publicar datas verificáveis de alteração do conteúdo.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {SK_VFX_PRESETS} from '../src/scripts/shorekeeper/vfx-presets.mjs';
-const page=readFileSync('src/pages/experimentos/sk/index.astro','utf8');
+const page=readFileSync('src/pages/experiments/sk/index.astro','utf8');
 const lab=readFileSync('src/scripts/shorekeeper-sk-lab.mjs','utf8');
 assert(page.includes('© KURO GAMES'));
 assert(!page.includes('noindex,nofollow'));

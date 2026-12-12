@@ -22,7 +22,7 @@ for(const [sha,expected,version] of [
  assert(r.version.includes(version));
  assert.equal(r.sha256,sha);
 }
-const page=await readFile('src/pages/experimentos/sk/index.astro','utf8');
+const page=await readFile('src/pages/experiments/sk/index.astro','utf8');
 const runtime=await readFile('src/scripts/shorekeeper-sk-lab.mjs','utf8');
 const gentle=await readFile('src/scripts/shorekeeper/gentle-acting.mjs','utf8');
 for(const id of ['MY_STAR','LITTLE_SMILE','LOVE','HELLO','HOPE','SURPRISE_SOFT','WORRIED','GLANCE']){

@@ -23,7 +23,7 @@ async function run(name,viewport,opts){
  const page=await context.newPage(),errors=[],warnings=[];
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());else if(m.type()==='warning'&&/webgl|gl_|context/i.test(m.text()))warnings.push(m.text());});
  page.on('pageerror',e=>errors.push(String(e)));
- await page.goto(`${stageUrl}/experimentos/combate/?hsin-metrics`);
+ await page.goto(`${stageUrl}/experiments/combat/?hsin-metrics`);
  await page.waitForSelector('[data-hsin-stage][data-state="ready"]',{timeout:240000});
  const gpu=await page.evaluate(()=>{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl');const e=g?.getExtension('WEBGL_debug_renderer_info');return g?{renderer:e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'n/a',version:g.getParameter(g.VERSION)}:null;});
  report.renderer??=gpu;

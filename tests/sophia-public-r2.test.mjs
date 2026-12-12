@@ -78,7 +78,7 @@ test('finds the explicitly permitted nested-prefix object without reading other 
 });
 
 test('immersive route exclusively loads astronaut rocket, never old Sophia or local upload', async () => {
-  const page = await readFile(new URL('../src/pages/modo-imersivo.astro', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
   const file = page + await readFile(new URL('../src/scripts/sophia-immersive-runtime.ts', import.meta.url), 'utf8');
   assert.match(file, /const astronautAssetUrl = '\/api\/sophia\/rocket'/);
   assert.doesNotMatch(file, /sophia-7b-e1-latest\.glb|fallbackUrl|type="file"|fileInput/);
@@ -132,7 +132,7 @@ test('scoped discovery ignores unrelated models and never lists the entire bucke
 });
 
 test('public immersive page reports remote 404 and 503 instead of a generic unavailable status', async () => {
-  const page = await readFile(new URL('../src/pages/modo-imersivo.astro', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
   const file = page + await readFile(new URL('../src/scripts/sophia-immersive-runtime.ts', import.meta.url), 'utf8');
   assert.match(file, /response.status\s*===\s*404/);
   assert.match(file, /response.status\s*===\s*503/);
@@ -319,7 +319,7 @@ test('root scan follows R2 pagination and only uses a complete deterministic mat
 
 
 test('immersive launch uses an explicit YES gate and retains the original orbital menu', async () => {
-  const page = await readFile(new URL('../src/pages/modo-imersivo.astro', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
   const runtime = await readFile(new URL('../src/scripts/sophia-immersive-runtime.ts', import.meta.url), 'utf8');
   assert.match(page, /<ExperimentalMenu \/>/);
   assert.match(page, /ARE YOU READY TO START A NEW JOURNEY\?/);
@@ -334,7 +334,7 @@ test('immersive launch uses an explicit YES gate and retains the original orbita
 });
 
 test('immersive page delegates choreography to the tested launch director', async () => {
-  const page = await readFile(new URL('../src/pages/modo-imersivo.astro', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
   const file = page + await readFile(new URL('../src/scripts/sophia-immersive-runtime.ts', import.meta.url), 'utf8');
   assert.match(file, /createLaunchDirector/);
   assert.match(file, /ActiveSceneClock/);

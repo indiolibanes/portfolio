@@ -62,35 +62,35 @@ function initialize(path, stored) {
   };
 }
 
-assert.equal(initialize('/', 'documentation').mode, 'authorial');
+assert.equal(initialize('/creative/', 'documentation').mode, 'authorial');
 assert.equal(initialize(documentationPath, 'authorial').mode, 'documentation');
 assert.equal(initialize(documentationPath + '?mode=editorial').mode, 'editorial');
-assert.equal(initialize('/?mode=editorial').redirect, documentationPath + '?mode=editorial');
-assert.equal(initialize(documentationPath + '?mode=authorial&ref=share#lab').redirect, '/criativo/lab/?ref=share#lab');
+assert.equal(initialize('/creative/?mode=editorial').redirect, documentationPath + '?mode=editorial');
+assert.equal(initialize(documentationPath + '?mode=authorial&ref=share#lab').redirect, '/creative/lab/?ref=share#lab');
 assert.equal(initialize(documentationPath + '?mode=criativo').redirect, creativePath);
 assert.equal(initialize(documentationPath + '?serious=0').redirect, creativePath);
 assert.equal(initialize('/modo-criativo/?mode=editorial#lab').redirect, documentationPath + '?mode=editorial#lab');
 assert.equal(initialize('/modo-criativo/?mode=documentacao#sobre').redirect, documentationPath + '#sobre');
 assert.equal(initialize('/sophia/', 'legacy').mode, 'documentation');
 assert.equal(initialize('/sophia/').mode, 'authorial');
-assert.equal(initialize('/#traducao').redirect, documentationPath + '#traducao');
-assert.equal(initialize('/modo-criativo/#rhea').redirect, '/criativo/lab/#rhea');
-assert.equal(initialize('/modo-experimental/?ref=share#projetos').redirect, '/criativo/bastidores/?ref=share#projetos');
-assert.equal(initialize(documentationPath + '?ref=share#voo-prismatico').redirect, '/criativo/lab/?ref=share#voo-prismatico');
+assert.equal(initialize('/creative/#traducao').redirect, documentationPath + '#traducao');
+assert.equal(initialize('/modo-criativo/#rhea').redirect, '/creative/lab/#rhea');
+assert.equal(initialize('/modo-experimental/?ref=share#projetos').redirect, '/creative/backstage/?ref=share#projetos');
+assert.equal(initialize(documentationPath + '?ref=share#voo-prismatico').redirect, '/creative/lab/?ref=share#voo-prismatico');
 assert.equal(initialize('/modo-criativo/?mode=criativo#curadoria').redirect, documentationPath + '#curadoria');
 assert.equal(initialize('/modo-criativo/#arquitetura').redirect, documentationPath + '#arquitetura');
-assert.equal(initialize(documentationPath + '#reflexao').redirect, '/criativo/lab/#reflexao');
-assert.equal(initialize('/#toString').redirect, undefined);
-assert.equal(initialize('/#r%68ea').redirect, '/criativo/lab/#r%68ea');
-assert.equal(initialize('/#invalid%').redirect, undefined);
-assert.equal(initialize('/').updateHash('astrofisica'), '/criativo/percurso/#astrofisica');
+assert.equal(initialize(documentationPath + '#reflexao').redirect, '/creative/lab/#reflexao');
+assert.equal(initialize('/creative/#toString').redirect, undefined);
+assert.equal(initialize('/creative/#r%68ea').redirect, '/creative/lab/#r%68ea');
+assert.equal(initialize('/creative/#invalid%').redirect, undefined);
+assert.equal(initialize('/creative/').updateHash('astrofisica'), '/creative/journey/#astrofisica');
 
 for (const { id, path } of CREATIVE_SECTIONS) {
   assert.equal(initialize(path, 'documentation').mode, 'authorial');
   assert.equal(initialize(path + '#' + id).redirect, undefined);
   assert.equal(initialize(path + '?mode=editorial').redirect, documentationPath + '?mode=editorial#' + id);
 }
-assert.equal(initialize('/criativo/percurso/?mode=editorial#astrofisica').redirect, documentationPath + '?mode=editorial#percurso');
-assert.equal(initialize('/criativo/lab/?mode=documentacao#rhea').redirect, documentationPath + '#lab');
-assert.equal(initialize('/criativo/bastidores/?mode=documentacao#projetos').redirect, documentationPath + '#projetos');
+assert.equal(initialize('/creative/journey/?mode=editorial#astrofisica').redirect, documentationPath + '?mode=editorial#percurso');
+assert.equal(initialize('/creative/lab/?mode=documentacao#rhea').redirect, documentationPath + '#lab');
+assert.equal(initialize('/creative/backstage/?mode=documentacao#projetos').redirect, documentationPath + '#projetos');
 console.log('PASS: creative routes, documentary route, legacy bookmarks and mode selection.');

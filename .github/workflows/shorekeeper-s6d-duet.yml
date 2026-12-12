@@ -22,7 +22,7 @@ jobs:
           BASE=0d8c8dc26e97a00e704103179f9833f60dd587bc
           git merge-base --is-ancestor "$BASE" HEAD
           git diff --check "$BASE" HEAD
-          if git diff --name-only "$BASE" HEAD | grep -Ev '^(src/scripts/hsin-stage\.ts|src/scripts/shorekeeper/s6-duet-guest\.mjs|src/pages/experimentos/duo/index\.astro|tests/shorekeeper-s6-duet-guest\.test\.mjs|tests/shorekeeper-s6-duo-stage-contract\.test\.mjs|docs/shorekeeper-s6d/.*|\.github/workflows/shorekeeper-s6d-duet\.yml)$'; then
+          if git diff --name-only "$BASE" HEAD | grep -Ev '^(src/scripts/hsin-stage\.ts|src/scripts/shorekeeper/s6-duet-guest\.mjs|src/pages/experiments/duo/index\.astro|tests/shorekeeper-s6-duet-guest\.test\.mjs|tests/shorekeeper-s6-duo-stage-contract\.test\.mjs|docs/shorekeeper-s6d/.*|\.github/workflows/shorekeeper-s6d-duet\.yml)$'; then
             echo 'Source scope violation'; exit 1
           fi
       - name: S6-D protected guest, single-stage contracts
@@ -41,6 +41,6 @@ jobs:
           if find dist -type f \( -iname 'shorekeeper-f20a*.glb' -o -iname 'basic*.glb' -o -iname 'advanced*.glb' -o -iname 'burst*.glb' \) | grep .; then
             echo 'PRIVATE_ASSET_LEAK'; exit 1
           fi
-          test -f dist/experimentos/duo/index.html
-          grep -qi 'noindex' dist/experimentos/duo/index.html
+          test -f dist/experiments/duo/index.html
+          grep -qi 'noindex' dist/experiments/duo/index.html
           echo 'Private-stage build completed; authenticated GPU and R2 inputs remain pending.'

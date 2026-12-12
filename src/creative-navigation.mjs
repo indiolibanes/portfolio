@@ -1,13 +1,13 @@
 // Order, static routes and legacy fragments for γ. Documentação and Volume
 // share a continuous page without the Creative-only music section.
 export const CREATIVE_SECTIONS = Object.freeze([
-  { id: 'sobre', label: 'Sobre', path: '/criativo/sobre/', description: 'Conheça Kauê Alencar, sua trajetória entre tecnologia, linguagem e estética e o trabalho que desenvolve com Sophia e RHEA.' },
-  { id: 'lab', label: 'Laboratório', path: '/criativo/lab/', description: 'Explore Voo Prismático, RHEA e Reflexão, projetos em que escrita, design e tecnologia se encontram.', scenes: true },
-  { id: 'percurso', label: 'Percurso', path: '/criativo/percurso/', description: 'Da automação ao design de experiências, com formação, trajetória profissional e o estudo de caso Astrophysics Application.', scenes: true },
-  { id: 'metodo', label: 'Método', path: '/criativo/metodo/', description: 'Da ideia à estrutura: escrita, curadoria, prototipagem e revisão no processo criativo de Kauê Alencar.', scenes: true },
-  { id: 'bastidores', label: 'Bastidores', path: '/criativo/bastidores/', description: 'Veja o código, o histórico e as decisões de design e publicação por trás do portfólio de Kauê Alencar.', scenes: true },
-  { id: 'musica', label: 'Música', path: '/criativo/musica/', description: 'Ouça e explore as playlists favoritas de Kauê Alencar no Apple Music e encontre o perfil no Last.fm.' },
-  { id: 'contato', label: 'Contato', path: '/criativo/contato/', description: 'Encontre Kauê Alencar por e-mail, WhatsApp e LinkedIn para oportunidades profissionais e colaborações criativas.', scenes: true },
+  { id: 'sobre', label: 'Sobre', path: '/creative/about/', description: 'Conheça Kauê Alencar, sua trajetória entre tecnologia, linguagem e estética e o trabalho que desenvolve com Sophia e RHEA.' },
+  { id: 'lab', label: 'Laboratório', path: '/creative/lab/', description: 'Explore Voo Prismático, RHEA e Reflexão, projetos em que escrita, design e tecnologia se encontram.', scenes: true },
+  { id: 'percurso', label: 'Percurso', path: '/creative/journey/', description: 'Da automação ao design de experiências, com formação, trajetória profissional e o estudo de caso Astrophysics Application.', scenes: true },
+  { id: 'metodo', label: 'Método', path: '/creative/method/', description: 'Da ideia à estrutura: escrita, curadoria, prototipagem e revisão no processo criativo de Kauê Alencar.', scenes: true },
+  { id: 'bastidores', label: 'Bastidores', path: '/creative/backstage/', description: 'Veja o código, o histórico e as decisões de design e publicação por trás do portfólio de Kauê Alencar.', scenes: true },
+  { id: 'musica', label: 'Música', path: '/creative/music/', description: 'Ouça e explore as playlists favoritas de Kauê Alencar no Apple Music e encontre o perfil no Last.fm.' },
+  { id: 'contato', label: 'Contato', path: '/creative/contact/', description: 'Encontre Kauê Alencar por e-mail, WhatsApp e LinkedIn para oportunidades profissionais e colaborações criativas.', scenes: true },
 ]);
 
 export const DOCUMENTATION_SECTIONS = CREATIVE_SECTIONS;
@@ -15,11 +15,11 @@ export const DOCUMENTATION_SECTIONS = CREATIVE_SECTIONS;
 export const CREATIVE_HOME = {
   id: 'inicio',
   label: 'Início',
-  path: '/',
+  path: '/creative/',
   description: 'Kauê Alencar, Creative Technologist & Information Architect: interfaces, motion, narrativa interativa e QA, com documentação e gestão da informação.',
   scenes: false,
 };
-export const DOCUMENTATION_PATH = '/modo-documentacao/';
+export const DOCUMENTATION_PATH = '/documentation/';
 const homeAliases = ['/modo-criativo', '/modo-experimental'];
 
 export const CREATIVE_PROJECT_ANCHORS = {
@@ -56,7 +56,7 @@ export const CREATIVE_ANCHOR_PATHS = Object.fromEntries(CREATIVE_SECTIONS.flatMa
 
 export function creativePageForPath(pathname) {
   const path = pathname.replace(/\/$/, '');
-  if (path === '' || homeAliases.includes(path)) return CREATIVE_HOME;
+  if (path === '/creative' || homeAliases.includes(path)) return CREATIVE_HOME;
   return CREATIVE_SECTIONS.find((section) => section.path === path + '/');
 }
 

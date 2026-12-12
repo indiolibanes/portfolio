@@ -1,6 +1,6 @@
 import { CREATIVE_HOME, DOCUMENTATION_PATH, creativePageForPath } from './creative-navigation.mjs';
 
-export const STUDIO_PATH = '/modo-estudio/';
+export const STUDIO_PATH = '/studio/';
 
 export const SITE = {
   title: 'Kauê Alencar | Creative Technologist & Information Architect',
@@ -28,7 +28,7 @@ export const PUBLIC_PAGES = {
     description: 'Escrita técnica, documentação, arquitetura da informação, pesquisa e organização do conhecimento.',
   },
   curiosidades: {
-    path: '/curiosidades/',
+    path: '/curiosities/',
     title: 'Curiosidades — Portfólio de Kauê Alencar',
     description: 'Pequenas curiosidades que não cabem em um currículo, mas ajudam a entender o tom deste portfólio: música, jogos, línguas, escrita e método.',
   },
@@ -76,7 +76,7 @@ export const PROFILE_TRACKS = [
     solves: 'Para vagas de front-end criativo, motion, design de interação e QA: construo interfaces narrativas e as testo até que se comportem como prometem.',
     skills: ['Interfaces e motion', 'QA e testes automatizados', 'Acessibilidade e performance', 'Narrativa interativa'],
     cta: 'Ver o perfil criativo',
-    path: '/criativo/sobre/',
+    path: '/creative/about/',
   },
 ] as const;
 

@@ -5,7 +5,7 @@ import {partition,createDirector} from '../src/scripts/shorekeeper/director.mjs'
 import {assertSelfContainedGLB,createLocalLoader,disposeObject} from '../src/scripts/shorekeeper/local-model.mjs';
 import {createInspection,boneGroup,morphGroup,FACE_PRESETS} from '../src/scripts/shorekeeper/inspection.mjs';
 import {labPhase,permissions} from '../src/scripts/shorekeeper/lab-state.mjs';
-const page=await readFile('src/pages/experimentos/sk/index.astro','utf8'),script=await readFile('src/scripts/shorekeeper-sk-lab.mjs','utf8');
+const page=await readFile('src/pages/experiments/sk/index.astro','utf8'),script=await readFile('src/scripts/shorekeeper-sk-lab.mjs','utf8');
 const materialTheme=await readFile('src/styles/shorekeeper-material3.css','utf8');
 const stageCode=await readFile('src/scripts/shorekeeper/stage.mjs','utf8');
 assert(page.includes('shorekeeper-material3.css'),'The light theme must be imported by the SK route');

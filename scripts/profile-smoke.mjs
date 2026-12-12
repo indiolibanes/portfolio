@@ -6,11 +6,11 @@ try {
  for (const width of [360, 1440]) {
   const page = await browser.newPage({viewport:{width,height:width===360?800:960},isMobile:width===360,hasTouch:width===360});
   await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:4321/') ? route.continue() : route.abort());
-  for (const path of ['/modo-documentacao/', '/', '/criativo/lab/', '/criativo/musica/', '/criativo/contato/','/criativo/sobre/','/criativo/percurso/','/criativo/metodo/','/criativo/bastidores/']) {
+  for (const path of ['/documentation/', '/creative/', '/creative/lab/', '/creative/music/', '/creative/contact/','/creative/about/','/creative/journey/','/creative/method/','/creative/backstage/']) {
    console.log(width,path);
    await page.goto('http://127.0.0.1:4321'+path,{waitUntil:'domcontentloaded'});
    await page.evaluate(()=>document.fonts.ready);
-   const doc = path.includes('documentacao');
+   const doc = path.includes('documentation');
    const visible = async selector => {
     const el=page.locator(selector);
     await el.scrollIntoViewIfNeeded({timeout:5000});
@@ -21,7 +21,7 @@ try {
     for(const id of (doc?['curadoria','traducao','arquitetura','documentacao','praxis-fluxo','rhea-acervo']:['rhea','praxis','reflexao'])) await visible('#'+id);
     assert.equal(await page.locator(doc?'#praxis, #rhea':'#praxis-fluxo, #rhea-acervo').count(),0);
    }
-   if(doc || path.includes('/musica/')){
+   if(doc || path.includes('/music/')){
     await visible('#music-title');
     const sizes = await page.locator('.playlist-player :is(h2,h3)').evaluateAll(nodes =>
      nodes.map(el=>parseFloat(getComputedStyle(el).fontSize)));
@@ -39,7 +39,7 @@ try {
     await summary.click({timeout:5000});
     assert(!(await page.locator('.playlist-player iframe').first().isVisible()));
    }
-   if(doc || path.includes('/contato/')) await visible('main a[href^="mailto:"]');
+   if(doc || path.includes('/contact/')) await visible('main a[href^="mailto:"]');
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
    assert(overflow<=1,'overflow: '+overflow);
    await page.evaluate(async () => {
