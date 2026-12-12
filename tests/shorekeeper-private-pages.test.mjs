@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {onRequest as duo} from '../functions/experiments/duo/index.js';
-import {onRequest as sk} from '../functions/experiments/sk/index.js';
+import {onRequest as duo} from '../functions/experimentos/duo/index.js';
+import {onRequest as sk} from '../functions/experimentos/sk/index.js';
 
 const makeContext=(method='GET',env={})=>{
  let downstream=0;
  return {
   ctx:{
-   request:new Request('https://example.pages.dev/experiments/duo/',{method}),
+   request:new Request('https://example.pages.dev/experimentos/duo/',{method}),
    env,
    next:async()=>{downstream++;return new Response('<h1>PRIVATE</h1>',{status:200,headers:{'Content-Type':'text/html'}});}
   },
@@ -31,7 +31,7 @@ for(const [name,gate] of [['duo',duo],['lab',sk]]){
    SK_ACCESS_TEAM_DOMAIN:'https://example.cloudflareaccess.com',
    SK_ACCESS_AUD:'a'.repeat(24)
   });
-  c.ctx.request=new Request('https://example.pages.dev/experiments/duo/',{headers:{'Cf-Access-Jwt-Assertion':'not-a-valid-jwt'}});
+  c.ctx.request=new Request('https://example.pages.dev/experimentos/duo/',{headers:{'Cf-Access-Jwt-Assertion':'not-a-valid-jwt'}});
   const r=await gate(c.ctx);
   assert.equal(r.status,403);
   assert.equal(c.calls(),0);

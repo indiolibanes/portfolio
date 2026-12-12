@@ -31,7 +31,7 @@ for(const id of ADVANCED_COMBAT_IDS){
 const unknown=clipFor('SK_FAKE_POWER_ORIGINAL');assert.throws(()=>validateCombatLibrary(T,root,{json:{asset:{extras:{skCombatLibrary:'2.1-c'}}},gltf:{animations:[unknown]}}),/Identificador/);
 const foreign=new T.NumberKeyframeTrack('Root.morphTargetInfluences[0]',[0,1],[0,1]);
 assert.throws(()=>validateCombatLibrary(T,root,{json:{asset:{extras:{skCombatLibrary:'2.1-c'}}},gltf:{animations:[new T.AnimationClip(ADVANCED_COMBAT_IDS[0],1,[foreign])]}}),/Canal corporal/);
-const page=await readFile('src/pages/experiments/sk/index.astro','utf8');
+const page=await readFile('src/pages/experimentos/sk/index.astro','utf8');
 const runtime=await readFile('src/scripts/shorekeeper-sk-lab.mjs','utf8');
 const converter=await readFile('scripts/shorekeeper/convert-advanced-combat.py','utf8');
 for(const id of ADVANCED_COMBAT_IDS)assert(page.includes('value="'+id+'"'),'Advanced move absent from select: '+id);

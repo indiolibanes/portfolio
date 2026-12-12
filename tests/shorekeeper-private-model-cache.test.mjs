@@ -12,7 +12,7 @@ await assert.rejects(forgetPrivateModel(),/IndexedDB indisponível/);
 await assert.rejects(savePrivateModel({size:100,name:'bad.txt'},SHOREKEEPER_CANONICAL.sha256),/arquivo GLB/);
 await assert.rejects(savePrivateModel({size:100,name:'test.glb'},'bad-hash'),/SHA-256/);
 await assert.rejects(savePrivateModel({size:100,name:'test.glb'},SHOREKEEPER_CANONICAL.sha256),/IndexedDB indisponível/);
-const markup=await readFile('src/pages/experiments/sk/index.astro','utf8');
+const markup=await readFile('src/pages/experimentos/sk/index.astro','utf8');
 const runtime=await readFile('src/scripts/shorekeeper-sk-lab.mjs','utf8');
 const cacheSource=await readFile('src/scripts/shorekeeper/private-model-cache.mjs','utf8');
 assert.match(markup,/data-action="rememberPrivate"/);

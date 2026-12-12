@@ -37,8 +37,8 @@ A prioridade técnica é manter **leitura, acessibilidade, degradação graciosa
 | `/rhea/` | página do projeto RHEA, identidade própria em inglês (troca para português por toque duplo) |
 | `/praxis/` | página do projeto Praxis, em inglês primeiro, com a mesma troca de idioma |
 | `/experiments/` | Hsin V2.0.1 no terraço lunar 3D; `noindex` |
-| `/experiments/sk/` | laboratório Shorekeeper; entrega autenticada e importação local |
-| `/experiments/combat/` · `/experiments/duo/` | laboratórios de QA da Hsin (combate) e do palco compartilhado com a Shorekeeper; `noindex` |
+| `/experimentos/sk/` | laboratório Shorekeeper; entrega autenticada e importação local |
+| `/experiments/combat/` · `/experimentos/duo/` | laboratórios de QA da Hsin (combate) e do palco compartilhado com a Shorekeeper; `noindex` |
 | `/rss.xml` | feed das páginas editoriais e de projetos |
 | `/documentation/` | versão documental (α), com escrita técnica e organização da informação |
 | `/documentation/?mode=editorial` | modo Volume (β), sobre a mesma página documental |

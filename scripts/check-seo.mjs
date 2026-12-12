@@ -54,7 +54,7 @@ assert.match(head, /isNotFound \|\| isUnlistedStage \? 'noindex/);
 assert.match(head, /!isNotFound && <link rel="canonical"/);
 assert.match(read('src/pages/studio.astro'), /application\/ld\+json/);
 
-const sk = read('src/pages/experiments/sk/index.astro');
+const sk = read('src/pages/experimentos/sk/index.astro');
 assert.match(sk, /<meta\s+name="robots"\s+content="noindex,\s*nofollow,\s*noarchive"\s*\/>/i,
   'Shorekeeper experiment must not ask crawlers to index private-lab copy');
 
@@ -238,7 +238,7 @@ if (process.argv.includes('--dist')) {
     'WebSite must point to public author identity');
 
   for (const file of ['dist/404.html', 'dist/experiments/index.html',
-    'dist/experiments/sk/index.html', 'dist/experiments/duo/index.html',
+    'dist/experimentos/sk/index.html', 'dist/experimentos/duo/index.html',
     'dist/immersive/index.html']) {
     const html = read(file);
     assert.match(meta(html, 'robots') ?? '', /\bnoindex\b/i, file + ' is indexable');

@@ -47,7 +47,7 @@ assert.throws(()=>validateCombatLibrary(T,model,{...source,gltf:{animations:[fix
 assert.throws(()=>createBindRootBurstClip(T,model,new T.AnimationClip('SK_ATTACK_01_ORIGINAL',1.5,[rtrack,btrack])),/restricted/);
 assert.throws(()=>createBindRootBurstClip(T,model,new T.AnimationClip(BURST_ORIGINAL_IDS[0],1.5,[btrack])),/one Root/);
 
-const page=await readFile('src/pages/experiments/sk/index.astro','utf8');
+const page=await readFile('src/pages/experimentos/sk/index.astro','utf8');
 const lab=await readFile('src/scripts/shorekeeper-sk-lab.mjs','utf8');
 for(const id of BURST_BODY_OWNED_IDS)assert(page.includes('value="'+id+'"'),'A/B option must exist in lab');
 assert(lab.includes('createBindRootBurstClip(T,model,c)'));

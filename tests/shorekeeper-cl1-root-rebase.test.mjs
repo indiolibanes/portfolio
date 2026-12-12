@@ -44,7 +44,7 @@ assert.deepEqual(validateCombatLibrary(T,model,source),[clip]);
 assert.throws(()=>validateCombatLibrary(T,model,{...source,gltf:{animations:[stabilized]}}),/Identificador/);
 assert.throws(()=>createRebasedBurstClip(T,model,new T.AnimationClip('SK_ATTACK_01_ORIGINAL',1,[rawTrack])),/restricted/);
 const s=await readFile('src/scripts/shorekeeper-sk-lab.mjs','utf8');
-const page=await readFile('src/pages/experiments/sk/index.astro','utf8');
+const page=await readFile('src/pages/experimentos/sk/index.astro','utf8');
 for(const id of BURST_REBASED_IDS)assert(page.includes('value="'+id+'"'));
 assert(s.includes('createRebasedBurstClip(T,model,c)'));
 assert(s.includes('...clips,...rebased.map(row=>row.clip)'));

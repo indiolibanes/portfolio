@@ -109,7 +109,7 @@ test('R61 playback completes without extra RAF or synthetic source-frame markers
  assert.equal(director.state.identity,'SOURCE_ROLE_UNVERIFIED');
  director.dispose();
  const lab=readFileSync(new URL('../src/scripts/shorekeeper-sk-lab.mjs',import.meta.url),'utf8');
- const page=readFileSync(new URL('../src/pages/experiments/sk/index.astro',import.meta.url),'utf8');
+ const page=readFileSync(new URL('../src/pages/experimentos/sk/index.astro',import.meta.url),'utf8');
  assert.match(lab,/createR61Director/);
  assert.match(lab,/presentationClock\.reset\(\);presentationClock\.setSpeed/);
  assert.match(lab,/director\?\.advance\(dt\)/);
