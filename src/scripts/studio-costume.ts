@@ -102,7 +102,18 @@ function tailor(mesh: SkinnedMesh) {
  if(vSuit.x>.32 && vSuit.z>-.001) diffuseColor.rgb=vec3(.43,.016,.03);
  }else if(vSuit.x>.32 && vSuit.w>0.){
  float weave=.90+.10*sin(740.*(vCloth.y-vCloth.x));
- diffuseColor.rgb=vec3(.037,.13,.32)*weave;
+ float sequin=fract(sin(dot(floor(vCloth*170.),vec3(12.9898,78.233,37.719)))*43758.5453);
+ diffuseColor.rgb=vec3(.037,.13,.32)*weave+vec3(.05,.2,.3)*step(.62,sequin);
+ }`,
+      )
+      // Sequins: a scattering of small mirror cells that catch the key light as the glove moves.
+      .replace(
+        '#include <metalnessmap_fragment>',
+        `#include <metalnessmap_fragment>
+ if(!(vSuit.y>.45 || (vSuit.x>.32 && vSuit.z<.015)) && vSuit.x>.32 && vSuit.w>0.){
+ float glint=step(.62,fract(sin(dot(floor(vCloth*170.),vec3(12.9898,78.233,37.719)))*43758.5453));
+ roughnessFactor=mix(roughnessFactor,.18,glint);
+ metalnessFactor=mix(metalnessFactor,.55,glint);
  }`,
       );
   };

@@ -103,6 +103,30 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
   steps(1, true);
   assert.ok(scene.quaternion.angleTo(restTurn) < 1e-6);
   feet.forEach((_, i) => assert.ok(position(i).distanceTo(rest[i]) < 1e-6));
+
+  // Fluidity at 60 fps: the body keeps gliding between steps and no foot jumps from one frame to the next.
+  const frames = 360;
+  const samples = [];
+  for (let k = 0; k <= frames; k++) {
+    const state = steps(k / frames, true);
+    samples.push({ body: scene.position.x, feet: feet.map((_, i) => position(i).clone()), state });
+  }
+  const cruise = (4 * 0.067) / ((4 - 0.6) * 0.54) / 60;
+  for (let k = Math.ceil(0.17 * frames); k < Math.floor(0.33 * frames); k++) {
+    const speed = Math.abs(samples[k + 1].body - samples[k].body);
+    assert.ok(Math.abs(speed - cruise) < 0.12 * cruise, 'body speed at frame ' + k + ': ' + speed + ' vs ' + cruise);
+  }
+  for (let k = 1; k < frames; k++) {
+    feet.forEach((_, i) => {
+      const before = samples[k].feet[i].clone().sub(samples[k - 1].feet[i]);
+      const after = samples[k + 1].feet[i].clone().sub(samples[k].feet[i]);
+      assert.ok(after.length() < 0.02, 'foot ' + i + ' too fast at frame ' + k);
+      assert.ok(after.sub(before).length() < 0.004, 'foot ' + i + ' jerks at frame ' + k);
+    });
+    assert.ok(Math.abs(samples[k].state.arms) <= 1 && Math.abs(samples[k].state.turn) <= 1.31 + 1e-9);
+  }
+  // The arms swing against the steps: opposite extremes on neighbouring beats.
+  assert.ok(Math.sign(samples[Math.round(0.16 * frames)].state.arms) !== Math.sign(samples[Math.round(0.25 * frames)].state.arms));
 });
 
 test('Studio camera crosses the poles continuously and returns after a full diagonal turn', () => {

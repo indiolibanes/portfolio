@@ -56,13 +56,29 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     const delta = new Quaternion();
     return (angle: number) => joint.quaternion.copy(rest).multiply(delta.setFromAxisAngle(axis, angle));
   }
+  // An arm that also swings fore and aft: the second axis is the body's own left-right axis (+ moves the arm back).
+  function armPivot(name: string, x: number, y: number, z: number) {
+    const joint = fox.getObjectByName(name);
+    if (!joint) throw Error('Missing Sophia joint ' + name);
+    const rest = joint.quaternion.clone();
+    const inverse = joint.getWorldQuaternion(new Quaternion()).invert();
+    const out = new Vector3(x, y, z).normalize().applyQuaternion(inverse);
+    const back = new Vector3(1, 0, 0).applyQuaternion(inverse);
+    const first = new Quaternion(),
+      second = new Quaternion();
+    return (angle: number, swing: number) =>
+      joint.quaternion
+        .copy(rest)
+        .multiply(first.setFromAxisAngle(out, angle))
+        .multiply(second.setFromAxisAngle(back, swing));
+  }
   const yaw = pivot('mixamorigHead', 0, 1, 0);
   const nod = pivot('mixamorigNeck', 1, 0, 0);
   const tilt = pivot('mixamorigSpine2', 0, 0, 1);
-  const shoulder = pivot('mixamorigRightArm', 0, 0, 1);
+  const shoulder = armPivot('mixamorigRightArm', 0, 0, 1);
   const elbow = pivot('mixamorigRightForeArm', -1, 0, -0.48);
   const wrist = pivot('mixamorigRightHand', 0, 0, 1);
-  const relax = pivot('mixamorigLeftArm', 0, 0, 1);
+  const relax = armPivot('mixamorigLeftArm', 0, 0, 1);
   const reach = pivot('mixamorigLeftForeArm', -1, 0, 0);
   const ears = ['L', 'R'].map((side) => pivot('POC_EarBase_' + side, 0, 0, 1));
   const eyes = ['L', 'R'].map((side) => pivot('POC_Eye_' + side, 0, 1, 0));
@@ -82,6 +98,9 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
   const moonwalk = host.querySelector<HTMLButtonElement>('[data-moonwalk]')!;
   let glide = false;
   let dance = -10;
+  // A dance asked for while another is running waits for the end instead of cutting it off.
+  let queued: boolean | null = null;
+  const length = 6;
   let t = 0,
     last = 0,
     frame = 0,
@@ -106,19 +125,28 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     const attention = pulse(beat - 0.52, 0.38);
     const breath = Math.sin(1.62 * t);
     // Eight counts of swing with alternating support.
-    const bar = Math.min(1, (t - dance) / 6);
-    steps(bar, glide);
+    if (queued !== null && t - dance >= length) {
+      steps(1);
+      glide = queued;
+      dance = t;
+      queued = null;
+    }
+    const bar = Math.min(1, (t - dance) / length);
+    // In the moonwalk the legs set the rhythm: the arms swing fore and aft against them, once per step.
+    const move = steps(bar, glide);
     const envelope = Math.sin(Math.PI * bar) ** 2;
-    const swing = (glide ? 0.55 : 1) * envelope * Math.sin(8 * Math.PI * bar);
+    const swing = glide ? 0 : envelope * Math.sin(8 * Math.PI * bar);
+    const arms = 0.3 * move.arms;
     const bounce = envelope * Math.sin(16 * Math.PI * bar);
 
     const welcome = pulse(beat - 0.63, 0.4);
-    shoulder(0.045 - 0.34 * envelope - 0.42 * swing - 0.38 * welcome + 0.018 * breath);
+    shoulder(0.045 - 0.34 * envelope - 0.42 * swing - 0.38 * welcome + 0.018 * breath, arms);
     elbow(0.55 * envelope + 0.4 * bounce + 0.48 + 0.92 * welcome);
     wrist(0.4 * bounce + 0.26 * welcome * Math.sin(14 * beat));
-    relax(0.46 * envelope - 0.42 * swing - 0.045 + 0.018 * breath);
+    relax(0.46 * envelope - 0.42 * swing - 0.045 + 0.018 * breath, -arms);
     reach(0.55 * envelope - 0.4 * bounce + 0.36);
-    yaw(0.17 * swing + 0.16 * x - 0.095 * attention - 0.09);
+    // While the body is in profile the head turns back towards the viewer.
+    yaw(0.17 * swing + 0.16 * x - 0.095 * attention - 0.09 - 0.45 * move.turn);
     nod((glide ? 0.135 * envelope : 0) + 0.068 * bounce + 0.09 * y + 0.045 * attention + 0.012 * breath);
     tilt(0.072 * swing + 0.012 * breath - 0.024 * attention);
     eyes.forEach((turn) => turn(0.055 * x));
@@ -140,7 +168,8 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
   }
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
-    if (last && now - last < 32) return;
+    // 60 fps while she dances, 30 fps while she idles.
+    if (last && now - last < (t - dance < length || queued !== null ? 14 : 32)) return;
     pose(last ? Math.min(0.08, (now - last) / 1000) : 0);
     last = now;
   }
@@ -222,9 +251,14 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
       'click',
       () => {
         if (paused) toggle.click();
-        if (t - dance < 6 && glide === (button === moonwalk)) return;
+        const wanted = button === moonwalk;
+        if (t - dance < length) {
+          // Same dance again cancels a waiting change; the other one waits for the end of this one.
+          queued = glide === wanted ? null : wanted;
+          return;
+        }
         steps(1);
-        glide = button === moonwalk;
+        glide = wanted;
         dance = t;
       },
       options,
