@@ -155,6 +155,22 @@ if (process.argv.includes('--dist')) {
   const htmlAt = pathname => read('dist' + pathname + 'index.html');
   const landing = htmlAt('/');
   const documentation = htmlAt(documentationPath);
+
+  // Studio remains an opt-in beta. Check the built links and actual browser
+  // entry points so the mode cannot replace either established landing.
+  const studioPath = '/modo-estudio/';
+  const studio = htmlAt(studioPath);
+  assert.equal(meta(studio, 'robots'), 'noindex, follow');
+  assert.equal(linkHref(studio, 'canonical'), new URL(studioPath, base).href);
+  assert.match(studio, /data-portfolio-mode="studio"/);
+  for (const [path, page] of [['/', landing], [documentationPath, documentation]]) {
+    assert.ok(page.includes('href="' + studioPath + '"'), 'Missing Studio link on ' + path);
+    assert.ok(studio.includes('href="' + path + '"'), 'Missing Studio exit to ' + path);
+  }
+  assert.doesNotMatch(studio, /scripts\/(?:scenes|reveal)\.js|\.glb\b/);
+  assert.match(studio, /<source[^>]+prefers-reduced-motion: no-preference[^>]+notice-384-r3\.webp/);
+  assert.match(studio, /<img[^>]+write-384-r3\.png/);
+
   assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,
     'The creative home should only render the welcome section');
   const sectionIds = html => (html.match(/<section\b[^>]*>/g) ?? []).map(tag => attributes(tag).id);

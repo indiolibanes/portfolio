@@ -1,0 +1,283 @@
+---
+import PortfolioLanguage from '../components/PortfolioLanguage.astro';
+import StudioSophia from '../components/StudioSophia.astro';
+import { PROFILE, PUBLIC_PAGES, SITE, STUDIO_PATH } from '../config';
+import { creativeAnchorHref } from '../creative-navigation.mjs';
+import '../styles/design-tokens.css';
+import '../styles/studio.css';
+
+const title = 'Estúdio de Kauê Alencar | Interfaces, escrita e arquitetura da informação';
+const description =
+  'Crio sites e produtos digitais, escrevo textos de interface e organizo conteúdo. Conheça meus projetos e vamos conversar sobre o seu.';
+const projects = [
+  {
+    name: 'Praxis',
+    art: '/praxis/praxis-mark.svg',
+    href: PUBLIC_PAGES.praxis.path,
+    text: 'A Praxis prepara formulários e rascunhos de candidatura. Você revisa os dados e decide se quer enviar.',
+    tag: 'Design de interação',
+  },
+  {
+    name: 'RHEA',
+    art: '/rhea/rhea-mark.svg',
+    href: PUBLIC_PAGES.rhea.path,
+    text: 'A RHEA conecta um assistente a uma pasta do Google Drive. Você escolhe o que ele pode acessar e revisa as alterações.',
+    tag: 'Arquitetura da informação',
+  },
+  {
+    name: 'Voo Prismático',
+    art: '/assets/immersive-banner/sophia-rocket-still.webp',
+    href: creativeAnchorHref('voo-prismatico'),
+    text: 'Dirigi o voo da Sophia até Saturno. O movimento da câmera e o ritmo da decolagem contam a história sem diálogo.',
+    tag: 'Narrativa em 3D',
+  },
+];
+---
+
+<!doctype html>
+<html lang="pt-BR" data-portfolio-mode="studio">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#faf6ee" />
+    <link rel="canonical" href={new URL(STUDIO_PATH, SITE.url)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(SITE.ogImage, SITE.url)} />
+  </head>
+  <body id="top">
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <path
+          id="diagonal"
+          d="M4 16 16 4M5 4h11v11"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </defs>
+    </svg>
+    <a class="skip" href="#conteudo">
+      Pular para o conteúdo
+    </a>
+    <header>
+      <a href="#top" class="identity">
+        <img src="/brand/avatar-poster.jpg" alt="" width="46" height="46" />
+        {PROFILE.name}
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#servicos">Serviços</a>
+        <a href="#projetos">Projetos</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <div class="controls">
+        <details>
+          <summary>
+            <span>Estúdio</span>
+            <small>Beta</small>
+            <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
+              <path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </summary>
+          <nav aria-label="Modos do portfólio">
+            <a href={STUDIO_PATH} aria-current="page">
+              Estúdio
+            </a>
+            <a href={PUBLIC_PAGES.creative.path}>Criativo</a>
+            <a href={PUBLIC_PAGES.documentation.path}>Documentação</a>
+            <a href={PUBLIC_PAGES.documentation.path + '?mode=editorial'}>Volume</a>
+          </nav>
+        </details>
+        <PortfolioLanguage placement="inline" />
+      </div>
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <section class="intro" aria-labelledby="headline">
+        <div class="pitch">
+          <p class="caption" lang="en">
+            Creative Technologist &amp; Information Architect
+          </p>
+          <h1 id="headline">
+            Interfaces que{' '}
+            <em>
+              fazem sentido.
+              <svg aria-hidden="true" viewBox="0 0 310 18" preserveAspectRatio="none">
+                <path d="M1 15 Q116 -8 309 11 Q153 2 1 17" fill="currentColor" />
+              </svg>
+            </em>
+          </h1>
+          <p class="intro-copy">
+            Sou Kauê Alencar. Crio <strong>sites e produtos digitais</strong> que ajudam seu cliente a
+            encontrar o que procura e entender o próximo passo.
+          </p>
+          <div class="actions">
+            <a class="primary" href="#contato">
+              Vamos conversar{' '}
+              <span aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="20" height="20">
+                  <use href="#diagonal" />
+                </svg>
+              </span>
+            </a>
+            <a class="secondary" href="#projetos">
+              Ver projetos <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+        <StudioSophia />
+      </section>
+
+      <section id="servicos" aria-label="Serviços">
+        <article>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect x="3" y="6" width="31" height="24" rx="4" />
+            <path d="M3 13h31M8 9.5h1m3 0h1" />
+            <path class="solid" d="M20 20l17 7-7 2 4 6-4 2-4-7-4 5z" />
+          </svg>
+          <h2>Design e desenvolvimento</h2>
+          <p>
+            Do primeiro esboço ao site publicado, desenho a navegação, programo as telas e testo cada fluxo no
+            celular e no computador.
+          </p>
+        </article>
+        <article>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M5 9h16M5 16h11M5 23h7M5 33h26" />
+            <path class="solid" d="m15 28 2-7L32 6q2-2 5 1t1 5L22 27zM29 9l6 6M17 21l5 6" />
+          </svg>
+          <h2>Escrita para interfaces</h2>
+          <p>
+            Escrevo botões, instruções e mensagens de erro que explicam o que aconteceu e o que fazer em
+            seguida.
+          </p>
+        </article>
+        <article>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect class="solid" x="14" y="3" width="12" height="10" rx="2" />
+            <path d="M20 13v14M7 27v-7h26v7" />
+            {[2, 15, 28].map((x) => (
+              <rect x={x} y="27" width="10" height="9" rx="2" />
+            ))}
+          </svg>
+          <h2>Arquitetura da informação</h2>
+          <p>
+            Organizo menus, categorias e documentação para que as pessoas encontrem respostas sem precisar
+            perguntar à sua equipe.
+          </p>
+        </article>
+      </section>
+
+      <section class="example" aria-labelledby="example-title">
+        <div>
+          <p class="caption">Na prática</p>
+          <h2 id="example-title">Uma mensagem pode salvar uma candidatura.</h2>
+          <p>
+            Imagine descobrir, no último passo, que seu currículo não foi anexado. Você saberia o que fazer?
+            Compare as duas versões.
+          </p>
+        </div>
+        <fieldset>
+          <legend>Exemplo de mensagem de erro</legend>
+          <label>
+            <input type="radio" name="version" value="before" />
+            Antes
+          </label>
+          <label>
+            <input type="radio" name="version" value="after" checked />
+            Depois
+          </label>
+          <div class="sample" aria-live="polite">
+            <p class="file">
+              <span aria-hidden="true">PDF</span> <span>Currículo.pdf</span> <small>8 MB</small>
+            </p>
+            <div class="before">
+              <strong>Erro 413</strong>
+              <p>Falha no envio do arquivo.</p>
+            </div>
+            <div class="after">
+              <strong>Seu currículo ultrapassa o limite de 5 MB.</strong>
+              <p>Escolha um PDF menor. Os dados que você preencheu estão salvos.</p>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      <section id="projetos" aria-labelledby="projects-title">
+        <h2 id="projects-title">Projetos selecionados</h2>
+        {projects.map(({ name, text, tag, art, href }) => (
+          <a class="project" href={href}>
+            <img
+              class:list={{ flight: art.includes('sophia') }}
+              src={art}
+              alt=""
+              width="64"
+              height="64"
+              loading="lazy"
+            />
+            <div>
+              <h3>{name}</h3>
+              <small>{tag}</small>
+            </div>
+            <p>{text}</p>
+            <span aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="20" height="20">
+                <use href="#diagonal" />
+              </svg>
+            </span>
+          </a>
+        ))}
+      </section>
+      <section id="contato" aria-labelledby="contact-title">
+        <p class="caption">Vamos conversar</p>
+        <h2 id="contact-title">Onde seu cliente trava?</h2>
+        <p>Me conte o que ele tenta fazer e onde encontra dificuldade. Podemos começar por uma única tela.</p>
+        <div class="actions">
+          <a class="primary" href={'mailto:' + PROFILE.email}>
+            {PROFILE.email}{' '}
+            <span aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="20" height="20">
+                <use href="#diagonal" />
+              </svg>
+            </span>
+          </a>
+          <a class="secondary" href={PROFILE.whatsapp}>
+            WhatsApp{' '}
+            <span aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="20" height="20">
+                <use href="#diagonal" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>{PROFILE.name}</span>
+      <a href={PROFILE.linkedin}>LinkedIn</a>
+      <a href={PROFILE.resumePdf} download>
+        Currículo PDF
+      </a>
+      <a href="#top">Voltar ao topo ↑</a>
+    </footer>
+    <script>
+      const modes = document.querySelector<HTMLDetailsElement>('header details')!;
+      document.addEventListener('keydown', (event) => {
+        if (modes.open && event.key === 'Escape') {
+          modes.open = false;
+          modes.querySelector('summary')!.focus();
+        }
+      });
+      for (const type of ['click', 'focusin']) {
+        document.addEventListener(type, (event) => {
+          if (!modes.contains(event.target as Node)) modes.open = false;
+        });
+      }
+    </script>
+  </body>
+</html>

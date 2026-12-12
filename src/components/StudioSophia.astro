@@ -1,0 +1,216 @@
+---
+const lab = '/assets/characters/sophia/lab/r3/sophia-lab-v121-';
+// A fixed sky avoids reshuffling stars when the page is rebuilt.
+const stars = Array.from({ length: 112 }, (_, i) => ({
+  x: Math.sin(343 * i) * 172 + 280,
+  y: Math.cos(97 * i) * 172 + 256,
+  r: 0.55 + (i % 5) * 0.21,
+}));
+---
+
+<div class="observatory" aria-hidden="true">
+  <div class="rim"></div>
+  <svg viewBox="0 0 560 520" class="sky">
+    <defs>
+      <clipPath id="aperture">
+        <circle cx="280" cy="256" r="179" />
+      </clipPath>
+      <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#b06b28" />
+        <stop offset=".5" stop-color="#ffe0a3" />
+        <stop offset="1" stop-color="#bf7732" />
+      </linearGradient>
+      <path id="spark" d="M0-14Q1-1 10 0Q1 1 0 14Q-1 1-10 0Q-1-1 0-14" />
+    </defs>
+    <g clip-path="url(#aperture)" fill="#ffeed0">
+      {stars.map(({ x, y, r }) => (
+        <circle cx={x} cy={y} r={r} opacity={r * 0.63} />
+      ))}
+      <path d="M317 128 375 159 411 148 424 204 405 237" fill="none" stroke="#f8d591" opacity=".54" />
+      {[
+        [317, 128],
+        [375, 159],
+        [411, 148],
+        [424, 204],
+        [405, 237],
+      ].map(([x, y]) => (
+        <circle cx={x} cy={y} r="2.6" />
+      ))}
+    </g>
+    <g fill="none">
+      <circle cx="280" cy="256" r="218" stroke="#a87a48" opacity=".44" stroke-dasharray="1 6" />
+      <ellipse
+        cx="280"
+        cy="256"
+        rx="266"
+        ry="91"
+        transform="rotate(-23 280 256)"
+        stroke="url(#orbit)"
+        stroke-width="1.6"
+      />
+      <path
+        class="ink"
+        d="M164 251 Q126 224 112 248 T59 257"
+        stroke="url(#orbit)"
+        stroke-width="2"
+        pathLength="1"
+        stroke-linecap="round"
+      />
+    </g>
+    <g fill="#ffda86">
+      <use href="#spark" transform="translate(375 159) scale(1.35)" />
+      <use href="#spark" transform="translate(136 291) scale(.72)" />
+      <use href="#spark" transform="translate(334 208) scale(.53)" />
+    </g>
+    <g fill="#d49339">
+      <use href="#spark" x="64" y="156" />
+      <use href="#spark" transform="translate(82 137) scale(.48)" />
+      <use href="#spark" transform="translate(485 379) scale(1.45)" />
+      <use href="#spark" transform="translate(505 356) scale(.65)" />
+      <use class="tip" href="#spark" x="59" y="257" />
+    </g>
+    <path
+      d="M295 32q-30 -6 -42 22m-4 -13 3 15 13-8"
+      stroke="#695990"
+      fill="none"
+      stroke-linecap="round"
+      stroke-width="1.8"
+    />
+  </svg>
+  <span class="signature">Sophia</span>
+  <span class="planet amber"></span>
+  <span class="planet indigo"></span>
+  <div class="dais"></div>
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" srcset={lab + 'notice-384-r3.webp'} />
+    <img src={lab + 'write-384-r3.png'} alt="" width="352" height="384" fetchpriority="high" />
+  </picture>
+</div>
+
+<style>
+  .observatory {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 560/520;
+    container-type: inline-size;
+    isolation: isolate;
+  }
+  .sky,
+  .rim,
+  .rim::before,
+  .planet,
+  .dais,
+  .dais::before,
+  .signature,
+  picture {
+    position: absolute;
+  }
+  .rim {
+    left: 14.3%;
+    top: 10.8%;
+    width: 71.4%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fffefd, #ede6db 65%, #fdf8ee);
+    box-shadow:
+      1.8cqw 2.7cqw 5cqw #433c602e,
+      -1.5cqw -1cqw 3cqw #fff,
+      inset 2px 3px 3px #fff,
+      inset -2px -2px 4px #a998814d;
+  }
+  .rim::before {
+    content: '';
+    inset: 5%;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse at 22% 91%, #e6a994 0%, transparent 39%),
+      radial-gradient(ellipse at 72% 105%, #b898e5, transparent 54%),
+      linear-gradient(145deg, #1c2046 13%, #383879 50%, #7261b3 80%);
+    box-shadow:
+      inset 1cqw 1.4cqw 3.5cqw #0f153d9c,
+      0 2px 1px white;
+  }
+  .sky {
+    inset: 0;
+    width: 100%;
+  }
+  .signature {
+    left: 54%;
+    top: 3%;
+    font:
+      600 5.8cqw/1 StudioScript,
+      cursive;
+    color: #695990;
+    transform: rotate(7deg);
+  }
+  .planet {
+    border-radius: 50%;
+    box-shadow: 0.8cqw 1.4cqw 1.8cqw #2e234039;
+  }
+  .amber {
+    width: 6%;
+    aspect-ratio: 1;
+    left: 8.2%;
+    top: 67%;
+    background: radial-gradient(circle at 30% 24%, #fff4d7, #f4b74f 35%, #b15622 74%, #f1c681);
+  }
+  .indigo {
+    width: 8%;
+    aspect-ratio: 1;
+    right: 4%;
+    top: 23%;
+    background: radial-gradient(circle at 30% 20%, #e2ddff, #9384e0 25%, #353064 72%, #b29ae0);
+  }
+  .dais {
+    width: 55%;
+    height: 10%;
+    bottom: 5%;
+    left: 22.5%;
+    border-radius: 50% / 41%;
+    background: linear-gradient(90deg, #cdbda8, #fffdf3 21%, #ede3d7 51%, #b3a193 94%, #e8d6b1);
+    box-shadow:
+      0 2px 0 #b88952,
+      0 2cqw 3cqw #51405642;
+  }
+  .dais::before {
+    content: '';
+    inset: -11% 0 26%;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 35% 50%, #7960559c, transparent 39%), linear-gradient(#d9cbbd, #fffcf5);
+    border: 1px solid #fff8e7;
+  }
+  picture {
+    width: 72%;
+    left: 17%;
+    bottom: 5.2%;
+  }
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(1cqw 1.2cqw 1.5cqw #1d123b35);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ink {
+      stroke-dasharray: 1;
+      animation: trace 0.68s 0.4s ease-out backwards;
+    }
+    .tip {
+      animation: light 0.45s 0.95s backwards;
+    }
+    @keyframes trace {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+    @keyframes light {
+      from {
+        opacity: 0;
+      }
+      60% {
+        filter: drop-shadow(0 0 5px #ff9800);
+      }
+    }
+  }
+</style>
