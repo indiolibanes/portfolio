@@ -39,6 +39,10 @@ try {
    if(doc || path.includes('/contato/')) await visible('main a[href^="mailto:"]');
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
    assert(overflow<=1,'overflow: '+overflow);
+   await page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    await Promise.allSettled(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1 && a.effect.getComputedTiming().endTime<2000).map(a=>a.finished));
+   });
    await page.screenshot({path:'profile-'+width+'-'+(path.split('/').filter(Boolean).pop()||'home')+'.png'});
   }
   await page.close();
