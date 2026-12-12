@@ -197,6 +197,22 @@ const tracks = [
         <StudioSophia />
       </section>
 
+      <section class="skills" aria-labelledby="skills-title">
+        <h2 id="skills-title">Principais competências</h2>
+        <ul>
+          <li>Tecnologia criativa</li>
+          <li>Criação de narrativas</li>
+          <li>Escrita de roteiros</li>
+          <li>Automação</li>
+          <li>Desenvolvimento assistido por IA</li>
+        </ul>
+        <ul>
+          <li>Arquitetura da informação</li>
+          <li>Gestão do conhecimento</li>
+          <li>Escrita para interfaces</li>
+          <li>Escrita técnica</li>
+        </ul>
+      </section>
       {tracks.map((track) => (
         <section class="track" id={track.id} aria-labelledby={track.id + '-title'}>
           <h2 id={track.id + '-title'}>{track.heading}</h2>
@@ -307,6 +323,34 @@ const tracks = [
       <a href="#top">Voltar ao topo ↑</a>
     </footer>
     <script>
+      // Repeat the creative mode's rise and bloom on re-entry. Content stays
+      // visible without JS and when visitors opt out of motion.
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      if ('IntersectionObserver' in window) {
+        const reveal = new IntersectionObserver((entries) => {
+          let order = 0;
+          for (const entry of entries) {
+            if (!entry.isIntersecting || motion.matches) continue;
+            const element = entry.target;
+            const bloom = element.matches('.project,.sample');
+            element.animate(
+              [
+                { opacity: 0.18, transform: bloom ? 'scale(.97)' : 'translateY(14px)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              {
+                duration: 440,
+                delay: Math.min(3, order++) * 65,
+                easing: 'cubic-bezier(.2,.75,.2,1)',
+                fill: 'backwards',
+              },
+            );
+          }
+        });
+        document
+          .querySelectorAll('.pitch > *, .skills > *, .track > *, .example > *, #contato > *')
+          .forEach((el) => reveal.observe(el));
+      }
       const theme = document.querySelector<HTMLButtonElement>('.theme')!;
       const root = document.documentElement;
       theme.hidden = false;

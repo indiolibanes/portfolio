@@ -93,7 +93,7 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
       <button data-view="out" aria-label="Afastar">
         −
       </button>
-      <button data-view="reset" aria-label="360° · Restaurar vista">
+      <button data-view="reset" aria-keyshortcuts="ArrowUp ArrowDown" aria-label="360° · Restaurar vista">
         360°
       </button>
       <button data-view="in" aria-label="Aproximar">
@@ -112,7 +112,7 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
         </svg>
       </button>
     </div>
-    <p>Arraste para girar. Use dois dedos ou a roda do mouse para ajustar o zoom.</p>
+    <p>Gire em qualquer direção. Use a pinça ou a roda do mouse para o zoom.</p>
   </div>
 </div>
 
@@ -181,7 +181,7 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     visibility: hidden;
   }
   canvas {
-    touch-action: pan-y;
+    touch-action: none;
     cursor: grab;
   }
   canvas:active {

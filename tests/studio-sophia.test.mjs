@@ -1,3 +1,6 @@
+import { studioCamera } from '../src/scripts/studio-camera.ts';
+import { jazzSteps } from '../src/scripts/studio-steps.ts';
+import { Vector3, OrthographicCamera } from 'three';
 import { dressSophia } from '../src/scripts/studio-costume.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -52,6 +55,7 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
   const poster = readFileSync(new URL('sophia-jazz.webp', base));
   assert.equal(poster.toString('ascii', 8, 12), 'WEBP');
   assert.ok(poster.length < 150 * 1024);
+  scene.updateMatrixWorld(true);
   const costume = dressSophia(scene);
   let triangles = 0;
   let batches = 0;
@@ -64,11 +68,61 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
     batches++;
   });
   assert.equal(hiddenStars, 1);
-  assert.ok(batches <= 6 && triangles >= 25000 && triangles < 40000);
+  assert.ok(batches === 10 && triangles >= 25000 && triangles < 40000);
   const head = scene.getObjectByName('mixamorigHead');
   const jewel = head.children.find((child) => child.isGroup);
   assert.ok(jewel?.children[0].isMesh);
-  costume.move(1, -1);
+  costume.move(1, -1, 0.1875);
   costume.dispose();
   assert.equal(jewel.parent, null);
+  const steps = jazzSteps(scene);
+  const feet = ['Left', 'Right'].map((side) => scene.getObjectByName('mixamorig' + side + 'Foot'));
+  const rest = feet.map((foot) => foot.getWorldPosition(new Vector3()));
+  const position = (i) => feet[i].getWorldPosition(new Vector3());
+  for (let i = 0; i < 8; i++) {
+    const support = [1, 0, 0, 1, 0, 1, 1, 0][i];
+    steps(i / 8);
+    const planted = position(support);
+    steps((i + 0.5) / 8);
+    assert.ok(position(support).distanceTo(planted) < 0.005);
+    assert.ok(position(1 - support).y > rest[1 - support].y + 0.035);
+    if (i === 1 || i === 5) assert.ok(Math.abs(scene.position.x) > 0.07);
+  }
+  steps(1);
+  feet.forEach((_, i) => assert.ok(position(i).distanceTo(rest[i]) < 1e-6));
+});
+
+test('Studio camera crosses the poles continuously and returns after a full diagonal turn', () => {
+  const canvas = Object.assign(new EventTarget(), {
+    clientWidth: 560,
+    clientHeight: 520,
+    setPointerCapture() {},
+  });
+  const controls = new EventTarget();
+  const host = { querySelector: (selector) => (selector === 'canvas' ? canvas : controls) };
+  const camera = new OrthographicCamera(-0.7, 0.7, 0.65, -0.65, 0.1, 10);
+  const events = new AbortController();
+  studioCamera(host, camera, () => {}, events.signal);
+  const drag = (name, x, y) =>
+    canvas.dispatchEvent(
+      Object.assign(new Event(name), {
+        button: 0,
+        pointerId: 1,
+        clientX: x,
+        clientY: y,
+      }),
+    );
+  for (const dx of [0, 14]) {
+    drag('pointerdown', 0, 0);
+    for (let i = 1; i <= 40; i++) {
+      const previous = camera.quaternion.clone();
+      drag('pointermove', dx * i, 13 * i);
+      assert.ok(camera.quaternion.angleTo(previous) < 0.25);
+      if (i === 10) assert.ok(camera.position.y > 3);
+      if (i === 30) assert.ok(camera.position.y < -2);
+    }
+    assert.ok(camera.quaternion.angleTo(new OrthographicCamera().quaternion) < 1e-6);
+    drag('pointerup', dx * 40, 520);
+  }
+  events.abort();
 });

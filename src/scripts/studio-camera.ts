@@ -1,4 +1,4 @@
-import { MathUtils, type OrthographicCamera } from 'three';
+import { MathUtils, Vector3, type OrthographicCamera } from 'three';
 
 // Orbit the camera, never the rig. A paused pose can still be inspected.
 export function studioCamera(
@@ -9,7 +9,9 @@ export function studioCamera(
 ) {
   const canvas = host.querySelector('canvas')!;
   const controls = host.querySelector<HTMLElement>('[data-camera]')!;
-  let angle = 0,
+  const target = new Vector3();
+  let elevation = 0,
+    angle = 0,
     zoom = 1,
     dragged = false;
   const points = new Map<number, { x: number; y: number }>();
@@ -17,14 +19,20 @@ export function studioCamera(
   function update() {
     zoom = MathUtils.clamp(zoom, 0.75, 1.85);
     const close = Math.max(0, zoom - 1);
-    const offset = (0.15 * Math.cos(angle)) / zoom;
+    // Project the off-centre tail into both screen axes as the view tilts.
+    const offset = (0.15 * Math.cos(angle) + 0.095 * Math.sin(angle)) / zoom;
+    const rise = (0.1 * (Math.cos(angle) - Math.sin(angle)) * Math.sin(elevation)) / zoom;
     const h = 0.525 + close * 0.18;
-    camera.position.set(-0.175 + 3 * Math.sin(angle), h, 0.14 + 3 * Math.cos(angle));
-    camera.lookAt(-0.175, h, 0.14);
+    // Rotate the whole camera frame to cross either pole without a lookAt flip.
+    camera.rotation.set(-elevation, angle, 0, 'YXZ');
+    camera.position
+      .set(0, 0, 3)
+      .applyQuaternion(camera.quaternion)
+      .add(target.set(-0.175, h, 0.14));
     camera.left = -0.7 / zoom + offset;
     camera.right = 0.7 / zoom + offset;
-    camera.top = 0.65 / zoom;
-    camera.bottom = -camera.top;
+    camera.top = 0.65 / zoom + rise;
+    camera.bottom = -0.65 / zoom + rise;
     camera.updateProjectionMatrix();
     render();
   }
@@ -54,7 +62,10 @@ export function studioCamera(
       const old = pinch ? distance() : 1;
       points.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pinch) zoom *= distance() / old;
-      else angle -= (dx * 2 * Math.PI) / canvas.clientWidth;
+      else {
+        angle -= (dx * 2 * Math.PI) / canvas.clientWidth;
+        elevation += ((e.clientY - prev.y) * 2 * Math.PI) / canvas.clientHeight;
+      }
       update();
     },
     options,
@@ -76,12 +87,22 @@ export function studioCamera(
     { signal, passive: false },
   );
   controls.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      elevation += ((event.key === 'ArrowUp' ? 1 : -1) * Math.PI) / 6;
+      update();
+    },
+    options,
+  );
+  controls.addEventListener(
     'click',
     (e) => {
       const action = (e.target as Element).closest('button')?.dataset.view;
       if (!action) return;
       if (action === 'reset') {
-        angle = 0;
+        elevation = angle = 0;
         zoom = 1;
       }
       if (action === 'in') zoom += 0.15;

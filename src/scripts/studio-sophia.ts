@@ -1,3 +1,4 @@
+import { jazzSteps } from './studio-steps';
 import { dressSophia } from './studio-costume';
 import { studioCamera } from './studio-camera';
 import {
@@ -75,6 +76,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
   });
 
   const costume = dressSophia(fox);
+  const steps = jazzSteps(fox);
   const controls = host.querySelector<HTMLElement>('[data-camera]')!;
   const jazz = host.querySelector<HTMLButtonElement>('[data-jazz]')!;
   let dance = -10;
@@ -101,12 +103,13 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     const beat = t - notice;
     const attention = pulse(beat - 0.52, 0.38);
     const breath = Math.sin(1.62 * t);
-    // Four bars of swing on request. Keep the feet planted.
+    // Eight counts of swing with alternating support.
     const bar = Math.min(1, (t - dance) / 6);
+    steps(bar);
     const envelope = Math.sin(Math.PI * bar) ** 2;
     const swing = envelope * Math.sin(8 * Math.PI * bar);
     const bounce = envelope * Math.sin(16 * Math.PI * bar);
-    costume.move(swing, bounce);
+    costume.move(swing, bounce, bar);
     const welcome = pulse(beat - 0.63, 0.4);
     shoulder(0.39 - 0.46 * envelope - 0.42 * swing - 0.38 * welcome + 0.018 * breath);
     elbow(0.55 * envelope + 0.4 * bounce + 0.48 + 0.92 * welcome);
