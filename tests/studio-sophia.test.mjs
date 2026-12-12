@@ -1,0 +1,128 @@
+import { studioCamera } from '../src/scripts/studio-camera.ts';
+import { jazzSteps } from '../src/scripts/studio-steps.ts';
+import { Vector3, OrthographicCamera } from 'three';
+import { dressSophia } from '../src/scripts/studio-costume.ts';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import test from 'node:test';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+test('Studio Sophia retains weighted joints and usable expressions after export', async () => {
+  const base = new URL('../public/assets/characters/sophia/studio/', import.meta.url);
+  const packed = readFileSync(new URL('sophia-v14.glb.gz', base));
+  const bytes = gunzipSync(packed);
+  const json = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+  assert.equal(json.images[0].uri, 'sophia-v14.jpg');
+  const texture = readFileSync(new URL(json.images[0].uri, base));
+  assert.ok(texture.length + packed.length < 2 * 1024 * 1024);
+  assert.equal(json.skins[0].joints.length, 90);
+  // Decode geometry through the actual runtime loader without browser image APIs.
+  const loader = new GLTFLoader();
+  loader.register((parser) => ({
+    name: 'skipImageDecode',
+    loadTexture: async () => null,
+  }));
+  const { scene } = await loader.parseAsync(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+    '',
+  );
+  const weighted = new Set();
+  const moving = new Set();
+  scene.traverse((mesh) => {
+    if (!mesh.isSkinnedMesh) return;
+    const { skinIndex, skinWeight } = mesh.geometry.attributes;
+    for (let i = 0; i < skinWeight.count; i++)
+      for (let j = 0; j < 4; j++) {
+        if (skinWeight.getComponent(i, j) > 0)
+          weighted.add(mesh.skeleton.bones[skinIndex.getComponent(i, j)].name);
+      }
+    for (const [name, i] of Object.entries(mesh.morphTargetDictionary)) {
+      if (mesh.geometry.morphAttributes.position[i].array.some((v) => v !== 0)) moving.add(name);
+    }
+  });
+  assert.deepEqual(moving, new Set(['Smile', 'BrowRaise', 'Blink_Both', 'Wind_Chest_6mm']));
+  for (const joint of [
+    'mixamorigHead',
+    'mixamorigNeck',
+    'mixamorigSpine2',
+    ...['L', 'R'].flatMap((side) => ['POC_Eye_' + side, 'POC_EarBase_' + side]),
+    ...Array.from({ length: 6 }, (_, i) => 'POC_Tail_0' + (i + 1)),
+  ]) {
+    assert.ok(weighted.has(joint), joint);
+  }
+
+  const poster = readFileSync(new URL('sophia-jazz.webp', base));
+  assert.equal(poster.toString('ascii', 8, 12), 'WEBP');
+  assert.ok(poster.length < 150 * 1024);
+  scene.updateMatrixWorld(true);
+  const costume = dressSophia(scene);
+  let triangles = 0;
+  let batches = 0;
+  let hiddenStars = 0;
+  scene.traverse((node) => {
+    if (node.material?.name === 'Sophia_ForeheadStar_Glow' && !node.visible) hiddenStars++;
+    if (!node.isMesh || node.isSkinnedMesh) return;
+    assert.ok(node.geometry.attributes.position.array.every(Number.isFinite));
+    triangles += node.geometry.index.count / 3;
+    batches++;
+  });
+  assert.equal(hiddenStars, 1);
+  assert.ok(batches === 10 && triangles >= 25000 && triangles < 40000);
+  const head = scene.getObjectByName('mixamorigHead');
+  const jewel = head.children.find((child) => child.isGroup);
+  assert.ok(jewel?.children[0].isMesh);
+  costume.move(1, -1, 0.1875);
+  costume.dispose();
+  assert.equal(jewel.parent, null);
+  const steps = jazzSteps(scene);
+  const feet = ['Left', 'Right'].map((side) => scene.getObjectByName('mixamorig' + side + 'Foot'));
+  const rest = feet.map((foot) => foot.getWorldPosition(new Vector3()));
+  const position = (i) => feet[i].getWorldPosition(new Vector3());
+  for (let i = 0; i < 8; i++) {
+    const support = [1, 0, 0, 1, 0, 1, 1, 0][i];
+    steps(i / 8);
+    const planted = position(support);
+    steps((i + 0.5) / 8);
+    assert.ok(position(support).distanceTo(planted) < 0.005);
+    assert.ok(position(1 - support).y > rest[1 - support].y + 0.035);
+    if (i === 1 || i === 5) assert.ok(Math.abs(scene.position.x) > 0.07);
+  }
+  steps(1);
+  feet.forEach((_, i) => assert.ok(position(i).distanceTo(rest[i]) < 1e-6));
+});
+
+test('Studio camera crosses the poles continuously and returns after a full diagonal turn', () => {
+  const canvas = Object.assign(new EventTarget(), {
+    clientWidth: 560,
+    clientHeight: 520,
+    setPointerCapture() {},
+  });
+  const controls = new EventTarget();
+  const host = { querySelector: (selector) => (selector === 'canvas' ? canvas : controls) };
+  const camera = new OrthographicCamera(-0.7, 0.7, 0.65, -0.65, 0.1, 10);
+  const events = new AbortController();
+  studioCamera(host, camera, () => {}, events.signal);
+  const drag = (name, x, y) =>
+    canvas.dispatchEvent(
+      Object.assign(new Event(name), {
+        button: 0,
+        pointerId: 1,
+        clientX: x,
+        clientY: y,
+      }),
+    );
+  for (const dx of [0, 14]) {
+    drag('pointerdown', 0, 0);
+    for (let i = 1; i <= 40; i++) {
+      const previous = camera.quaternion.clone();
+      drag('pointermove', dx * i, 13 * i);
+      assert.ok(camera.quaternion.angleTo(previous) < 0.25);
+      if (i === 10) assert.ok(camera.position.y > 3);
+      if (i === 30) assert.ok(camera.position.y < -2);
+    }
+    assert.ok(camera.quaternion.angleTo(new OrthographicCamera().quaternion) < 1e-6);
+    drag('pointerup', dx * 40, 520);
+  }
+  events.abort();
+});

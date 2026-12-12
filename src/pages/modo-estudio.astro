@@ -1,0 +1,383 @@
+---
+import PortfolioLanguage from '../components/PortfolioLanguage.astro';
+import StudioSophia from '../components/StudioSophia.astro';
+import { PROFILE, PUBLIC_PAGES, SITE, STUDIO_PATH } from '../config';
+import { creativeAnchorHref } from '../creative-navigation.mjs';
+import '../styles/design-tokens.css';
+import '../styles/studio.css';
+
+const title = 'Kauê Alencar | Tecnologia criativa e arquitetura da informação';
+const description =
+  'Desenvolvimento criativo, interfaces em 3D e narrativa interativa. Arquitetura da informação, curadoria e documentação técnica.';
+const doc = PUBLIC_PAGES.documentation.path;
+const tracks = [
+  {
+    id: 'criacao',
+    label: 'Tecnologia criativa',
+    heading: 'Desenvolvimento criativo',
+    summary:
+      'Escrevo código para contar histórias. Trabalho com front-end, animação e 3D e testo como cada interação funciona no celular, no teclado e no computador.',
+    more: 'Explorar o laboratório criativo',
+    href: creativeAnchorHref('lab'),
+    projects: [
+      [
+        'Voo Prismático',
+        'Direção de cena e Three.js',
+        'Da contagem regressiva até Saturno, a câmera e o ritmo da decolagem contam a história da Sophia sem diálogo.',
+        creativeAnchorHref('voo-prismatico'),
+        '/assets/immersive-banner/sophia-rocket-still.webp',
+      ],
+      [
+        'Praxis',
+        'Design de interação',
+        'Separei o preparo da candidatura da confirmação de envio. A interface deixa a decisão final com quem se candidata.',
+        creativeAnchorHref('praxis'),
+        '/praxis/praxis-mark.svg',
+      ],
+      [
+        'RHEA',
+        'Interfaces para automação',
+        'Desenhei um percurso para revisar o que um assistente pretende alterar no Drive antes de autorizar a operação.',
+        creativeAnchorHref('rhea'),
+        '/rhea/rhea-mark.svg',
+      ],
+    ],
+  },
+  {
+    id: 'informacao',
+    label: 'Arquitetura da informação',
+    heading: 'Arquitetura da informação',
+    summary:
+      'Organizo acervos, defino como o conteúdo se conecta e escrevo documentação técnica para que outras pessoas encontrem, entendam e atualizem o que precisam.',
+    more: 'Explorar o perfil documental',
+    href: doc + '#lab',
+    projects: [
+      [
+        'Tecnologia NIR',
+        'Pesquisa e escrita técnica',
+        'Onde se mede o número kappa na produção de celulose? Um diagrama situa a medição no processo e dá contexto à pesquisa.',
+        doc + '#curadoria',
+        '',
+      ],
+      [
+        'RHEA',
+        'Curadoria de acervos',
+        'Organizei a busca por arquivos em torno de pastas, metadados e permissões de acesso.',
+        doc + '#rhea-acervo',
+        '/rhea/rhea-mark.svg',
+      ],
+      [
+        'Praxis',
+        'Fluxos de informação',
+        'Mapeei a relação entre vagas, candidaturas e respostas para preservar o histórico de cada oportunidade.',
+        doc + '#praxis-fluxo',
+        '/praxis/praxis-mark.svg',
+      ],
+    ],
+  },
+] as const;
+---
+
+<!doctype html>
+<html lang="pt-BR" data-portfolio-mode="studio">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#faf6ee" />
+    <script is:inline>
+      let night = matchMedia('(prefers-color-scheme: dark)').matches;
+      try {
+        const choice = localStorage.getItem('studio.theme');
+        if (choice) night = choice === 'night';
+      } catch {}
+      document.documentElement.dataset.theme = night ? 'night' : 'day';
+      if (night) document.querySelector('meta[name="theme-color"]').content = '#101325';
+    </script>
+    <link rel="canonical" href={new URL(STUDIO_PATH, SITE.url)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(SITE.ogImage, SITE.url)} />
+  </head>
+  <body id="top">
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <path
+          id="diagonal"
+          d="M4 16 16 4M5 4h11v11"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </defs>
+    </svg>
+    <a class="skip" href="#conteudo">
+      Pular para o conteúdo
+    </a>
+    <header>
+      <a href="#top" class="identity">
+        <img src="/brand/avatar-poster.jpg" alt="" width="46" height="46" />
+        {PROFILE.name}
+      </a>
+      <nav aria-label="Navegação principal">
+        <a href="#criacao">Criação</a>
+        <a href="#informacao">Informação</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      <div class="controls">
+        <details>
+          <summary>
+            <span>Estúdio</span>
+            <small>Beta</small>
+            <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
+              <path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </summary>
+          <nav aria-label="Modos do portfólio">
+            <a href={STUDIO_PATH} aria-current="page">
+              Estúdio
+            </a>
+            <a href={PUBLIC_PAGES.creative.path}>Criativo</a>
+            <a href={PUBLIC_PAGES.documentation.path}>Documentação</a>
+            <a href={PUBLIC_PAGES.documentation.path + '?mode=editorial'}>Volume</a>
+          </nav>
+        </details>
+        <button class="theme" hidden type="button" aria-label="Modo noturno">
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+          >
+            <path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+            <g class="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3" />
+            </g>
+          </svg>
+        </button>
+        <PortfolioLanguage placement="inline" />
+      </div>
+    </header>
+    <main id="conteudo" tabindex="-1">
+      <section class="intro" aria-labelledby="headline">
+        <div class="pitch">
+          <p class="caption">Kauê Alencar</p>
+          <h1 id="headline">
+            Código e{' '}
+            <em>
+              informação.
+              <svg aria-hidden="true" viewBox="0 0 310 18" preserveAspectRatio="none">
+                <path d="M1 15 Q116 -8 309 11 Q153 2 1 17" fill="currentColor" />
+              </svg>
+            </em>
+          </h1>
+          <p class="intro-copy">
+            <span data-locale-en="I’m a">Sou</span> <strong>tecnólogo criativo</strong>{' '}
+            <span data-locale-en="and">e</span> <strong>arquiteto da informação</strong>. Desenvolvo
+            experiências interativas e organizo o conhecimento que as sustenta.
+          </p>
+          <nav class="paths" aria-label="Áreas de atuação">
+            {tracks.map((track) => (
+              <a href={'#' + track.id}>
+                {track.label}
+                <span aria-hidden="true">↓</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+        <StudioSophia />
+      </section>
+
+      <section class="skills" aria-labelledby="skills-title">
+        <h2 id="skills-title">Principais competências</h2>
+        <ul>
+          <li>Tecnologia criativa</li>
+          <li>Criação de narrativas</li>
+          <li>Escrita de roteiros</li>
+          <li>Automação</li>
+          <li>Desenvolvimento assistido por IA</li>
+        </ul>
+        <ul>
+          <li>Arquitetura da informação</li>
+          <li>Gestão do conhecimento</li>
+          <li>Escrita para interfaces</li>
+          <li>Escrita técnica</li>
+        </ul>
+      </section>
+      {tracks.map((track) => (
+        <section class="track" id={track.id} aria-labelledby={track.id + '-title'}>
+          <h2 id={track.id + '-title'}>{track.heading}</h2>
+          <p class="summary">{track.summary}</p>
+          {track.projects.map(([name, tag, text, href, art]) => (
+            <a class="project" href={href}>
+              {art ? (
+                <img
+                  class:list={{ flight: art.includes('sophia') }}
+                  src={art}
+                  width="64"
+                  height="64"
+                  alt=""
+                  loading="lazy"
+                />
+              ) : (
+                <svg class="nir" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29" fill="#245965" />
+                  <path d="M8 35h10l5-12 7 22 7-29 6 19h12" stroke="#ffd988" stroke-width="3" fill="none" />
+                </svg>
+              )}
+              <div>
+                <h3>{name}</h3>
+                <small>{tag}</small>
+              </div>
+              <p>{text}</p>
+              <span aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="20" height="20">
+                  <use href="#diagonal" />
+                </svg>
+              </span>
+            </a>
+          ))}
+          <a class="more" href={track.href}>
+            {track.more}
+            <span aria-hidden="true"> →</span>
+          </a>
+        </section>
+      ))}
+      <section class="example" aria-labelledby="example-title">
+        <div>
+          <p class="caption">Onde as duas áreas se encontram</p>
+          <h2 id="example-title">Uma mensagem pode salvar uma candidatura.</h2>
+          <p>
+            Imagine descobrir, no último passo, que seu currículo não foi anexado. Você saberia o que fazer?
+            Compare as duas versões.
+          </p>
+        </div>
+        <fieldset>
+          <legend>Exemplo de mensagem de erro</legend>
+          <label>
+            <input type="radio" name="version" value="before" />
+            Antes
+          </label>
+          <label>
+            <input type="radio" name="version" value="after" checked />
+            Depois
+          </label>
+          <div class="sample" aria-live="polite">
+            <p class="file">
+              <span aria-hidden="true">PDF</span> <span>Currículo.pdf</span> <small>8 MB</small>
+            </p>
+            <div class="before">
+              <strong>Erro 413</strong>
+              <p>Falha no envio do arquivo.</p>
+            </div>
+            <div class="after">
+              <strong>Seu currículo ultrapassa o limite de 5 MB.</strong>
+              <p>Escolha um PDF menor. Os dados que você preencheu estão salvos.</p>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      <section id="contato" aria-labelledby="contact-title">
+        <p class="caption">Vamos conversar</p>
+        <h2 id="contact-title">Vamos trabalhar juntos?</h2>
+        <p>
+          Estou aberto a projetos e oportunidades em desenvolvimento criativo, arquitetura da informação ou na
+          interseção das duas áreas.
+        </p>
+        <div class="actions">
+          <a class="primary" href={'mailto:' + PROFILE.email}>
+            {PROFILE.email}{' '}
+            <span aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="20" height="20">
+                <use href="#diagonal" />
+              </svg>
+            </span>
+          </a>
+          <a class="secondary" href={PROFILE.whatsapp}>
+            WhatsApp{' '}
+            <span aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="20" height="20">
+                <use href="#diagonal" />
+              </svg>
+            </span>
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>{PROFILE.name}</span>
+      <a href={PROFILE.linkedin}>LinkedIn</a>
+      <a href={PROFILE.resumePdf} download>
+        Currículo PDF
+      </a>
+      <a href="#top">Voltar ao topo ↑</a>
+    </footer>
+    <script>
+      // Repeat the creative mode's rise and bloom on re-entry. Content stays
+      // visible without JS and when visitors opt out of motion.
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      if ('IntersectionObserver' in window) {
+        const reveal = new IntersectionObserver((entries) => {
+          let order = 0;
+          for (const entry of entries) {
+            if (!entry.isIntersecting || motion.matches) continue;
+            const element = entry.target;
+            const bloom = element.matches('.project,.sample');
+            element.animate(
+              [
+                { opacity: 0.18, transform: bloom ? 'scale(.97)' : 'translateY(14px)' },
+                { opacity: 1, transform: 'none' },
+              ],
+              {
+                duration: 440,
+                delay: Math.min(3, order++) * 65,
+                easing: 'cubic-bezier(.2,.75,.2,1)',
+                fill: 'backwards',
+              },
+            );
+          }
+        });
+        document
+          .querySelectorAll('.pitch > *, .skills > *, .track > *, .example > *, #contato > *')
+          .forEach((el) => reveal.observe(el));
+      }
+      const theme = document.querySelector<HTMLButtonElement>('.theme')!;
+      const root = document.documentElement;
+      theme.hidden = false;
+      theme.setAttribute('aria-pressed', String(root.dataset.theme === 'night'));
+      theme.addEventListener('click', () => {
+        const night = root.dataset.theme !== 'night';
+        root.dataset.theme = night ? 'night' : 'day';
+        theme.setAttribute('aria-pressed', String(night));
+        document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = night
+          ? '#101325'
+          : '#faf6ee';
+        try {
+          localStorage.setItem('studio.theme', root.dataset.theme);
+        } catch {}
+      });
+      const modes = document.querySelector<HTMLDetailsElement>('header details')!;
+      document.addEventListener('keydown', (event) => {
+        if (modes.open && event.key === 'Escape') {
+          modes.open = false;
+          modes.querySelector('summary')!.focus();
+        }
+      });
+      for (const type of ['click', 'focusin']) {
+        document.addEventListener(type, (event) => {
+          if (!modes.contains(event.target as Node)) modes.open = false;
+        });
+      }
+    </script>
+  </body>
+</html>

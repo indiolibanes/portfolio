@@ -1,5 +1,7 @@
 import { CREATIVE_HOME, DOCUMENTATION_PATH, creativePageForPath } from './creative-navigation.mjs';
 
+export const STUDIO_PATH = '/modo-estudio/';
+
 export const SITE = {
   title: 'Kauê Alencar | Creative Technologist & Information Architect',
   description:

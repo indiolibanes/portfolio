@@ -155,6 +155,35 @@ if (process.argv.includes('--dist')) {
   const htmlAt = pathname => read('dist' + pathname + 'index.html');
   const landing = htmlAt('/');
   const documentation = htmlAt(documentationPath);
+
+  // Studio remains an opt-in beta. Check the built links and actual browser
+  // entry points so the mode cannot replace either established landing.
+  const studioPath = '/modo-estudio/';
+  const studio = htmlAt(studioPath);
+  assert.equal(meta(studio, 'robots'), 'noindex, follow');
+  assert.equal(linkHref(studio, 'canonical'), new URL(studioPath, base).href);
+  assert.match(studio, /data-portfolio-mode="studio"/);
+  // Hybrid work has a distinct case study for each practice.
+  for (const [track, path, cases] of [
+    ['criacao', '/criativo/lab/', ['voo-prismatico', 'praxis', 'rhea']],
+    ['informacao', documentationPath, ['curadoria', 'rhea-acervo', 'praxis-fluxo']],
+  ]) {
+    const section = studio.split('id="' + track + '"')[1]?.split('</section>')[0];
+    assert.ok(section && studio.includes('href="#' + track + '"'), 'Missing Studio track ' + track);
+    for (const id of cases) {
+      assert.ok(section.includes('href="' + path + '#' + id + '"'), 'Missing track link ' + id);
+      assert.ok(htmlAt(path).includes('id="' + id + '"'), 'Broken track destination ' + id);
+    }
+  }
+
+  for (const [path, page] of [['/', landing], [documentationPath, documentation]]) {
+    assert.ok(page.includes('href="' + studioPath + '"'), 'Missing Studio link on ' + path);
+    assert.ok(studio.includes('href="' + path + '"'), 'Missing Studio exit to ' + path);
+  }
+  assert.doesNotMatch(studio, /scripts\/(?:scenes|reveal)\.js|\.glb\b/);
+  assert.match(studio, /<img[^>]+studio\/sophia-jazz\.webp/);
+  assert.doesNotMatch(studio, /sophia-lab-v121-(?:notice|write)/);
+
   assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,
     'The creative home should only render the welcome section');
   const sectionIds = html => (html.match(/<section\b[^>]*>/g) ?? []).map(tag => attributes(tag).id);

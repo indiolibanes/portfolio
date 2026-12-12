@@ -109,7 +109,7 @@ export function initPortfolioLanguage(button) {
     if (description) patchAttribute(description, 'content', target);
     button.textContent = target === 'en' ? 'PT' : 'EN';
     button.lang = target === 'en' ? 'pt-BR' : 'en';
-    button.setAttribute('aria-label', target === 'en' ? 'Ler em português do Brasil' : 'Read in English');
+    button.setAttribute('aria-label', target === 'en' ? 'PT — Ler em português do Brasil' : 'EN — Read in English');
     try { sessionStorage.setItem(STORAGE_KEY, target); } catch {}
     window.dispatchEvent(new CustomEvent('portfolio:language', { detail: { language } }));
   }
@@ -119,6 +119,16 @@ export function initPortfolioLanguage(button) {
     if (busy || now - lastToggle < 450) return;
     lastToggle = now;
     const target = language === 'en' ? 'pt-BR' : 'en';
+    if (root.dataset.portfolioMode === 'studio' && !reducedMotion.matches) {
+      apply(target);
+      const direction = target === 'en' ? 1 : -1;
+      for (const element of document.querySelectorAll('.pitch, header > nav, .track, .example, #contato, footer')) {
+        element.animate?.([{opacity: .45, transform: 'translateX(' + direction*9 + 'px)'}, {opacity: 1, transform:'none'}],
+          {duration: 270, easing: 'ease-out'});
+      }
+      button.animate?.([{ transform: 'rotateY(90deg)' },{ transform: 'rotateY(0)' }], { duration: 240 });
+      return;
+    }
     if (reducedMotion.matches) {
       apply(target);
       return;
