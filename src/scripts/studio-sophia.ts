@@ -79,6 +79,8 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
   const steps = jazzSteps(fox);
   const controls = host.querySelector<HTMLElement>('[data-camera]')!;
   const jazz = host.querySelector<HTMLButtonElement>('[data-jazz]')!;
+  const moonwalk = host.querySelector<HTMLButtonElement>('[data-moonwalk]')!;
+  let glide = false;
   let dance = -10;
   let t = 0,
     last = 0,
@@ -105,19 +107,19 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     const breath = Math.sin(1.62 * t);
     // Eight counts of swing with alternating support.
     const bar = Math.min(1, (t - dance) / 6);
-    steps(bar);
+    steps(bar, glide);
     const envelope = Math.sin(Math.PI * bar) ** 2;
-    const swing = envelope * Math.sin(8 * Math.PI * bar);
+    const swing = (glide ? 0.55 : 1) * envelope * Math.sin(8 * Math.PI * bar);
     const bounce = envelope * Math.sin(16 * Math.PI * bar);
-    costume.move(swing, bounce, bar);
+
     const welcome = pulse(beat - 0.63, 0.4);
-    shoulder(0.39 - 0.46 * envelope - 0.42 * swing - 0.38 * welcome + 0.018 * breath);
+    shoulder(0.045 - 0.34 * envelope - 0.42 * swing - 0.38 * welcome + 0.018 * breath);
     elbow(0.55 * envelope + 0.4 * bounce + 0.48 + 0.92 * welcome);
     wrist(0.4 * bounce + 0.26 * welcome * Math.sin(14 * beat));
-    relax(0.46 * envelope - 0.42 * swing - 0.39 + 0.018 * breath);
+    relax(0.46 * envelope - 0.42 * swing - 0.045 + 0.018 * breath);
     reach(0.55 * envelope - 0.4 * bounce + 0.36);
     yaw(0.17 * swing + 0.16 * x - 0.095 * attention - 0.09);
-    nod(0.068 * bounce + 0.09 * y + 0.045 * attention + 0.012 * breath);
+    nod((glide ? 0.135 * envelope : 0) + 0.068 * bounce + 0.09 * y + 0.045 * attention + 0.012 * breath);
     tilt(0.072 * swing + 0.012 * breath - 0.024 * attention);
     eyes.forEach((turn) => turn(0.055 * x));
     ears.forEach((turn, i) =>
@@ -215,14 +217,19 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     },
     options,
   );
-  jazz.addEventListener(
-    'click',
-    () => {
-      if (paused) toggle.click();
-      if (t - dance >= 6) dance = t;
-    },
-    options,
-  );
+  for (const button of [moonwalk, jazz]) {
+    button.addEventListener(
+      'click',
+      () => {
+        if (paused) toggle.click();
+        if (t - dance < 6 && glide === (button === moonwalk)) return;
+        steps(1);
+        glide = button === moonwalk;
+        dance = t;
+      },
+      options,
+    );
+  }
   intro.querySelectorAll('a').forEach((link) => {
     link.addEventListener('focus', greet, options);
     link.addEventListener('pointerenter', greet, options);

@@ -3,7 +3,11 @@ import PortfolioLanguage from '../components/PortfolioLanguage.astro';
 import StudioSophia from '../components/StudioSophia.astro';
 import { PROFILE, PUBLIC_PAGES, SITE, STUDIO_PATH, SOCIALS } from '../config';
 import DiscoveryLinks from '../components/DiscoveryLinks.astro';
-import { CREATIVE_ANCHOR_PATHS, documentationProjectPaths, creativeAnchorHref } from '../creative-navigation.mjs';
+import {
+  CREATIVE_ANCHOR_PATHS,
+  documentationProjectPaths,
+  creativeAnchorHref,
+} from '../creative-navigation.mjs';
 import '../styles/design-tokens.css';
 import '../styles/studio.css';
 
@@ -35,9 +39,9 @@ const structuredData = {
     },
   ],
 };
-const canonicalUrl=new URL(STUDIO_PATH,SITE.url).href;
-const ogImageUrl=new URL(SITE.ogImage,SITE.url).href;
-const legacy={...CREATIVE_ANCHOR_PATHS,...documentationProjectPaths};
+const canonicalUrl = new URL(STUDIO_PATH, SITE.url).href;
+const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
+const legacy = { ...CREATIVE_ANCHOR_PATHS, ...documentationProjectPaths };
 const doc = PUBLIC_PAGES.documentation.path;
 const tracks = [
   {
@@ -131,37 +135,50 @@ const tracks = [
     <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
     <script is:inline define:vars={{ legacy }}>
       // Root bookmarks once targeted the creative and documentary portfolios.
-      const params=new URLSearchParams(location.search);
+      const params = new URLSearchParams(location.search);
       let key;
-      try {key=decodeURIComponent(location.hash.slice(1))}catch{}
-      const requested=params.get('mode');
-      const explicit=['authorial','creative','criativo','experimental','editorial','documentation','documentacao','legacy','1998','neumorphism','neumorfismo'].includes(requested)||params.has('serious');
-      const target=explicit?'/creative/':key!=='contato'&&Object.hasOwn(legacy,key)?legacy[key]:null;
-      if(target)location.replace(target+location.search+location.hash);
+      try {
+        key = decodeURIComponent(location.hash.slice(1));
+      } catch {}
+      const requested = params.get('mode');
+      const explicit =
+        [
+          'authorial',
+          'creative',
+          'criativo',
+          'experimental',
+          'editorial',
+          'documentation',
+          'documentacao',
+          'legacy',
+          '1998',
+          'neumorphism',
+          'neumorfismo',
+        ].includes(requested) || params.has('serious');
+      const target = explicit
+        ? '/creative/'
+        : key !== 'contato' && Object.hasOwn(legacy, key)
+          ? legacy[key]
+          : null;
+      if (target) location.replace(target + location.search + location.hash);
     </script>
-<meta property="og:locale" content="pt_BR" />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Portfólio de Kauê Alencar" />
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:url" content={canonicalUrl} />
-<meta property="og:image" content={ogImageUrl} />
-<meta property="og:image:type" content="image/jpeg" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta
-  property="og:image:alt"
-  content={SITE.ogImageAlt}
-/>
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Portfólio de Kauê Alencar" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={SITE.ogImageAlt} />
 
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={title} />
-<meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={ogImageUrl} />
-<meta
-  name="twitter:image:alt"
-  content={SITE.ogImageAlt}
-/>
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={SITE.ogImageAlt} />
   </head>
   <body id="top">
     <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -182,7 +199,17 @@ const tracks = [
     </a>
     <header>
       <a href="#top" class="identity">
-        <video width="46" height="46" aria-hidden="true" poster="/brand/avatar-poster.jpg" muted loop playsinline preload="none" disablepictureinpicture>
+        <video
+          width="46"
+          height="46"
+          aria-hidden="true"
+          poster="/brand/avatar-poster.jpg"
+          muted
+          loop
+          playsinline
+          preload="none"
+          disablepictureinpicture
+        >
           <source src="/brand/avatar.webm" type="video/webm" />
           <source src="/brand/avatar.mp4" type="video/mp4" />
         </video>
@@ -390,19 +417,23 @@ const tracks = [
       // Repeat the creative mode's rise and bloom on re-entry. Content stays
       // visible without JS and when visitors opt out of motion.
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
-      const avatar=document.querySelector<HTMLVideoElement>('.identity video')!;
-      const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
-      let inView=false;
-      const syncAvatar=()=>{
-        if(!inView || motion.matches || document.hidden || connection?.saveData) avatar.pause();
-        else {avatar.muted=true;avatar.play().catch(()=>{});}
+      const avatar = document.querySelector<HTMLVideoElement>('.identity video')!;
+      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+      let inView = false;
+      const syncAvatar = () => {
+        if (!inView || motion.matches || document.hidden || connection?.saveData) avatar.pause();
+        else {
+          avatar.muted = true;
+          avatar.play().catch(() => {});
+        }
       };
-      motion.addEventListener('change',syncAvatar);
-      document.addEventListener('visibilitychange',syncAvatar);
-      if ('IntersectionObserver' in window) new IntersectionObserver(([entry])=>{
-        inView=entry.isIntersecting;
-        syncAvatar();
-      }).observe(avatar);
+      motion.addEventListener('change', syncAvatar);
+      document.addEventListener('visibilitychange', syncAvatar);
+      if ('IntersectionObserver' in window)
+        new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting;
+          syncAvatar();
+        }).observe(avatar);
       if ('IntersectionObserver' in window) {
         const reveal = new IntersectionObserver((entries) => {
           let order = 0;

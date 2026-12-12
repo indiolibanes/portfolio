@@ -153,6 +153,17 @@ if (process.argv.includes('--dist')) {
   }
 
   const htmlAt = pathname => read('dist' + pathname + 'index.html');
+  // Check every legacy destination as well as the new links in the page body.
+  for (const rule of read('public/_redirects').split('\n')) {
+    if (!rule.startsWith('/')) continue;
+    const [from,to] = rule.split(/\s+/);
+    assert.notEqual(from,to);
+    assert.ok(htmlAt(to).includes('<html'), 'Missing destination for '+from);
+  }
+  for(const path of ['sk','duo']){
+    assert.ok(read('functions/experimentos/'+path+'/index.js').includes('checkPrivateAccess'));
+    assert.match(htmlAt('/experimentos/'+path+'/'),/noindex/);
+  }
   const landing = htmlAt('/creative/');
   const documentation = htmlAt(documentationPath);
 
@@ -180,7 +191,7 @@ if (process.argv.includes('--dist')) {
     assert.ok(studio.includes('href="' + path + '"'), 'Missing Studio exit to ' + path);
   }
   assert.doesNotMatch(studio, /scripts\/(?:scenes|reveal)\.js|\.glb\b/);
-  assert.match(studio, /<img[^>]+studio\/sophia-jazz\.webp/);
+  assert.match(studio, /<img[^>]+studio\/sophia-moonwalk\.webp/);
   assert.doesNotMatch(studio, /sophia-lab-v121-(?:notice|write)/);
 
   assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,

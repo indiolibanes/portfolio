@@ -1,3 +1,4 @@
+@import './reading.css';
 @font-face {
   font-family: StudioDisplay;
   src: url('../../assets/fonts/itc-benguiat-bold.woff2') format('woff2');
@@ -25,7 +26,8 @@
   --edge: #dcd4c9;
   --raised: inset 1px 1px 1px white, -5px -6px 14px #fff, 5px 6px 13px #5b464325;
   font:
-    100%/1.55 StudioReading,system-ui,
+    100%/1.55 StudioReading,
+    system-ui,
     sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -878,17 +880,49 @@ footer a {
   }
 }
 
-@font-face {font-family:StudioReading;src:url('/rhea/fonts/atkinson-regular.woff') format('woff');font-display:swap}
-@font-face {font-family:StudioReading;src:url('/rhea/fonts/atkinson-bold.woff') format('woff');font-weight:700;font-display:swap}
-@font-face {font-family:StudioBook;src:url('../../assets/fonts/Bookman Bold.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face {font-family:StudioMono;src:url('/rhea/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-display:swap}
-.caption,.project small{font-family:StudioMono,monospace;font-weight:400;letter-spacing:.09em}
-h2,h3{font-family:StudioBook,Georgia,serif}
-h3{letter-spacing:-.025em}
-.identity video{object-fit:cover;flex:none}
-@media(max-width:50rem){
-  body{background:radial-gradient(ellipse 90% 23rem at 72% 34rem,#b58aff99,transparent)}
-  [data-theme='night'] body{background:radial-gradient(ellipse 95% 26rem at 68% 37rem,#7234c1bf,transparent)}
-  .identity{gap:.38rem;font-size:1rem}
+@font-face {
+  font-family: StudioBook;
+  src: url('../../assets/fonts/Bookman Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
 }
-@media(max-width:26rem){.identity span{max-width:5em;line-height:1.03}}
+@font-face {
+  font-family: StudioMono;
+  src: url('/rhea/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+.caption,
+.project small {
+  font-family: StudioMono, monospace;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+}
+h2,
+h3 {
+  font-family: StudioBook, Georgia, serif;
+}
+h3 {
+  letter-spacing: -0.025em;
+}
+.identity video {
+  object-fit: cover;
+  flex: none;
+}
+@media (max-width: 50rem) {
+  body {
+    background: radial-gradient(ellipse 90% 23rem at 72% 34rem, #b58aff99, transparent);
+  }
+  [data-theme='night'] body {
+    background: radial-gradient(ellipse 95% 26rem at 68% 37rem, #7234c1bf, transparent);
+  }
+  .identity {
+    gap: 0.38rem;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 26rem) {
+  .identity span {
+    max-width: 5em;
+    line-height: 1.03;
+  }
+}

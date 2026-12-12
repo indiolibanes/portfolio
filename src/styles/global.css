@@ -1,3 +1,4 @@
+@import './reading.css';
 
 :root {
   color-scheme: light;
@@ -67,7 +68,7 @@
 
   /* Tipografia */
   --font-ui:
-    Inter,
+    "StudioReading", Inter,
     ui-sans-serif,
     system-ui,
     -apple-system,
