@@ -16,9 +16,10 @@ const peel = 0.3,
   early = 0.18;
 
 const clamp = (n: number, low = 0, high = 1) => Math.max(low, Math.min(high, n));
+// Smootherstep: speed and acceleration both start and end at zero, so nothing kinks where a movement begins or ends.
 export const ease = (n: number) => {
   const x = clamp(n);
-  return x * x * (3 - 2 * x);
+  return x * x * x * (x * (6 * x - 15) + 10);
 };
 const area = (s: number) => s ** 3 - s ** 4 / 2;
 
