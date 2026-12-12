@@ -71,7 +71,6 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     <span class="signature">Sophia</span>
     <span class="planet amber"></span>
     <span class="planet indigo"></span>
-    <div class="dais"></div>
     <img
       class="poster"
       src="/assets/characters/sophia/studio/sophia-jazz.webp"
@@ -250,8 +249,6 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
   .rim,
   .rim::before,
   .planet,
-  .dais,
-  .dais::before,
   .signature {
     position: absolute;
   }
@@ -310,24 +307,5 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     right: 4%;
     top: 23%;
     background: radial-gradient(circle at 30% 20%, #e2ddff, #9384e0 25%, #353064 72%, #b29ae0);
-  }
-  .dais {
-    width: 55%;
-    height: 10%;
-    bottom: 5%;
-    left: 22.5%;
-    border-radius: 50% / 41%;
-    background: linear-gradient(90deg, #cdbda8, #fffdf3 21%, #ede3d7 51%, #b3a193 94%, #e8d6b1);
-    box-shadow:
-      0 2px 0 #b88952,
-      0 2cqw 3cqw #51405642;
-  }
-  .dais::before {
-    content: '';
-    inset: -11% 0 26%;
-    border-radius: 50%;
-    background:
-      radial-gradient(ellipse at 35% 50%, #7960559c, transparent 39%), linear-gradient(#d9cbbd, #fffcf5);
-    border: 1px solid #fff8e7;
   }
 </style>

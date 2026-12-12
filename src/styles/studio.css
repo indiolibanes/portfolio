@@ -746,9 +746,6 @@ footer a {
 [data-theme='night'] .observatory .sky > path:last-child {
   stroke: #ffe2a6;
 }
-[data-theme='night'] .observatory .dais {
-  filter: brightness(0.8) hue-rotate(208deg);
-}
 @media (prefers-reduced-motion: no-preference) {
   .theme svg,
   .paths span {
