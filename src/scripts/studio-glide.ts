@@ -12,7 +12,7 @@ export const glideTurning = 0.14;
 const ramp = 0.6;
 // Heel: how high it rises (radians), over how many beats it rises and falls, and how early it starts to peel.
 export const glideHeel = 0.52;
-const peel = 0.3,
+const peel = 0.45,
   early = 0.18;
 
 const clamp = (n: number, low = 0, high = 1) => Math.max(low, Math.min(high, n));

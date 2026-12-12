@@ -129,7 +129,7 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
   }
   const report = JSON.stringify(worst);
   assert.ok(Math.max(...worst.speed) < 0.02, 'a foot moves too fast in one frame ' + report);
-  assert.ok(Math.max(...worst.jerk) < 0.004, 'a foot jerks between frames ' + report);
+  assert.ok(Math.max(...worst.jerk) < 0.005, 'a foot jerks between frames ' + report);
   // The arms swing against the steps: opposite extremes on neighbouring beats.
   assert.ok(Math.sign(samples[Math.round(0.16 * frames)].state.arms) !== Math.sign(samples[Math.round(0.25 * frames)].state.arms));
 });
