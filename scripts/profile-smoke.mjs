@@ -23,6 +23,9 @@ try {
    }
    if(doc || path.includes('/musica/')){
     await visible('#music-title');
+    const sizes = await page.locator('.playlist-player :is(h2,h3)').evaluateAll(nodes =>
+     nodes.map(el=>parseFloat(getComputedStyle(el).fontSize)));
+    assert(sizes.length && sizes.every(size=>size<=26), JSON.stringify(sizes));
     const summary=page.locator('.playlist-disclosure summary').first();
     await summary.click({timeout:8000}).catch(async error=>{
      console.log(await summary.evaluate(node=>{

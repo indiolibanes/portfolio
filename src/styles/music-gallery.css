@@ -825,4 +825,12 @@ html[data-documentation-mode='true'] .music-shelf .music-heading--gallery .music
   outline-offset: 3px;
 }
 .music-shelf .playlist-grid { align-items: start; }
-.music-shelf .playlist-player :is(h2, h3) { overflow-wrap: anywhere; text-wrap: balance; }
+html body #musica.music-shelf .playlist-grid .playlist-player :is(h2, h3) {
+  font-size: clamp(1.25rem, 1.1rem + .6vw, 1.625rem) !important;
+  line-height: 1.18 !important;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+@media (min-width: 48rem) {
+  #musica .playlist-player :is(h2, h3) { min-block-size: 2.36em; }
+}
