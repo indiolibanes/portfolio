@@ -1,11 +1,12 @@
 name: Profile browser checks
 on:
-  push:
-    branches: [refine/portfolio-reading-rhythm]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   profiles:
+    if: github.event.number == 392
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
