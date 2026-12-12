@@ -181,8 +181,8 @@ if (process.argv.includes('--dist')) {
     assert.ok(studio.includes('href="' + path + '"'), 'Missing Studio exit to ' + path);
   }
   assert.doesNotMatch(studio, /scripts\/(?:scenes|reveal)\.js|\.glb\b/);
-  assert.match(studio, /<source[^>]+prefers-reduced-motion: no-preference[^>]+notice-384-r3\.webp/);
-  assert.match(studio, /<img[^>]+write-384-r3\.png/);
+  assert.match(studio, /<img[^>]+studio\/sophia-jazz\.webp/);
+  assert.doesNotMatch(studio, /sophia-lab-v121-(?:notice|write)/);
 
   assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,
     'The creative home should only render the welcome section');

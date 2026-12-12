@@ -1,3 +1,4 @@
+import { dressSophia } from '../src/scripts/studio-costume.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -47,4 +48,27 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
   ]) {
     assert.ok(weighted.has(joint), joint);
   }
+
+  const poster = readFileSync(new URL('sophia-jazz.webp', base));
+  assert.equal(poster.toString('ascii', 8, 12), 'WEBP');
+  assert.ok(poster.length < 150 * 1024);
+  const costume = dressSophia(scene);
+  let triangles = 0;
+  let batches = 0;
+  let hiddenStars = 0;
+  scene.traverse((node) => {
+    if (node.material?.name === 'Sophia_ForeheadStar_Glow' && !node.visible) hiddenStars++;
+    if (!node.isMesh || node.isSkinnedMesh) return;
+    assert.ok(node.geometry.attributes.position.array.every(Number.isFinite));
+    triangles += node.geometry.index.count / 3;
+    batches++;
+  });
+  assert.equal(hiddenStars, 1);
+  assert.ok(batches <= 6 && triangles >= 25000 && triangles < 40000);
+  const head = scene.getObjectByName('mixamorigHead');
+  const jewel = head.children.find((child) => child.isGroup);
+  assert.ok(jewel?.children[0].isMesh);
+  costume.move(1, -1);
+  costume.dispose();
+  assert.equal(jewel.parent, null);
 });

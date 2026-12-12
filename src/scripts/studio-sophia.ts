@@ -74,7 +74,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     }
   });
 
-  const undress = dressSophia(fox);
+  const costume = dressSophia(fox);
   const controls = host.querySelector<HTMLElement>('[data-camera]')!;
   const jazz = host.querySelector<HTMLButtonElement>('[data-jazz]')!;
   let dance = -10;
@@ -106,6 +106,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     const envelope = Math.sin(Math.PI * bar) ** 2;
     const swing = envelope * Math.sin(8 * Math.PI * bar);
     const bounce = envelope * Math.sin(16 * Math.PI * bar);
+    costume.move(swing, bounce);
     const welcome = pulse(beat - 0.63, 0.4);
     shoulder(0.39 - 0.46 * envelope - 0.42 * swing - 0.38 * welcome + 0.018 * breath);
     elbow(0.55 * envelope + 0.4 * bounce + 0.48 + 0.92 * welcome);
@@ -169,7 +170,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
       material.map?.dispose();
       material.dispose();
     }
-    undress();
+    costume.dispose();
     renderer.dispose();
   }
   canvas.addEventListener('webglcontextlost', dispose, options);

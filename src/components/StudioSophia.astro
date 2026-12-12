@@ -1,5 +1,4 @@
 ---
-const lab = '/assets/characters/sophia/lab/r3/sophia-lab-v121-';
 // A fixed sky avoids reshuffling stars when the page is rebuilt.
 const stars = Array.from({ length: 112 }, (_, i) => ({
   x: Math.sin(343 * i) * 172 + 280,
@@ -49,14 +48,6 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
           stroke="url(#orbit)"
           stroke-width="1.6"
         />
-        <path
-          class="ink"
-          d="M164 251 Q126 224 112 248 T59 257"
-          stroke="url(#orbit)"
-          stroke-width="2"
-          pathLength="1"
-          stroke-linecap="round"
-        />
       </g>
       <g fill="#ffda86">
         <use href="#spark" transform="translate(375 159) scale(1.35)" />
@@ -68,7 +59,6 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
         <use href="#spark" transform="translate(82 137) scale(.48)" />
         <use href="#spark" transform="translate(485 379) scale(1.45)" />
         <use href="#spark" transform="translate(505 356) scale(.65)" />
-        <use class="tip" href="#spark" x="59" y="257" />
       </g>
       <path
         d="M295 32q-30 -6 -42 22m-4 -13 3 15 13-8"
@@ -82,10 +72,14 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     <span class="planet amber"></span>
     <span class="planet indigo"></span>
     <div class="dais"></div>
-    <picture>
-      <source media="(prefers-reduced-motion: no-preference)" srcset={lab + 'notice-384-r3.webp'} />
-      <img src={lab + 'write-384-r3.png'} alt="" width="352" height="384" fetchpriority="high" />
-    </picture>
+    <img
+      class="poster"
+      src="/assets/characters/sophia/studio/sophia-jazz.webp"
+      alt=""
+      width="1050"
+      height="975"
+      fetchpriority="high"
+    />
     <canvas hidden></canvas>
   </div>
   <button class="enable" data-enable hidden>
@@ -172,16 +166,18 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     isolation: isolate;
   }
   .art,
+  .poster,
   canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
+  .poster,
   canvas {
     filter: drop-shadow(1cqw 1.2cqw 1.5cqw #1d123b35);
   }
-  .art:has(canvas:not([hidden])) :is(picture, .ink, .tip) {
+  .art:has(canvas:not([hidden])) .poster {
     visibility: hidden;
   }
   canvas {
@@ -256,8 +252,7 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
   .planet,
   .dais,
   .dais::before,
-  .signature,
-  picture {
+  .signature {
     position: absolute;
   }
   .rim {
@@ -334,38 +329,5 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     background:
       radial-gradient(ellipse at 35% 50%, #7960559c, transparent 39%), linear-gradient(#d9cbbd, #fffcf5);
     border: 1px solid #fff8e7;
-  }
-  picture {
-    width: 72%;
-    left: 17%;
-    bottom: 5.2%;
-  }
-  img {
-    width: 100%;
-    height: auto;
-    display: block;
-    filter: drop-shadow(1cqw 1.2cqw 1.5cqw #1d123b35);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .ink {
-      stroke-dasharray: 1;
-      animation: trace 0.68s 0.4s ease-out backwards;
-    }
-    .tip {
-      animation: light 0.45s 0.95s backwards;
-    }
-    @keyframes trace {
-      from {
-        stroke-dashoffset: 1;
-      }
-    }
-    @keyframes light {
-      from {
-        opacity: 0;
-      }
-      60% {
-        filter: drop-shadow(0 0 5px #ff9800);
-      }
-    }
   }
 </style>
