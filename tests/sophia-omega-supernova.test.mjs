@@ -13,7 +13,7 @@ test('countdown holds zero briefly while the release and lift take place', () =>
   assert.equal(sampleImmersiveR3At(R3.launch + .32).countdownDigit, null);
 });
 test('HUD leaves the 3D controls available and reads from the launch clock', async () => {
-  const page = await readFile('src/pages/modo-imersivo.astro', 'utf8');
+  const page = await readFile('src/pages/immersive.astro', 'utf8');
   const runtime = await readFile('src/scripts/sophia-immersive-runtime.ts', 'utf8');
   assert.match(page, /\.immersive__launch-hud \{[^}]*pointer-events: none;/);
   assert.doesNotMatch(page, /\.immersive__launch-hud \{[^}]*inset:\s*0;/);
@@ -25,7 +25,7 @@ test('Omega is a distinct navigational portal and keeps the other three reading 
   assert.match(component, /const showOmega = landing\.documentation \|\| isCreativeLanding;/);
   assert.match(component, /const modes = \['documentation', 'editorial', 'authorial'\];/);
   assert.match(component, /data-omega-portal/);
-  assert.match(component, /href="\/modo-imersivo\/"/);
+  assert.match(component, /href="\/immersive\/"/);
   assert.doesNotMatch(component, /serious-omega-caption|\[EXPERIMENTAL\]/);
   assert.match(component, /aria-label="Ω — Modo Imersivo Experimental/);
   assert.match(component, /omega-core-supernova/);

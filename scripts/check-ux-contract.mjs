@@ -107,7 +107,7 @@ check('contact: decorative glyph hidden', contact.includes('<span aria-hidden="t
 check('footer: Last.fm uses configured handle', footer.includes('SOCIALS.lastfmHandle') && config.includes("lastfmHandle: '@kauealencar123'"));
 check('sophia: named sigil control', sophia.includes('aria-describedby="sophia-orbit-help"'));
 check('sophia: accessible numbered controls', sophia.includes('aria-label={\x60Exibir fragmento'));
-const curiosities = read('src/pages/curiosidades.astro');
+const curiosities = read('src/pages/curiosities.astro');
 const curiositiesData = read('src/curiosities.ts');
 const sitemap = read('public/sitemap.xml');
 check('curiosidades: page has one H1 and a labelled list',
@@ -126,14 +126,14 @@ check('curiosidades: creative process content kept in the data file',
   curiositiesData.includes('export const CREATIVE_PROCESS') && (curiositiesData.match(/label: '/g) || []).length >= 7);
 check('curiosidades: creative process steps animate nothing (no motion to gate)',
   !/animation|transition/.test(read('src/styles/curiosidades.css').split('Creative process')[1]?.split('Return links')[0] ?? ''));
-check('curiosidades: header link', header.includes("{ href: '/curiosidades/', id: '', label: 'Curiosidades',"));
-check('curiosidades: home teaser link', backstage.includes('class="curiosities-teaser__link" href="/curiosidades/"'));
-check('curiosidades: listed in sitemap', sitemap.includes('https://indiolibanes.dev/curiosidades/'));
+check('curiosidades: header link', header.includes("{ href: '/curiosities/', id: '', label: 'Curiosidades',"));
+check('curiosidades: home teaser link', backstage.includes('class="curiosities-teaser__link" href="/curiosities/"'));
+check('curiosidades: listed in sitemap', sitemap.includes('https://indiolibanes.dev/curiosities/'));
 check('modes: Creative home and documentation route are reloadable; old bookmarks redirect',
-  read('src/pages/modo-documentacao.astro').includes('<PortfolioHero page="documentation" />') &&
-  read('src/pages/index.astro').includes('<PortfolioHero page="home" />') &&
-  read('public/_redirects').includes('/modo-criativo/ / 301') &&
-  read('public/_redirects').includes('/modo-experimental/ / 301') &&
+  read('src/pages/documentation.astro').includes('<PortfolioHero page="documentation" />') &&
+  read('src/pages/creative.astro').includes('<PortfolioHero page="home" />') &&
+  read('public/_redirects').includes('/modo-criativo/ /creative/ 301') &&
+  read('public/_redirects').includes('/modo-experimental/ /creative/ 301') &&
   read('src/components/BaseHead.astro').includes("stored === 'legacy'") &&
   modes.includes('destination.pathname = documentationPath') && modes.includes('creativeAnchors[anchor] : creativePath') &&
   read('src/components/ImmersiveModeEmblems.astro').includes('"href":PUBLIC_PAGES.creative.path') &&
@@ -238,7 +238,7 @@ check('curiosidades: banner collapses to text in the neumorphic mode and keeps n
   read('src/styles/neumorphic.css').includes(".curiosities-teaser .corrida") && read('src/styles/mono-modes.css').includes('.curiosities-teaser__copy'));
 const typewriterSrc = read('src/scripts/typewriter.ts');
 const typographySrc = read('src/styles/typography.css');
-const curiosidadesPage = read('src/pages/curiosidades.astro');
+const curiosidadesPage = read('src/pages/curiosities.astro');
 const layoutSrc = read('src/layouts/BaseLayout.astro');
 check('curiosidades: typewriter is wired in the layout and only runs on marked titles and text',
   layoutSrc.includes("import '../scripts/typewriter.ts'") && backstage.includes('class="curiosities-teaser__title" data-typewriter') && backstage.includes('class="curiosities-teaser__text" data-typewriter') && curiosidadesPage.includes('data-typewriter'));

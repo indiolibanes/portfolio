@@ -5,12 +5,12 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
 const shelf = await read('../src/components/MusicShelf.astro');
 const css = await read('../src/styles/music-gallery.css');
-const stage = await read('../src/pages/experimentos/index.astro');
+const stage = await read('../src/pages/experiments/index.astro');
 
-// Decisão de 2026-11-08: a colagem das personagens (panorama) saiu da home; /experimentos continua existindo, sem link.
+// Decisão de 2026-11-08: a colagem das personagens (panorama) saiu da home; /experiments continua existindo, sem link.
 assert.ok(!shelf.includes('music-experimental-mode'), 'home no longer exposes the experimental mode link');
 assert.ok(!shelf.includes('<figure class="music-panorama'), 'music panorama collage is gone from the home');
-assert.ok(!/href="\/experimentos/.test(shelf), 'music shelf does not link to /experimentos');
+assert.ok(!/href="\/experiments/.test(shelf), 'music shelf does not link to /experiments');
 assert.ok(!shelf.includes('data-lunar-fox-cameo'), 'old temporary cameo markup is gone');
 assert.ok(!shelf.includes('data-lunar-fox-call'), 'old one-shot call button is gone');
 

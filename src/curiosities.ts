@@ -1,5 +1,5 @@
 /**
- * Curiosidades — fonte única da página /curiosidades/.
+ * Curiosidades — fonte única da página /curiosities/.
  *
  * Para acrescentar um item, copie um bloco abaixo e coloque-o onde quiser na lista.
  * - tag:    tema curto (Música, Jogos, Palavra…).

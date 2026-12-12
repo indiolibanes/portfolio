@@ -1,19 +1,46 @@
-# Creative is the canonical home; former creative URLs remain valid aliases.
-/modo-criativo / 301
-/modo-criativo/ / 301
-/modo-experimental / 301
-/modo-experimental/ / 301
-
-/experimentos/modo-imersivo /modo-imersivo 301
-/experimentos/modo-imersivo/ /modo-imersivo 301
-# Canonical Hsin experience. Legacy experiment URLs remain non-breaking.
-/experimentos/hsin/* /experimentos/ 301
-/experimentos/hsin /experimentos/ 301
-/experimentos/hsin-lab/* /experimentos/ 301
-/experimentos/hsin-lab /experimentos/ 301
-
-# Short recruiter links, one per profile (kept out of the sitemap).
-/documental /modo-documentacao/ 301
-/documental/ /modo-documentacao/ 301
-/criativo /criativo/sobre/ 301
-/criativo/ /criativo/sobre/ 301
+# Keep existing bookmarks, query strings and fragments.
+/ /studio/ 302
+/modo-estudio /studio/ 301
+/modo-estudio/ /studio/ 301
+/modo-documentacao /documentation/ 301
+/modo-documentacao/ /documentation/ 301
+/curiosidades /curiosities/ 301
+/curiosidades/ /curiosities/ 301
+/modo-imersivo /immersive/ 301
+/modo-imersivo/ /immersive/ 301
+/experimentos/combate /experiments/combat/ 301
+/experimentos/combate/ /experiments/combat/ 301
+/experimentos /experiments/ 301
+/experimentos/ /experiments/ 301
+/criativo/sobre /creative/about/ 301
+/criativo/sobre/ /creative/about/ 301
+/criativo/lab /creative/lab/ 301
+/criativo/lab/ /creative/lab/ 301
+/criativo/percurso /creative/journey/ 301
+/criativo/percurso/ /creative/journey/ 301
+/criativo/metodo /creative/method/ 301
+/criativo/metodo/ /creative/method/ 301
+/criativo/bastidores /creative/backstage/ 301
+/criativo/bastidores/ /creative/backstage/ 301
+/criativo/musica /creative/music/ 301
+/criativo/musica/ /creative/music/ 301
+/criativo/contato /creative/contact/ 301
+/criativo/contato/ /creative/contact/ 301
+/modo-criativo /creative/ 301
+/modo-criativo/ /creative/ 301
+/modo-experimental /creative/ 301
+/modo-experimental/ /creative/ 301
+/documental /documentation/ 301
+/documental/ /documentation/ 301
+/criativo /creative/about/ 301
+/criativo/ /creative/about/ 301
+/experimentos/modo-imersivo /immersive/ 301
+/experimentos/modo-imersivo/ /immersive/ 301
+/experimentos/hsin /experiments/ 301
+/experimentos/hsin/ /experiments/ 301
+/experimentos/hsin-lab /experiments/ 301
+/experimentos/hsin-lab/ /experiments/ 301
+/experimentos/hsin/* /experiments/ 301
+/experiments/hsin/* /experiments/ 301
+/experimentos/hsin-lab/* /experiments/ 301
+/experiments/hsin-lab/* /experiments/ 301

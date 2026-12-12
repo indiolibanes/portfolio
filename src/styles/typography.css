@@ -102,7 +102,7 @@ html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
   font-kerning: normal;
 }
 
-/* Curiosidades (home band and /curiosidades/): the chapter title in Benguiat,
+/* Curiosidades (home band and /curiosities/): the chapter title in Benguiat,
    item titles in Bookman, the lead in the reading family instead of Georgia.
    Titles take the brick ink so they read as headings, not as body text. */
 html:not([data-documentation-mode='true']):not([data-serious-mode='true'])

@@ -4,7 +4,7 @@ import { PROFILE, PUBLIC_PAGES } from '../config';
 import { CREATIVE_HOME, CREATIVE_SECTIONS, DOCUMENTATION_SECTIONS, creativePageForPath, isDocumentationPath } from '../creative-navigation.mjs';
 import SeriousModeToggle from './SeriousModeToggle.astro';
 
-const onCuriosities = Astro.url.pathname.replace(/\/$/, '') === '/curiosidades';
+const onCuriosities = Astro.url.pathname.replace(/\/$/, '') === '/curiosities';
 const creativePage = creativePageForPath(Astro.url.pathname);
 const isDocumentationLanding = isDocumentationPath(Astro.url.pathname);
 const landingHref = isDocumentationLanding ? PUBLIC_PAGES.documentation.path : PUBLIC_PAGES.creative.path;
@@ -58,7 +58,7 @@ const navSections = (isDocumentationLanding ? DOCUMENTATION_SECTIONS : CREATIVE_
 }));
 const NAV = [
   ...navSections.slice(0, -1),
-  { href: '/curiosidades/', id: '', label: 'Curiosidades', cta: false, current: onCuriosities },
+  { href: '/curiosities/', id: '', label: 'Curiosidades', cta: false, current: onCuriosities },
   navSections[navSections.length - 1],
 ].map((item) => ({ ...item, segs: spell(item.label), englishSegs: spell(englishCopy(item.label)) }));
 ---
@@ -652,7 +652,7 @@ const NAV = [
 
   @media (min-width: 1181px) {
     html:is([data-serious-mode='true'], [data-documentation-mode='true']) .site-header .nav-links a[data-nav-section],
-    html:is([data-serious-mode='true'], [data-documentation-mode='true']) .site-header .nav-links a[href='/curiosidades/'] {
+    html:is([data-serious-mode='true'], [data-documentation-mode='true']) .site-header .nav-links a[href='/curiosities/'] {
       padding-inline: .45rem;
       white-space: nowrap;
     }

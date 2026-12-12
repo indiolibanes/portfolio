@@ -147,7 +147,7 @@ jobs:
         run: |
           npm run build
           npx astro preview --host 127.0.0.1 --port 4321 > preview.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4321/experimentos/combate/ >/dev/null && break; sleep 1; done
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4321/experiments/combat/ >/dev/null && break; sleep 1; done
       - name: Real-WebGL run of the combat lab (SwiftShader)
         run: node scripts/qa/run-hsin-combat-webgl.mjs webgl-out --stage-url=http://127.0.0.1:4321 2>&1 | tee webgl-out.log
       - name: Encode the continuous capture (real WebGL, SwiftShader)

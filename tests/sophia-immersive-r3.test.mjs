@@ -22,8 +22,8 @@ test('active clock resumes without hidden catch-up',()=>{
  const c=new ActiveSceneClock();c.start(0);c.pause('hidden',3000);assert.equal(c.read(20000),3);c.resume('hidden',20000);assert.equal(c.read(21000),4);
 });
 test('root route replaces legacy test page, keeps menu and scopes GLB CSP',async()=>{
- const page=await readFile('src/pages/modo-imersivo.astro','utf8'),headers=await readFile('public/_headers','utf8');assert.match(page,/<ExperimentalMenu \/>/);
- assert.ok((await stat('src/pages/modo-criativo.astro')).isFile());await assert.rejects(stat('src/pages/experimentos/modo-imersivo.astro'),{code:'ENOENT'});
- assert.match(headers,/\/modo-imersivo\*[\s\S]*?img-src 'self' data: blob:/);
- assert.match(await readFile('public/_redirects','utf8'),/\/experimentos\/modo-imersivo \/modo-imersivo 301/);
+ const page=await readFile('src/pages/immersive.astro','utf8'),headers=await readFile('public/_headers','utf8');assert.match(page,/<ExperimentalMenu \/>/);
+ assert.ok((await stat('src/pages/modo-criativo.astro')).isFile());await assert.rejects(stat('src/pages/experiments/immersive.astro'),{code:'ENOENT'});
+ assert.match(headers,/\/immersive\*[\s\S]*?img-src 'self' data: blob:/);
+ assert.match(await readFile('public/_redirects','utf8'),/\/experimentos\/modo-imersivo \/immersive\/ 301/);
 });

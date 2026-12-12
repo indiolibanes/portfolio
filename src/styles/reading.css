@@ -1,0 +1,11 @@
+@font-face {
+  font-family: StudioReading;
+  src: url('/rhea/fonts/atkinson-regular.woff') format('woff');
+  font-display: swap;
+}
+@font-face {
+  font-family: StudioReading;
+  src: url('/rhea/fonts/atkinson-bold.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}

@@ -26,7 +26,7 @@ test('height/min-height in vh always carry a dvh/svh fallback in the same rule',
 });
 
 test('immersive page extends under notches (viewport-fit=cover) because it already pads controls with safe-area insets', async () => {
-  const page = await readFile(new URL('../src/pages/modo-imersivo.astro', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
   assert.match(page, /name="viewport" content="[^"]*viewport-fit=cover/);
   assert.match(page, /env\(safe-area-inset-top\)/);
 });

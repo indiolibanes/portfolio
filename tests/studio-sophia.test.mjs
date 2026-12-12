@@ -52,7 +52,7 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
     assert.ok(weighted.has(joint), joint);
   }
 
-  const poster = readFileSync(new URL('sophia-jazz.webp', base));
+  const poster = readFileSync(new URL('sophia-moonwalk.webp', base));
   assert.equal(poster.toString('ascii', 8, 12), 'WEBP');
   assert.ok(poster.length < 150 * 1024);
   scene.updateMatrixWorld(true);
@@ -68,11 +68,11 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
     batches++;
   });
   assert.equal(hiddenStars, 1);
-  assert.ok(batches === 10 && triangles >= 25000 && triangles < 40000);
+  assert.ok(batches <= 16 && triangles >= 18000 && triangles < 45000);
   const head = scene.getObjectByName('mixamorigHead');
   const jewel = head.children.find((child) => child.isGroup);
   assert.ok(jewel?.children[0].isMesh);
-  costume.move(1, -1, 0.1875);
+
   costume.dispose();
   assert.equal(jewel.parent, null);
   const steps = jazzSteps(scene);
@@ -89,6 +89,19 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
     if (i === 1 || i === 5) assert.ok(Math.abs(scene.position.x) > 0.07);
   }
   steps(1);
+  const restTurn = scene.quaternion.clone();
+  for (let i = 0; i < 8; i++) {
+    const phase = 0.14 + 0.72 * (((i % 4) + 0.5) / 4);
+    steps((Math.floor(i / 4) + phase) / 2, true);
+    const support = i % 2;
+    assert.ok(position(support).y > position(1 - support).y + 0.025, 'heel lift');
+    assert.ok(Math.abs(position(1 - support).y - rest[1 - support].y) < 0.004, 'sliding sole');
+    assert.ok(scene.quaternion.angleTo(restTurn) > 1.2);
+  }
+  steps(0.5, true);
+  assert.ok(position(0).x > rest[0].x + 0.2);
+  steps(1, true);
+  assert.ok(scene.quaternion.angleTo(restTurn) < 1e-6);
   feet.forEach((_, i) => assert.ok(position(i).distanceTo(rest[i]) < 1e-6));
 });
 

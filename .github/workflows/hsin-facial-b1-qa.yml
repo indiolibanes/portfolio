@@ -15,7 +15,7 @@ on:
       - 'src/data/hsin-*.json'
       - 'src/layouts/HsinStageLayout.astro'
       - 'src/styles/hsin-stage.css'
-      - 'src/pages/experimentos/index.astro'
+      - 'src/pages/experiments/index.astro'
       - 'public/assets/models/hsin/**'
       - 'public/assets/animations/hsin/**'
       - 'scripts/bake-hsin-dance.mjs'

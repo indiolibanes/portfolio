@@ -11,7 +11,7 @@ import {createMusicTower,towerViewport} from '../src/scripts/hsin-music-tower.mj
 const script=await readFile('src/scripts/hsin-soundtrack.ts','utf8');
 const component=await readFile('src/components/HsinSoundtrack.astro','utf8');
 const headers=await readFile('public/_headers','utf8');
-const page=await readFile('src/pages/experimentos/index.astro','utf8');
+const page=await readFile('src/pages/experiments/index.astro','utf8');
 assert.match(page,/<HsinSoundtrack\s*\/>/);
 assert.match(component,/© 2026 <strong>KURO GAMES<\/strong>/);
 assert.match(component,/Jaime Arin/);
