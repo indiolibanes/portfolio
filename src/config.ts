@@ -88,6 +88,7 @@ export const PORTFOLIO_PROJECTS = [
   { id: 'arquitetura', track: 'documentation', index: '03', label: 'Arquitetura' },
   { id: 'documentacao', track: 'documentation', index: '04', label: 'Documentação' },
   { id: 'praxis-fluxo', track: 'documentation', index: '05', label: 'Praxis' },
+  { id: 'rhea-acervo', track: 'documentation', index: '06', label: 'RHEA' },
   { id: 'voo-prismatico', track: 'creative', index: '✦', label: 'Voo Prismático' },
   { id: 'rhea', track: 'creative', index: '01', label: 'RHEA' },
   { id: 'praxis', track: 'creative', index: '02', label: 'Praxis' },

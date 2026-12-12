@@ -45,11 +45,11 @@ test('previous and next include the welcome and follow editorial order without w
   assert.equal(creativeNeighbours('unknown'), undefined);
 });
 
-test('music remains a Creative route, without a broken documentary destination', () => {
-  assert.deepEqual(DOCUMENTATION_SECTIONS.map(({ id }) => id), ['sobre', 'lab', 'percurso', 'metodo', 'bastidores', 'contato']);
+test('music preserves the section and title in both profiles', () => {
+  assert.deepEqual(DOCUMENTATION_SECTIONS.map(({ id }) => id), ['sobre', 'lab', 'percurso', 'metodo', 'bastidores', 'musica', 'contato']);
   assert.equal(creativeAnchorHref('#musica'), '/criativo/musica/#musica');
   assert.equal(creativeAnchorHref('#music-title'), '/criativo/musica/#music-title');
-  assert.equal(documentationModeAnchors.musica, 'top');
-  assert.equal(documentationModeAnchors['music-title'], 'top');
+  assert.equal(documentationModeAnchors.musica, 'musica');
+  assert.equal(documentationModeAnchors['music-title'], 'music-title');
   for (const { id } of DOCUMENTATION_SECTIONS) assert.equal(documentationModeAnchors[id], id);
 });

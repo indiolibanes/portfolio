@@ -56,8 +56,8 @@ for (const [id, title] of [
   check(id + ': static card, no outbound link', card.length > 0 && !/\bhref=|target="_blank"/.test(card));
   check(id + ': no new-tab notice left behind', !lab.includes('id="' + title + '-new-tab"'));
 }
-check('lab cards: 8 standardized statuses',
-  (lab.match(/data-status="(?:progress|published)"/g) || []).length === 8);
+check('lab cards: 9 standardized statuses',
+  (lab.match(/data-status="(?:progress|published)"/g) || []).length === 9);
 check('rhea: card links to its own page and repository',
   /<article\s+id="rhea"[\s\S]*?href="\/rhea\/"[\s\S]*?href="https:\/\/github\.com\/indiolibanes\/RHEA"[\s\S]*?<\/article>/.test(lab));
 check('praxis: both cards link to the project page and the repository, and each track has its own anchor',
