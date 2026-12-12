@@ -284,38 +284,8 @@ h1 svg {
 .secondary {
   border-bottom: 1px solid #b9a791;
 }
-#servicos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 2.3rem 0.3rem;
-  background: linear-gradient(145deg, #fffdf8a8, transparent);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--raised);
-}
-article {
-  padding-inline: clamp(1rem, 2.35vw, 2.2rem);
-}
-article + article {
-  border-left: 1px solid var(--edge);
-}
-article svg {
-  width: 2.5rem;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.solid {
-  fill: #ffda96;
-}
-article h2 {
-  margin: 0.7rem 0;
-  font-size: clamp(1.24rem, 1.72vw, 1.6rem);
-  line-height: 1.2;
-}
 .example,
-#projetos,
+.track,
 #contato {
   padding-block: clamp(4rem, 7vw, 7rem);
 }
@@ -394,7 +364,7 @@ label:has(:checked) {
 }
 .file span:first-child {
   background: #fbe3d8;
-  color: var(--brick);
+  color: #873821;
   padding: 0.3rem;
   font-size: 0.76em;
   border-radius: var(--radius-xs);
@@ -415,11 +385,11 @@ fieldset:has([value='before']:checked) .after,
 fieldset:has([value='after']:checked) .before {
   display: none;
 }
-#projetos {
-  border-block: 1px solid var(--edge);
+.track {
+  border-top: 1px solid var(--edge);
 }
-#projetos h2 {
-  margin-bottom: 0.8em;
+.track h2 {
+  margin-bottom: 0.4em;
 }
 .project {
   display: grid;
@@ -552,8 +522,7 @@ footer a {
     gap: 0.32rem;
   }
   .intro,
-  .example,
-  #servicos {
+  .example {
     grid-template-columns: 1fr;
   }
   .intro {
@@ -582,19 +551,6 @@ footer a {
   .intro > div:last-child {
     max-width: 24rem;
     justify-self: center;
-  }
-  #servicos {
-    padding: 0.4rem 1.5rem;
-  }
-  article {
-    padding: 1.5rem 0;
-  }
-  article + article {
-    border-left: 0;
-    border-top: 1px solid var(--edge);
-  }
-  article h2 {
-    font-size: 1.4rem;
   }
   .example {
     gap: 1.5rem;
@@ -667,5 +623,218 @@ footer a {
   }
   .sample > div {
     min-height: 10rem;
+  }
+}
+
+.paths {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.8rem;
+  max-width: 25rem;
+}
+.paths a,
+.theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--raised);
+  min-height: var(--target-min);
+  border: 0;
+  border-radius: var(--radius-full);
+  font-weight: 650;
+  cursor: pointer;
+}
+.paths a {
+  padding: 0.72rem 1.4rem;
+}
+.paths span {
+  color: var(--brick);
+  font-size: 1.25rem;
+}
+.theme {
+  width: var(--target-min);
+  justify-content: center;
+}
+.theme[hidden],
+:root:not([data-theme='night']) .sun,
+[data-theme='night'] .moon {
+  display: none;
+}
+.track .summary {
+  max-width: 62ch;
+  font-size: 1.1rem;
+  margin-bottom: 1.3rem;
+}
+.more {
+  display: inline-block;
+  padding-block: 0.75rem;
+  color: var(--brick);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.28rem;
+}
+.nir {
+  width: 100%;
+}
+#informacao,
+.example {
+  border-bottom: 1px solid var(--edge);
+}
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --ink: #fff2dc;
+  --paper: #101325;
+  --edge: #424564;
+  --copy: #d1d6eb;
+  --gold: #ffcc71;
+  --brick: #ffad84;
+  --raised: inset 1px 1px 1px #ffffff29, -4px -4px 16px #454a782e, 5px 6px 14px #0506199c;
+}
+[data-theme='night'] body {
+  background:
+    radial-gradient(ellipse 43% 37rem at 78% 22rem, #493d88a8, transparent),
+    radial-gradient(ellipse 48% 25rem at 4% 52rem, #23465c59, transparent),
+    radial-gradient(ellipse 60% 30rem at 90% 90%, #5426494a, transparent);
+}
+[data-theme='night']
+  :is(
+    .skip,
+    .paths a,
+    .theme,
+    summary,
+    button.portfolio-language-button,
+    details nav,
+    .sample,
+    .camera button
+  ) {
+  background: #212641;
+  border-color: #424767;
+}
+[data-theme='night'] details a[aria-current] {
+  background: #3e4267;
+}
+[data-theme='night'] fieldset {
+  background: #0d0e1e;
+  box-shadow:
+    inset 2px 3px 12px #030410,
+    0 1px 1px #41476b;
+}
+[data-theme='night'] label:has(:checked) {
+  color: #101325;
+}
+[data-theme='night'] .primary {
+  background: #393962;
+  border: 1px solid #8886af;
+}
+[data-theme='night'] :focus-visible,
+[data-theme='night'] label:has(:focus-visible) {
+  outline-color: #ffca76;
+}
+[data-theme='night'] .observatory .rim {
+  background: linear-gradient(145deg, #565489, #171933 65%, #716299);
+  box-shadow:
+    inset 2px 2px 4px #aca7ef88,
+    inset -3px -2px 6px #0a0b27,
+    0 1.5rem 3rem #08061b80,
+    0 0 4rem #9681f643;
+}
+[data-theme='night'] .observatory .signature {
+  color: #ffe2a6;
+}
+[data-theme='night'] .observatory .sky > path:last-child {
+  stroke: #ffe2a6;
+}
+[data-theme='night'] .observatory .dais {
+  filter: brightness(0.8) hue-rotate(208deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme svg,
+  .paths span {
+    transition: transform var(--duration-slower) var(--ease-emphasized);
+  }
+  [data-theme='night'] .theme svg {
+    transform: rotate(90deg);
+  }
+  .paths a:hover span {
+    transform: translateY(3px);
+  }
+}
+@media (max-width: 58rem) {
+  header {
+    gap: 0.4rem;
+  }
+  .controls {
+    gap: 0.45rem;
+  }
+  header > nav {
+    gap: 1rem;
+  }
+}
+@media (max-width: 50rem) {
+  .paths {
+    font-size: 0.94rem;
+    gap: 0.75rem;
+    margin-top: 1.3rem;
+    max-width: none;
+  }
+  .paths a {
+    padding: 0.4rem 1.1rem;
+  }
+  .intro {
+    padding-top: 1.5rem;
+  }
+  .theme {
+    width: 2.75rem;
+  }
+  .identity img {
+    display: none;
+  }
+  .controls {
+    gap: 0.25rem;
+  }
+}
+@media (max-width: 23rem) {
+  header {
+    width: 95%;
+  }
+  .identity {
+    font-size: 0.95rem;
+  }
+  .controls {
+    gap: 0.15rem;
+  }
+  summary {
+    font-size: 0.78rem;
+    gap: 0.15rem;
+    padding-inline: 0.3rem;
+  }
+  .theme {
+    width: 2.45rem;
+  }
+}
+
+@media (max-width: 50rem) {
+  .pitch .caption {
+    display: none;
+  }
+  .pitch h1 {
+    margin-top: 0;
+  }
+  .intro {
+    padding-top: 1.15rem;
+    gap: 0.5rem;
+  }
+  .intro-copy {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .paths {
+    margin-top: 1rem;
+    gap: 0.55rem;
+  }
+  .intro > div:last-child {
+    max-width: clamp(19rem, 42svh, 24rem);
   }
 }

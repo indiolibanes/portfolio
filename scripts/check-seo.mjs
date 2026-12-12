@@ -163,6 +163,19 @@ if (process.argv.includes('--dist')) {
   assert.equal(meta(studio, 'robots'), 'noindex, follow');
   assert.equal(linkHref(studio, 'canonical'), new URL(studioPath, base).href);
   assert.match(studio, /data-portfolio-mode="studio"/);
+  // Hybrid work has a distinct case study for each practice.
+  for (const [track, path, cases] of [
+    ['criacao', '/criativo/lab/', ['voo-prismatico', 'praxis', 'rhea']],
+    ['informacao', documentationPath, ['curadoria', 'rhea-acervo', 'praxis-fluxo']],
+  ]) {
+    const section = studio.split('id="' + track + '"')[1]?.split('</section>')[0];
+    assert.ok(section && studio.includes('href="#' + track + '"'), 'Missing Studio track ' + track);
+    for (const id of cases) {
+      assert.ok(section.includes('href="' + path + '#' + id + '"'), 'Missing track link ' + id);
+      assert.ok(htmlAt(path).includes('id="' + id + '"'), 'Broken track destination ' + id);
+    }
+  }
+
   for (const [path, page] of [['/', landing], [documentationPath, documentation]]) {
     assert.ok(page.includes('href="' + studioPath + '"'), 'Missing Studio link on ' + path);
     assert.ok(studio.includes('href="' + path + '"'), 'Missing Studio exit to ' + path);

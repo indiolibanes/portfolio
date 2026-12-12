@@ -1,3 +1,5 @@
+import { dressSophia } from './studio-costume';
+import { studioCamera } from './studio-camera';
 import {
   Scene,
   OrthographicCamera,
@@ -15,9 +17,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const model = '/assets/characters/sophia/studio/sophia-v14.glb.gz';
 const pulse = (x: number, width: number) => Math.exp(-((x / width) ** 2));
 
-export async function mountSophia(host: HTMLElement, signal: AbortSignal) {
+export async function mountSophia(host: HTMLElement, signal: AbortSignal, startPaused = false) {
   const canvas = host.querySelector('canvas')!;
-  const toggle = host.querySelector('button')!;
+  const toggle = host.querySelector<HTMLButtonElement>('[data-pause]')!;
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context) throw Error('WebGL2 unavailable');
   const response = await fetch(model, { signal });
@@ -72,11 +74,15 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal) {
     }
   });
 
+  const undress = dressSophia(fox);
+  const controls = host.querySelector<HTMLElement>('[data-camera]')!;
+  const jazz = host.querySelector<HTMLButtonElement>('[data-jazz]')!;
+  let dance = -10;
   let t = 0,
     last = 0,
     frame = 0,
     onScreen = false,
-    paused = false,
+    paused = startPaused,
     disposed = false;
   let targetX = 0,
     targetY = 0,
@@ -86,6 +92,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal) {
     blink = 1.55;
   const events = new AbortController();
   const options = { signal: events.signal };
+  const view = studioCamera(host, camera, () => renderer.render(scene, camera), events.signal);
   function pose(dt: number) {
     t += dt;
     const weight = 1 - Math.exp(-5 * dt);
@@ -94,15 +101,20 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal) {
     const beat = t - notice;
     const attention = pulse(beat - 0.52, 0.38);
     const breath = Math.sin(1.62 * t);
+    // Four bars of swing on request. Keep the feet planted.
+    const bar = Math.min(1, (t - dance) / 6);
+    const envelope = Math.sin(Math.PI * bar) ** 2;
+    const swing = envelope * Math.sin(8 * Math.PI * bar);
+    const bounce = envelope * Math.sin(16 * Math.PI * bar);
     const welcome = pulse(beat - 0.63, 0.4);
-    shoulder(0.39 - 0.38 * welcome + 0.018 * breath);
-    elbow(0.48 + 0.92 * welcome);
-    wrist(0.26 * welcome * Math.sin(14 * beat));
-    relax(-0.39 + 0.018 * breath);
-    reach(0.36);
-    yaw(0.16 * x - 0.095 * attention - 0.09);
-    nod(0.09 * y + 0.045 * attention + 0.012 * breath);
-    tilt(0.012 * breath - 0.024 * attention);
+    shoulder(0.39 - 0.46 * envelope - 0.42 * swing - 0.38 * welcome + 0.018 * breath);
+    elbow(0.55 * envelope + 0.4 * bounce + 0.48 + 0.92 * welcome);
+    wrist(0.4 * bounce + 0.26 * welcome * Math.sin(14 * beat));
+    relax(0.46 * envelope - 0.42 * swing - 0.39 + 0.018 * breath);
+    reach(0.55 * envelope - 0.4 * bounce + 0.36);
+    yaw(0.17 * swing + 0.16 * x - 0.095 * attention - 0.09);
+    nod(0.068 * bounce + 0.09 * y + 0.045 * attention + 0.012 * breath);
+    tilt(0.072 * swing + 0.012 * breath - 0.024 * attention);
     eyes.forEach((turn) => turn(0.055 * x));
     ears.forEach((turn, i) =>
       turn((i ? -1 : 1) * (0.14 * pulse(beat - 0.28 - 0.12 * i, 0.115) + 0.018 * Math.sin(t * 2 + i))),
@@ -148,7 +160,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal) {
     visibility.disconnect();
     size.disconnect();
     events.abort();
-    canvas.hidden = toggle.hidden = true;
+    canvas.hidden = controls.hidden = true;
     for (const mesh of meshes) {
       mesh.geometry.dispose();
       mesh.skeleton.dispose();
@@ -157,6 +169,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal) {
       material.map?.dispose();
       material.dispose();
     }
+    undress();
     renderer.dispose();
   }
   canvas.addEventListener('webglcontextlost', dispose, options);
@@ -174,7 +187,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal) {
   intro.addEventListener(
     'pointermove',
     (e) => {
-      if (paused || e.pointerType === 'touch') return;
+      if (paused || view.dragging || e.pointerType === 'touch') return;
       const rect = host.getBoundingClientRect();
       targetX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 0.8));
       targetY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
@@ -191,7 +204,21 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal) {
   function greet() {
     if (!paused && t - notice > 1.6) notice = t;
   }
-  canvas.addEventListener('pointerdown', greet, options);
+  canvas.addEventListener(
+    'pointerup',
+    () => {
+      if (view.tapped) greet();
+    },
+    options,
+  );
+  jazz.addEventListener(
+    'click',
+    () => {
+      if (paused) toggle.click();
+      if (t - dance >= 6) dance = t;
+    },
+    options,
+  );
   intro.querySelectorAll('a').forEach((link) => {
     link.addEventListener('focus', greet, options);
     link.addEventListener('pointerenter', greet, options);
@@ -206,8 +233,8 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal) {
       throw Error('Sophia could not be displayed');
     }
     resize();
-    canvas.hidden = toggle.hidden = false;
-    toggle.setAttribute('aria-pressed', 'true');
+    canvas.hidden = controls.hidden = false;
+    toggle.setAttribute('aria-pressed', String(!paused));
     visibility.observe(host);
     size.observe(host);
   } catch (error) {

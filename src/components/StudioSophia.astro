@@ -88,12 +88,38 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     </picture>
     <canvas hidden></canvas>
   </div>
-  <button type="button" hidden aria-pressed="true" aria-label="Animação da Sophia">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-      <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z" />
-      <path class="play" d="M6 3l15 9-15 9z" />
-    </svg>
+  <button class="enable" data-enable hidden>
+    Explorar em 3D
   </button>
+  <div class="camera" data-camera hidden>
+    <div role="group" aria-label="Câmera da Sophia">
+      <button data-view="left" aria-label="Girar para a esquerda">
+        ↶
+      </button>
+      <button data-view="out" aria-label="Afastar">
+        −
+      </button>
+      <button data-view="reset" aria-label="360° · Restaurar vista">
+        360°
+      </button>
+      <button data-view="in" aria-label="Aproximar">
+        +
+      </button>
+      <button data-view="right" aria-label="Girar para a direita">
+        ↷
+      </button>
+      <button data-jazz lang="en">
+        Jazz
+      </button>
+      <button type="button" data-pause aria-pressed="true" aria-label="Animação da Sophia">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+          <path class="play" d="M6 3l15 9-15 9z" />
+        </svg>
+      </button>
+    </div>
+    <p>Arraste para girar. Use dois dedos ou a roda do mouse para ajustar o zoom.</p>
+  </div>
 </div>
 
 <script>
@@ -104,19 +130,23 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
   let pending: AbortController | undefined;
   let visible = false;
 
-  async function refresh() {
-    if (reduced.matches || connection?.saveData) {
+  const enable = host.querySelector<HTMLButtonElement>('[data-enable]')!;
+  async function refresh(manual = false) {
+    const supported = Boolean(window.WebGL2RenderingContext && window.DecompressionStream);
+    if (!manual && (reduced.matches || connection?.saveData)) {
+      enable.hidden = !supported;
       pending?.abort();
       cleanup?.();
       pending = cleanup = undefined;
       return;
     }
-    if (!visible || pending || !window.WebGL2RenderingContext || !window.DecompressionStream) return;
+    enable.hidden = true;
+    if ((!visible && !manual) || pending || !supported) return;
     const request = (pending = new AbortController());
     try {
       const { mountSophia } = await import('../scripts/studio-sophia');
       if (!request.signal.aborted) {
-        const dispose = await mountSophia(host, request.signal);
+        const dispose = await mountSophia(host, request.signal, reduced.matches);
         if (request.signal.aborted) dispose();
         else cleanup = dispose;
       }
@@ -126,10 +156,11 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
   }
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) refresh();
+    if (visible && !pending) refresh();
   });
   observer.observe(host);
-  reduced.addEventListener('change', refresh);
+  enable.addEventListener('click', () => refresh(true));
+  reduced.addEventListener('change', () => refresh());
 </script>
 
 <style>
@@ -153,10 +184,33 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
   .art:has(canvas:not([hidden])) :is(picture, .ink, .tip) {
     visibility: hidden;
   }
-  button {
+  canvas {
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  canvas:active {
+    cursor: grabbing;
+  }
+  .camera {
     position: absolute;
-    right: 3%;
-    bottom: 4%;
+    top: 100%;
+    width: 100%;
+    text-align: center;
+  }
+  .camera [role='group'] {
+    display: flex;
+    justify-content: center;
+    gap: clamp(0px, 1cqw, 6px);
+  }
+  .camera p {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    margin-top: 0.65rem;
+  }
+  button {
+    padding: 0;
+    font: bold 1.25rem system-ui;
+    flex-shrink: 1;
     width: var(--target-min);
     height: var(--target-min);
     border: 0;
@@ -165,6 +219,29 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     background: var(--paper);
     box-shadow: var(--raised);
     cursor: pointer;
+  }
+  button:hover {
+    color: var(--brick);
+  }
+  button[data-view='reset'],
+  button[data-jazz] {
+    font-size: 0.82rem;
+  }
+  .observatory {
+    margin-bottom: 6.5rem;
+  }
+  @container (max-width: 320px) {
+    button {
+      width: 13.8cqw;
+    }
+  }
+  button.enable {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.92rem;
+    width: 11rem;
   }
   button svg {
     vertical-align: middle;
