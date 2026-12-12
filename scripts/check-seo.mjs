@@ -58,10 +58,10 @@ const sk = read('src/pages/experimentos/sk/index.astro');
 assert.match(sk, /<meta\s+name="robots"\s+content="noindex,\s*nofollow,\s*noarchive"\s*\/>/i,
   'Shorekeeper experiment must not ask crawlers to index private-lab copy');
 
-// The documentary route deliberately excludes music, but keeps the restored
+// The documentary route includes music and keeps the restored
 // illustrations and the four bilingual architecture workflow steps.
 const documentarySource = read('src/pages/modo-documentacao.astro');
-assert.doesNotMatch(documentarySource, /\bMusicShelf\b/, 'MusicShelf is Creative-only');
+assert.match(documentarySource, /<MusicShelf\s*\/>/);
 assert.match(read('src/pages/criativo/musica.astro'), /<MusicShelf standalone\s*\/>/);
 const playlistConfig = siteConfig.match(/publicPlaylists:\s*\[([\s\S]*?)\]\s*as Array/)?.[1] ?? '';
 const expectedPlaylistEmbeds = [...playlistConfig.matchAll(/url:\s*'([^']+)'/g)]
@@ -174,10 +174,9 @@ if (process.argv.includes('--dist')) {
   assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,
     'The creative home should only render the welcome section');
   const sectionIds = html => (html.match(/<section\b[^>]*>/g) ?? []).map(tag => attributes(tag).id);
-  assert.doesNotMatch(documentation, /<iframe\b|data-music-shelf\b/i, 'Music embeds must not appear in documentation');
-  assert.ok(!sectionIds(documentation).includes('musica'), 'Music section must not appear in documentation');
-  assert.doesNotMatch(documentation, /href="(?:\/modo-documentacao\/)?#(?:musica|music-title)"/,
-    'Documentary navigation points to removed music');
+  assert.match(documentation, /data-music-shelf\b/);
+  assert.equal((documentation.match(/<details\b[^>]*class="playlist-disclosure"/g) ?? []).length, expectedPlaylistEmbeds.length);
+  assert.match(documentation, /href="(?:\/modo-documentacao\/)?#musica"/);
   for (const { id } of DOCUMENTATION_SECTIONS) {
     assert.ok(sectionIds(documentation).includes(id), 'Missing documentary section: ' + id);
   }

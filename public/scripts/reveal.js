@@ -2,7 +2,7 @@
 // Elementos com data-reveal ficam escondidos até entrarem na tela. A cada entrada sorteia-se um efeito
 // novo (nunca o mesmo duas vezes seguidas), com duração e atraso próprios; ao sair, o elemento volta ao
 // estado escondido e o efeito toca de novo na próxima vez. Quem entra junto é ordenado da esquerda para a
-// direita (depois de cima para baixo) com um escalonamento lento e levemente irregular. Só anima sozinho
+// direita (depois de cima para baixo) com um escalonamento curto e levemente irregular. Só anima sozinho
 // o que já está na tela ao carregar; o resto espera o primeiro gesto de rolagem real.
 // data-reveal="iris" abre a imagem a partir do centro. Melhoria progressiva: sem JS, sem
 // IntersectionObserver ou com movimento reduzido, nada é escondido. O CSS (reveal.css) só aplica
@@ -15,15 +15,15 @@
   } catch {}
   if (!enabled) return;
 
-  const effects = ['rise', 'drop', 'slide-l', 'slide-r', 'unfold', 'bloom', 'spin', 'flip', 'dim', 'lighten', 'blur'];
+  const effects = ['rise', 'bloom', 'lighten'];
   // Seções "estáticas" (Curiosidades, Música) sorteiam num conjunto próprio, mais teatral.
   const sectionEffects = ['epicenter', 'dissolve', 'emerge', 'appear'];
-  const stepMs = 260;
-  const jitterMs = 110;
-  const maxDelayMs = 2000;
-  const minDurMs = 1000;
-  const maxDurMs = 1600;
-  const exitMs = 800;
+  const stepMs = 75;
+  const jitterMs = 25;
+  const maxDelayMs = 220;
+  const minDurMs = 340;
+  const maxDurMs = 510;
+  const exitMs = 220;
 
   root.classList.add('reveal-on');
 
@@ -53,7 +53,7 @@
   const enter = (element) => {
     const iris = element.getAttribute('data-reveal') === 'iris';
     const section = element.getAttribute('data-reveal') === 'section';
-    const effect = iris ? 'iris' : pick(element, section ? sectionEffects : effects);
+    const effect = element.closest('.playlists-title-row') ? 'appear' : iris ? 'iris' : pick(element, section ? sectionEffects : effects);
     element.setAttribute('data-rv', effect);
     if (effect === 'epicenter') {
       // Epicentro sorteado; a magnitude (0.6–1.4) escala o tremor que acompanha a abertura.
@@ -61,7 +61,7 @@
       element.style.setProperty('--rv-y', `${Math.round(between(20, 80))}%`);
       element.style.setProperty('--rv-mag', between(0.6, 1.4).toFixed(2));
     }
-    element.style.setProperty('--rv-dur', `${iris ? 2200 : section && effect === 'epicenter' ? 1900 : Math.round(between(minDurMs, maxDurMs))}ms`);
+    element.style.setProperty('--rv-dur', `${iris ? 850 : section && effect === 'epicenter' ? 850 : Math.round(between(minDurMs, maxDurMs))}ms`);
     void element.offsetWidth; // consolida o estado escondido antes de entrar
     element.classList.add('is-in');
   };

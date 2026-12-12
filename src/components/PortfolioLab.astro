@@ -32,15 +32,13 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
       <p class="eyebrow">{sectionNumber('lab')} / Laboratório</p>
       <div class="lab-title-with-sophia">
         <Heading id="lab-title">
-          {isCreativeLanding ? 'Narrativas, interfaces e protótipos' : (
-            <><b>5W2H</b>: <i>O que, por quê, onde, quando e com quem faço? Como e quanto custa?</i></>
-          )}
+          {isCreativeLanding ? 'Narrativas, interfaces e protótipos' : 'Como organizo e publico informação'}
         </Heading>
       </div>
       <p class="lab-note">
         {isCreativeLanding
           ? 'Do voo da Sophia à interface da RHEA, o laboratório reúne projetos em que escrita, design e tecnologia se encontram.'
-          : 'Trabalhos objetiva e estruturalmente diferentes, embora interligados pelo mesmo processo: transformar informação dispersa em conteúdo conciso, estruturado e sempre disponível para consulta.'}
+          : 'Do ensaio em laboratório ao histórico de uma candidatura, cada projeto mostra como registro decisões e torno a informação fácil de encontrar.'}
       </p>
     </div>
 
@@ -758,7 +756,7 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
 
       <div class="lab-project-footer">
         <span>
-          Ler documentação
+          Ver o fluxo de publicação
         </span>
 
         <span aria-hidden="true">
@@ -846,7 +844,7 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
       </div>
 
       <p class="lab-project-description">
-        Um caso de organização da informação aplicado à busca de trabalho: vagas, respostas e candidaturas viram registros estruturados. Cada candidatura guarda o que foi realmente enviado, o histórico de status e uma exportação em Markdown; as respostas que toda candidatura repete ficam versionadas, pesquisáveis e prontas para reutilizar.
+        Na Praxis, cada candidatura reúne a vaga, o que foi enviado e o histórico de respostas. Posso recuperar uma versão anterior, reutilizar um texto ou exportar o registro em Markdown.
       </p>
 
       <div class="lab-project-footer">
@@ -875,6 +873,29 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
         <li><strong>Oportunidade</strong><small>feed curado</small></li>
         <li><strong>Candidatura</strong><small>cópia imutável</small></li>
         <li><strong>Resposta</strong><small>versionada e reutilizável</small></li>
+      </ol>
+    </div>
+  </article>}
+
+  {projectNumbers.has('rhea-acervo') && <article id="rhea-acervo" class="lab-project-card lab-project-card-rhea" aria-labelledby="rhea-acervo-title" data-reveal>
+    <div class="lab-project-copy">
+      <div class="lab-project-meta">
+        <span class="lab-project-index">{projectNumbers.get('rhea-acervo')}</span>
+        <span class="lab-project-status" data-status="progress">Em desenvolvimento</span>
+      </div>
+      <ProjectHeading id="rhea-acervo-title">RHEA</ProjectHeading>
+      <div class="lab-project-book"><p><cite>Como reencontrar um arquivo sem lembrar o nome?</cite></p></div>
+      <p class="lab-project-description">Na RHEA, organizo acervos digitais por obra, versão e origem. Assim, posso partir do título de uma série, localizar o episódio e voltar ao arquivo original no Telegram.</p>
+      <div class="lab-project-footer"><span class="lab-project-links">
+        <a class="lab-project-repo" href="/rhea/">Explorar a RHEA →</a>
+        <a class="lab-project-repo" href="/criativo/lab/#rhea">Ver a interface →</a>
+      </span></div>
+    </div>
+    <div class="lab-project-system">
+      <ol class="rhea-card-route" aria-label="Exemplo de organização">
+        <li><strong>Obra</strong><small>título da série</small></li>
+        <li><strong>Episódio</strong><small>temporada e versão</small></li>
+        <li><strong>Origem</strong><small>Telegram</small></li>
       </ol>
     </div>
   </article>}
