@@ -181,7 +181,7 @@ html[data-portfolio-mode='documentation'] #lab .lab-project-card:focus-within {
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   html[data-portfolio-mode='documentation']:not([data-motion='off']) #lab .work-index a {
-    transition: box-shadow 180ms ease-out !important;
+    transition: box-shadow var(--duration-base) ease-out !important;
   }
   html[data-portfolio-mode='documentation'] #lab .work-index a:is(:hover, :focus-visible) {
     box-shadow: inset 0 -3px 0 var(--neu-accent) !important;

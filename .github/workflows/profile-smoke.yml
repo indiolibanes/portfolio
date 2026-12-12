@@ -1,12 +1,13 @@
 name: Profile browser checks
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
 permissions:
   contents: read
 jobs:
   profiles:
-    if: github.event.number == 392
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'refine/portfolio-reading-rhythm'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

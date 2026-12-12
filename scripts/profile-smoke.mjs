@@ -24,7 +24,14 @@ try {
    if(doc || path.includes('/musica/')){
     await visible('#music-title');
     const summary=page.locator('.playlist-disclosure summary').first();
-    await summary.click({timeout:5000});
+    await summary.click({timeout:8000}).catch(async error=>{
+     console.log(await summary.evaluate(node=>{
+      const out=[];
+      while(node){const s=getComputedStyle(node);out.push([node.className,s.pointerEvents,s.clipPath,s.zIndex,s.opacity]);node=node.parentElement;}
+      return JSON.stringify(out);
+     }));
+     throw error;
+    });
     assert(await page.locator('.playlist-player iframe').first().isVisible());
     await summary.click({timeout:5000});
     assert(!(await page.locator('.playlist-player iframe').first().isVisible()));

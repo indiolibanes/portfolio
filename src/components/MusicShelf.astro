@@ -20,13 +20,12 @@ const hasPlaylists = playlists.length > 0;
   id="musica"
   aria-labelledby="music-title"
   data-music-shelf
-  data-reveal="section"
 >
   <div class="music-playlist-region music-playlist-region--standalone">
     {hasPlaylists && (
       <div class="public-playlists">
         <div class="playlists-heading playlists-heading--favorites">
-          <div class="playlists-title-row">
+          <div class="playlists-title-row" data-reveal="section">
             <div>
               <p class="project-label">{sectionNumber('musica')} / Música</p>
               <Heading id="music-title">Minhas playlists favoritas</Heading>
