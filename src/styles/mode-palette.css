@@ -125,3 +125,52 @@ html[data-documentation-mode='true'] body :is(.lab, .background, .method-section
 
 /* A pergunta do topo documental acompanha o turquesa. */
 html[data-documentation-mode='true'] body .hero-question { background: linear-gradient(135deg, rgba(178, 240, 236, .8), rgba(186, 226, 247, .65)) !important; }
+
+/* Carry the prism into the document as a small registration mark. */
+html[data-portfolio-mode='documentation'] body #sobre .hero-question {
+  padding-inline-start: clamp(1rem, 2vw, 1.5rem) !important;
+  border-inline-start: 4px solid #0b6872 !important;
+  background: linear-gradient(110deg, #cdeeea, #e3effa 68%, #ede7f8) !important;
+}
+html[data-portfolio-mode='documentation'] body .portfolio-main .section .eyebrow {
+  padding-block-start: .625rem;
+  background: linear-gradient(90deg, #087780 52%, #257aab 52% 78%, #7857a8 78%)
+    left top / 3.25rem 3px no-repeat !important;
+}
+html[data-portfolio-mode='documentation'] body #sobre .hero-statement > p,
+html[data-portfolio-mode='documentation'] body #lab .lab-note {
+  max-inline-size: 62ch;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* Keep the foreground illustrations in motion against a still wash. */
+html[data-portfolio-mode='documentation'] .mode-aurora,
+html[data-portfolio-mode='authorial']:has([data-creative-page]:not([data-creative-page="inicio"])) .mode-aurora {
+  display: none !important;
+}
+html[data-portfolio-mode='authorial']:has([data-creative-page]:not([data-creative-page="inicio"])) body {
+  background: radial-gradient(ellipse 65vw 38rem at 8% 0%, #8b5cf625, transparent);
+}
+html[data-portfolio-mode='authorial'] [data-creative-page] #lab .lab-note {
+  max-inline-size: 54ch;
+  margin-block: clamp(.8rem, 1.6vw, 1.3rem) 0;
+  text-wrap: pretty;
+}
+html[data-portfolio-mode='authorial'] [data-creative-page] #lab .lab-project-copy :is(.lab-project-description, .lab-project-lead) {
+  max-inline-size: 60ch;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+html[data-portfolio-mode='authorial'] [data-creative-page] :is(#lab-title, #about-title, #music-title) {
+  text-wrap: balance;
+}
+html[data-portfolio-mode='authorial'] [data-creative-page] .creative-pagination {
+  margin-block-start: clamp(2rem, 5vw, 4.5rem);
+  padding-block-start: clamp(1rem, 2vw, 1.75rem);
+}
+
+@media (max-width: 48rem), (prefers-reduced-motion: reduce) {
+  html[data-portfolio-mode='authorial'] .mode-aurora { display: none !important; }
+}
+html[data-portfolio-mode='authorial'][data-motion='off'] .mode-aurora { display: none !important; }
