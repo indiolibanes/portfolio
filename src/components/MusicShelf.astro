@@ -40,7 +40,7 @@ const hasPlaylists = playlists.length > 0;
         </svg>
             </a>
           </div>
-          <p>Minhas seleções no Apple Music, para ouvir e explorar por aqui.</p>
+          <p>Escolha uma playlist para ouvir aqui ou abra a seleção no Apple Music.</p>
           {SOCIALS.appleMusic && <a class="music-profile-link" href={SOCIALS.appleMusic} target="_blank" rel="noopener noreferrer">Meu perfil no Apple Music <span aria-hidden="true">↗</span><span class="sr-only"> (abre em nova aba)</span></a>}
         </div>
 
@@ -49,7 +49,9 @@ const hasPlaylists = playlists.length > 0;
             <article class="playlist-player">
               <PlaylistHeading>{playlist.name}</PlaylistHeading>
               {playlist.note && <p>{playlist.note}</p>}
-              <div class="playlist-player__frame">
+              <details class="playlist-disclosure">
+                <summary>Ouvir aqui<span class="sr-only"> {playlist.name}</span></summary>
+                <div class="playlist-player__frame">
               <iframe
                 src={playlist.embedUrl}
                 title={`Apple Music: ${playlist.name}`}
@@ -57,8 +59,9 @@ const hasPlaylists = playlists.length > 0;
                 allow="autoplay; encrypted-media; fullscreen"
                 referrerpolicy="strict-origin-when-cross-origin"
               ></iframe>
-              </div>
-              <a href={playlist.url} target="_blank" rel="noopener noreferrer">
+                </div>
+              </details>
+              <a aria-label={`Apple Music: ${playlist.name}`} href={playlist.url} target="_blank" rel="noopener noreferrer">
                 Abrir no Apple Music <span aria-hidden="true">↗</span><span class="sr-only"> (abre em nova aba)</span>
               </a>
             </article>

@@ -10,7 +10,7 @@ export const CREATIVE_SECTIONS = Object.freeze([
   { id: 'contato', label: 'Contato', path: '/criativo/contato/', description: 'Encontre Kauê Alencar por e-mail, WhatsApp e LinkedIn para oportunidades profissionais e colaborações criativas.', scenes: true },
 ]);
 
-export const DOCUMENTATION_SECTIONS = Object.freeze(CREATIVE_SECTIONS.filter(({ id }) => id !== 'musica'));
+export const DOCUMENTATION_SECTIONS = CREATIVE_SECTIONS;
 
 export const CREATIVE_HOME = {
   id: 'inicio',
@@ -31,6 +31,7 @@ export const CREATIVE_PROJECT_ANCHORS = {
 };
 
 export const DOCUMENTATION_PROJECT_ANCHORS = {
+  'rhea-acervo': ['rhea-acervo', 'rhea-acervo-title'],
   curadoria: ['curadoria', 'knowledge-title'],
   traducao: ['traducao', 'translation-title'],
   arquitetura: ['arquitetura', 'architecture-title'],
@@ -88,14 +89,11 @@ export const documentationProjectPaths = Object.fromEntries(
 
 // Shared anchors keep their fragment when switching modes. Creative-only
 // anchors are mapped to the corresponding section on the continuous page.
-// Music is Creative-only; switching from it returns to the documentary top.
 export const documentationModeAnchors = {
   ...Object.fromEntries(DOCUMENTATION_SECTIONS.flatMap(({ id, path }) =>
     Object.entries(CREATIVE_ANCHOR_PATHS).filter(([, target]) => target === path)
       .map(([anchor]) => [anchor, creativeProjectIds.includes(anchor) || anchor === 'about-title' ? id : anchor]),
   )),
-  musica: 'top',
-  'music-title': 'top',
   top: 'top',
   conteudo: 'conteudo',
   'hero-title': 'hero-title',

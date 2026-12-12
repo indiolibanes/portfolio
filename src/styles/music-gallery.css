@@ -813,3 +813,16 @@ html[data-documentation-mode='true'] .music-shelf .music-heading--gallery .music
   0% { border-color: rgba(168, 139, 216, .85); box-shadow: inset 0 0 22px rgba(152, 183, 235, .42); }
   100% { border-color: transparent; box-shadow: inset 0 0 0 transparent; }
 }
+
+.music-shelf .playlist-disclosure summary {
+  cursor: pointer;
+  padding-block: .8rem;
+  font-weight: 600;
+  border-block-start: 1px solid currentColor;
+}
+.music-shelf .playlist-disclosure summary:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.music-shelf .playlist-grid { align-items: start; }
+.music-shelf .playlist-player :is(h2, h3) { overflow-wrap: anywhere; text-wrap: balance; }

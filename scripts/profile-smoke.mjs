@@ -1,0 +1,39 @@
+// Run after build with Playwright installed and the static preview at port 4321.
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const browser = await chromium.launch({channel:'chrome'});
+try {
+ for (const width of [360, 1440]) {
+  const page = await browser.newPage({viewport:{width,height:width===360?800:960},isMobile:width===360,hasTouch:width===360});
+  await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:4321/') ? route.continue() : route.abort());
+  for (const path of ['/modo-documentacao/', '/', '/criativo/lab/', '/criativo/musica/', '/criativo/contato/','/criativo/sobre/','/criativo/percurso/','/criativo/metodo/','/criativo/bastidores/']) {
+   console.log(width,path);
+   await page.goto('http://127.0.0.1:4321'+path,{waitUntil:'domcontentloaded'});
+   await page.evaluate(()=>document.fonts.ready);
+   const doc = path.includes('documentacao');
+   const visible = async selector => {
+    const el=page.locator(selector);
+    await el.scrollIntoViewIfNeeded({timeout:5000});
+    assert(await el.isVisible(),selector);
+   };
+   await visible('main');
+   if(doc || path.includes('/lab/')){
+    for(const id of (doc?['curadoria','traducao','arquitetura','documentacao','praxis-fluxo','rhea-acervo']:['rhea','praxis','reflexao'])) await visible('#'+id);
+    assert.equal(await page.locator(doc?'#praxis, #rhea':'#praxis-fluxo, #rhea-acervo').count(),0);
+   }
+   if(doc || path.includes('/musica/')){
+    await visible('#music-title');
+    const summary=page.locator('.playlist-disclosure summary').first();
+    await summary.click({timeout:5000});
+    assert(await page.locator('.playlist-player iframe').first().isVisible());
+    await summary.click({timeout:5000});
+    assert(!(await page.locator('.playlist-player iframe').first().isVisible()));
+   }
+   if(doc || path.includes('/contato/')) await visible('main a[href^="mailto:"]');
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+   assert(overflow<=1,'overflow: '+overflow);
+   await page.screenshot({path:'profile-'+width+'-'+(path.split('/').filter(Boolean).pop()||'home')+'.png'});
+  }
+  await page.close();
+ }
+} finally { await browser.close(); }
