@@ -1,5 +1,5 @@
 import { Quaternion, Vector3, type Object3D } from 'three';
-import { glideFrame } from './studio-glide';
+import { glideFrame } from './studio-glide.ts';
 
 // What the upper body needs from the legs: a beat-locked arm swing (-1..1) and the body's turn about the vertical.
 export interface StepState {
