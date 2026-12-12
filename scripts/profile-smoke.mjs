@@ -41,7 +41,14 @@ try {
    assert(overflow<=1,'overflow: '+overflow);
    await page.evaluate(async () => {
     await new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-    await Promise.allSettled(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1 && a.effect.getComputedTiming().endTime<2000).map(a=>a.finished));
+    const entrances = document.getAnimations().filter(a =>
+     a.playState === 'running' && a.effect.getTiming().iterations === 1 &&
+     a.effect.getComputedTiming().endTime < 2000);
+    // Offscreen scenes can pause before the animation finishes.
+    await Promise.race([
+     Promise.allSettled(entrances.map(a=>a.finished)),
+     new Promise(resolve=>setTimeout(resolve,2000)),
+    ]);
    });
    await page.screenshot({path:'profile-'+width+'-'+(path.split('/').filter(Boolean).pop()||'home')+'.png'});
   }
