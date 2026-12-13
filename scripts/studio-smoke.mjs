@@ -25,7 +25,7 @@ const server = createServer(async (req, res) => {
     }
     const body = await readFile(filename);
     res.writeHead(200, { 'Content-Type':mime[extname(filename)] ?? 'application/octet-stream',
-      'Content-Security-Policy':csp }).end(body);
+      'Content-Security-Policy': pathname === '/observatory/sophia.html' ? csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'") : csp }).end(body);
   } catch {
     res.writeHead(404).end();
   }
