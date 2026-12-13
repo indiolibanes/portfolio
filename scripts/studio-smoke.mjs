@@ -159,10 +159,14 @@ try {
   });
   await firstPaint.addInitScript(() => {
     window.studioTransitions = [];
-    const context = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
-      return kind === 'webgl2' ? null : context.call(this,kind,...args);
-    };
+    // Only the Studio page itself falls back to the poster; init scripts also run in
+    // the observatory iframe, which needs a real WebGL2 context.
+    if (window === window.top) {
+      const context = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+        return kind === 'webgl2' ? null : context.call(this,kind,...args);
+      };
+    }
     document.addEventListener('transitionstart', event => {
       const element = event.target;
       const phase =
