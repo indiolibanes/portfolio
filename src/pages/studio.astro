@@ -54,7 +54,7 @@ const nirStages: Copy[] = [
   ['Branqueamento', 'Bleaching'],
   ['Secagem e folhas', 'Drying and sheeting'],
 ];
-const studioArt = '/assets/characters/sophia/studio/';
+
 // Copy pairs: Portuguese on the page, English through data-locale-en.
 type Copy = readonly [string, string];
 // A sentence split into runs; the third item marks a keyword.
@@ -739,7 +739,17 @@ const path = [
         </p>
         <div class="path-title">
           <h2 id="trajetoria-title" data-reveal data-locale-en="From automation to design">Da automação ao design</h2>
-          <img src={studioArt + 'sophia-flight.webp'} width="560" height="280" loading="lazy" alt="" />
+          <div class="passage">
+            <img src="/passage/cover.webp" width="1200" height="800" loading="lazy" alt="Sophia em voo perto de Saturno" />
+            <canvas tabindex="0" aria-describedby="flight-help" aria-label="Sophia 3D"></canvas>
+            <button type="button" data-flight data-locale-en="Explore in 3D">Explorar em 3D</button>
+            <button type="button" data-play>
+              <span data-locale-en="Pause">Pausar</span>
+              <span data-locale-en="Play">Reproduzir</span>
+            </button>
+          </div>
+          <p id="flight-help" data-locale-en="Drag to rotate 720°. Pinch or scroll to zoom. Keyboard controls use arrows, + and −.">Arraste para girar 720°. Use a pinça ou o scroll para o zoom. No teclado, use as setas, + e −.</p>
+          <p hidden role="alert" data-locale-en="Could not open the 3D flight. Try again.">Não foi possível abrir o voo em 3D. Tente novamente.</p>
         </div>
         <ol>
           {path.map(([when, where, text], i) => (
@@ -888,6 +898,20 @@ const path = [
       }
     </script>
   <script>
+      const start = document.querySelector<HTMLButtonElement>('[data-flight]')!;
+      start.onclick = async () => {
+        const host = start.parentElement!;
+        const error = host.parentElement!.querySelector<HTMLElement>('[role="alert"]')!;
+        start.disabled = true;
+        error.hidden = true;
+        try {
+          const { mount } = await import('../../scenes/passage/viewer.mjs');
+          await mount(host);
+        } catch {
+          start.disabled = false;
+          error.hidden = false;
+        }
+      };
       const button = document.querySelector('[data-observatory-start]');
       button?.addEventListener('click', () => {
         const host = button.closest('[data-observatory]');

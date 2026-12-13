@@ -155,6 +155,33 @@ try {
   await page.locator('[data-studio-return]').click();
   await page.waitForURL('**/studio/#rhea-shared');
 
+  const flights = [];
+  page.on('request', req => {
+    if (req.url().endsWith('/passage/flight.glb.gz')) flights.push(req.url());
+  });
+  await page.goto(origin + '/studio/#trajetoria');
+  const passage = page.locator('.passage');
+  await passage.scrollIntoViewIfNeeded();
+  assert.equal(flights.length, 0);
+  await passage.locator('[data-flight]').tap();
+  const rocket = passage.locator('canvas');
+  await rocket.waitFor({state:'visible'});
+  assert.equal(flights.length, 1);
+  const play = passage.locator('[data-play]');
+  assert.equal(await play.getAttribute('data-paused'), 'true');
+  const still = await rocket.screenshot();
+  await rocket.press('ArrowLeft');
+  const rotated = await rocket.screenshot();
+  assert.ok(!rotated.equals(still), 'rotation changes the flight view');
+  await rocket.press('+');
+  assert.ok(!(await rocket.screenshot()).equals(rotated), 'zoom changes the flight view');
+  await play.tap();
+  assert.equal(await play.getAttribute('data-paused'), 'false');
+  await play.tap();
+  assert.equal(await play.getAttribute('data-paused'), 'true');
+  assert.deepEqual(await page.evaluate(() => window.studioCspFailures), []);
+  await page.close();
+
   const firstPaint = await browser.newPage({viewport:{width:1100,height:760},reducedMotion:'no-preference'});
   const unexpectedModelLoads = [];
   const observatoryLoads = [];
