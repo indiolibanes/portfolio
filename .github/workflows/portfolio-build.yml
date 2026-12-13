@@ -37,6 +37,12 @@ jobs:
       - name: Build production site
         run: npm run build
 
+      - name: Studio browser regression checks
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node scripts/studio-smoke.mjs
+
       - name: Verify built Hsin scenery
         run: |
           HSIN_CHECK_DIST=1 node tests/hsin-lunar-terrace.test.mjs

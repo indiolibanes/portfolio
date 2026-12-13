@@ -110,19 +110,21 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
       </button>
     </div>
     <div class="dances">
-      <button data-moonwalk lang="en">
+      <button data-moonwalk lang="en" type="button" aria-pressed="false">
         Moonwalk
       </button>
-      <button data-jazz lang="en">
+      <button data-jazz lang="en" type="button" aria-pressed="false">
         Jazz
       </button>
     </div>
+    <p class="dance-status" data-dance-status role="status" aria-atomic="true"></p>
     <p>Gire em qualquer direção. Use a pinça ou a roda do mouse para o zoom.</p>
   </div>
 </div>
 
 <script>
   const host = document.querySelector<HTMLElement>('[data-studio-fox]')!;
+  const canvas = host.querySelector('canvas')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   let cleanup: (() => void) | undefined;
@@ -141,11 +143,14 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     }
     enable.hidden = true;
     if ((!visible && !manual) || pending || !supported) return;
+    // A browser can expose the WebGL2 interface while the device cannot allocate a context.
+    const context = canvas.getContext('webgl2', { alpha:true, antialias:true });
+    if (!context) return;
     const request = (pending = new AbortController());
     try {
       const { mountSophia } = await import('../scripts/studio-sophia');
       if (!request.signal.aborted) {
-        const dispose = await mountSophia(host, request.signal, reduced.matches);
+        const dispose = await mountSophia(host, context, request.signal, reduced.matches);
         if (request.signal.aborted) dispose();
         else cleanup = dispose;
       }
@@ -248,9 +253,20 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     padding: 0 1.25rem;
     font-size: 0.95rem;
   }
-  .dances [data-moonwalk] {
+  .dances button[aria-pressed='true'] {
     background: #532591;
     color: white;
+  }
+  .dances button[data-queued] {
+    border: 2px dashed currentColor;
+  }
+  .camera .dance-status {
+    min-height: 1.35em;
+    margin-block: 0.4rem 0;
+    font-weight: 650;
+  }
+  .camera .dance-status + p {
+    margin-top: 0.35rem;
   }
   button.enable {
     position: absolute;

@@ -1,0 +1,39 @@
+---
+import { STUDIO_PATH } from '../config';
+import { studioReturnAnchors } from '../creative-navigation.mjs';
+
+const { context } = Astro.props;
+const section = studioReturnAnchors[context];
+const href = section && section !== 'top' ? STUDIO_PATH + '#' + section : STUDIO_PATH;
+---
+<a href={href} class="studio-entry" data-studio-return data-context={context}>Estúdio</a>
+
+<script>
+  import { studioReturnAnchors } from '../creative-navigation.mjs';
+  import { visibleContext } from '../scripts/portfolio-mode-context';
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-studio-return]')) {
+    const from = link.dataset.context ?? 'top';
+    const base = link.pathname;
+    const update = () => {
+      const context = visibleContext(Object.keys(studioReturnAnchors), from);
+      const anchor = from === 'documentation' && (context === 'lab' || context === 'documentation')
+        ? 'informacao' : studioReturnAnchors[context];
+      link.href = anchor && anchor !== 'top' ? base + '#' + anchor : base;
+    };
+    link.addEventListener('focus', update);
+    link.addEventListener('pointerenter', update);
+    link.addEventListener('click', update);
+  }
+</script>
+
+<style>
+  .studio-entry {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+</style>

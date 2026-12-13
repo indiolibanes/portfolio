@@ -44,6 +44,16 @@ const canonicalUrl = new URL(STUDIO_PATH, SITE.url).href;
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
 const legacy = { ...CREATIVE_ANCHOR_PATHS, ...documentationProjectPaths };
 const doc = PUBLIC_PAGES.documentation.path;
+// Mirrors the simplified process at /documentation/#curadoria.
+const nirStages: Copy[] = [
+  ['Cavacos de madeira', 'Wood chips'],
+  ['Cozimento kraft', 'Kraft cooking'],
+  ['Lavagem da polpa', 'Pulp washing'],
+  ['Número kappa', 'Kappa number'],
+  ['Branqueamento', 'Bleaching'],
+  ['Secagem e folhas', 'Drying and sheeting'],
+];
+const studioArt = '/assets/characters/sophia/studio/';
 // Copy pairs: Portuguese on the page, English through data-locale-en.
 type Copy = readonly [string, string];
 // A sentence split into runs; the third item marks a keyword.
@@ -434,9 +444,9 @@ const path = [
             <a href={STUDIO_PATH} aria-current="page">
               Estúdio
             </a>
-            <a href={PUBLIC_PAGES.creative.path}>Criativo</a>
-            <a href={PUBLIC_PAGES.documentation.path}>Documentação</a>
-            <a href={PUBLIC_PAGES.documentation.path + '?mode=editorial'}>Volume</a>
+            <a data-studio-mode="creative" href={PUBLIC_PAGES.creative.path}>Criativo</a>
+            <a data-studio-mode="documentation" href={PUBLIC_PAGES.documentation.path}>Documentação</a>
+            <a data-studio-mode="editorial" href={PUBLIC_PAGES.documentation.path + '?mode=editorial'}>Volume</a>
           </nav>
         </details>
         <button class="theme" hidden type="button" aria-label="Modo noturno">
@@ -511,6 +521,10 @@ const path = [
             <span class="index">{track.index}</span>
             <span data-locale-en={track.kicker[1]}>{track.kicker[0]}</span>
           </p>
+          {track.id === 'informacao' && (
+            <img class="section-sophia section-sophia--information" src={studioArt + 'sophia-observes.webp'}
+              width="162" height="176" alt="" loading="lazy" decoding="async" />
+          )}
           <h2 id={track.id + '-title'}>{track.heading}</h2>
           <p class="summary">
             {track.summary.map(([pt, en, key]) =>
@@ -521,9 +535,9 @@ const path = [
             {track.offers.map((offer) => <li>{offer}</li>)}
           </ul>
           {track.projects.map((project) => (
-            <a class="project" href={project.href}>
+            <a class:list={['project', {'project--flight':project.art === 'rocket'}]} href={project.href}>
               {project.art === 'rocket' && (
-                <img class="flight" src="/assets/immersive-banner/sophia-rocket-still.webp" width="64" height="64" alt="" loading="lazy" />
+                <img class="flight" src={studioArt + 'sophia-flight.webp'} width="560" height="280" alt="" loading="lazy" decoding="async" />
               )}
               {project.art === 'cover' && (
                 <img class="cover" src="/assets/the-big-picture-cover.jpg" width="43" height="64" alt="" loading="lazy" />
@@ -582,6 +596,22 @@ const path = [
               </span>
             </a>
           ))}
+          {track.id === 'informacao' && (
+            <div class="nir-process" aria-labelledby="studio-nir-title">
+              <h3 id="studio-nir-title" data-locale-en="From wood chips to sheets">Do cavaco à folha</h3>
+              <ol>
+                {nirStages.map(([pt, en], i) => (
+                  <li>
+                    <span data-locale-en={en}>{pt}</span>
+                    {i === 3 && <small data-locale-en="NIR measurement point">Ponto de medição NIR</small>}
+                  </li>
+                ))}
+              </ol>
+              <p data-locale-en="The simplified kraft process shows where the prototype estimates the kappa number.">
+                O processo kraft simplificado mostra onde o protótipo estima o número kappa.
+              </p>
+            </div>
+          )}
           <a class="more" href={track.href}>
             {track.more}
             <span aria-hidden="true"> →</span>
@@ -591,6 +621,8 @@ const path = [
       <section class="intersection" id="intersecao" aria-labelledby="intersecao-title">
         <div class="intersection-head">
           <div>
+            <img class="section-sophia section-sophia--lens" src={studioArt + 'sophia-observes.webp'}
+              width="162" height="176" alt="" loading="lazy" decoding="async" />
             <p class="kicker">
               <span class="index">03</span>
               <span data-locale-en="Intersection">Interseção</span>
@@ -602,7 +634,7 @@ const path = [
               )}
             </p>
           </div>
-          <fieldset class="lens">
+          <fieldset class="lens" aria-describedby="studio-lens-note">
             <legend data-locale-en="Read the projects as">Ler os projetos como</legend>
             {lenses.map((lens, i) => (
               <label>
@@ -610,9 +642,9 @@ const path = [
                 <span data-locale-en={lens.label[1]}>{lens.label[0]}</span>
               </label>
             ))}
-            <p class="note" aria-hidden="true">
-              <span data-locale-en="same piece, another reading">mesma peça, outra leitura</span>
-              <svg viewBox="0 0 34 26">
+            <p class="note">
+              <span id="studio-lens-note" data-locale-en="same piece, another reading">mesma peça, outra leitura</span>
+              <svg viewBox="0 0 34 26" aria-hidden="true">
                 <path d="M2 22C14 22 24 16 28 4m0 0-6 5m6-5 2 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </p>
@@ -620,7 +652,7 @@ const path = [
         </div>
         <div class="shared">
           {shared.map((project) => (
-            <article class="case" aria-labelledby={project.id + '-title'}>
+            <article class="case" id={project.id} aria-labelledby={project.id + '-title'}>
               <header>
                 <img src={project.mark} width="52" height="52" alt="" loading="lazy" />
                 <div>
@@ -707,6 +739,8 @@ const path = [
           <span class="index">04</span>
           <span>Método</span>
         </p>
+        <img class="section-sophia section-sophia--method" src={studioArt + 'sophia-method.webp'}
+          width="272" height="196" alt="" loading="lazy" decoding="async" />
         <h2 id="processo-title">Da ideia à estrutura.</h2>
         <p class="summary">
           Escrevo, planejo, organizo, testo e reviso. A tecnologia permite possibilidades de execução. No entanto, as
@@ -741,6 +775,8 @@ const path = [
           <span class="index">05</span>
           <span>Percurso</span>
         </p>
+        <img class="section-sophia section-sophia--path" src={studioArt + 'sophia-observes.webp'}
+          width="162" height="176" alt="" loading="lazy" decoding="async" />
         <h2 id="trajetoria-title">Da automação ao design de experiências.</h2>
         <ol>
           {path.map(([when, where, text], i) => (
@@ -797,8 +833,10 @@ const path = [
       </a>
     </footer>
     <script>
-      // Repeat the creative mode's rise and bloom on re-entry. Content stays
-      // visible without JS and when visitors opt out of motion.
+      import { studioModeLinks } from '../creative-navigation.mjs';
+      import { visibleContext } from '../scripts/portfolio-mode-context';
+
+      // Play the portrait only when it is visible and motion is allowed.
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const avatar = document.querySelector<HTMLVideoElement>('.identity video')!;
       const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -817,33 +855,6 @@ const path = [
           inView = entry.isIntersecting;
           syncAvatar();
         }).observe(avatar);
-      if ('IntersectionObserver' in window) {
-        const reveal = new IntersectionObserver((entries) => {
-          let order = 0;
-          for (const entry of entries) {
-            if (!entry.isIntersecting || motion.matches) continue;
-            const element = entry.target;
-            const bloom = element.matches('.project,.sample');
-            element.animate(
-              [
-                { opacity: 0.18, transform: bloom ? 'scale(.97)' : 'translateY(14px)' },
-                { opacity: 1, transform: 'none' },
-              ],
-              {
-                duration: 440,
-                delay: Math.min(3, order++) * 65,
-                easing: 'cubic-bezier(.2,.75,.2,1)',
-                fill: 'backwards',
-              },
-            );
-          }
-        });
-        document
-          .querySelectorAll(
-            '.pitch > *, .skills > *, .track > *, .intersection-head, .case, .example > *, .process > :not(.steps), .trajectory > :not(ol), #contato > *',
-          )
-          .forEach((el) => reveal.observe(el));
-      }
       // Highlights, kickers and step sequences play once, when they first come into view.
       if (document.documentElement.dataset.motion === 'on') {
         const show = new IntersectionObserver(
@@ -857,7 +868,7 @@ const path = [
           { rootMargin: '0px 0px -12% 0px' },
         );
         document
-          .querySelectorAll('.kicker, .summary, .intro-copy, .steps, .trajectory ol')
+          .querySelectorAll('.kicker, .summary, .intro-copy, .steps, .trajectory ol, .section-sophia, .project--flight')
           .forEach((element) => show.observe(element));
       }
       const theme = document.querySelector<HTMLButtonElement>('.theme')!;
@@ -876,6 +887,22 @@ const path = [
         } catch {}
       });
       const modes = document.querySelector<HTMLDetailsElement>('header details')!;
+      const updateModeLinks = () => {
+        const id = visibleContext(Object.keys(studioModeLinks), 'top');
+        const context = studioModeLinks[id];
+        for (const link of modes.querySelectorAll<HTMLAnchorElement>('[data-studio-mode]')) {
+          const mode = link.dataset.studioMode;
+          if (mode === 'editorial') {
+            const target = new URL(context.documentation, location.origin);
+            target.searchParams.set('mode', 'editorial');
+            link.href = target.pathname + target.search + target.hash;
+          } else {
+            link.href = mode === 'creative' ? context.creative : context.documentation;
+          }
+        }
+      };
+      modes.addEventListener('toggle', () => { if (modes.open) updateModeLinks(); });
+      addEventListener('hashchange', updateModeLinks);
       document.addEventListener('keydown', (event) => {
         if (modes.open && event.key === 'Escape') {
           modes.open = false;

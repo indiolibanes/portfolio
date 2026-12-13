@@ -1,22 +1,10 @@
 ---
-import { STUDIO_PATH } from '../config';
+import StudioReturnLink from './StudioReturnLink.astro';
 const { creative = false } = Astro.props;
 ---
 
 <div class="editorial-masthead" aria-label="Apresentação">
   <span>Portfólio pessoal</span>
-  <a href={STUDIO_PATH} class="studio-entry">Estúdio</a>
+  <StudioReturnLink context={creative ? 'top' : 'documentation'} />
   <span>{creative ? 'Narrativa · interfaces · experiências' : 'Escrita · estrutura · curiosidade'}</span>
 </div>
-
-<style>
-  .studio-entry {
-    display:inline-flex;
-    align-items:center;
-    min-height:var(--target-min);
-    margin-block:-.8rem;
-    color:var(--ink);
-    text-decoration:underline;
-    text-underline-offset:.25em;
-  }
-</style>

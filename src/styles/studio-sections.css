@@ -129,6 +129,9 @@ fieldset.lens label {
     background var(--duration-slower) var(--ease-emphasized),
     color var(--duration-slower) var(--ease-emphasized);
 }
+.lens label:has(:focus-visible) {
+  outline-offset: 3px;
+}
 .lens label:has([value='code']:checked) {
   background: var(--lens-code);
 }
@@ -513,7 +516,7 @@ footer .margin {
   }
   [data-motion='on'] .steps::after {
     transform: scaleX(0);
-    transition: transform 1400ms var(--ease-emphasized) 200ms;
+    transition: transform 1400ms var(--ease-emphasized) 100ms;
   }
   [data-motion='on'] .steps[data-shown]::after {
     transform: scaleX(1);
@@ -529,6 +532,9 @@ footer .margin {
   [data-motion='on'] :is(.steps, .trajectory ol)[data-shown] > li {
     opacity: 1;
     transform: none;
+  }
+  [data-motion='on'] .steps > li {
+    transition-delay: calc(var(--step) * 280ms + 220ms);
   }
   [data-motion='on'] .steps .dot {
     transition: box-shadow 400ms var(--ease-emphasized) calc(var(--step) * 280ms + 450ms);
@@ -571,4 +577,100 @@ footer .margin {
 }
 [data-theme='night'] :is(.flow li, .offers li) {
   background: #1f2240;
+}
+
+/* Static WebP illustrations with viewport-triggered presentation motion. */
+.section-sophia {
+  display: block;
+  width: clamp(4.75rem, 10vw, 8rem);
+  height: auto;
+  object-fit: contain;
+}
+.section-sophia--information,
+.section-sophia--lens,
+.section-sophia--method,
+.section-sophia--path {
+  float: inline-end;
+  margin: 0 0 0.5rem 1rem;
+}
+.section-sophia--method {
+  width: clamp(7rem, 18vw, 14rem);
+}
+.section-sophia--lens {
+  width: clamp(3.5rem, 6vw, 6rem);
+}
+.steps,
+.trajectory > ol {
+  clear: both;
+}
+.project.project--flight {
+  grid-template-columns: clamp(6rem, 23vw, 18rem) minmax(0, 1fr) minmax(0, 1.35fr) auto;
+  gap: clamp(.75rem, 2vw, 1.5rem);
+}
+.project--flight .flight {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  border-radius: var(--radius-md);
+}
+.nir-process {
+  margin-block: 1.5rem;
+  padding: clamp(.85rem, 2vw, 1.35rem);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-md);
+}
+.nir-process h3 {
+  margin: 0 0 .8rem;
+}
+.nir-process ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: decimal inside;
+}
+.nir-process li {
+  padding: .55rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.nir-process li:has(small) {
+  outline: 1px solid var(--lens-info);
+}
+.nir-process small {
+  display: block;
+  color: var(--lens-info);
+  font-weight: 700;
+}
+.nir-process p {
+  margin-block: .8rem 0;
+}
+.case {
+  scroll-margin-top: 6rem;
+}
+@media (max-width: 720px) {
+  .project.project--flight {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .project--flight > span {
+    grid-area: 2 / 2;
+  }
+  .project--flight .flight {
+    grid-area: 1 / 1 / 2 / -1;
+    max-width: 24rem;
+  }
+  .project--flight > p {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='on'] :is(.section-sophia, .project--flight .flight) {
+    transform: translateY(.35rem);
+    transition: transform 600ms var(--ease-emphasized);
+  }
+  [data-motion='on'] .section-sophia[data-shown],
+  [data-motion='on'] .project--flight[data-shown] .flight {
+    transform: none;
+  }
 }

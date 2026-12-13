@@ -103,7 +103,7 @@ function tailor(mesh: SkinnedMesh) {
  }else if(vSuit.x>.32 && vSuit.w>0.){
  float weave=.90+.10*sin(740.*(vCloth.y-vCloth.x));
  float sequin=fract(sin(dot(floor(vCloth*170.),vec3(12.9898,78.233,37.719)))*43758.5453);
- diffuseColor.rgb=vec3(.037,.13,.32)*weave+vec3(.05,.2,.3)*step(.62,sequin);
+ diffuseColor.rgb=mix(vec3(.27,.30,.34)*weave,vec3(.66,.70,.75),step(.68,sequin));
  }`,
       )
       // Sequins: a scattering of small mirror cells that catch the key light as the glove moves.
@@ -111,9 +111,9 @@ function tailor(mesh: SkinnedMesh) {
         '#include <metalnessmap_fragment>',
         `#include <metalnessmap_fragment>
  if(!(vSuit.y>.45 || (vSuit.x>.32 && vSuit.z<.015)) && vSuit.x>.32 && vSuit.w>0.){
- float glint=step(.62,fract(sin(dot(floor(vCloth*170.),vec3(12.9898,78.233,37.719)))*43758.5453));
- roughnessFactor=mix(roughnessFactor,.18,glint);
- metalnessFactor=mix(metalnessFactor,.55,glint);
+ float glint=step(.68,fract(sin(dot(floor(vCloth*170.),vec3(12.9898,78.233,37.719)))*43758.5453));
+ roughnessFactor=mix(.56,.28,glint);
+ metalnessFactor=mix(.16,.52,glint);
  }`,
       );
   };
@@ -159,6 +159,17 @@ function shoe(fox: Object3D, left: boolean) {
         0.177 - 0.022 * t + (0.093 - 0.014 * t) * Math.cos(a),
       ];
     });
+  // The ribbed sock starts inside the shoe collar and follows the same foot
+  // pivot as the heel rises. Its upper edge is tucked under the shin's cuff.
+  trim.grid(48, 8, (u, v) => {
+    const a = tau * u;
+    const knit = 0.00065 * Math.cos(24 * a);
+    return [
+      x - dir * (0.015 + 0.010 * v) + (0.041 + 0.005 * v + knit) * Math.sin(a),
+      0.096 + 0.083 * v,
+      0.137 + 0.007 * v + (0.053 + 0.006 * v + knit) * Math.cos(a),
+    ];
+  });
   const release = [leather.finish(), trim.finish(), piping.finish()];
   fox.getObjectByName(left ? 'mixamorigLeftFoot' : 'mixamorigRightFoot')!.attach(group);
   return () => {
@@ -173,10 +184,8 @@ function trousers(fox: Object3D, left: boolean) {
     fabricLeg = fabric(leg, 0xfaf8ef, 0.04, 0.76);
   const dir = left ? 1 : -1;
   const cut = [
-    [0.092, 0.059, 0.073, 0.141],
-    [0.099, 0.062, 0.075, 0.14],
-    [0.11, 0.06, 0.072, 0.14],
-    [0.132, 0.061, 0.074, 0.144],
+    [0.149, 0.061, 0.075, 0.149],
+    [0.155, 0.064, 0.078, 0.15],
     [0.167, 0.066, 0.08, 0.153],
     [0.19, 0.068, 0.081, 0.159],
     [0.208, 0.063, 0.075, 0.164],
@@ -186,7 +195,12 @@ function trousers(fox: Object3D, left: boolean) {
     const [y, w, d, z] = cut[Math.round(v * (cut.length - 1))],
       a = tau * u;
     const crease = 0.003 * Math.pow(Math.abs(Math.cos(a)), 32);
-    return [-0.173 + dir * (0.093 - 0.1 * (y - 0.1)) + w * Math.sin(a), y, z + (d + crease) * Math.cos(a)];
+    const heelClearance = 0.009 * (1 - v) * Math.max(0, -Math.cos(a));
+    return [
+      -0.173 + dir * (0.093 - 0.1 * (y - 0.1)) + w * Math.sin(a),
+      y + heelClearance,
+      z + (d + crease) * Math.cos(a),
+    ];
   });
   const dispose = fabricLeg.finish();
   fox.getObjectByName(left ? 'mixamorigLeftLeg' : 'mixamorigRightLeg')!.attach(leg);
