@@ -527,7 +527,7 @@ fieldset.lens label {
 }
 .trajectory {
   display: grid;
-  grid-template-columns: 2fr 3fr;
+  grid-template-columns: 1fr 1fr;
   gap: 1rem 5%;
   position: relative;
 }
@@ -541,7 +541,7 @@ fieldset.lens label {
 .passage {
   margin-top: 1.25rem;
   position: relative;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 1rem;
   background: #070b1c;
