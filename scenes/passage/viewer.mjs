@@ -1,4 +1,4 @@
-import { flightWave } from './wave.mjs';
+import { fitFlightWave, flightStars } from './wave.mjs';
 import {
   AnimationMixer,
   BufferGeometry,
@@ -70,9 +70,10 @@ export async function mount(host) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1.5, 0.01, 50);
+  fitFlightWave(flight, animations[0]);
   const mixer = new AnimationMixer(flight);
   mixer.clipAction(animations[0]).play();
-  const wave = flightWave(flight);
+  const updateStars = flightStars(flight);
   const rim = new DirectionalLight(0xffe2ac, 3.1);
   rim.position.copy(sun);
   const fill = new DirectionalLight(0xfff4ec, 1.8);
@@ -93,9 +94,10 @@ export async function mount(host) {
   flight.rotation.y = grains.rotation.y = 0.49;
   scene.add(grains);
 
+  const initialDistance = 2.54;
   let yaw = 0,
     pitch = 0,
-    distance = 2.38,
+    distance = initialDistance,
     visible = false,
     frame = 0,
     last = 0;
@@ -114,7 +116,7 @@ export async function mount(host) {
     const dt = Math.min((now - last) / 1000, 0.1);
     if (dt >= 1 / 30) {
       mixer.update(dt);
-      wave(mixer.time);
+      updateStars(mixer.time);
       const pos = dust.attributes.position;
       for (let i = 0; i < pos.count; i++) pos.setX(i, ((pos.getX(i) + 4 + dt * 0.48) % 8) - 4);
       pos.needsUpdate = true;
@@ -191,7 +193,7 @@ export async function mount(host) {
       '+': [0, 0, 0.88],
       '=': [0, 0, 0.88],
       '-': [0, 0, 1.14],
-      Home: [-yaw, -pitch, 2.38 / distance],
+      Home: [-yaw, -pitch, initialDistance / distance],
     }[e.key];
     if (key) {
       e.preventDefault();
@@ -199,7 +201,7 @@ export async function mount(host) {
     }
   };
   mixer.update(0);
-  wave(0);
+  updateStars(0);
   resize();
   sync();
   host.dataset.ready = '';
