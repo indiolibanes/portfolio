@@ -221,7 +221,11 @@ try {
   await firstPaint.locator('#intersecao').evaluate(el => el.scrollIntoView({behavior:'instant'}));
   await firstPaint.locator('[data-observatory-start]').click();
   const scene = firstPaint.frameLocator('[data-observatory] iframe');
-  await scene.locator('body.ready').waitFor({ timeout: 30000 });
+  const frameErrors = [];
+  firstPaint.on('console', msg => { if (msg.type() === 'error') frameErrors.push(msg.text()); });
+  firstPaint.on('pageerror', err => frameErrors.push(err.message));
+  try { await scene.locator('body.ready').waitFor({ timeout: 20000 }); }
+  catch (err) { console.error('Observatory diagnostics', frameErrors, await firstPaint.locator('[data-observatory] iframe').getAttribute('src')); throw err; }
   await scene.locator('#lens').click();
   await scene.locator('#reset').click();
   await scene.locator('#play').click();
