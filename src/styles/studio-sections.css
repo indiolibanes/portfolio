@@ -4,13 +4,13 @@
  * reduced motion every element is shown in its final state. */
 :root {
   --mark: #ffe1a3;
-  --lens-code: #6532aa;
+  --lens-code: var(--brick);
   --lens-info: #1e6f70;
   --sunken: inset 4px 5px 12px #64505224, inset -4px -4px 8px white;
 }
 :root[data-theme='night'] {
   --mark: #6b4a1d;
-  --lens-code: #e0b9ff;
+  --lens-code: var(--brick);
   --lens-info: #8fe3d6;
   --sunken: inset 2px 3px 12px #030410, 0 1px 1px #41476b;
 }
@@ -45,7 +45,8 @@
 mark,
 .intro-copy .key {
   color: inherit;
-  background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%) no-repeat 0 0 / 100% 100%;
+  background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%) no-repeat 0 0 /
+    100% 100%;
   padding-inline: 0.08em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -58,27 +59,38 @@ mark {
   font-size: 1.08rem;
 }
 
-.offers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1.4rem 0 1rem;
+.nir-process {
+  padding: 1.5rem 0;
+  border-block: 1px solid var(--edge);
+}
+.nir-process h3 {
+  font-size: 1.4rem;
+}
+.nir-process ol {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
   padding: 0;
   list-style: none;
+  gap: 1rem;
+  margin-bottom: 0;
 }
-.offers li {
-  padding: 0.45rem 0.95rem;
-  border-radius: var(--radius-full);
-  background: var(--paper);
-  box-shadow: var(--raised);
-  font-size: 0.88rem;
-  font-weight: 650;
+.nir-process li {
+  position: relative;
+  border-top: 2px solid var(--edge);
+  padding-top: 0.65rem;
 }
-#informacao .offers li {
+.nir-process li:nth-child(4) {
+  border-color: var(--lens-info);
+  font-weight: bold;
   color: var(--lens-info);
 }
-#criacao .offers li {
-  color: var(--lens-code);
+.nir-process small {
+  display: block;
+}
+@media (max-width: 50rem) {
+  .nir-process ol {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 .project .glyph {
   display: block;
@@ -100,21 +112,165 @@ mark {
 
 /* 03 — the shared projects, each read through one lens at a time. */
 .intersection {
+  --wash: color-mix(in srgb, var(--lens-code) 6%, var(--paper));
+  background: var(--wash);
+  box-shadow: 0 0 0 100vmax var(--wash);
+  clip-path: inset(0 -100vmax);
   padding-block: clamp(4rem, 7vw, 7rem);
   border-top: 1px solid var(--edge);
 }
+.intersection:has([value='info']:checked) {
+  --wash: color-mix(in srgb, var(--lens-info) 8%, var(--paper));
+}
 .intersection-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 2rem;
-  flex-wrap: wrap;
-  margin-bottom: 2.4rem;
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  align-items: center;
+  margin-bottom: 3rem;
 }
 .intersection-head h2 {
-  margin: 0 0 0.4em;
+  font:
+    700 clamp(3.6rem, 8.6vw, 7.4rem)/1 StudioDisplay,
+    Georgia,
+    serif;
+  letter-spacing: -0.06em;
+  margin: 0 0 0.28em;
+}
+.intersection-head .summary {
+  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+  max-width: 26em;
+}
+.lab-companion {
+  position: relative;
+  grid-area: 1/2/3/3;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 500/340;
+  background: radial-gradient(closest-side, #ffcd6a61, transparent);
+}
+[data-lab-motion] {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+[data-lab-motion] svg {
+  vertical-align: middle;
+}
+[data-lab-motion][aria-pressed='true'] .play,
+[data-lab-motion][aria-pressed='false'] .pause {
+  display: none;
+}
+.lab-companion:has([aria-pressed='false']) .orbits ellipse {
+  animation-play-state: paused;
+}
+.lab-companion figure {
+  width: 58%;
+  margin: 0 7% 0 0;
+  position: relative;
+}
+.lab-companion img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 12px #4a0c1c33);
+}
+.orbits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--lens-code);
+}
+.orbits g + g {
+  stroke: var(--lens-info);
+}
+.orbits ellipse {
+  stroke-width: 1.6;
+  opacity: 0.65;
+}
+.orbits .comet {
+  stroke-linecap: round;
+  stroke-width: 12;
+  opacity: 1;
+  stroke-dasharray: 0.001 0.999;
+}
+.orbits g + g .comet {
+  stroke-dashoffset: 0.5;
+}
+.intersection:has([value='info']:checked) .orbits {
+  transform: rotateY(180deg);
+}
+.intersection:has([value='info']:checked) .lab-companion {
+  background: radial-gradient(closest-side, #52bfb854, transparent);
+}
+.intersection:has([value='info']:checked) .intersection-head h2 {
+  color: var(--lens-info);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbits {
+    transition: transform 1s var(--ease-emphasized);
+  }
+  .intersection-head[data-shown] ellipse:not(.comet) {
+    animation: ink-line 1.4s ease-out backwards;
+    stroke-dasharray: 1;
+  }
+  .intersection-head[data-shown] .comet {
+    animation: orbit-lens 4s ease-in-out backwards;
+  }
+  .intersection-head[data-shown] g + g .comet {
+    animation-name: orbit-back;
+  }
+  @keyframes orbit-lens {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes orbit-back {
+    from {
+      stroke-dashoffset: -0.5;
+    }
+    to {
+      stroke-dashoffset: 0.5;
+    }
+  }
+  .case.is-in header img {
+    animation: seal 1.2s var(--ease-emphasized) backwards;
+  }
+  @keyframes seal {
+    from {
+      transform: rotate(-55deg) scale(0.3);
+    }
+  }
+}
+@media (max-width: 50rem) {
+  .intersection-head {
+    grid-template-columns: 1fr;
+    margin-bottom: 3.4rem;
+  }
+  .lab-companion {
+    grid-area: auto;
+    width: min(100%, 24rem);
+    justify-self: center;
+  }
+  .intersection-head h2 {
+    font-size: min(14vw, 5rem);
+  }
 }
 fieldset.lens {
+  justify-self: start;
+  margin-top: 1.4rem;
   position: relative;
   display: flex;
   gap: 0.3rem;
@@ -143,7 +299,7 @@ fieldset.lens label {
 }
 .lens .note {
   position: absolute;
-  right: 0.5rem;
+  left: 0;
   top: 100%;
   display: flex;
   align-items: end;
@@ -169,9 +325,8 @@ fieldset.lens label {
   display: flex;
   flex-direction: column;
   padding: clamp(1.4rem, 3vw, 2.2rem);
-  border-radius: var(--radius-xl);
+  border-top: 3px solid var(--accent);
   background: var(--paper);
-  box-shadow: var(--raised);
 }
 .intersection:has([value='info']:checked) .case {
   --accent: var(--lens-info);
@@ -194,7 +349,7 @@ fieldset.lens label {
 }
 .case h3 {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: clamp(2rem, 3.25vw, 3rem);
 }
 .case .status {
   margin: 0;
@@ -207,10 +362,8 @@ fieldset.lens label {
 }
 .case .motto {
   margin: 1.1rem 0 0.6rem;
-  font:
-    italic 1.35rem/1.3 StudioItalic,
-    Georgia,
-    serif;
+  font-weight: 700;
+  font-size: 1.25rem;
   color: var(--accent);
 }
 .case .tag {
@@ -245,6 +398,7 @@ fieldset.lens label {
   border: 0;
 }
 .flow {
+  overflow-wrap: anywhere;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.6rem;
@@ -361,65 +515,109 @@ fieldset.lens label {
   color: var(--copy);
   font-size: 0.96rem;
 }
-.authorship {
+.steps svg {
+  display: block;
+  width: min(88%, 11rem);
+  margin: 1.8rem auto;
+  transform: rotate(-5deg);
+}
+.steps li:nth-child(even) svg {
+  transform: rotate(4deg);
+  stroke: var(--lens-info);
+}
+.trajectory {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: center;
-  margin-top: 3rem;
-  padding: clamp(1.2rem, 3vw, 2rem);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--sunken);
+  grid-template-columns: 2fr 3fr;
+  gap: 1rem 5%;
+  position: relative;
 }
-.authorship > p {
-  margin: 0;
-  color: var(--copy);
+.trajectory .kicker {
+  grid-column: 1/-1;
 }
-.authorship strong {
-  color: var(--ink);
+.path-title {
+  position: relative;
+  align-self: start;
 }
-.authorship blockquote {
-  margin: 0;
-  font:
-    italic clamp(1.2rem, 2vw, 1.5rem) / 1.35 StudioItalic,
-    Georgia,
-    serif;
-  color: var(--brick);
+.path-title img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: rotate(-14deg);
 }
-.authorship blockquote p {
-  margin: 0;
-}
-
-/* 05 — path: a quiet timeline. */
 .trajectory ol {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: clamp(1rem, 2.4vw, 2rem);
-  margin: 2.4rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .trajectory li {
-  padding-top: 1.1rem;
-  border-top: 2px solid var(--edge);
+  padding: 1.4rem 0 1.4rem 2.4rem;
+  border-left: 1px solid var(--gold);
   position: relative;
+}
+.trajectory li:first-child {
+  padding-top: 0;
+}
+.trajectory li:last-child {
+  border-color: transparent;
+  padding-bottom: 0;
 }
 .trajectory li::before {
   content: '';
   position: absolute;
-  top: -0.42rem;
-  left: 0;
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 0 4px var(--paper);
-}
-.trajectory li:last-child {
-  border-top-color: var(--brick);
-}
-.trajectory li:last-child::before {
+  left: -0.46rem;
+  width: 0.88rem;
+  height: 0.88rem;
+  transform: rotate(45deg);
   background: var(--brick);
+  outline: 0.36rem solid var(--paper);
+}
+.trajectory li:last-child::after {
+  content: '';
+  position: absolute;
+  border-left: 1px solid var(--gold);
+  height: 1.2rem;
+  left: -1px;
+  top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intersection {
+    transition:
+      background-color 0.7s ease,
+      box-shadow 0.7s ease;
+  }
+  .trajectory[data-shown] .path-title img {
+    animation: pass 2s var(--ease-emphasized) backwards;
+  }
+  @keyframes pass {
+    from {
+      transform: translate(65%, 45%) rotate(-22deg) scale(0.2);
+      opacity: 0;
+    }
+    65% {
+      transform: translate(-6%, -4%) rotate(-8deg);
+    }
+  }
+  [data-motion='on'] .trajectory ol > li:not(:focus-within) {
+    transform: translateX(-0.85rem);
+  }
+  [data-motion='on'] .trajectory ol[data-shown] > li:not(:focus-within) {
+    transform: none;
+  }
+  .trajectory ol[data-shown] li::before {
+    animation: seal 0.9s var(--ease-emphasized) calc(var(--step) * 280ms) backwards;
+  }
+}
+@media (max-width: 50rem) {
+  .trajectory {
+    grid-template-columns: 1fr;
+  }
+  .path-title img {
+    width: 75%;
+    margin: -1.5rem auto 0;
+  }
+  .trajectory ol {
+    margin-left: 0.7rem;
+  }
 }
 .trajectory .when {
   margin: 0;
@@ -432,7 +630,7 @@ fieldset.lens label {
 }
 .trajectory h3 {
   margin: 0.3rem 0 0.4rem;
-  font-size: 1.25rem;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
 }
 .trajectory li p:last-child {
   margin: 0;
@@ -448,8 +646,7 @@ footer .margin {
 }
 
 @media (max-width: 60rem) {
-  .steps,
-  .trajectory ol {
+  .steps {
     grid-template-columns: 1fr 1fr;
     row-gap: 2.2rem;
   }
@@ -457,13 +654,9 @@ footer .margin {
   .steps::after {
     display: none;
   }
-  .authorship {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 36rem) {
   .steps,
-  .trajectory ol,
   .flow {
     grid-template-columns: 1fr;
   }
@@ -482,7 +675,7 @@ footer .margin {
     min-width: 0;
   }
   .lens .note {
-    display: none;
+    font-size: 1rem;
   }
 }
 @media (max-width: 50rem) {
@@ -490,8 +683,9 @@ footer .margin {
     overflow-x: auto;
     scrollbar-width: none;
     justify-content: flex-start;
-    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
-    mask-image: linear-gradient(90deg, #000 85%, transparent);
+    gap: 0.68rem;
+    font-size: clamp(0.72rem, 3.35vw, 0.88rem);
+    justify-content: safe space-between;
   }
   header > nav a {
     flex: none;
@@ -576,7 +770,7 @@ footer .margin {
   }
 }
 [data-theme='night'] :is(.flow li, .offers li) {
-  background: #1f2240;
+  background: #2b202c;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -586,7 +780,8 @@ footer .margin {
   }
   .project h3 {
     background: linear-gradient(var(--brick), var(--brick)) left bottom / 0 1px no-repeat;
-    transition: background-size var(--duration-slower) var(--ease-emphasized),
+    transition:
+      background-size var(--duration-slower) var(--ease-emphasized),
       color var(--duration-slow) ease;
   }
   .project:is(:hover, :focus-visible) h3 {

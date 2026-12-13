@@ -40,9 +40,11 @@ export async function mountSophia(
   const scene = new Scene();
   const camera = new OrthographicCamera(-0.7, 0.7, 0.65, -0.65, 0.1, 10);
   camera.position.set(-0.025, 0.525, 3);
-  const key = new DirectionalLight(0xfff1df, 1.85);
-  key.position.set(-2, 4, 4);
-  scene.add(fox, new HemisphereLight(0xfffaff, 0xffe0d7, 2.03), key);
+  const key = new DirectionalLight(0xffebae, 2.4);
+  key.position.set(-1, 5, 3);
+  const rim = new DirectionalLight(0xffc332, 3.8);
+  rim.position.set(0, 3, -3);
+  scene.add(fox, new HemisphereLight(0xfffaff, 0xffddcf, 1.55), key, rim);
   fox.updateMatrixWorld(true);
 
   // Express each axis in the joint's bind space. Never accumulate offsets.

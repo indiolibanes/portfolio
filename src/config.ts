@@ -37,6 +37,21 @@ export const PUBLIC_PAGES = {
     title: 'Sophia — Portfólio de Kauê Alencar',
     description: 'Sophia, uma pequena raposa associada à curiosidade, à sabedoria e aos espaços ainda incompletos deste portfólio.',
   },
+  nir: {
+    path: '/studio/nir/',
+    title: 'Tecnologia NIR | Kauê Alencar',
+    description: 'Como situar a estimativa do número kappa no processo kraft e explicar os limites de um protótipo didático.',
+  },
+  editorial: {
+    path: '/studio/sistema-editorial/',
+    title: 'Sistema editorial | Kauê Alencar',
+    description: 'Como relacionar assunto, função e estado editorial para reencontrar notas, leituras e projetos no Obsidian.',
+  },
+  publishing: {
+    path: '/studio/fluxo-de-publicacao/',
+    title: 'Fluxo de publicação | Kauê Alencar',
+    description: 'Da nota no Obsidian à publicação do portfólio, com revisão, histórico em Git, geração em Astro e recuperação.',
+  },
   rhea: {
     path: '/rhea/',
     title: 'RHEA: Google Drive for MCP assistants, within one folder',

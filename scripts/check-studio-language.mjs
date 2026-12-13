@@ -48,7 +48,7 @@ const same = new Set([
 ]);
 const untranslatable = (copy) => same.has(copy) || /^\S+@\S+$/.test(copy);
 
-const body = html.slice(html.indexOf('<body'), html.lastIndexOf('</body>'));
+const body = html.slice(html.indexOf('<body'), html.lastIndexOf('</body>')).replace(/<!--[^]*?-->/g, '');
 // Minimal tokenizer: track open elements so we know a text node's parent and context.
 const stack = [];
 const missing = new Set();

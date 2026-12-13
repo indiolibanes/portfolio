@@ -13,7 +13,7 @@ assert.ok(csp, 'the production CSP is available');
 const mime = {
   '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.mjs':'text/javascript',
   '.json':'application/json', '.svg':'image/svg+xml', '.webp':'image/webp',
-  '.woff':'font/woff', '.woff2':'font/woff2', '.jpg':'image/jpeg', '.webm':'video/webm',
+  '.woff':'font/woff', '.woff2':'font/woff2', '.jpg':'image/jpeg', '.png':'image/png', '.webm':'video/webm',
 };
 const server = createServer(async (req, res) => {
   try {
@@ -54,13 +54,13 @@ try {
   const creative = fieldset.getByRole('radio', {name:'Criação'});
   const info = fieldset.getByRole('radio', {name:'Informação'});
   assert.ok(await creative.isChecked());
-  assert.ok(await page.getByRole('link', {name:'Ler o caso criativo'}).first().isVisible());
+  assert.ok(await page.getByRole('link', {name:'Conhecer RHEA'}).first().isVisible());
   assert.equal(await page.locator('.case .info').first().isVisible(), false);
   await creative.focus();
   await page.keyboard.press('ArrowRight');
   assert.ok(await info.isChecked());
   assert.equal(await info.evaluate(input => input === document.activeElement), true);
-  assert.ok(await page.getByRole('link', {name:'Ler o caso documental'}).first().isVisible());
+  assert.ok(await page.getByRole('link', {name:'Ver limites de acesso'}).first().isVisible());
   assert.equal(await page.locator('.case .code').first().isVisible(), false);
   const outline = await info.evaluate(input => getComputedStyle(input.closest('label')).outlineStyle);
   assert.equal(outline,'solid');
@@ -71,19 +71,28 @@ try {
   const fieldsetNode = await cdp.send('DOM.querySelector', {nodeId:dom.nodeId,selector:'fieldset.lens'});
   const tree = await cdp.send('Accessibility.getPartialAXTree', {nodeId:fieldsetNode.nodeId});
   assert.ok(tree.nodes.some(node => node.role?.value === 'group' &&
-    node.description?.value === 'mesma peça, outra leitura'), 'lens note is the group description');
+    node.description?.value === 'Alterne para comparar as decisões'), 'lens note is the group description');
 
   await page.getByRole('button', {name:'EN — Read in English'}).click();
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.ok(await fieldset.getByRole('radio', {name:'Creative'}).isChecked());
   assert.equal(await fieldset.getAttribute('aria-describedby'), 'studio-lens-note');
-  assert.equal(await page.locator('#studio-lens-note').textContent(), 'same piece, another reading');
+  assert.equal(await page.locator('#studio-lens-note').textContent(), 'Switch to compare decisions');
   await fieldset.getByRole('radio', {name:'Creative'}).focus();
   await page.keyboard.press('ArrowRight');
   assert.ok(await fieldset.getByRole('radio', {name:'Information'}).isChecked());
-  assert.ok(await page.getByRole('link', {name:'Read the documentation case'}).first().isVisible());
+  assert.ok(await page.getByRole('link', {name:'See access boundaries'}).first().isVisible());
   assert.equal(await page.locator('.nir-process li').count(),6);
   assert.ok(await page.getByRole('heading', {name:'From wood chips to sheets'}).isVisible());
+
+  assert.equal(await page.locator('[data-lab-motion]').isVisible(), false);
+  assert.deepEqual(await page.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+    ['/rhea/#boundaries', '/praxis/#modules']);
+  assert.equal(await page.locator('.primary').innerText().then(value => value.trim()), 'Email');
+  assert.equal(await page.locator('.sample .before').isVisible(), true);
+  await page.locator('input[value="after"]').check();
+  assert.equal(await page.locator('.sample .after').isVisible(), true);
+  assert.equal(await page.locator('.sample .before').isVisible(), false);
 
   const measured = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -108,6 +117,21 @@ try {
   if (evidence) {
     await page.locator('#intersecao').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
     await page.screenshot({path:resolve(evidence,'studio-mobile.png')});
+  }
+
+  for (const [slug, name, count] of [
+    ['nir', 'NIR technology', 6],
+    ['sistema-editorial', 'Editorial system', 3],
+    ['fluxo-de-publicacao', 'Publishing workflow', 4],
+  ]) {
+    await page.goto(origin + '/studio/' + slug + '/');
+    await page.waitForFunction(() => document.documentElement.lang === 'en');
+    assert.equal(await page.locator('h1').innerText(), name);
+    assert.equal(await page.locator('details').count(), count);
+    await page.locator('details:last-child summary').click();
+    assert.ok(await page.locator('details:last-child p').isVisible());
+    assert.equal(await page.locator('header a').getAttribute('href'), '/studio/#informacao');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   }
 
   await page.goto(origin + '/studio/#praxis-shared');
@@ -194,6 +218,15 @@ try {
   const order = await firstPaint.evaluate(() => window.studioTransitions);
   assert.deepEqual(unexpectedModelLoads, [], 'the poster fallback must not fetch the 3D runtime');
   assert.deepEqual(order.map(event => event.phase), ['highlight','rail','method-first','method-last','path-first','path-last']);
+  const lab = firstPaint.locator('[data-sophia-lab-webp] img');
+  await firstPaint.locator('#intersecao').evaluate(el => el.scrollIntoView({behavior:'instant'}));
+  await firstPaint.waitForFunction(() => document.querySelector('[data-sophia-lab-webp] img').src.endsWith('.webp'));
+  await firstPaint.locator('[data-lab-motion]').click();
+  assert.match(await lab.getAttribute('src'), /\.png$/);
+  await firstPaint.locator('[data-lab-motion]').click();
+  await firstPaint.waitForFunction(() => document.querySelector('[data-sophia-lab-webp] img').src.endsWith('.webp'));
+  assert.deepEqual(await firstPaint.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+    ['/rhea/', '/praxis/']);
   if (capture) {
     await capture.send('Page.stopScreencast');
     const rows = [];

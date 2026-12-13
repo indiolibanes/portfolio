@@ -1,76 +1,20 @@
----
-// A fixed sky avoids reshuffling stars when the page is rebuilt.
-const stars = Array.from({ length: 112 }, (_, i) => ({
-  x: Math.sin(343 * i) * 172 + 280,
-  y: Math.cos(97 * i) * 172 + 256,
-  r: 0.55 + (i % 5) * 0.21,
-}));
----
-
 <div class="observatory" data-studio-fox>
   <div class="art" aria-hidden="true">
-    <div class="rim"></div>
-    <svg viewBox="0 0 560 520" class="sky">
-      <defs>
-        <clipPath id="aperture">
-          <circle cx="280" cy="256" r="179" />
-        </clipPath>
-        <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1">
-          <stop stop-color="#b06b28" />
-          <stop offset=".5" stop-color="#ffe0a3" />
-          <stop offset="1" stop-color="#bf7732" />
-        </linearGradient>
-        <path id="spark" d="M0-14Q1-1 10 0Q1 1 0 14Q-1 1-10 0Q-1-1 0-14" />
-      </defs>
-      <g clip-path="url(#aperture)" fill="#ffeed0">
-        {stars.map(({ x, y, r }) => (
-          <circle cx={x} cy={y} r={r} opacity={r * 0.63} />
-        ))}
-        <path d="M317 128 375 159 411 148 424 204 405 237" fill="none" stroke="#f8d591" opacity=".54" />
-        {[
-          [317, 128],
-          [375, 159],
-          [411, 148],
-          [424, 204],
-          [405, 237],
-        ].map(([x, y]) => (
-          <circle cx={x} cy={y} r="2.6" />
-        ))}
-      </g>
-      <g fill="none">
-        <circle cx="280" cy="256" r="218" stroke="#a87a48" opacity=".44" stroke-dasharray="1 6" />
-        <ellipse
-          cx="280"
-          cy="256"
-          rx="266"
-          ry="91"
-          transform="rotate(-23 280 256)"
-          stroke="url(#orbit)"
-          stroke-width="1.6"
+    <div class="velvet"></div>
+    <div class="boards"></div>
+    <div class="beam"></div>
+    <svg class="dust" viewBox="0 0 560 520">
+      {Array.from({ length: 52 }, (_, i) => (
+        <circle
+          cx={280 + Math.sin(i * 49) * (44 + ((i * 113) % 370) * 0.36)}
+          cy={54 + ((i * 113) % 370)}
+          r={0.5 + (i % 4) * 0.38}
+          fill="#fff0be"
+          opacity={0.25 + (i % 5) * 0.14}
         />
-      </g>
-      <g fill="#ffda86">
-        <use href="#spark" transform="translate(375 159) scale(1.35)" />
-        <use href="#spark" transform="translate(136 291) scale(.72)" />
-        <use href="#spark" transform="translate(334 208) scale(.53)" />
-      </g>
-      <g fill="#d49339">
-        <use href="#spark" x="64" y="156" />
-        <use href="#spark" transform="translate(82 137) scale(.48)" />
-        <use href="#spark" transform="translate(485 379) scale(1.45)" />
-        <use href="#spark" transform="translate(505 356) scale(.65)" />
-      </g>
-      <path
-        d="M295 32q-30 -6 -42 22m-4 -13 3 15 13-8"
-        stroke="#695990"
-        fill="none"
-        stroke-linecap="round"
-        stroke-width="1.8"
-      />
+      ))}
     </svg>
-    <span class="signature">Sophia</span>
-    <span class="planet amber"></span>
-    <span class="planet indigo"></span>
+    <div class="pool"></div>
     <img
       class="poster"
       src="/assets/characters/sophia/studio/sophia-moonwalk.webp"
@@ -118,7 +62,9 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
       </button>
     </div>
     <p class="dance-status" data-dance-status role="status" aria-atomic="true"></p>
-    <p>Gire em qualquer direção. Use a pinça ou a roda do mouse para o zoom.</p>
+    <p data-locale-en="Pinch with two fingers or use the mouse wheel to zoom in and out.">
+      Use os dedos em formato de pinça ou o scroll do mouse para o zoom/out.
+    </p>
   </div>
 </div>
 
@@ -142,20 +88,30 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
       return;
     }
     enable.hidden = true;
+    if (!supported) host.dataset.static = '';
     if ((!visible && !manual) || pending || !supported) return;
     // A browser can expose the WebGL2 interface while the device cannot allocate a context.
-    const context = canvas.getContext('webgl2', { alpha:true, antialias:true });
-    if (!context) return;
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+    if (!context) {
+      host.dataset.static = '';
+      return;
+    }
     const request = (pending = new AbortController());
     try {
       const { mountSophia } = await import('../scripts/studio-sophia');
       if (!request.signal.aborted) {
         const dispose = await mountSophia(host, context, request.signal, reduced.matches);
         if (request.signal.aborted) dispose();
-        else cleanup = dispose;
+        else {
+          delete host.dataset.static;
+          cleanup = dispose;
+        }
       }
     } catch (err) {
-      if (!request.signal.aborted) console.warn('Sophia is using the lightweight fallback.', err);
+      if (!request.signal.aborted) {
+        host.dataset.static = '';
+        console.warn('Sophia is using the lightweight fallback.', err);
+      }
     }
   }
   const observer = new IntersectionObserver(([entry]) => {
@@ -183,10 +139,6 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     width: 100%;
     height: 100%;
   }
-  .poster,
-  canvas {
-    filter: drop-shadow(1cqw 1.2cqw 1.5cqw #1d123b35);
-  }
   .art:has(canvas:not([hidden])) .poster {
     visibility: hidden;
   }
@@ -199,7 +151,7 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
   }
   .camera {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 1rem);
     width: 100%;
     text-align: center;
   }
@@ -223,7 +175,8 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     border-radius: 50%;
     color: var(--ink);
     background: var(--paper);
-    box-shadow: var(--raised);
+    box-shadow: none;
+    border: 1px solid var(--edge);
     cursor: pointer;
   }
   button:hover {
@@ -234,7 +187,7 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     font-size: 0.82rem;
   }
   .observatory {
-    margin-bottom: 10.25rem;
+    margin-bottom: 12.5rem;
   }
   @container (max-width: 320px) {
     button {
@@ -254,7 +207,7 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
     font-size: 0.95rem;
   }
   .dances button[aria-pressed='true'] {
-    background: #532591;
+    background: #84233f;
     color: white;
   }
   .dances button[data-queued] {
@@ -270,7 +223,7 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
   }
   button.enable {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 1rem);
     left: 50%;
     transform: translateX(-50%);
     font-size: 0.92rem;
@@ -283,67 +236,96 @@ const stars = Array.from({ length: 112 }, (_, i) => ({
   [aria-pressed='false'] .pause {
     display: none;
   }
-  .sky,
-  .rim,
-  .rim::before,
-  .planet,
-  .signature {
+
+  .art {
+    overflow: hidden;
+    background: #180810;
+    border-radius: 48% 48% 1rem 1rem / 50% 50% 1rem 1rem;
+    box-shadow:
+      0 0 0 4px var(--paper),
+      0 0 0 5px #b88646,
+      0 1.5rem 3rem #3b080e30;
+  }
+  .velvet,
+  .boards,
+  .beam,
+  .pool,
+  .dust {
     position: absolute;
-  }
-  .rim {
-    left: 14.3%;
-    top: 10.8%;
-    width: 71.4%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #fffefd, #ede6db 65%, #fdf8ee);
-    box-shadow:
-      1.8cqw 2.7cqw 5cqw #433c602e,
-      -1.5cqw -1cqw 3cqw #fff,
-      inset 2px 3px 3px #fff,
-      inset -2px -2px 4px #a998814d;
-  }
-  .rim::before {
-    content: '';
-    inset: 5%;
-    border-radius: inherit;
-    background:
-      radial-gradient(ellipse at 22% 91%, #e6a994 0%, transparent 39%),
-      radial-gradient(ellipse at 72% 105%, #b898e5, transparent 54%),
-      linear-gradient(145deg, #1c2046 13%, #383879 50%, #7261b3 80%);
-    box-shadow:
-      inset 1cqw 1.4cqw 3.5cqw #0f153d9c,
-      0 2px 1px white;
-  }
-  .sky {
     inset: 0;
     width: 100%;
   }
-  .signature {
-    left: 54%;
-    top: 3%;
-    font:
-      600 5.8cqw/1 StudioScript,
-      cursive;
-    color: #695990;
-    transform: rotate(7deg);
+  .velvet {
+    bottom: 15%;
+    background:
+      radial-gradient(ellipse at 50% 52%, transparent 23%, #13030ccd 77%),
+      linear-gradient(0deg, #14070e, transparent 24%),
+      repeating-linear-gradient(
+        91deg,
+        #290512,
+        #650c21 3%,
+        #9f1933 5%,
+        #430419 9%,
+        #27030f 10%,
+        #680c23 14%,
+        #b32642 16%,
+        #450816 19%
+      );
   }
-  .planet {
-    border-radius: 50%;
-    box-shadow: 0.8cqw 1.4cqw 1.8cqw #2e234039;
+  .boards {
+    top: 84%;
+    background:
+      repeating-linear-gradient(#17080770 0 1px, transparent 1px 23%),
+      repeating-conic-gradient(from 150deg at 50% -200%, #12070c88 0 0.4deg, transparent 0.4deg 10deg),
+      radial-gradient(ellipse at 50% 5%, #e59440, #65311f 55%, #180709 85%);
   }
-  .amber {
-    width: 6%;
-    aspect-ratio: 1;
-    left: 8.2%;
-    top: 67%;
-    background: radial-gradient(circle at 30% 24%, #fff4d7, #f4b74f 35%, #b15622 74%, #f1c681);
+  .beam {
+    bottom: 10%;
+    background: conic-gradient(
+      from 155deg at 50% -15%,
+      transparent,
+      #ffb5235c 7deg,
+      #ffdf71ba 25deg,
+      #ffb5235c 43deg,
+      transparent 50deg
+    );
+    mask-image: linear-gradient(black 80%, transparent);
+    transform-origin: 50% 0%;
   }
-  .indigo {
-    width: 8%;
-    aspect-ratio: 1;
-    right: 4%;
-    top: 23%;
-    background: radial-gradient(circle at 30% 20%, #e2ddff, #9384e0 25%, #353064 72%, #b29ae0);
+  .pool {
+    inset: 81% 11% 1%;
+    width: auto;
+    background: radial-gradient(ellipse, #3e1304d9 7%, #ffde75a6 31%, #ffce4ce6 57%, transparent 67%);
+  }
+  .poster,
+  canvas {
+    filter: drop-shadow(0 1cqw 1.25cqw #3b0a0085);
+  }
+  .observatory:has([data-enable]:not([hidden])),
+  .observatory[data-static] {
+    margin-bottom: 4rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .beam {
+      animation: focus-light 1.5s var(--ease-emphasized) both;
+    }
+    .dust {
+      animation: float-dust 4s ease-out both;
+    }
+    @keyframes focus-light {
+      from {
+        transform: rotate(-34deg) scaleX(0.3);
+        opacity: 0.15;
+      }
+      70% {
+        transform: rotate(4deg) scaleX(1.15);
+      }
+    }
+    @keyframes float-dust {
+      from {
+        transform: translate(2%, 6%);
+        opacity: 0;
+      }
+    }
   }
 </style>
