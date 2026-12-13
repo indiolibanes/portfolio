@@ -53,6 +53,18 @@ O mapa em `src/creative-navigation.mjs` define a ordem criativa, os destinos ant
 
 O Estúdio apresenta as duas áreas de atuação e oferece acesso a três modos de leitura.
 
+A página é numerada como o modo criativo e separa o que é de cada prática:
+
+| Seção | Âncora | Conteúdo |
+| --- | --- | --- |
+| 01 Criação | `#criacao` | só projetos criativos: Voo Prismático, Astrophysics Application, bastidores do portfólio |
+| 02 Informação | `#informacao` | só projetos documentais: Tecnologia NIR, sistema editorial, fluxo de publicação, tradução |
+| 03 Interseção | `#intersecao` | RHEA e Praxis, lidos por uma lente (Criação ou Informação), cada lente com o seu estudo de caso |
+| 04 Método | `#processo` | as quatro etapas, da concepção à documentação, e a nota sobre autoria e IA |
+| 05 Percurso | `#trajetoria` | trajetória resumida |
+
+As âncoras do Estúdio não podem repetir as do modo criativo (`#metodo`, `#percurso`…), porque o script do cabeçalho redireciona esses fragmentos antigos; `scripts/check-seo.mjs` verifica isso. Todo texto visível precisa de versão em inglês (`data-locale-en` ou `src/data/portfolio-en.json`); `scripts/check-studio-language.mjs` roda no build e aponta o que faltar.
+
 | Modo | Característica |
 | --- | --- |
 | **γ · Criativo** | papel quente, cor, ilustrações, cenas e movimento |

@@ -173,17 +173,27 @@ if (process.argv.includes('--dist')) {
   assert.match(read('public/_redirects'), /^\/ \/studio\/ 302$/m);
   assert.equal(linkHref(studio, 'canonical'), new URL(studioPath, base).href);
   assert.match(studio, /data-portfolio-mode="studio"/);
-  // Hybrid work has a distinct case study for each practice.
-  for (const [track, path, cases] of [
-    ['criacao', '/creative/lab/', ['voo-prismatico', 'praxis', 'rhea']],
-    ['informacao', documentationPath, ['curadoria', 'rhea-acervo', 'praxis-fluxo']],
+  // Each practice lists only its own work; hybrid work sits in the intersection,
+  // with a distinct case study for each practice.
+  const studioSection = (id) => studio.split(' id="' + id + '"')[1]?.split('</section>')[0];
+  for (const [track, cases] of [
+    ['criacao', [['/creative/lab/', 'voo-prismatico'], ['/creative/journey/', 'astrofisica'], ['/creative/backstage/', 'projetos']]],
+    ['informacao', [[documentationPath, 'curadoria'], [documentationPath, 'arquitetura'], [documentationPath, 'documentacao'], [documentationPath, 'traducao']]],
+    ['intersecao', [['/creative/lab/', 'rhea'], ['/creative/lab/', 'praxis'], [documentationPath, 'rhea-acervo'], [documentationPath, 'praxis-fluxo']]],
   ]) {
-    const section = studio.split('id="' + track + '"')[1]?.split('</section>')[0];
-    assert.ok(section && studio.includes('href="#' + track + '"'), 'Missing Studio track ' + track);
-    for (const id of cases) {
-      assert.ok(section.includes('href="' + path + '#' + id + '"'), 'Missing track link ' + id);
-      assert.ok(htmlAt(path).includes('id="' + id + '"'), 'Broken track destination ' + id);
+    const section = studioSection(track);
+    assert.ok(section && studio.includes('href="#' + track + '"'), 'Missing Studio section ' + track);
+    for (const [path, id] of cases) {
+      assert.ok(section.includes('href="' + path + '#' + id + '"'), 'Missing Studio link ' + id + ' in ' + track);
+      assert.ok(htmlAt(path).includes('id="' + id + '"'), 'Broken Studio destination ' + id);
     }
+  }
+  for (const [track, other] of [['criacao', /#(?:rhea|praxis)"/], ['informacao', /#(?:rhea-acervo|praxis-fluxo)"/]]) {
+    assert.doesNotMatch(studioSection(track), other, 'Shared projects belong in the intersection, not in ' + track);
+  }
+  // Studio fragments must not collide with the legacy creative anchors the head script redirects.
+  for (const [, id] of studio.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)) {
+    assert.ok(id === 'contato' || !Object.hasOwn(CREATIVE_ANCHOR_PATHS, id), 'Studio section id is a legacy redirect: ' + id);
   }
 
   for (const [path, page] of [['/creative/', landing], [documentationPath, documentation]]) {
