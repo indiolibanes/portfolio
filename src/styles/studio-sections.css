@@ -808,7 +808,34 @@ footer .margin {
 
 /* Interactive observatory starts only on request. */
 .lab-companion .observatory { position: relative; width: 100%; display: grid; justify-items: center; gap: .5rem; }
-.lab-companion .observatory img { width: 100%; border-radius: 1rem; }
+.observatory-poster {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1rem;
+  isolation: isolate;
+}
+.lab-companion .observatory-poster img { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .observatory-poster[data-shown]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 74% 28%, #ffe4a835, transparent 24%),
+      radial-gradient(circle at 7% 50%, #fff1cf 0, transparent .43%),
+      radial-gradient(circle at 70% 85%, #dcddff 0, transparent .57%),
+      radial-gradient(circle at 26% 63%, #fff1cf 0, transparent .43%);
+    animation: observatory-twinkle 3.8s ease-in-out both;
+  }
+  @keyframes observatory-twinkle {
+    0%, 100% { opacity: 0; }
+    45% { opacity: .85; }
+    67% { opacity: .3; }
+    79% { opacity: .63; }
+  }
+}
 .lab-companion .observatory-start { position: relative; z-index: 2; cursor: pointer; padding: .7rem 1rem; border-radius: var(--radius-full); border: 1px solid currentColor; background: #271942; color: #fff; font: inherit; }
 .lab-companion .observatory-start:focus-visible { outline: 3px solid #087780; outline-offset: 3px; }
 .lab-companion .observatory:has(iframe) { display: block; width: min(100%, 38rem); aspect-ratio: 4 / 3; }

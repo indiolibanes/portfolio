@@ -26,3 +26,4 @@ qa-results/
 # Local Python conversion/QA caches
 __pycache__/
 *.pyc
+/public/observatory/sophia.html
