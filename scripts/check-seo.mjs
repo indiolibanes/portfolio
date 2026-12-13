@@ -200,7 +200,13 @@ if (process.argv.includes('--dist')) {
     assert.ok(page.includes('href="' + studioPath + '"'), 'Missing Studio link on ' + path);
     assert.ok(studio.includes('href="' + path + '"'), 'Missing Studio exit to ' + path);
   }
-  assert.doesNotMatch(studio, /scripts\/(?:scenes|reveal)\.js|\.glb\b/);
+  assert.doesNotMatch(studio, /scripts\/scenes\.js|\.glb\b/);
+  assert.equal((studio.match(/src="\/scripts\/reveal\.js"/g) ?? []).length, 1,
+    'Studio must load the shared reveal script once');
+  assert.ok(Buffer.byteLength(read('public/scripts/reveal.js')) < 8 * 1024,
+    'The shared Studio reveal must stay within an 8 KiB script budget');
+  assert.match(studio, /<h1[^>]+data-reveal\b/);
+  assert.match(studio, /<a[^>]+class="project"[^>]+data-reveal\b/);
   assert.match(studio, /<img[^>]+studio\/sophia-moonwalk\.webp/);
   assert.doesNotMatch(studio, /sophia-lab-v121-(?:notice|write)/);
 

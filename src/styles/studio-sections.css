@@ -572,3 +572,35 @@ footer .margin {
 [data-theme='night'] :is(.flow li, .offers li) {
   background: #1f2240;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep outlines and the card shadow outside the reveal's clipping area. */
+  html[data-portfolio-mode='studio'].reveal-on [data-reveal=''].is-in {
+    clip-path: none;
+  }
+  .project h3 {
+    background: linear-gradient(var(--brick), var(--brick)) left bottom / 0 1px no-repeat;
+    transition: background-size var(--duration-slower) var(--ease-emphasized),
+      color var(--duration-slow) ease;
+  }
+  .project:is(:hover, :focus-visible) h3 {
+    background-size: 100% 1px;
+    color: var(--brick);
+  }
+  .controls summary svg,
+  .case-link svg {
+    transition: transform var(--duration-slow) var(--ease-emphasized);
+  }
+  .case-link:is(:hover, :focus-visible) svg {
+    transform: translate(3px, -3px);
+  }
+  .controls details[open] nav {
+    animation: studio-menu-in var(--duration-slow) var(--ease-emphasized);
+  }
+  @keyframes studio-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.35rem);
+    }
+  }
+}
