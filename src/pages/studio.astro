@@ -253,6 +253,17 @@ const steps = [
   [['Revisão', 'Review'], ['E no celular?', 'On a phone?'], ['Confiro se o limite e a próxima ação continuam juntos na tela pequena.', 'I check that the limit and next step stay together on a small screen.'], 'M42 4H96Q103 4 103 12V86Q103 94 96 94H42Q35 94 35 86V12Q35 4 42 4 M59 13H79 M60 84H78 M46 31H92 M46 43H82 M79 60L98 76L140 27'],
   [['Registro', 'Record'], ['A regra fica', 'A rule to keep'], ['Registro o que a mensagem precisa dizer e a condição para prometer que os dados foram salvos.', 'I record what the message must say and when it can promise that the data was saved.'], 'M14 11Q50 3 80 18Q111 3 146 11V82Q110 75 80 90Q48 75 14 82Z M80 18V90 M27 28L66 34 M27 43L66 49 M27 58L51 62 M94 34L133 28 M94 49L133 43 M94 64L118 60'],
 ] as const;
+// A slow band of the words the work is made of, between the decisions and the tracks.
+const ticker = [
+  ['Hierarquia', 'Hierarchy'],
+  ['Curadoria', 'Curation'],
+  ['Taxonomia', 'Taxonomy'],
+  ['Escrita técnica', 'Technical writing'],
+  ['Direção de cena', 'Scene direction'],
+  ['Documentação', 'Documentation'],
+  ['Arquitetura da informação', 'Information architecture'],
+  ['Motion', 'Motion'],
+] as const;
 const path = [
   [
     ['Fev/2020 – fev/2022', 'Feb 2020 – Feb 2022'],
@@ -476,6 +487,18 @@ const path = [
           </a>
         ))}
       </section>
+      <div class="ticker" aria-hidden="true">
+        {[0, 1].map(() => (
+          <p>
+            {ticker.map(([pt, en]) => (
+              <>
+                <span data-locale-en={en}>{pt}</span>
+                <b>✦</b>
+              </>
+            ))}
+          </p>
+        ))}
+      </div>
       {tracks.map((track) => (
         <section class="track" id={track.id} aria-labelledby={track.id + '-title'}>
           <p class="kicker">
@@ -722,11 +745,22 @@ const path = [
         <ol>
           {path.map(([when, where, text], i) => (
             <li style={'--step:' + i}>
+              <span class="rail" aria-hidden="true"></span>
               <p class="when" data-locale-en={when[1]}>{when[0]}</p>
               <h3 data-locale-en={i === path.length - 1 ? 'Design and information' : where}>{where}</h3>
               <p data-locale-en={text[1]}>{text[0]}</p>
             </li>
           ))}
+          <li class="next" style={'--step:' + path.length}>
+            <p class="when" data-locale-en="Tomorrow">Amanhã</p>
+            <h3 data-locale-en="Your project?">O seu projeto?</h3>
+            <p>
+              <a href="#contato">
+                <span data-locale-en="Let’s see what needs sorting out">Vamos ver o que precisa ganhar ordem</span>
+                <span aria-hidden="true"> ↓</span>
+              </a>
+            </p>
+          </li>
         </ol>
       </section>
 
