@@ -1,12 +1,14 @@
 import { studioCamera } from '../src/scripts/studio-camera.ts';
 import { jazzSteps } from '../src/scripts/studio-steps.ts';
-import { Vector3, OrthographicCamera } from 'three';
+import { AnimationMixer, Box3, Matrix4, OrthographicCamera, Vector3 } from 'three';
 import { dressSophia } from '../src/scripts/studio-costume.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { ConvexHull } from 'three/addons/math/ConvexHull.js';
+import { fitFlightWave } from '../scenes/passage/wave.mjs';
 
 test('Studio Sophia retains weighted joints and usable expressions after export', async () => {
   const base = new URL('../public/assets/characters/sophia/studio/', import.meta.url);
@@ -132,6 +134,64 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
   assert.ok(Math.max(...worst.jerk) < 0.005, 'a foot jerks between frames ' + report);
   // The arms swing against the steps: opposite extremes on neighbouring beats.
   assert.ok(Math.sign(samples[Math.round(0.16 * frames)].state.arms) !== Math.sign(samples[Math.round(0.25 * frames)].state.arms));
+});
+
+test('The Studio path wave keeps both suit arms clear of the astronaut visor', async () => {
+  const packed = readFileSync(new URL('../public/passage/astronaut-flight-v1.glb.gz', import.meta.url));
+  const bytes = gunzipSync(packed);
+  const loader = new GLTFLoader();
+  loader.register(() => ({ name: 'skipImageDecode', loadTexture: async () => null }));
+  const { scene, animations: [clip] } = await loader.parseAsync(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '',
+  );
+  fitFlightWave(scene, clip);
+
+  const dome = scene.getObjectByName('Helmet_Glass');
+  const positions = dome.geometry.attributes.position;
+  const points = Array.from({ length: positions.count }, (_, i) => new Vector3().fromBufferAttribute(positions, i));
+  const hull = new ConvexHull().setFromPoints(points);
+  const margin = 0.004;
+  const { min, max } = new Box3().setFromPoints(points).expandByScalar(margin);
+  const arms = ['L', 'R'].flatMap((side) =>
+    ['UpperArm', 'Elbow', 'Forearm', 'Wrist', 'Glove'].map((part) => {
+      const mesh = scene.getObjectByName('Suit_' + part + '_' + side);
+      const points = Array.from({ length: mesh.geometry.attributes.position.count }, () => new Vector3());
+      return { mesh, points };
+    }),
+  );
+  // The visor is rigidly skinned to the head. Bring each posed suit triangle
+  // into the visor's bind space so that one hull serves the full loop.
+  const head = dome.geometry.attributes.skinIndex.getX(0);
+  const toDome = new Matrix4();
+  const meshToDome = new Matrix4();
+  const mixer = new AnimationMixer(scene);
+  mixer.clipAction(clip).play();
+  for (let frame = 0; frame <= clip.duration * 60; frame++) {
+    mixer.setTime(frame / 60);
+    scene.updateMatrixWorld(true);
+    toDome.copy(dome.matrixWorld)
+      .multiply(dome.bindMatrixInverse)
+      .multiply(dome.skeleton.bones[head].matrixWorld)
+      .multiply(dome.skeleton.boneInverses[head])
+      .multiply(dome.bindMatrix)
+      .invert();
+    for (const { mesh, points } of arms) {
+      meshToDome.multiplyMatrices(toDome, mesh.matrixWorld);
+      points.forEach((point, i) => mesh.getVertexPosition(i, point).applyMatrix4(meshToDome));
+      const indices = mesh.geometry.index.array;
+      for (let i = 0; i < indices.length; i += 3) {
+        const a = points[indices[i]], b = points[indices[i + 1]], c = points[indices[i + 2]];
+        if (
+          Math.max(a.x, b.x, c.x) < min.x || Math.min(a.x, b.x, c.x) > max.x ||
+          Math.max(a.y, b.y, c.y) < min.y || Math.min(a.y, b.y, c.y) > max.y ||
+          Math.max(a.z, b.z, c.z) < min.z || Math.min(a.z, b.z, c.z) > max.z
+        ) continue;
+        assert.ok(hull.faces.some((face) =>
+          face.distanceToPoint(a) > margin && face.distanceToPoint(b) > margin && face.distanceToPoint(c) > margin),
+        mesh.name + ' near the visor at frame ' + frame);
+      }
+    }
+  }
 });
 
 test('Studio camera crosses the poles continuously and returns after a full diagonal turn', () => {
