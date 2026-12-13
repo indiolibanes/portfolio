@@ -4,6 +4,7 @@ import {
   DirectionalLight,
   Float32BufferAttribute,
   HemisphereLight,
+  FrontSide,
   MathUtils,
   PerspectiveCamera,
   Points,
@@ -50,6 +51,18 @@ export async function mount(host) {
     },
   }));
   const { scene: flight, animations } = await loader.parseAsync(glb, '');
+  // Keep the skinned visor and avoid tinting the face twice through the dome.
+  const visor = flight.getObjectByName('Helmet_Glass').material;
+  visor.side = FrontSide;
+  visor.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+       diffuseColor.a = 0.065 + 0.74 * rim;
+       outgoingLight += vec3(0.38, 0.63, 1.0) * rim;
+       #include <opaque_fragment>`,
+    );
+  };
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1.5, 0.01, 50);
@@ -77,7 +90,7 @@ export async function mount(host) {
 
   let yaw = 0,
     pitch = 0,
-    distance = 2.12,
+    distance = 2.38,
     visible = false,
     frame = 0,
     last = 0;
@@ -88,7 +101,7 @@ export async function mount(host) {
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
     camera.position.set(0, 0, distance).applyQuaternion(camera.quaternion);
     camera.position.x += 0.02;
-    camera.position.y += 0.45;
+    camera.position.y += 0.58;
     camera.position.z -= 0.1;
     renderer.render(scene, camera);
   }
@@ -172,7 +185,7 @@ export async function mount(host) {
       '+': [0, 0, 0.88],
       '=': [0, 0, 0.88],
       '-': [0, 0, 1.14],
-      Home: [-yaw, -pitch, 2.12 / distance],
+      Home: [-yaw, -pitch, 2.38 / distance],
     }[e.key];
     if (key) {
       e.preventDefault();

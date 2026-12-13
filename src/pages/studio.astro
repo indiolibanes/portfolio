@@ -263,11 +263,11 @@ const ticker = [
 ] as const;
 const path = [
   [
-    ['Fev/2020 – fev/2022', 'Feb 2020 – Feb 2022'],
-    'MPF/RO',
+    ['Formação acadêmica', 'Academic studies'],
+    'Tecnologia da Informação, Ciência e Engenharia da Computação',
     [
-      'Suporte de TI na Procuradoria da República em Rondônia, durante a graduação em Ciência da Computação.',
-      'IT support at the Federal Prosecutor’s Office in Rondônia while studying computer science.',
+      'Estudos em Tecnologia da Informação, Ciência da Computação e Engenharia da Computação, sem conclusão de curso.',
+      'Studies in information technology, computer science and computer engineering, without completing a degree.',
     ],
   ],
   [
@@ -740,7 +740,7 @@ const path = [
         <div class="path-title">
           <h2 id="trajetoria-title" data-reveal data-locale-en="From automation to design">Da automação ao design</h2>
           <div class="passage">
-            <img src="/passage/cover.webp" width="1200" height="800" loading="lazy" alt="Sophia em voo perto de Saturno" />
+            <img src="/passage/cover.webp" width="1200" height="800" loading="lazy" alt="Sophia em traje de astronauta perto de Saturno" />
             <canvas tabindex="0" aria-describedby="flight-help" aria-label="Sophia 3D"></canvas>
             <button type="button" data-flight data-locale-en="Explore in 3D">Explorar em 3D</button>
             <button type="button" data-play>
@@ -756,7 +756,7 @@ const path = [
             <li style={'--step:' + i}>
               <span class="rail" aria-hidden="true"></span>
               <p class="when" data-locale-en={when[1]}>{when[0]}</p>
-              <h3 data-locale-en={i === path.length - 1 ? 'Design and information' : where}>{where}</h3>
+              <h3 data-locale-en={i === 0 ? 'Information Technology, Computer Science and Computer Engineering' : i === path.length - 1 ? 'Design and information' : where}>{where}</h3>
               <p data-locale-en={text[1]}>{text[0]}</p>
             </li>
           ))}
