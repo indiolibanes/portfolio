@@ -1,3 +1,4 @@
+import { flightWave } from './wave.mjs';
 import {
   AnimationMixer,
   BufferGeometry,
@@ -71,6 +72,7 @@ export async function mount(host) {
   const camera = new PerspectiveCamera(40, 1.5, 0.01, 50);
   const mixer = new AnimationMixer(flight);
   mixer.clipAction(animations[0]).play();
+  const wave = flightWave(flight);
   const rim = new DirectionalLight(0xffe2ac, 3.1);
   rim.position.copy(sun);
   const fill = new DirectionalLight(0xfff4ec, 1.8);
@@ -112,6 +114,7 @@ export async function mount(host) {
     const dt = Math.min((now - last) / 1000, 0.1);
     if (dt >= 1 / 30) {
       mixer.update(dt);
+      wave(mixer.time);
       const pos = dust.attributes.position;
       for (let i = 0; i < pos.count; i++) pos.setX(i, ((pos.getX(i) + 4 + dt * 0.48) % 8) - 4);
       pos.needsUpdate = true;
@@ -196,6 +199,7 @@ export async function mount(host) {
     }
   };
   mixer.update(0);
+  wave(0);
   resize();
   sync();
   host.dataset.ready = '';
