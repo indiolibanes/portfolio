@@ -30,7 +30,8 @@
 * {
   box-sizing: border-box;
 }
-html {
+html,
+body {
   overflow-x: clip;
 }
 body {
@@ -779,7 +780,7 @@ footer a {
 }
 @media (max-width: 23rem) {
   header {
-    width: 95%;
+    width: min(95%, calc(100% - 20px));
   }
   .identity {
     font-size: 0.95rem;
