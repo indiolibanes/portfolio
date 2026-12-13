@@ -1,3 +1,5 @@
+import { closeFlightSuit } from './suit.mjs';
+import { rainbowExhaust } from './exhaust.mjs';
 import { fitFlightWave, flightStars } from './wave.mjs';
 import {
   AnimationMixer,
@@ -74,11 +76,14 @@ export async function mount(host) {
   const mixer = new AnimationMixer(flight);
   mixer.clipAction(animations[0]).play();
   const updateStars = flightStars(flight);
+  closeFlightSuit(flight);
+  const updateExhaust = rainbowExhaust(flight);
+  const heavens = sky();
   const rim = new DirectionalLight(0xffe2ac, 3.1);
   rim.position.copy(sun);
   const fill = new DirectionalLight(0xfff4ec, 1.8);
   fill.position.set(-3, 4, 3);
-  scene.add(sky(), flight, rim, fill, new HemisphereLight(0xdbeaff, 0xffd1af, 1.48));
+  scene.add(heavens.mesh, flight, rim, fill, new HemisphereLight(0xdbeaff, 0xffd1af, 1.48));
 
   // Match the source's -X heading. The tracking camera cancels the ship's
   // translation, so dust crosses the frame along +X without moving the stars.
@@ -117,6 +122,8 @@ export async function mount(host) {
     if (dt >= 1 / 30) {
       mixer.update(dt);
       updateStars(mixer.time);
+      updateExhaust(mixer.time);
+      heavens.advance(mixer.time, camera);
       const pos = dust.attributes.position;
       for (let i = 0; i < pos.count; i++) pos.setX(i, ((pos.getX(i) + 4 + dt * 0.48) % 8) - 4);
       pos.needsUpdate = true;
