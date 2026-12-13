@@ -109,3 +109,41 @@ export function portfolioLanding(pathname) {
     hasScenes: Boolean(creative?.scenes) || documentation,
   };
 }
+
+// Studio has its own section ids so root legacy fragments keep their original redirects.
+const studioContexts = {
+  top: {},
+  criacao: { creative:'lab' },
+  informacao: { creative:'lab', documentation:'lab' },
+  intersecao: { creative:'lab' },
+  'rhea-shared': { creative:'rhea', documentation:'rhea-acervo' },
+  'praxis-shared': { creative:'praxis', documentation:'praxis-fluxo' },
+  processo: { creative:'metodo' },
+  trajetoria: { creative:'percurso' },
+  contato: { creative:'contato' },
+};
+
+export const studioModeLinks = Object.fromEntries(Object.entries(studioContexts)
+  .map(([id, { creative, documentation }]) => {
+    const docAnchor = documentation ?? documentationModeAnchors[creative];
+    return [id, {
+      creative: creative ? creativeAnchorHref(creative) : CREATIVE_HOME.path,
+      documentation: DOCUMENTATION_PATH + (docAnchor ? '#' + docAnchor : ''),
+    }];
+  }));
+
+export const studioReturnAnchors = {
+  ...Object.fromEntries(Object.entries(CREATIVE_ANCHOR_PATHS).map(([anchor, path]) => [
+    anchor, {
+      '/creative/lab/':'criacao', '/creative/journey/':'trajetoria',
+      '/creative/method/':'processo', '/creative/backstage/':'criacao', '/creative/contact/':'contato',
+    }[path] ?? 'top',
+  ])),
+  ...Object.fromEntries(documentationProjectIds.map(anchor => [anchor, 'informacao'])),
+  ...Object.fromEntries(CREATIVE_PROJECT_ANCHORS.rhea.map(anchor => [anchor, 'rhea-shared'])),
+  ...Object.fromEntries(CREATIVE_PROJECT_ANCHORS.praxis.map(anchor => [anchor, 'praxis-shared'])),
+  ...Object.fromEntries(DOCUMENTATION_PROJECT_ANCHORS['rhea-acervo'].map(anchor => [anchor, 'rhea-shared'])),
+  ...Object.fromEntries(DOCUMENTATION_PROJECT_ANCHORS['praxis-fluxo'].map(anchor => [anchor, 'praxis-shared'])),
+  astrofisica:'criacao',
+  top:'top',
+};

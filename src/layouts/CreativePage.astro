@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import LegacyPortfolioLinks from '../components/LegacyPortfolioLinks.astro';
 import PortfolioMasthead from '../components/PortfolioMasthead.astro';
+import StudioReturnLink from '../components/StudioReturnLink.astro';
 import { PROFILE, PUBLIC_PAGES } from '../config';
 import { CREATIVE_HOME, CREATIVE_SECTIONS, creativeNeighbours, creativePageForPath } from '../creative-navigation.mjs';
 import '../styles/creative-navigation.css';
@@ -22,6 +23,7 @@ const description = page.description;
 
     <nav class="creative-pagination" aria-label="Navegação entre seções">
         <div class="creative-pagination__ends">
+          {!isHome && <StudioReturnLink context={page.id} />}
           {page.id !== CREATIVE_HOME.id && <a href={CREATIVE_HOME.path}>Primeira página · {CREATIVE_HOME.label}</a>}
           {page.id !== CREATIVE_SECTIONS.at(-1).id && <a href={CREATIVE_SECTIONS.at(-1).path}>Última página · {CREATIVE_SECTIONS.at(-1).label}</a>}
         </div>

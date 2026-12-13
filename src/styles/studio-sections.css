@@ -129,6 +129,9 @@ fieldset.lens label {
     background var(--duration-slower) var(--ease-emphasized),
     color var(--duration-slower) var(--ease-emphasized);
 }
+.lens label:has(:focus-visible) {
+  outline-offset: 3px;
+}
 .lens label:has([value='code']:checked) {
   background: var(--lens-code);
 }
@@ -513,7 +516,7 @@ footer .margin {
   }
   [data-motion='on'] .steps::after {
     transform: scaleX(0);
-    transition: transform 1400ms var(--ease-emphasized) 200ms;
+    transition: transform 1400ms var(--ease-emphasized) 100ms;
   }
   [data-motion='on'] .steps[data-shown]::after {
     transform: scaleX(1);
@@ -529,6 +532,9 @@ footer .margin {
   [data-motion='on'] :is(.steps, .trajectory ol)[data-shown] > li {
     opacity: 1;
     transform: none;
+  }
+  [data-motion='on'] .steps > li {
+    transition-delay: calc(var(--step) * 280ms + 220ms);
   }
   [data-motion='on'] .steps .dot {
     transition: box-shadow 400ms var(--ease-emphasized) calc(var(--step) * 280ms + 450ms);

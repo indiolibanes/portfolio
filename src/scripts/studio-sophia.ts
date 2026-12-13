@@ -18,11 +18,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const model = '/assets/characters/sophia/studio/sophia-v14.glb.gz';
 const pulse = (x: number, width: number) => Math.exp(-((x / width) ** 2));
 
-export async function mountSophia(host: HTMLElement, signal: AbortSignal, startPaused = false) {
+export async function mountSophia(
+  host: HTMLElement, context: WebGL2RenderingContext, signal: AbortSignal, startPaused = false,
+) {
   const canvas = host.querySelector('canvas')!;
   const toggle = host.querySelector<HTMLButtonElement>('[data-pause]')!;
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
-  if (!context) throw Error('WebGL2 unavailable');
   const response = await fetch(model, { signal });
   if (!response.ok) throw Error('Sophia asset unavailable');
   const bytes = await response.arrayBuffer();
@@ -96,10 +96,12 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
   const controls = host.querySelector<HTMLElement>('[data-camera]')!;
   const jazz = host.querySelector<HTMLButtonElement>('[data-jazz]')!;
   const moonwalk = host.querySelector<HTMLButtonElement>('[data-moonwalk]')!;
+  const status = host.querySelector<HTMLElement>('[data-dance-status]')!;
   let glide = false;
   let dance = -10;
   // A dance asked for while another is running waits for the end instead of cutting it off.
   let queued: boolean | null = null;
+  let playing = false;
   const length = 6;
   let t = 0,
     last = 0,
@@ -115,6 +117,24 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     blink = 1.55;
   const events = new AbortController();
   const options = { signal: events.signal };
+  const syncDances = () => {
+    for (const button of [moonwalk, jazz]) {
+      const wanted = button === moonwalk;
+      button.setAttribute('aria-pressed', String(playing && wanted === glide));
+      button.toggleAttribute('data-queued', queued === wanted);
+    }
+    const en = document.documentElement.lang === 'en';
+    const name = (isGlide: boolean) => isGlide ? 'Moonwalk' : 'Jazz';
+    const messages = [];
+    if (playing) {
+      const action = paused ? (en ? 'Paused: ' : 'Pausada: ') : (en ? 'Playing: ' : 'Em andamento: ');
+      messages.push(action + name(glide));
+    }
+    if (queued !== null) messages.push(en ? 'Up next: ' + name(queued) : 'Na fila: ' + name(queued));
+    status.textContent = messages.join(' · ');
+  };
+  const locale = new MutationObserver(syncDances);
+  locale.observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   const view = studioCamera(host, camera, () => renderer.render(scene, camera), events.signal);
   function pose(dt: number) {
     t += dt;
@@ -130,6 +150,10 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
       glide = queued;
       dance = t;
       queued = null;
+      syncDances();
+    } else if (playing && t - dance >= length) {
+      playing = false;
+      syncDances();
     }
     const bar = Math.min(1, (t - dance) / length);
     // In the moonwalk the legs set the rhythm: the arms swing fore and aft against them, once per step.
@@ -194,6 +218,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     sync();
     visibility.disconnect();
     size.disconnect();
+    locale.disconnect();
     events.abort();
     canvas.hidden = controls.hidden = true;
     for (const mesh of meshes) {
@@ -214,6 +239,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     () => {
       paused = !paused;
       toggle.setAttribute('aria-pressed', String(!paused));
+      syncDances();
       sync();
     },
     options,
@@ -255,11 +281,14 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
         if (t - dance < length) {
           // Same dance again cancels a waiting change; the other one waits for the end of this one.
           queued = glide === wanted ? null : wanted;
+          syncDances();
           return;
         }
         steps(1);
         glide = wanted;
         dance = t;
+        playing = true;
+        syncDances();
       },
       options,
     );
@@ -279,6 +308,7 @@ export async function mountSophia(host: HTMLElement, signal: AbortSignal, startP
     }
     resize();
     canvas.hidden = controls.hidden = false;
+    syncDances();
     toggle.setAttribute('aria-pressed', String(!paused));
     visibility.observe(host);
     size.observe(host);

@@ -45,6 +45,16 @@ const canonicalUrl = new URL(STUDIO_PATH, SITE.url).href;
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
 const legacy = { ...CREATIVE_ANCHOR_PATHS, ...documentationProjectPaths };
 const doc = PUBLIC_PAGES.documentation.path;
+// Mirrors the simplified process at /documentation/#curadoria.
+const nirStages: Copy[] = [
+  ['Cavacos de madeira', 'Wood chips'],
+  ['Cozimento kraft', 'Kraft cooking'],
+  ['Lavagem da polpa', 'Pulp washing'],
+  ['Número kappa', 'Kappa number'],
+  ['Branqueamento', 'Bleaching'],
+  ['Secagem e folhas', 'Drying and sheeting'],
+];
+const studioArt = '/assets/characters/sophia/studio/';
 // Copy pairs: Portuguese on the page, English through data-locale-en.
 type Copy = readonly [string, string];
 // A sentence split into runs; the third item marks a keyword.
@@ -433,9 +443,9 @@ const path = [
             <a href={STUDIO_PATH} aria-current="page">
               Estúdio
             </a>
-            <a href={PUBLIC_PAGES.creative.path}>Criativo</a>
-            <a href={PUBLIC_PAGES.documentation.path}>Documentação</a>
-            <a href={PUBLIC_PAGES.documentation.path + '?mode=editorial'}>Volume</a>
+            <a data-studio-mode="creative" href={PUBLIC_PAGES.creative.path}>Criativo</a>
+            <a data-studio-mode="documentation" href={PUBLIC_PAGES.documentation.path}>Documentação</a>
+            <a data-studio-mode="editorial" href={PUBLIC_PAGES.documentation.path + '?mode=editorial'}>Volume</a>
           </nav>
         </details>
         <button class="theme" hidden type="button" aria-label="Modo noturno">
@@ -590,6 +600,8 @@ const path = [
       <section class="intersection" id="intersecao" aria-labelledby="intersecao-title">
         <div class="intersection-head">
           <div>
+            <img class="section-sophia section-sophia--lens" src={studioArt + 'sophia-observes.webp'}
+              width="162" height="176" alt="" loading="lazy" decoding="async" />
             <p class="kicker">
               <span class="index">03</span>
               <span data-locale-en="Intersection">Interseção</span>
@@ -601,7 +613,7 @@ const path = [
               )}
             </p>
           </div>
-          <fieldset class="lens">
+          <fieldset class="lens" aria-describedby="studio-lens-note">
             <legend data-locale-en="Read the projects as">Ler os projetos como</legend>
             {lenses.map((lens, i) => (
               <label>
@@ -609,9 +621,9 @@ const path = [
                 <span data-locale-en={lens.label[1]}>{lens.label[0]}</span>
               </label>
             ))}
-            <p class="note" aria-hidden="true">
-              <span data-locale-en="same piece, another reading">mesma peça, outra leitura</span>
-              <svg viewBox="0 0 34 26">
+            <p class="note">
+              <span id="studio-lens-note" data-locale-en="same piece, another reading">mesma peça, outra leitura</span>
+              <svg viewBox="0 0 34 26" aria-hidden="true">
                 <path d="M2 22C14 22 24 16 28 4m0 0-6 5m6-5 2 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </p>
@@ -827,7 +839,7 @@ const path = [
           { rootMargin: '0px 0px -12% 0px' },
         );
         document
-          .querySelectorAll('.kicker, .summary, .intro-copy, .steps, .trajectory ol')
+          .querySelectorAll('.kicker, .summary, .intro-copy, .steps, .trajectory ol, .section-sophia, .project--flight')
           .forEach((element) => show.observe(element));
         document.documentElement.dataset.motion = 'on';
       }
@@ -847,6 +859,22 @@ const path = [
         } catch {}
       });
       const modes = document.querySelector<HTMLDetailsElement>('header details')!;
+      const updateModeLinks = () => {
+        const id = visibleContext(Object.keys(studioModeLinks), 'top');
+        const context = studioModeLinks[id];
+        for (const link of modes.querySelectorAll<HTMLAnchorElement>('[data-studio-mode]')) {
+          const mode = link.dataset.studioMode;
+          if (mode === 'editorial') {
+            const target = new URL(context.documentation, location.origin);
+            target.searchParams.set('mode', 'editorial');
+            link.href = target.pathname + target.search + target.hash;
+          } else {
+            link.href = mode === 'creative' ? context.creative : context.documentation;
+          }
+        }
+      };
+      modes.addEventListener('toggle', () => { if (modes.open) updateModeLinks(); });
+      addEventListener('hashchange', updateModeLinks);
       document.addEventListener('keydown', (event) => {
         if (modes.open && event.key === 'Escape') {
           modes.open = false;
