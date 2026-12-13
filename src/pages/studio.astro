@@ -1,6 +1,5 @@
 ---
 import PortfolioLanguage from '../components/PortfolioLanguage.astro';
-import SophiaLabWebP from '../components/SophiaLabWebP.astro';
 import StudioSophia from '../components/StudioSophia.astro';
 import { PROFILE, PUBLIC_PAGES, SITE, STUDIO_PATH, SOCIALS } from '../config';
 import DiscoveryLinks from '../components/DiscoveryLinks.astro';
@@ -589,13 +588,10 @@ const path = [
                 </g>
               ))}
             </svg>
-            <SophiaLabWebP stillSrc="/assets/characters/sophia/lab/r3/sophia-lab-v121-write-384-r3.png" width={352} height={384} />
-            <button type="button" data-lab-motion hidden aria-pressed="true" aria-label="Animação da Sophia no laboratório">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z" />
-                <path class="play" d="M6 3l15 9-15 9z" />
-              </svg>
-            </button>
+            <div class="observatory" data-observatory>
+              <img src="/observatory/poster.webp" width="1200" height="900" loading="lazy" alt="Sophia observa a Lua em seu telescópio" />
+              <button class="observatory-start" type="button" data-observatory-start data-locale-en="Explore Sophia’s observatory">Explorar o observatório da Sophia</button>
+            </div>
           </div>
           <fieldset class="lens" aria-describedby="studio-lens-note">
             <legend data-locale-en="Read the projects as">Ler os projetos como</legend>
@@ -857,6 +853,18 @@ const path = [
           if (!modes.contains(event.target as Node)) modes.open = false;
         });
       }
+    </script>
+  <script>
+      const button = document.querySelector('[data-observatory-start]');
+      button?.addEventListener('click', () => {
+        const host = button.closest('[data-observatory]');
+        if (!host) return;
+        const frame = document.createElement('iframe');
+        frame.src = '/observatory/sophia.html';
+        frame.title = 'Observatório lunar da Sophia — cena interativa';
+        frame.setAttribute('allow', 'fullscreen');
+        host.replaceChildren(frame);
+      }, { once: true });
     </script>
   </body>
 </html>

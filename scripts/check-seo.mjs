@@ -211,7 +211,8 @@ if (process.argv.includes('--dist')) {
   assert.match(studio, /<h1[^>]+data-reveal\b/);
   assert.match(studio, /<a[^>]+class="project"[^>]+data-reveal\b/);
   assert.match(studio, /<img[^>]+studio\/sophia-moonwalk\.webp/);
-  assert.match(studioSection('intersecao'), /data-sophia-lab-webp/);
+  assert.match(studioSection('intersecao'), /data-observatory-start/);
+  assert.match(studioSection('intersecao'), /\/observatory\/poster\.webp/);
   assert.doesNotMatch(studio, /<img[^>]*sophia-lab-v121-[^"]+\.webp/, 'Only the Lab still belongs in the initial HTML');
 
   assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,

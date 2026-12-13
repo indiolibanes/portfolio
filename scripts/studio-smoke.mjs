@@ -25,7 +25,7 @@ const server = createServer(async (req, res) => {
     }
     const body = await readFile(filename);
     res.writeHead(200, { 'Content-Type':mime[extname(filename)] ?? 'application/octet-stream',
-      'Content-Security-Policy':csp }).end(body);
+      'Content-Security-Policy': pathname === '/observatory/sophia.html' ? csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'") : csp }).end(body);
   } catch {
     res.writeHead(404).end();
   }
@@ -36,7 +36,7 @@ let browser;
 try {
   browser = await chromium.launch({
     ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {}),
-    args:['--disable-dev-shm-usage'],
+    args:['--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'],
   });
   const page = await browser.newPage({
     viewport:{width:390,height:844}, isMobile:true, hasTouch:true,
@@ -218,13 +218,17 @@ try {
   const order = await firstPaint.evaluate(() => window.studioTransitions);
   assert.deepEqual(unexpectedModelLoads, [], 'the poster fallback must not fetch the 3D runtime');
   assert.deepEqual(order.map(event => event.phase), ['highlight','rail','method-first','method-last','path-first','path-last']);
-  const lab = firstPaint.locator('[data-sophia-lab-webp] img');
   await firstPaint.locator('#intersecao').evaluate(el => el.scrollIntoView({behavior:'instant'}));
-  await firstPaint.waitForFunction(() => document.querySelector('[data-sophia-lab-webp] img').src.endsWith('.webp'));
-  await firstPaint.locator('[data-lab-motion]').click();
-  assert.match(await lab.getAttribute('src'), /\.png$/);
-  await firstPaint.locator('[data-lab-motion]').click();
-  await firstPaint.waitForFunction(() => document.querySelector('[data-sophia-lab-webp] img').src.endsWith('.webp'));
+  await firstPaint.locator('[data-observatory-start]').click();
+  const scene = firstPaint.frameLocator('[data-observatory] iframe');
+  const frameErrors = [];
+  firstPaint.on('console', msg => { if (msg.type() === 'error') frameErrors.push(msg.text()); });
+  firstPaint.on('pageerror', err => frameErrors.push(err.message));
+  try { await scene.locator('body.ready').waitFor({ timeout: 20000 }); }
+  catch (err) { console.error('Observatory diagnostics', frameErrors, await firstPaint.locator('[data-observatory] iframe').getAttribute('src')); throw err; }
+  await scene.locator('#lens').click();
+  await scene.locator('#reset').click();
+  await scene.locator('#play').click();
   assert.deepEqual(await firstPaint.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/rhea/', '/praxis/']);
   if (capture) {
