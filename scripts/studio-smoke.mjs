@@ -218,13 +218,13 @@ try {
   const order = await firstPaint.evaluate(() => window.studioTransitions);
   assert.deepEqual(unexpectedModelLoads, [], 'the poster fallback must not fetch the 3D runtime');
   assert.deepEqual(order.map(event => event.phase), ['highlight','rail','method-first','method-last','path-first','path-last']);
-  const lab = firstPaint.locator('[data-sophia-lab-webp] img');
   await firstPaint.locator('#intersecao').evaluate(el => el.scrollIntoView({behavior:'instant'}));
-  await firstPaint.waitForFunction(() => document.querySelector('[data-sophia-lab-webp] img').src.endsWith('.webp'));
-  await firstPaint.locator('[data-lab-motion]').click();
-  assert.match(await lab.getAttribute('src'), /\.png$/);
-  await firstPaint.locator('[data-lab-motion]').click();
-  await firstPaint.waitForFunction(() => document.querySelector('[data-sophia-lab-webp] img').src.endsWith('.webp'));
+  await firstPaint.locator('[data-observatory-start]').click();
+  const scene = firstPaint.frameLocator('[data-observatory] iframe');
+  await scene.locator('body.ready').waitFor({ timeout: 30000 });
+  await scene.locator('#lens').click();
+  await scene.locator('#reset').click();
+  await scene.locator('#play').click();
   assert.deepEqual(await firstPaint.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/rhea/', '/praxis/']);
   if (capture) {
