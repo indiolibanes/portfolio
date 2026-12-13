@@ -538,12 +538,44 @@ fieldset.lens label {
   position: relative;
   align-self: start;
 }
-.path-title img {
-  width: 100%;
-  height: auto;
-  display: block;
-  transform: rotate(-14deg);
+.passage {
+  margin-top: 1.25rem;
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #070b1c;
 }
+.passage :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.passage canvas { touch-action: none; cursor: grab; }
+.passage canvas:active { cursor: grabbing; }
+.passage canvas:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+.passage button {
+  position: absolute;
+  bottom: .7rem;
+  right: .75rem;
+  padding: .65rem 1rem;
+  min-height: var(--target-min);
+  border-radius: 2rem;
+  background: #080e20db;
+  color: #fff3d9;
+  border: 1px solid #fff3d980;
+  cursor: pointer;
+  font: inherit;
+  font-size: .88rem;
+}
+.passage button:disabled { cursor: progress; opacity: .6; }
+.passage:not([data-ready]) :is(canvas, [data-play]),
+.passage[data-ready] :is(img, [data-flight]),
+.passage [data-paused="true"] span:first-child,
+.passage [data-paused="false"] span:last-child,
+.passage:not([data-ready]) + p { display: none; }
+#flight-help { font-size: .85rem; line-height: 1.45; margin: .6rem 0; }
 .trajectory ol {
   margin: 0;
   padding: 0;
@@ -585,18 +617,6 @@ fieldset.lens label {
       background-color 0.7s ease,
       box-shadow 0.7s ease;
   }
-  .trajectory[data-shown] .path-title img {
-    animation: pass 2s var(--ease-emphasized) backwards;
-  }
-  @keyframes pass {
-    from {
-      transform: translate(65%, 45%) rotate(-22deg) scale(0.2);
-      opacity: 0;
-    }
-    65% {
-      transform: translate(-6%, -4%) rotate(-8deg);
-    }
-  }
   [data-motion='on'] .trajectory ol > li:not(:focus-within) {
     transform: translateX(-0.85rem);
   }
@@ -610,10 +630,6 @@ fieldset.lens label {
 @media (max-width: 50rem) {
   .trajectory {
     grid-template-columns: 1fr;
-  }
-  .path-title img {
-    width: 75%;
-    margin: -1.5rem auto 0;
   }
   .trajectory ol {
     margin-left: 0.7rem;
