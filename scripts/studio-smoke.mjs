@@ -157,16 +157,24 @@ try {
 
   const flights = [];
   page.on('request', req => {
-    if (req.url().endsWith('/passage/flight.glb.gz')) flights.push(req.url());
+    if (/\/passage\/[^/]+\.glb\.gz$/.test(req.url())) flights.push(req.url());
   });
   await page.goto(origin + '/studio/#trajetoria');
   const passage = page.locator('.passage');
   await passage.scrollIntoViewIfNeeded();
   assert.equal(flights.length, 0);
+  const cover = passage.locator('img');
+  assert.equal(await cover.getAttribute('src'), '/passage/astronaut-cover-v1.webp');
+  await cover.evaluate(img => img.decode());
+  const proportions = await cover.evaluate(img => ({
+    displayed: img.clientWidth / img.clientHeight,
+    intrinsic: img.naturalWidth / img.naturalHeight,
+  }));
+  assert.ok(Math.abs(proportions.displayed - proportions.intrinsic) < 0.02, 'the cover keeps its proportions');
   await passage.locator('[data-flight]').tap();
   const rocket = passage.locator('canvas');
   await rocket.waitFor({state:'visible'});
-  assert.equal(flights.length, 1);
+  assert.deepEqual(flights.map(url => new URL(url).pathname), ['/passage/astronaut-flight-v1.glb.gz']);
   const play = passage.locator('[data-play]');
   assert.equal(await play.getAttribute('data-paused'), 'true');
   const still = await rocket.screenshot();
