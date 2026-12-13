@@ -9,6 +9,7 @@ import {
   creativeAnchorHref,
 } from '../creative-navigation.mjs';
 import '../styles/design-tokens.css';
+import '../styles/reveal.css';
 import '../styles/studio.css';
 import '../styles/studio-sections.css';
 
@@ -333,11 +334,9 @@ const path = [
         if (choice) night = choice === 'night';
       } catch {}
       document.documentElement.dataset.theme = night ? 'night' : 'day';
-      // Set before first paint so highlights and step sequences never flash in their final state.
-      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-        document.documentElement.dataset.motion = 'on';
       if (night) document.querySelector('meta[name="theme-color"]').content = '#131027';
     </script>
+    <script is:inline defer src="/scripts/reveal.js"></script>
     <link rel="canonical" href={new URL(STUDIO_PATH, SITE.url)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <DiscoveryLinks />
@@ -472,8 +471,8 @@ const path = [
     <main id="conteudo" tabindex="-1">
       <section class="intro" aria-labelledby="headline">
         <div class="pitch">
-          <p class="caption">Kauê Alencar</p>
-          <h1 id="headline">
+          <p class="caption" data-reveal>Kauê Alencar</p>
+          <h1 id="headline" data-reveal>
             Código e{' '}
             <em>
               informação.
@@ -482,12 +481,12 @@ const path = [
               </svg>
             </em>
           </h1>
-          <p class="intro-copy">
+          <p class="intro-copy" data-reveal>
             <span data-locale-en="I’m a">Sou</span> <strong class="key">tecnólogo criativo</strong>{' '}
             <span data-locale-en="and">e</span> <strong class="key">arquiteto da informação</strong>. Desenvolvo
             experiências interativas e organizo o conhecimento que as sustenta.
           </p>
-          <nav class="paths" aria-label="Áreas de atuação">
+          <nav class="paths" aria-label="Áreas de atuação" data-reveal>
             {tracks.map((track) => (
               <a href={'#' + track.id}>
                 {track.label}
@@ -500,15 +499,15 @@ const path = [
       </section>
 
       <section class="skills" aria-labelledby="skills-title">
-        <h2 id="skills-title">Principais competências</h2>
-        <ul>
+        <h2 id="skills-title" data-reveal>Principais competências</h2>
+        <ul data-reveal>
           <li>Tecnologia criativa</li>
           <li>Criação de narrativas</li>
           <li>Escrita de roteiros</li>
           <li>Automação</li>
           <li>Desenvolvimento assistido por IA</li>
         </ul>
-        <ul>
+        <ul data-reveal>
           <li>Arquitetura da informação</li>
           <li>Gestão do conhecimento</li>
           <li>Escrita para interfaces</li>
@@ -521,26 +520,22 @@ const path = [
             <span class="index">{track.index}</span>
             <span data-locale-en={track.kicker[1]}>{track.kicker[0]}</span>
           </p>
-          {track.id === 'informacao' && (
-            <img class="section-sophia section-sophia--information" src={studioArt + 'sophia-observes.webp'}
-              width="162" height="176" alt="" loading="lazy" decoding="async" />
-          )}
-          <h2 id={track.id + '-title'}>{track.heading}</h2>
-          <p class="summary">
+          <h2 id={track.id + '-title'} data-reveal>{track.heading}</h2>
+          <p class="summary" data-reveal>
             {track.summary.map(([pt, en, key]) =>
               key ? <mark data-locale-en={en}>{pt}</mark> : <span data-locale-en={en}>{pt}</span>,
             )}
           </p>
-          <ul class="offers" aria-label={track.id === 'criacao' ? 'O que entrego em criação' : 'O que entrego em informação'}>
+          <ul class="offers" data-reveal aria-label={track.id === 'criacao' ? 'O que entrego em criação' : 'O que entrego em informação'}>
             {track.offers.map((offer) => <li>{offer}</li>)}
           </ul>
           {track.projects.map((project) => (
-            <a class:list={['project', {'project--flight':project.art === 'rocket'}]} href={project.href}>
+            <a class="project" href={project.href} data-reveal>
               {project.art === 'rocket' && (
-                <img class="flight" src={studioArt + 'sophia-flight.webp'} width="560" height="280" alt="" loading="lazy" decoding="async" />
+                <img class="flight" data-reveal="iris" src="/assets/immersive-banner/sophia-rocket-still.webp" width="64" height="64" alt="" loading="lazy" />
               )}
               {project.art === 'cover' && (
-                <img class="cover" src="/assets/the-big-picture-cover.jpg" width="43" height="64" alt="" loading="lazy" />
+                <img class="cover" data-reveal="iris" src="/assets/the-big-picture-cover.jpg" width="43" height="64" alt="" loading="lazy" />
               )}
               {project.art === 'nir' && (
                 <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
@@ -596,23 +591,7 @@ const path = [
               </span>
             </a>
           ))}
-          {track.id === 'informacao' && (
-            <div class="nir-process" aria-labelledby="studio-nir-title">
-              <h3 id="studio-nir-title" data-locale-en="From wood chips to sheets">Do cavaco à folha</h3>
-              <ol>
-                {nirStages.map(([pt, en], i) => (
-                  <li>
-                    <span data-locale-en={en}>{pt}</span>
-                    {i === 3 && <small data-locale-en="NIR measurement point">Ponto de medição NIR</small>}
-                  </li>
-                ))}
-              </ol>
-              <p data-locale-en="The simplified kraft process shows where the prototype estimates the kappa number.">
-                O processo kraft simplificado mostra onde o protótipo estima o número kappa.
-              </p>
-            </div>
-          )}
-          <a class="more" href={track.href}>
+          <a class="more" href={track.href} data-reveal>
             {track.more}
             <span aria-hidden="true"> →</span>
           </a>
@@ -627,8 +606,8 @@ const path = [
               <span class="index">03</span>
               <span data-locale-en="Intersection">Interseção</span>
             </p>
-            <h2 id="intersecao-title" data-locale-en="Two lenses, one project.">Dois olhares, o mesmo projeto.</h2>
-            <p class="summary">
+            <h2 id="intersecao-title" data-reveal data-locale-en="Two lenses, one project.">Dois olhares, o mesmo projeto.</h2>
+            <p class="summary" data-reveal>
               {question.map(([pt, en, key]) =>
                 key ? <mark data-locale-en={en}>{pt}</mark> : <span data-locale-en={en}>{pt}</span>,
               )}
@@ -652,7 +631,7 @@ const path = [
         </div>
         <div class="shared">
           {shared.map((project) => (
-            <article class="case" id={project.id} aria-labelledby={project.id + '-title'}>
+            <article class="case" data-reveal aria-labelledby={project.id + '-title'}>
               <header>
                 <img src={project.mark} width="52" height="52" alt="" loading="lazy" />
                 <div>
@@ -702,7 +681,7 @@ const path = [
       <section class="example" aria-labelledby="example-title">
         <div>
           <p class="caption">Onde as duas áreas se encontram</p>
-          <h2 id="example-title">Uma mensagem pode salvar uma candidatura.</h2>
+          <h2 id="example-title" data-reveal>Uma mensagem pode salvar uma candidatura.</h2>
           <p>
             Imagine descobrir, no último passo, que seu currículo não foi anexado. Você saberia o que fazer?
             Compare as duas versões.
@@ -718,7 +697,7 @@ const path = [
             <input type="radio" name="version" value="after" checked />
             Depois
           </label>
-          <div class="sample" aria-live="polite">
+          <div class="sample" aria-live="polite" data-reveal="section">
             <p class="file">
               <span aria-hidden="true">PDF</span> <span>Currículo.pdf</span> <small>8 MB</small>
             </p>
@@ -739,10 +718,8 @@ const path = [
           <span class="index">04</span>
           <span>Método</span>
         </p>
-        <img class="section-sophia section-sophia--method" src={studioArt + 'sophia-method.webp'}
-          width="272" height="196" alt="" loading="lazy" decoding="async" />
-        <h2 id="processo-title">Da ideia à estrutura.</h2>
-        <p class="summary">
+        <h2 id="processo-title" data-reveal>Da ideia à estrutura.</h2>
+        <p class="summary" data-reveal>
           Escrevo, planejo, organizo, testo e reviso. A tecnologia permite possibilidades de execução. No entanto, as
           decisões permanecem como sentença humana.
         </p>
@@ -756,7 +733,7 @@ const path = [
             </li>
           ))}
         </ol>
-        <div class="authorship">
+        <div class="authorship" data-reveal>
           <p>
             <strong data-locale-en="Authorship and AI, without mystique.">Autoria e IA, sem mistificação.</strong>{' '}
             <span data-locale-en="Concept, curation, requirements and evaluation are mine; the technical implementation is AI-assisted.">
@@ -775,9 +752,7 @@ const path = [
           <span class="index">05</span>
           <span>Percurso</span>
         </p>
-        <img class="section-sophia section-sophia--path" src={studioArt + 'sophia-observes.webp'}
-          width="162" height="176" alt="" loading="lazy" decoding="async" />
-        <h2 id="trajetoria-title">Da automação ao design de experiências.</h2>
+        <h2 id="trajetoria-title" data-reveal>Da automação ao design de experiências.</h2>
         <ol>
           {path.map(([when, where, text], i) => (
             <li style={'--step:' + i}>
@@ -791,12 +766,12 @@ const path = [
 
       <section id="contato" aria-labelledby="contact-title">
         <p class="caption">Vamos conversar</p>
-        <h2 id="contact-title">Vamos trabalhar juntos?</h2>
+        <h2 id="contact-title" data-reveal>Vamos trabalhar juntos?</h2>
         <p>
           Estou aberto a projetos e oportunidades em desenvolvimento criativo, arquitetura da informação ou na
           interseção das duas áreas.
         </p>
-        <div class="actions">
+        <div class="actions" data-reveal>
           <a class="primary" href={'mailto:' + PROFILE.email}>
             {PROFILE.email}{' '}
             <span aria-hidden="true">
@@ -833,10 +808,6 @@ const path = [
       </a>
     </footer>
     <script>
-      import { studioModeLinks } from '../creative-navigation.mjs';
-      import { visibleContext } from '../scripts/portfolio-mode-context';
-
-      // Play the portrait only when it is visible and motion is allowed.
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const avatar = document.querySelector<HTMLVideoElement>('.identity video')!;
       const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -856,7 +827,7 @@ const path = [
           syncAvatar();
         }).observe(avatar);
       // Highlights, kickers and step sequences play once, when they first come into view.
-      if (document.documentElement.dataset.motion === 'on') {
+      if ('IntersectionObserver' in window) {
         const show = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
@@ -870,6 +841,7 @@ const path = [
         document
           .querySelectorAll('.kicker, .summary, .intro-copy, .steps, .trajectory ol, .section-sophia, .project--flight')
           .forEach((element) => show.observe(element));
+        document.documentElement.dataset.motion = 'on';
       }
       const theme = document.querySelector<HTMLButtonElement>('.theme')!;
       const root = document.documentElement;
