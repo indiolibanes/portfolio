@@ -164,7 +164,7 @@ try {
   await passage.scrollIntoViewIfNeeded();
   assert.equal(flights.length, 0);
   const cover = passage.locator('img');
-  assert.equal(await cover.getAttribute('src'), '/passage/astronaut-cover-v1.webp');
+  assert.equal(await cover.getAttribute('src'), '/passage/astronaut-cover-v2.webp');
   await cover.evaluate(img => img.decode());
   const proportions = await cover.evaluate(img => ({
     displayed: img.clientWidth / img.clientHeight,
