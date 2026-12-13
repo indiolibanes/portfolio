@@ -326,7 +326,7 @@ const path = [
       document.documentElement.dataset.theme = night ? 'night' : 'day';
       if (night) document.querySelector('meta[name="theme-color"]').content = '#131027';
     </script>
-    <script is:inline src="/scripts/reveal.js"></script>
+    <script is:inline defer src="/scripts/reveal.js"></script>
     <link rel="canonical" href={new URL(STUDIO_PATH, SITE.url)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <DiscoveryLinks />
