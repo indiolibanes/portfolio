@@ -886,7 +886,9 @@ footer .margin {
   @supports (animation-timeline: view()) {
     [data-motion='on'] .trajectory .rail {
       animation: rail linear both;
-      animation-timeline: view();
+      /* Keep the timeline separate from the shorthand in the minified CSS. */
+      --rail-timeline: view();
+      animation-timeline: var(--rail-timeline);
       animation-range: entry 60% cover 55%;
     }
     @keyframes rail {

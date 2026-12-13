@@ -226,6 +226,20 @@ try {
   await firstPaint.waitForFunction(() => getComputedStyle(document.querySelector('.trajectory ol li:last-child')).opacity === '1');
   const order = await firstPaint.evaluate(() => window.studioTransitions);
   assert.deepEqual(unexpectedModelLoads, [], 'the poster fallback must not fetch the 3D runtime');
+  const rail = firstPaint.locator('.trajectory .rail').first();
+  if (await firstPaint.evaluate(() => CSS.supports('animation-timeline: view()'))) {
+    for (const [placement, limit, operator] of [[0.95, 0.2, 'below'], [0.25, 0.8, 'above']]) {
+      await rail.evaluate((element, fraction) => {
+        const top = scrollY + element.getBoundingClientRect().top - innerHeight * fraction;
+        scrollTo({ top, behavior: 'instant' });
+      }, placement);
+      await firstPaint.waitForFunction(([threshold, comparison]) => {
+        const element = document.querySelector('.trajectory .rail');
+        const progress = new DOMMatrix(getComputedStyle(element).transform).d;
+        return comparison === 'below' ? progress < threshold : progress > threshold;
+      }, [limit, operator]);
+    }
+  }
   assert.deepEqual(order.map(event => event.phase), ['highlight','rail','method-first','method-last','path-first','path-last']);
   await firstPaint.locator('#intersecao').evaluate(el => el.scrollIntoView({behavior:'instant'}));
   const poster = firstPaint.locator('.observatory-poster');
