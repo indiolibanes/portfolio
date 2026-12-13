@@ -19,14 +19,28 @@ const { stillSrc, width, height, alt = '' } = Astro.props;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const conn = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
   const controllers = items.map(el => mountLab(el, { reduce, conn }));
+  const toggles = items.map(el => el.closest('.lab-companion')?.querySelector<HTMLButtonElement>('[data-lab-motion]'));
+  const visible = items.map(() => false);
+  function refresh(index: number) {
+    const toggle = toggles[index];
+    if (toggle) toggle.hidden = reduce.matches || Boolean(conn?.saveData);
+    controllers[index].visible(visible[index] && toggle?.getAttribute('aria-pressed') !== 'false');
+  }
+  const events = new AbortController();
   const observer = 'IntersectionObserver' in window
     ? new IntersectionObserver(entries => entries.forEach(entry => {
       const index = items.indexOf(entry.target as HTMLElement);
-      if (index >= 0) controllers[index]?.visible(entry.isIntersecting);
+      if (index < 0) return;
+      visible[index] = entry.isIntersecting;
+      refresh(index);
     }), { rootMargin: '200px 0px' }) : null;
   items.forEach(el => observer?.observe(el));
 
-  const syncAll = () => controllers.forEach(c => c.sync());
+  toggles.forEach((toggle, index) => toggle?.addEventListener('click', () => {
+    toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true'));
+    refresh(index);
+  }, { signal: events.signal }));
+  const syncAll = () => items.forEach((_, index) => refresh(index));
   const onHide = () => controllers.forEach(c => c.stop());
   document.addEventListener('visibilitychange', syncAll);
   reduce.addEventListener('change', syncAll);
@@ -35,6 +49,7 @@ const { stillSrc, width, height, alt = '' } = Astro.props;
   addEventListener('pageshow', syncAll);
 
   document.addEventListener('astro:before-swap', () => {
+    events.abort();
     observer?.disconnect(); controllers.forEach(c => c.destroy());
     removeEventListener('pagehide', onHide);
     removeEventListener('pageshow', syncAll);

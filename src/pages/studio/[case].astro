@@ -1,0 +1,220 @@
+---
+import BaseHead from '../../components/BaseHead.astro';
+import PortfolioLanguage from '../../components/PortfolioLanguage.astro';
+import { studies } from '../../data/studio-cases';
+import { STUDIO_PATH } from '../../config';
+import '../../styles/design-tokens.css';
+import '../../styles/studio.css';
+
+export function getStaticPaths() {
+  return studies.map((study, index) => ({
+    params: { case: study.page.path.split('/')[2] },
+    props: { study, index },
+  }));
+}
+const { study, index } = Astro.props;
+const next = studies[(index + 1) % studies.length];
+const back = STUDIO_PATH + '#informacao';
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <BaseHead title={study.page.title} description={study.page.description} />
+    <script is:inline>
+      let night = matchMedia('(prefers-color-scheme: dark)').matches;
+      try {
+        const choice = localStorage.getItem('studio.theme');
+        if (choice) night = choice === 'night';
+      } catch {}
+      document.documentElement.dataset.theme = night ? 'night' : 'day';
+      document.querySelector('meta[name="theme-color"]').content = night ? '#18121c' : '#fbf6eb';
+    </script>
+  </head>
+  <body>
+    <header>
+      <a href={back} data-locale-en="← Studio">
+        ← Estúdio
+      </a>
+      <PortfolioLanguage placement="inline" />
+    </header>
+    <main>
+      <section>
+        <p class="caption">
+          <span>0{index + 1} / 03</span>
+          <span data-locale-en="Information architecture">Arquitetura da informação</span>
+        </p>
+        <h1 data-locale-en={study.name[1]}>{study.name[0]}</h1>
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <path d={study.drawing} pathLength="1" />
+        </svg>
+        <p class="question" data-locale-en={study.question[1]}>
+          {study.question[0]}
+        </p>
+        <p data-locale-en={study.contribution[1]}>{study.contribution[0]}</p>
+      </section>
+      <section class="diagram">
+        <h2 data-locale-en={study.figure[1]}>{study.figure[0]}</h2>
+        <div>
+          {study.rows.map(([name, detail], i) => (
+            <details open={i === (index === 0 ? 3 : 0)}>
+              <summary>
+                <span aria-hidden="true">0{i + 1}</span>
+                <strong data-locale-en={name[1]}>{name[0]}</strong>
+              </summary>
+              <p data-locale-en={detail[1]}>{detail[0]}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <aside>
+        <p data-locale-en={study.conclusion[1]}>{study.conclusion[0]}</p>
+        <a href={study.href} data-locale-en={study.source[1]}>
+          {study.source[0]}
+        </a>
+      </aside>
+    </main>
+    <footer>
+      <a href={back} data-locale-en="← All projects">
+        ← Todos os projetos
+      </a>
+      <a href={next.page.path} data-locale-en={next.name[1] + ' →'}>
+        {next.name[0]} →
+      </a>
+    </footer>
+  </body>
+</html>
+<style>
+  header,
+  footer {
+    min-height: 5rem;
+    justify-content: space-between;
+    font-weight: 700;
+  }
+  section,
+  aside {
+    padding-block: clamp(2rem, 5vw, 5rem);
+    position: relative;
+  }
+  section:first-child {
+    padding-right: 27%;
+  }
+  h1 {
+    font-size: min(7vw, 6.5rem);
+    line-height: 1.04;
+  }
+  svg {
+    position: absolute;
+    right: 0;
+    top: 15%;
+    width: 22%;
+    stroke: var(--brick);
+    stroke-width: 3;
+    fill: none;
+    stroke-linejoin: round;
+  }
+  p {
+    max-width: 55ch;
+    font-size: 1.18rem;
+  }
+  .caption {
+    font-size: 0.8rem;
+    flex-wrap: wrap;
+    max-width: none;
+  }
+  .question,
+  aside p {
+    font-size: clamp(1.35rem, 2.4vw, 2rem);
+    line-height: 1.25;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+  .diagram {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 2rem;
+    border-block: 1px solid var(--edge);
+  }
+  details {
+    border-top: 1px solid var(--edge);
+  }
+  details:last-child {
+    border-bottom: 1px solid var(--edge);
+  }
+  summary {
+    box-shadow: none;
+    border: 0;
+    padding: 1rem 0;
+    border-radius: 0;
+    font-size: 1.15rem;
+    list-style: none;
+  }
+  summary span {
+    font:
+      0.88rem StudioMono,
+      monospace;
+    color: var(--brick);
+  }
+  summary::after {
+    content: '+';
+    margin-left: auto;
+    color: var(--brick);
+    font-size: 1.65rem;
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  details p {
+    padding: 0 1rem 1.5rem 2.4rem;
+    font-size: 1.06rem;
+  }
+  aside a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    font-weight: 700;
+    color: var(--brick);
+    text-decoration: underline;
+    text-underline-offset: 0.28em;
+  }
+  @media (max-width: 50rem) {
+    header {
+      padding-top: 0;
+    }
+    section:first-child {
+      padding-right: 0;
+    }
+    svg {
+      position: static;
+      width: 6rem;
+      float: right;
+      margin: 0 0 1rem 1rem;
+    }
+    h1 {
+      font-size: 12vw;
+    }
+    .diagram {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    path {
+      stroke-dasharray: 1;
+      animation: draw 1.65s ease-out both;
+    }
+    details[open] p {
+      animation: expand 0.5s var(--ease-emphasized);
+    }
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+    @keyframes expand {
+      from {
+        opacity: 0;
+        transform: translateY(-0.65rem);
+      }
+    }
+  }
+</style>

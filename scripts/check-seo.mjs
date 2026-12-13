@@ -24,7 +24,7 @@ const rssUrl = new URL('/rss.xml', base).href;
 
 const sitemap = read('public/sitemap.xml');
 const documentationPath = DOCUMENTATION_PATH;
-const editorialPaths = ['/curiosities/', '/sophia/', '/rhea/', '/praxis/'];
+const editorialPaths = ['/curiosities/', '/sophia/', '/rhea/', '/praxis/', '/studio/nir/', '/studio/sistema-editorial/', '/studio/fluxo-de-publicacao/'];
 const sitemapPaths = ['/studio/', '/creative/', ...CREATIVE_SECTIONS.map(({ path }) => path), documentationPath, ...editorialPaths];
 // RHEA and Praxis are standalone, English-language project pages.
 const pageLang = pathname => ['/rhea/', '/praxis/'].includes(pathname) ? 'en' : 'pt-BR';
@@ -177,15 +177,18 @@ if (process.argv.includes('--dist')) {
   // with a distinct case study for each practice.
   const studioSection = (id) => studio.split(' id="' + id + '"')[1]?.split('</section>')[0];
   for (const [track, cases] of [
-    ['criacao', [['/creative/lab/', 'voo-prismatico'], ['/creative/journey/', 'astrofisica'], ['/creative/backstage/', 'projetos']]],
-    ['informacao', [[documentationPath, 'curadoria'], [documentationPath, 'arquitetura'], [documentationPath, 'documentacao'], [documentationPath, 'traducao']]],
-    ['intersecao', [['/creative/lab/', 'rhea'], ['/creative/lab/', 'praxis'], [documentationPath, 'rhea-acervo'], [documentationPath, 'praxis-fluxo']]],
+    ['criacao', ['/immersive/', 'https://www.behance.net/gallery/119235467/My-Debut-UX-Project', 'https://github.com/indiolibanes/portfolio']],
+    ['informacao', ['/studio/nir/', '/studio/sistema-editorial/', '/studio/fluxo-de-publicacao/', documentationPath + '#traducao']],
+    ['intersecao', ['/rhea/', '/praxis/', '/rhea/#boundaries', '/praxis/#modules']],
   ]) {
     const section = studioSection(track);
     assert.ok(section && studio.includes('href="#' + track + '"'), 'Missing Studio section ' + track);
-    for (const [path, id] of cases) {
-      assert.ok(section.includes('href="' + path + '#' + id + '"'), 'Missing Studio link ' + id + ' in ' + track);
-      assert.ok(htmlAt(path).includes('id="' + id + '"'), 'Broken Studio destination ' + id);
+    for (const href of cases) {
+      assert.ok(section.includes('href="' + href + '"'), 'Missing project link ' + href + ' in ' + track);
+      if (!href.startsWith('/')) continue;
+      const [path, id] = href.split('#');
+      const target = htmlAt(path);
+      assert.ok(id ? target.includes('id="' + id + '"') : target.includes('<main'), 'Broken Studio destination ' + href);
     }
   }
   for (const [track, other] of [['criacao', /#(?:rhea|praxis)"/], ['informacao', /#(?:rhea-acervo|praxis-fluxo)"/]]) {
@@ -208,7 +211,8 @@ if (process.argv.includes('--dist')) {
   assert.match(studio, /<h1[^>]+data-reveal\b/);
   assert.match(studio, /<a[^>]+class="project"[^>]+data-reveal\b/);
   assert.match(studio, /<img[^>]+studio\/sophia-moonwalk\.webp/);
-  assert.doesNotMatch(studio, /sophia-lab-v121-(?:notice|write)/);
+  assert.match(studioSection('intersecao'), /data-sophia-lab-webp/);
+  assert.doesNotMatch(studio, /<img[^>]*sophia-lab-v121-[^"]+\.webp/, 'Only the Lab still belongs in the initial HTML');
 
   assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,
     'The creative home should only render the welcome section');
