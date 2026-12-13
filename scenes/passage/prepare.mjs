@@ -10,6 +10,12 @@ const root = doc.getRoot();
 const [flight, ...other] = root.listAnimations();
 if (flight.getName() !== root.getExtras().SophiaFlightR2.defaultAnimation)
   throw Error('Unexpected flight');
+// Both versions have the same default clip. Only the astronaut rig has these parts.
+const nodes = new Map(root.listNodes().map((node) => [node.getName(), node]));
+const skin = nodes.get('Sophia_Blush.001')?.getSkin();
+for (const name of ['Suit_Chest', 'Suit_Glove_L', 'Suit_Glove_R', 'Helmet_Glass', 'Helmet_Ring']) {
+  if (!skin || nodes.get(name)?.getSkin() !== skin) throw Error('Missing astronaut skin on ' + name);
+}
 for (const clip of other) clip.dispose();
 for (const channel of flight.listChannels()) {
   if (channel.getTargetPath() !== 'weights') continue;

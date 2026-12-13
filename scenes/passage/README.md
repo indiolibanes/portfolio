@@ -1,15 +1,16 @@
 # Sophia near Saturn
 
-The Studio path uses a tracking shot of the supplied Sophia_on_Rocket_v1.1.glb
-(SHA-256 af5fcb695df4a31b88fd25df2eceaa8cec2094fcbc2009de5a3e3d63139d8cb0).
-The original stays with the owner. The web derivative retains the default
+The Studio path uses the [portfolio astronaut model](https://indiolibanes.dev/api/sophia/rocket)
+(SHA-256 e9bddcd76eae3607227b58f5d1a71ae2fedc51e2ddcaeb0900c013e710d3e674).
+It shares the original Sophia_on_Rocket_v1.1 flight animation and adds a fitted
+saddle, suit and helmet. The web derivative retains the default
 eight-second flight, skinned character, animated ribbons and rocket. To refresh
 it, install @gltf-transform/{core,extensions,functions} 4.5.1 and sharp 0.35.6
 in a temporary directory, copy prepare.mjs there and run the following from
 the repository root.
 
 ```sh
-node /tmp/flight/prepare.mjs /path/to/Sophia_on_Rocket_v1.1.glb
+node /tmp/flight/prepare.mjs /path/to/Sophia_Astronaut_Rocket_v1.1.glb
 ```
 
 The optional conversion drops unused clips, expression variants and unused
