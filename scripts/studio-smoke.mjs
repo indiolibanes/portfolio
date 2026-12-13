@@ -36,7 +36,7 @@ let browser;
 try {
   browser = await chromium.launch({
     ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {}),
-    args:['--disable-dev-shm-usage'],
+    args:['--disable-dev-shm-usage','--enable-unsafe-swiftshader'],
   });
   const page = await browser.newPage({
     viewport:{width:390,height:844}, isMobile:true, hasTouch:true,
