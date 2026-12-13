@@ -2,7 +2,7 @@
 // This is a source-level check by default. Pass --dist after astro build to
 // validate generated HTML too, without contacting an external search engine.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import {
   CREATIVE_ANCHOR_PATHS, CREATIVE_SECTIONS, DOCUMENTATION_SECTIONS, DOCUMENTATION_PATH, DOCUMENTATION_PROJECT_ANCHORS, creativeNeighbours,
@@ -213,6 +213,9 @@ if (process.argv.includes('--dist')) {
   assert.match(studio, /<img[^>]+studio\/sophia-moonwalk\.webp/);
   assert.match(studioSection('intersecao'), /data-observatory-start/);
   assert.match(studioSection('intersecao'), /\/observatory\/poster\.webp/);
+  assert.ok(statSync(join(ROOT, 'dist/observatory/poster.webp')).size < 400_000, 'Observatory mobile poster budget');
+  assert.match(read('dist/observatory/sophia.html'), /id="model" type="application\/octet-stream"/,
+    'The standalone observatory must be included in the build');
   assert.doesNotMatch(studio, /<img[^>]*sophia-lab-v121-[^"]+\.webp/, 'Only the Lab still belongs in the initial HTML');
 
   assert.equal((landing.match(/<main\b[\s\S]*?<\/main>/)?.[0].match(/<section\b/g) ?? []).length, 1,

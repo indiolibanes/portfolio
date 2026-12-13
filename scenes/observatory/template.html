@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Sophia ✦ Observatório lunar</title>
+    <style>
+      /* The generated HTML inlines the viewer and the original scene assets. */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #090e2b;
+        margin: 0;
+        color: #fff3df;
+        font: 16px system-ui;
+        overflow: hidden;
+      }
+      main {
+        height: 100dvh;
+        position: relative;
+      }
+      canvas,
+      img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+        object-fit: contain;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      header,
+      footer {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        left: 0;
+        right: 0;
+        padding: clamp(18px, 3vw, 44px);
+        pointer-events: none;
+      }
+      header {
+        justify-content: space-between;
+        top: env(safe-area-inset-top);
+        text-shadow: 0 2px 9px #030722;
+      }
+      h1 {
+        font:
+          italic clamp(26px, 4vw, 50px) Georgia,
+          serif;
+        margin: 5px 0;
+      }
+      small {
+        font: 11px monospace;
+        letter-spacing: 0.18em;
+        color: #ffd99b;
+      }
+      footer {
+        bottom: env(safe-area-inset-bottom);
+        flex-direction: column;
+        gap: 14px;
+        padding-bottom: 22px;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        pointer-events: auto;
+        border: 1px solid #eae4ff4a;
+        background: #0e102cda;
+        border-radius: 40px;
+        padding: 6px;
+      }
+      button {
+        height: 46px;
+        min-width: 46px;
+        border: 0;
+        color: white;
+        background: #ffffff12;
+        border-radius: 30px;
+        font: 600 14px system-ui;
+        cursor: pointer;
+        padding: 0 16px;
+      }
+      #plus,
+      #minus {
+        font-size: 21px;
+        padding: 0;
+      }
+      #lens {
+        background: #ffda9d;
+        color: #201a36;
+      }
+      button:hover {
+        box-shadow: inset 0 0 0 2px #ffe1a8;
+      }
+      button:disabled {
+        opacity: 0.45;
+      }
+      p {
+        margin: 0;
+        font-size: 13px;
+        color: #ede9ff;
+        text-shadow: 0 1px 4px black;
+      }
+      body:not(.ready) footer,
+      .ready img {
+        display: none;
+      }
+      .lens main:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          circle closest-side,
+          #0000 76%,
+          #03021977 87%,
+          #ffdb9a 87.5%,
+          #171530 88%,
+          #040518 91%
+        );
+        z-index: 1;
+      }
+      header,
+      footer {
+        z-index: 2;
+      }
+      @media (max-width: 550px) {
+        button {
+          font-size: 12px;
+          min-width: 40px;
+          padding: 0 9px;
+        }
+        nav {
+          gap: 3px;
+        }
+        p {
+          font-size: 12px;
+        }
+        small {
+          font-size: 10px;
+        }
+        footer {
+          padding-inline: 0;
+        }
+      }
+      @media (max-width: 350px) {
+        button {
+          padding: 0 6px;
+          min-width: 34px;
+        }
+        p {
+          font-size: 11px;
+        }
+      }
+      @media (max-height: 490px) {
+        header {
+          padding: 10px;
+        }
+        h1 {
+          font-size: 20px;
+        }
+        footer {
+          padding: 5px;
+        }
+        p {
+          display: none;
+        }
+        button {
+          height: 34px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas id="view" aria-label="Sophia observa a Lua. Arraste ou use as setas para girar."></canvas>
+      <img src="__POSTER__" alt="Sophia sentada ao telescópio sob a Lua cheia" />
+      <header>
+        <div>
+          <small>✦ SOPHIA &nbsp; / &nbsp; LAB</small>
+          <h1>Observatório lunar</h1>
+        </div>
+        <small>720°</small>
+      </header>
+      <footer>
+        <nav aria-label="Observatório">
+          <button id="minus" aria-label="Afastar">−</button>
+          <button id="plus" aria-label="Aproximar">+</button>
+          <button id="reset">Início</button>
+          <button id="lens" aria-pressed="false">Pela luneta</button>
+          <button id="play">Pausar</button>
+        </nav>
+        <p>Arraste para girar · Use dois dedos ou a roda para o zoom</p>
+      </footer>
+    </main>
+
+    <script id="model" type="application/octet-stream">
+      __MODEL__
+    </script>
+    <script type="module">
+      __VIEWER__;
+    </script>
+  </body>
+</html>

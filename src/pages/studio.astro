@@ -259,10 +259,7 @@ const ticker = [
   ['Curadoria', 'Curation'],
   ['Taxonomia', 'Taxonomy'],
   ['Escrita técnica', 'Technical writing'],
-  ['Direção de cena', 'Scene direction'],
-  ['Documentação', 'Documentation'],
-  ['Arquitetura da informação', 'Information architecture'],
-  ['Motion', 'Motion'],
+  ['Design de interação', 'Interaction design'],
 ] as const;
 const path = [
   [
@@ -612,7 +609,9 @@ const path = [
               ))}
             </svg>
             <div class="observatory" data-observatory>
-              <img src="/observatory/poster.webp" width="1200" height="900" loading="lazy" alt="Sophia observa a Lua em seu telescópio" />
+              <div class="observatory-poster">
+                <img src="/observatory/poster.webp" width="1080" height="800" loading="lazy" alt="Sophia observa a Lua em seu telescópio" />
+              </div>
               <button class="observatory-start" type="button" data-observatory-start data-locale-en="Explore Sophia’s observatory">Explorar o observatório da Sophia</button>
             </div>
           </div>
@@ -752,11 +751,11 @@ const path = [
             </li>
           ))}
           <li class="next" style={'--step:' + path.length}>
-            <p class="when" data-locale-en="Tomorrow">Amanhã</p>
-            <h3 data-locale-en="Your project?">O seu projeto?</h3>
+            <p class="when" data-locale-en="Next step">Próximo passo</p>
+            <h3 data-locale-en="Collaborate on a project">Colaborar em um projeto</h3>
             <p>
               <a href="#contato">
-                <span data-locale-en="Let’s see what needs sorting out">Vamos ver o que precisa ganhar ordem</span>
+                <span data-locale-en="Get in touch">Entrar em contato</span>
                 <span aria-hidden="true"> ↓</span>
               </a>
             </p>
@@ -766,7 +765,7 @@ const path = [
 
       <section id="contato" aria-labelledby="contact-title">
         <p class="caption" data-locale-en="Get in touch">Contato</p>
-        <h2 id="contact-title" data-reveal data-locale-en="What needs sorting out?">O que precisa ganhar ordem?</h2>
+        <h2 id="contact-title" data-reveal data-locale-en="Have a project in mind?">Tem um projeto em mente?</h2>
         <p data-locale-en="Tell me about the collection, interface or idea you’re working on.">Me conte sobre o acervo, a interface ou a ideia que você tem em mãos.</p>
         <div class="actions" data-reveal>
           <a class="primary" href={'mailto:' + PROFILE.email}>
@@ -838,7 +837,7 @@ const path = [
           { rootMargin: '0px 0px -12% 0px' },
         );
         document
-          .querySelectorAll('.kicker, .summary, .intro-copy, .steps, .trajectory ol, .intersection-head, .trajectory')
+          .querySelectorAll('.kicker, .summary, .intro-copy, .steps, .trajectory ol, .intersection-head, .trajectory, .observatory-poster')
           .forEach((element) => show.observe(element));
       }
       motion.addEventListener('change', () => {

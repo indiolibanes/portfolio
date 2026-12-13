@@ -50,6 +50,9 @@ try {
   });
   await page.goto(origin + '/studio/#intersecao');
   assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR');
+  assert.equal(await page.locator('.observatory-poster').evaluate(element =>
+    getComputedStyle(element, '::after').animationName), 'none');
+  assert.equal(await page.locator('.ticker p').first().evaluate(element => getComputedStyle(element).animationName), 'none');
   const fieldset = page.locator('fieldset.lens');
   const creative = fieldset.getByRole('radio', {name:'Criação'});
   const info = fieldset.getByRole('radio', {name:'Informação'});
@@ -154,7 +157,9 @@ try {
 
   const firstPaint = await browser.newPage({viewport:{width:1100,height:760},reducedMotion:'no-preference'});
   const unexpectedModelLoads = [];
+  const observatoryLoads = [];
   firstPaint.on('request', request => {
+    if (request.url().endsWith('/observatory/sophia.html')) observatoryLoads.push(request.url());
     if (/three\.module|studio-sophia|studio\/sophia-v14/.test(request.url())) unexpectedModelLoads.push(request.url());
   });
   await firstPaint.addInitScript(() => {
@@ -221,8 +226,27 @@ try {
   await firstPaint.waitForFunction(() => getComputedStyle(document.querySelector('.trajectory ol li:last-child')).opacity === '1');
   const order = await firstPaint.evaluate(() => window.studioTransitions);
   assert.deepEqual(unexpectedModelLoads, [], 'the poster fallback must not fetch the 3D runtime');
+  const rail = firstPaint.locator('.trajectory .rail').first();
+  if (await firstPaint.evaluate(() => CSS.supports('animation-timeline: view()'))) {
+    for (const [placement, limit, operator] of [[0.95, 0.2, 'below'], [0.25, 0.8, 'above']]) {
+      await rail.evaluate((element, fraction) => {
+        const top = scrollY + element.getBoundingClientRect().top - innerHeight * fraction;
+        scrollTo({ top, behavior: 'instant' });
+      }, placement);
+      await firstPaint.waitForFunction(([threshold, comparison]) => {
+        const element = document.querySelector('.trajectory .rail');
+        const progress = new DOMMatrix(getComputedStyle(element).transform).d;
+        return comparison === 'below' ? progress < threshold : progress > threshold;
+      }, [limit, operator]);
+    }
+  }
   assert.deepEqual(order.map(event => event.phase), ['highlight','rail','method-first','method-last','path-first','path-last']);
   await firstPaint.locator('#intersecao').evaluate(el => el.scrollIntoView({behavior:'instant'}));
+  const poster = firstPaint.locator('.observatory-poster');
+  await poster.waitFor();
+  await firstPaint.waitForFunction(() => getComputedStyle(
+    document.querySelector('.observatory-poster'), '::after').animationName === 'observatory-twinkle');
+  assert.deepEqual(observatoryLoads, [], 'Observatory loads only after activation');
   await firstPaint.locator('[data-observatory-start]').click();
   const scene = firstPaint.frameLocator('[data-observatory] iframe');
   const frameErrors = [];
@@ -230,9 +254,16 @@ try {
   firstPaint.on('pageerror', err => frameErrors.push(err.message));
   try { await scene.locator('body.ready').waitFor({ timeout: 20000 }); }
   catch (err) { console.error('Observatory diagnostics', frameErrors, await firstPaint.locator('[data-observatory] iframe').getAttribute('src')); throw err; }
-  await scene.locator('#lens').click();
+  assert.equal(observatoryLoads.length, 1);
+  const lens = scene.locator('#lens');
+  await lens.click();
+  assert.equal(await lens.getAttribute('aria-pressed'), 'true');
+  assert.ok(await scene.locator('#plus').isDisabled());
   await scene.locator('#reset').click();
+  assert.equal(await lens.getAttribute('aria-pressed'), 'false');
+  assert.ok(await scene.locator('#plus').isEnabled());
   await scene.locator('#play').click();
+  assert.equal(await scene.locator('#play').innerText(), 'Animar');
   assert.deepEqual(await firstPaint.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/rhea/', '/praxis/']);
   if (capture) {
