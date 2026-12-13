@@ -20,7 +20,8 @@ import { sky, sun } from './sky.mjs';
 
 export async function mount(host) {
   const canvas = host.querySelector('canvas');
-  const response = await fetch('/passage/flight.glb.gz');
+  // Keep the astronaut export separate from the older unsuited model in browser and CDN caches.
+  const response = await fetch('/passage/astronaut-flight-v1.glb.gz');
   if (!response.ok) throw Error('Missing flight');
   const bytes = await response.arrayBuffer();
   const glb =
@@ -52,7 +53,9 @@ export async function mount(host) {
   }));
   const { scene: flight, animations } = await loader.parseAsync(glb, '');
   // Keep the skinned visor and avoid tinting the face twice through the dome.
-  const visor = flight.getObjectByName('Helmet_Glass').material;
+  const dome = flight.getObjectByName('Helmet_Glass');
+  if (!dome || !dome.isMesh) throw Error('Missing helmet in the astronaut flight asset');
+  const visor = dome.material;
   visor.side = FrontSide;
   visor.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(

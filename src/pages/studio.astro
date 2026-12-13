@@ -264,10 +264,10 @@ const ticker = [
 const path = [
   [
     ['Formação acadêmica', 'Academic studies'],
-    'Tecnologia da Informação, Ciência e Engenharia da Computação',
+    'Tecnologia da Informação',
     [
-      'Estudos em Tecnologia da Informação, Ciência da Computação e Engenharia da Computação, sem conclusão de curso.',
-      'Studies in information technology, computer science and computer engineering, without completing a degree.',
+      'Passei por Ciência da Computação, Sistemas de Informação e Engenharia da Computação, sem concluir esses cursos. Os fundamentos da matemática aplicada e os princípios da informação viraram meus lemas.',
+      'I studied computer science, information systems and computer engineering without completing any of those degrees. The foundations of applied mathematics and the principles of information became my guiding ideas.',
     ],
   ],
   [
@@ -738,9 +738,9 @@ const path = [
           <span>Percurso</span>
         </p>
         <div class="path-title">
-          <h2 id="trajetoria-title" data-reveal data-locale-en="From automation to design">Da automação ao design</h2>
+          <h2 id="trajetoria-title" data-reveal data-locale-en="From IT to creative technology">Da TI à tecnologia criativa</h2>
           <div class="passage">
-            <img src="/passage/cover.webp" width="1200" height="800" loading="lazy" alt="Sophia em traje de astronauta perto de Saturno" />
+            <img src="/passage/astronaut-cover-v1.webp" width="1200" height="800" loading="lazy" alt="Sophia em traje de astronauta perto de Saturno" />
             <canvas tabindex="0" aria-describedby="flight-help" aria-label="Sophia 3D"></canvas>
             <button type="button" data-flight data-locale-en="Explore in 3D">Explorar em 3D</button>
             <button type="button" data-play>
@@ -756,7 +756,7 @@ const path = [
             <li style={'--step:' + i}>
               <span class="rail" aria-hidden="true"></span>
               <p class="when" data-locale-en={when[1]}>{when[0]}</p>
-              <h3 data-locale-en={i === 0 ? 'Information Technology, Computer Science and Computer Engineering' : i === path.length - 1 ? 'Design and information' : where}>{where}</h3>
+              <h3 data-locale-en={i === 0 ? 'Information Technology' : i === path.length - 1 ? 'Design and information' : where}>{where}</h3>
               <p data-locale-en={text[1]}>{text[0]}</p>
             </li>
           ))}
@@ -907,7 +907,8 @@ const path = [
         try {
           const { mount } = await import('../../scenes/passage/viewer.mjs');
           await mount(host);
-        } catch {
+        } catch (cause) {
+          console.error('Could not load the Studio flight', cause);
           start.disabled = false;
           error.hidden = false;
         }

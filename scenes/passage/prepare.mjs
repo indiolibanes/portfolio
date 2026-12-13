@@ -49,4 +49,4 @@ for (const tex of root.listTextures()) {
     .setMimeType(alpha ? 'image/png' : 'image/jpeg');
   console.log(tex.getName(), tex.getImage().length);
 }
-writeFileSync('public/passage/flight.glb.gz', gzipSync(await io.writeBinary(doc), { level: 9 }));
+writeFileSync('public/passage/astronaut-flight-v1.glb.gz', gzipSync(await io.writeBinary(doc), { level: 9 }));
