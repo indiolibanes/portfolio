@@ -91,7 +91,7 @@ try {
   assert.equal(await page.locator('[data-lab-motion]').isVisible(), false);
   assert.deepEqual(await page.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/rhea/#boundaries', '/praxis/#modules']);
-  assert.equal(await page.locator('.primary').innerText().then(value => value.trim()), 'Email');
+  assert.equal(await page.locator('.primary').innerText().then(value => value.trim()), 'Send an email');
   assert.equal(await page.locator('.sample .before').isVisible(), true);
   await page.locator('input[value="after"]').check();
   assert.equal(await page.locator('.sample .after').isVisible(), true);
@@ -298,7 +298,7 @@ try {
   assert.equal(await lens.getAttribute('aria-pressed'), 'false');
   assert.ok(await scene.locator('#plus').isEnabled());
   await scene.locator('#play').click();
-  assert.equal(await scene.locator('#play').innerText(), 'Animar');
+  assert.equal(await scene.locator('#play').innerText(), 'Reproduzir');
   assert.deepEqual(await firstPaint.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/rhea/', '/praxis/']);
   if (capture) {

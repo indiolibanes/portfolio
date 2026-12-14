@@ -25,7 +25,7 @@
     />
     <canvas hidden></canvas>
   </div>
-  <button class="enable" data-enable hidden>
+  <button class="enable" data-enable hidden aria-label="Explorar em 3D a Sophia no palco">
     Explorar em 3D
   </button>
   <div class="camera" data-camera hidden>
@@ -36,8 +36,11 @@
       <button data-view="out" aria-label="Afastar">
         −
       </button>
-      <button data-view="reset" aria-keyshortcuts="ArrowUp ArrowDown" aria-label="360° · Restaurar vista">
-        360°
+      <button data-view="reset" aria-keyshortcuts="ArrowUp ArrowDown" aria-label="Recentrar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" />
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+        </svg>
       </button>
       <button data-view="in" aria-label="Aproximar">
         +
@@ -62,8 +65,8 @@
       </button>
     </div>
     <p class="dance-status" data-dance-status role="status" aria-atomic="true"></p>
-    <p data-locale-en="Pinch with two fingers or use the mouse wheel to zoom in and out.">
-      Use os dedos em formato de pinça ou o scroll do mouse para o zoom/out.
+    <p data-locale-en="Drag to rotate. Pinch or scroll to zoom.">
+      Arraste para girar. Use a pinça ou a rolagem para aproximar.
     </p>
   </div>
 </div>
@@ -182,7 +185,6 @@
   button:hover {
     color: var(--brick);
   }
-  button[data-view='reset'],
   button[data-jazz] {
     font-size: 0.82rem;
   }
@@ -221,13 +223,20 @@
   .camera .dance-status + p {
     margin-top: 0.35rem;
   }
+  /* Same pill, in the same corner, as the other two 3D scenes on this page. */
   button.enable {
     position: absolute;
-    top: calc(100% + 1rem);
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.92rem;
-    width: 11rem;
+    right: 0.75rem;
+    bottom: 0.7rem;
+    z-index: 2;
+    width: auto;
+    padding: 0.65rem 1rem;
+    border-radius: 2rem;
+    background: #080e20db;
+    color: #fff3d9;
+    border-color: #fff3d980;
+    font: inherit;
+    font-size: 0.88rem;
   }
   button svg {
     vertical-align: middle;
@@ -303,7 +312,7 @@
   }
   .observatory:has([data-enable]:not([hidden])),
   .observatory[data-static] {
-    margin-bottom: 4rem;
+    margin-bottom: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
     .beam {

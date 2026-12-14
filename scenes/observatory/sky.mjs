@@ -49,12 +49,16 @@ export function createSky(moonPosition) {
   const nebula = makeNebula(random);
   sky.add(new Mesh(new SphereGeometry(48, 80, 48), new MeshBasicMaterial({ map: nebula, side: BackSide })));
   const star = makeStarTexture();
+  // Without a map, WebGL draws each point as a square.
+  const disc = surface(32);
+  circle(disc, 16, 16, 15, 'white');
+  const dot = texture(disc);
   const stars = [
     { count: 8900, size: 1.6, color: 10065357 },
     { count: 3600, size: 3, color: 16772822 },
     { count: 450, size: 15, color: 16772304, map: star },
     { count: 95, size: 32, color: 16766092, map: star },
-  ].map(({ count, size, color, map = null }) => {
+  ].map(({ count, size, color, map = dot }) => {
     const positions = [];
     for (let i = 0; i < count; i++) {
       const latitude = 2 * random() - 1;
@@ -73,11 +77,19 @@ export function createSky(moonPosition) {
       sizeAttenuation: false,
       blending: AdditiveBlending,
     });
-    return new Points(geometry, material);
+    const points = new Points(geometry, material);
+    points.userData.size = size;
+    return points;
   });
   sky.add(...stars);
 
-  return { moon, moonGlow, moonScene, sky, twinklingStars: stars[2] };
+  // Point sizes are in screen pixels: shrink them with a small frame so the sky does not turn into snow.
+  const fitStars = (height) => {
+    const scale = Math.min(1, Math.max(0.5, height / 720));
+    for (const points of stars) points.material.size = points.userData.size * scale;
+  };
+
+  return { moon, moonGlow, moonScene, sky, twinklingStars: stars[2], fitStars };
 }
 
 function makeMoonTexture(random) {

@@ -13,7 +13,7 @@ import '../styles/reveal.css';
 import '../styles/studio.css';
 import '../styles/studio-sections.css';
 
-const title = 'Kauê Alencar | Design e arquitetura da informação';
+const title = 'Kauê Alencar | Tecnologia criativa e arquitetura da informação';
 const description =
   'Projetos de Kauê Alencar em arquitetura da informação, design de interação e documentação técnica. Experimentos com movimento e 3D assistidos por IA.';
 // Stable, public identity data for the portfolio's main page only.
@@ -26,7 +26,7 @@ const structuredData = {
       '@type': 'Person',
       '@id': personId,
       name: PROFILE.name,
-      jobTitle: 'Designer & Information Architect',
+      jobTitle: 'Creative Technologist & Information Architect',
       url: new URL(STUDIO_PATH, SITE.url).toString(),
       sameAs: [PROFILE.linkedin, SOCIALS.github],
     },
@@ -68,11 +68,11 @@ const tracks = [
     kicker: ['Criação', 'Creative'] as Copy,
     heading: 'Direção criativa',
     summary: [
-      ['Escolho o que mostrar, em que ordem e por quanto tempo. Estou aprendendo a trabalhar com ', 'I choose what to show, in what order and for how long. I’m learning about '],
+      ['Escolho o que mostrar, em que ordem e por quanto tempo. Estudo e experimento ', 'I choose what to show, in what order and for how long. I study and experiment with '],
       ['interfaces, movimento e 3D', 'interfaces, motion and 3D', true],
-      ['. Uso IA para criar protótipos e implementar o código. Testo o resultado e oriento os ajustes.', '. I use AI for prototyping and code implementation. I test the result and direct revisions.'],
+      ['. A IA me ajuda a prototipar e a escrever o código; eu testo e dirijo os ajustes.', '. AI helps me prototype and write the code; I test it and direct the revisions.'],
     ] as Run[],
-    more: 'Explorar o laboratório criativo',
+    more: 'Ver o laboratório criativo',
     href: creativeAnchorHref('lab'),
     projects: [
       {
@@ -126,15 +126,15 @@ const tracks = [
         ' so other people can find, understand and maintain what they need.',
       ],
     ] as Run[],
-    more: 'Explorar o perfil documental',
+    more: 'Ver o modo Documentação',
     href: doc + '#lab',
     projects: [
       {
         name: 'Tecnologia NIR',
         tag: ['Pesquisa e escrita técnica', 'Research and technical writing'] as Copy,
         text: [
-          'Onde se mede o número kappa na produção de celulose? Um diagrama situa a medição no processo e dá contexto à pesquisa.',
-          'Where is the kappa number measured in pulp production? A process diagram places the measurement and gives the research context.',
+          'Em que ponto da produção de celulose se estima o número kappa? Um diagrama situa a leitura no processo e dá contexto à pesquisa.',
+          'Where in pulp production is the kappa number estimated? A process diagram places the reading and gives the research context.',
         ] as Copy,
         href: PUBLIC_PAGES.nir.path,
         art: 'nir',
@@ -192,7 +192,7 @@ const shared = [
     name: 'RHEA',
     mark: '/rhea/rhea-mark.svg',
     status: 'Em desenvolvimento',
-    motto: ['Seu Drive ao alcance dos assistentes.', 'Your Drive, within reach of assistants.'] as Copy,
+    motto: ['Seu Drive, ao alcance dos seus assistentes.', 'Your Drive, within reach of your assistants.'] as Copy,
     code: {
       tag: 'Interfaces para automação',
       text: 'Desenhei um percurso para revisar o que um assistente pretende alterar no Drive antes de autorizar a operação.',
@@ -266,8 +266,8 @@ const path = [
     ['Formação acadêmica', 'Academic studies'],
     'Tecnologia da Informação',
     [
-      'Passei por Ciência da Computação, Sistemas de Informação e Engenharia da Computação, sem concluir esses cursos. Os fundamentos da matemática aplicada e os princípios da informação viraram meus lemas.',
-      'I studied computer science, information systems and computer engineering without completing any of those degrees. The foundations of applied mathematics and the principles of information became my guiding ideas.',
+      'Passei por Ciência da Computação, Sistemas de Informação e Engenharia da Computação, sem concluir esses cursos. De lá trouxe a base em matemática aplicada e em princípios da informação.',
+      'I studied computer science, information systems and computer engineering without completing any of those degrees. They left me a grounding in applied mathematics and information principles.',
     ],
   ],
   [
@@ -452,13 +452,13 @@ const path = [
     <main id="conteudo" tabindex="-1">
       <section class="intro" aria-labelledby="headline">
         <div class="pitch">
-          <p class="caption" data-reveal data-locale-en="Design &amp; information architecture">Design e arquitetura da informação</p>
+          <p class="caption" data-reveal data-locale-en="Creative technology &amp; information architecture">Tecnologia criativa e arquitetura da informação</p>
           <h1 id="headline" data-reveal>
             <span data-locale-en="Ideas in">Ideias em</span>{' '}
             <span data-locale-en="order.">ordem.</span>
           </h1>
           <p class="intro-copy" data-reveal>
-            <span data-locale-en="I’m Kauê Alencar, a designer. I decide what comes first, what connects and what can go. From a technical report to a 3D scene, my work begins with ">Sou Kauê Alencar, designer. Decido o que vem primeiro, o que se conecta e o que pode sair. De um relatório técnico a uma cena em 3D, começo pela </span><strong class="key" data-locale-en="hierarchy">hierarquia</strong>.
+            <span data-locale-en="I’m Kauê Alencar. I decide what comes first, what connects and what can go. From a technical report to a 3D scene, my work begins with ">Sou Kauê Alencar. Decido o que vem primeiro, o que se conecta e o que pode sair. De um relatório técnico a uma cena em 3D, começo pela </span><strong class="key" data-locale-en="hierarchy">hierarquia</strong>.
           </p>
           <nav class="paths" aria-label="Áreas de atuação" data-reveal>
             {tracks.map((track) => (
@@ -612,7 +612,7 @@ const path = [
               <div class="observatory-poster">
                 <img src="/observatory/poster.webp" width="1080" height="800" loading="lazy" alt="Sophia observa a Lua em seu telescópio" />
               </div>
-              <button class="observatory-start" type="button" data-observatory-start data-locale-en="Explore Sophia’s observatory">Explorar o observatório da Sophia</button>
+              <button class="observatory-start" type="button" data-observatory-start aria-label="Explorar em 3D o observatório da Sophia" data-locale-en="Explore in 3D">Explorar em 3D</button>
             </div>
           </div>
           <fieldset class="lens" aria-describedby="studio-lens-note">
@@ -664,8 +664,8 @@ const path = [
                       )}
                     </ol>
                     <a class="case-link" href={view.href}>
-                      <span data-locale-en={lens === 'code' ? 'Explore ' + project.name : project.name === 'RHEA' ? 'See access boundaries' : 'Explore the modules'}>
-                        {lens === 'code' ? 'Conhecer ' + project.name : project.name === 'RHEA' ? 'Ver limites de acesso' : 'Explorar os módulos'}
+                      <span data-locale-en={lens === 'code' ? 'Explore ' + project.name : project.name === 'RHEA' ? 'See access boundaries' : 'See the modules'}>
+                        {lens === 'code' ? 'Conhecer ' + project.name : project.name === 'RHEA' ? 'Ver limites de acesso' : 'Ver os módulos'}
                       </span>
                       <span aria-hidden="true">
                         <svg viewBox="0 0 20 20" width="18" height="18">
@@ -742,13 +742,14 @@ const path = [
           <div class="passage">
             <img src="/passage/astronaut-cover-v4.webp" width="1200" height="800" loading="lazy" alt="Sophia em traje de astronauta perto de Saturno" />
             <canvas tabindex="0" aria-describedby="flight-help" aria-label="Sophia 3D"></canvas>
-            <button type="button" data-flight data-locale-en="Explore in 3D">Explorar em 3D</button>
+            <button type="button" data-flight aria-label="Explorar em 3D o voo da Sophia" data-locale-en="Explore in 3D">Explorar em 3D</button>
+            <button type="button" data-recentre data-locale-en="Recenter">Recentrar</button>
             <button type="button" data-play>
               <span data-locale-en="Pause">Pausar</span>
               <span data-locale-en="Play">Reproduzir</span>
             </button>
           </div>
-          <p id="flight-help" data-locale-en="Drag to rotate 720°. Pinch or scroll to zoom. Keyboard controls use arrows, + and −.">Arraste para girar 720°. Use a pinça ou o scroll para o zoom. No teclado, use as setas, + e −.</p>
+          <p id="flight-help" data-locale-en="Drag to rotate. Pinch or scroll to zoom. On a keyboard, use the arrows, + and −.">Arraste para girar. Use a pinça ou a rolagem para aproximar. No teclado, use as setas, + e −.</p>
           <p hidden role="alert" data-locale-en="Could not open the 3D flight. Try again.">Não foi possível abrir o voo em 3D. Tente novamente.</p>
         </div>
         <ol>
@@ -776,10 +777,10 @@ const path = [
       <section id="contato" aria-labelledby="contact-title">
         <p class="caption" data-locale-en="Get in touch">Contato</p>
         <h2 id="contact-title" data-reveal data-locale-en="Have a project in mind?">Tem um projeto em mente?</h2>
-        <p data-locale-en="Tell me about the collection, interface or idea you’re working on.">Me conte sobre o acervo, a interface ou a ideia que você tem em mãos.</p>
+        <p data-locale-en="Tell me which collection, interface or idea you’re working on.">Conte qual acervo, interface ou ideia você tem em mãos.</p>
         <div class="actions" data-reveal>
           <a class="primary" href={'mailto:' + PROFILE.email}>
-            E-mail{' '}
+            Enviar e-mail{' '}
             <span aria-hidden="true">
               <svg viewBox="0 0 20 20" width="20" height="20">
                 <use href="#diagonal" />
@@ -787,7 +788,7 @@ const path = [
             </span>
           </a>
           <a class="secondary" href={PROFILE.whatsapp}>
-            WhatsApp{' '}
+            Conversar no WhatsApp{' '}
             <span aria-hidden="true">
               <svg viewBox="0 0 20 20" width="20" height="20">
                 <use href="#diagonal" />

@@ -23,10 +23,10 @@ const astronautAssetUrl = '/api/sophia/rocket';
         aria-describedby="immersive-camera-help"></div>
       <section class="immersive__intro" data-intro aria-labelledby="immersive-question">
         <div class="immersive__intro-card">
-          <h1 id="immersive-question" lang="en">ARE YOU READY TO START A NEW JOURNEY?</h1>
+          <h1 id="immersive-question">Vamos começar uma nova jornada?</h1>
           <div class="immersive__decision">
-            <button type="button" data-intro-start disabled lang="en">YES</button>
-            <button type="button" data-intro-no lang="en">NO</button>
+            <button type="button" data-intro-start disabled>Decolar</button>
+            <button type="button" data-intro-no>Agora não</button>
           </div>
           <p class="immersive__choice-status" data-choice-status role="status"></p>
         </div>
@@ -41,7 +41,7 @@ const astronautAssetUrl = '/api/sophia/rocket';
         <div class="immersive__playback" data-playback hidden>
           <button type="button" data-pause aria-pressed="false">Pausar</button>
           <button type="button" data-replay>Repetir lançamento</button>
-          <button type="button" data-camera-reset>Redefinir câmera / Auto</button>
+          <button type="button" data-camera-reset>Câmera automática</button>
         </div>
       </div>
       <div class="immersive__navigation">
@@ -122,6 +122,8 @@ const astronautAssetUrl = '/api/sophia/rocket';
     text-align: center;
     pointer-events: none;
   }
+  /* Loading and error messages take the same spot as the camera hint: show one at a time. */
+  .immersive:has(.immersive__status:not([hidden])) .immersive__camera-help { visibility: hidden; }
   .immersive__status[hidden], .immersive__intro[hidden],
   .immersive__camera-help[hidden], .immersive__launch-hud[hidden], .immersive__playback[hidden] { display: none; }
   .immersive__intro {

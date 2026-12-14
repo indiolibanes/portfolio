@@ -177,24 +177,23 @@
   </head>
   <body>
     <main>
-      <canvas id="view" aria-label="Sophia observa a Lua. Arraste ou use as setas para girar."></canvas>
-      <img src="__POSTER__" alt="Sophia sentada ao telescópio sob a Lua cheia" />
+      <canvas id="view" aria-label="Sophia observa a Lua. Arraste ou use as setas para girar." data-en-label="Sophia watches the Moon. Drag or use the arrow keys to rotate."></canvas>
+      <img src="__POSTER__" alt="Sophia sentada ao telescópio sob a Lua cheia" data-en-label="Sophia at her telescope under the full Moon" />
       <header>
         <div>
-          <small>✦ SOPHIA &nbsp; / &nbsp; LAB</small>
-          <h1>Observatório lunar</h1>
+          <small>✦ SOPHIA</small>
+          <h1 data-en="Lunar observatory">Observatório lunar</h1>
         </div>
-        <small>720°</small>
       </header>
       <footer>
-        <nav aria-label="Observatório">
-          <button id="minus" aria-label="Afastar">−</button>
-          <button id="plus" aria-label="Aproximar">+</button>
-          <button id="reset">Início</button>
+        <nav aria-label="Observatório" data-en-label="Observatory">
+          <button id="minus" aria-label="Afastar" data-en-label="Zoom out">−</button>
+          <button id="plus" aria-label="Aproximar" data-en-label="Zoom in">+</button>
+          <button id="reset" data-en="Recenter">Recentrar</button>
           <button id="lens" aria-pressed="false">Pela luneta</button>
           <button id="play">Pausar</button>
         </nav>
-        <p>Arraste para girar · Use dois dedos ou a roda para o zoom</p>
+        <p data-en="Drag to rotate · Pinch or scroll to zoom">Arraste para girar · Use a pinça ou a rolagem para aproximar</p>
       </footer>
     </main>
 

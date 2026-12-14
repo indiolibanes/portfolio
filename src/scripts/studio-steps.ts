@@ -1,5 +1,5 @@
 import { Quaternion, Vector3, type Object3D } from 'three';
-import { glideFrame } from './studio-glide.ts';
+import { ease, glideFrame, glideStride, glideBeats, glideTurning } from './studio-glide.ts';
 
 // What the upper body needs from the legs: a beat-locked arm swing (-1..1) and the body's turn about the vertical.
 export interface StepState {
@@ -84,7 +84,11 @@ export function jazzSteps(fox: Object3D) {
       fox.rotation.y = frame.direction * 1.31 * frame.turn;
       offset.copy(pivot).applyQuaternion(fox.quaternion);
       fox.position.add(pivot).sub(offset);
-      fox.position.x += frame.travel;
+      // The glide runs towards the tail. Start it most of a travel to the other side so the tail stays in frame;
+      // the shift eases in and out while she turns, when no sole is planted.
+      const edge = glideTurning / 2;
+      const centring = 0.65 * glideStride * glideBeats;
+      fox.position.x += frame.travel - centring * ease(bar / edge) * ease((1 - bar) / edge);
       return { arms: frame.arms, turn: fox.rotation.y };
     }
     // Step together, return, then mirror the phrase. Ease in and out of each landing.

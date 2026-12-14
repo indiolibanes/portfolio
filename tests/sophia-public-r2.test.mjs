@@ -318,13 +318,13 @@ test('root scan follows R2 pagination and only uses a complete deterministic mat
 });
 
 
-test('immersive launch uses an explicit YES gate and retains the original orbital menu', async () => {
+test('immersive launch uses an explicit lift-off gate and retains the original orbital menu', async () => {
   const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
   const runtime = await readFile(new URL('../src/scripts/sophia-immersive-runtime.ts', import.meta.url), 'utf8');
   assert.match(page, /<ExperimentalMenu \/>/);
-  assert.match(page, /ARE YOU READY TO START A NEW JOURNEY\?/);
-  assert.match(page, /<button[^>]*data-intro-start disabled[^>]*>YES<\/button>/);
-  assert.match(page, /<button[^>]*data-intro-no[^>]*>NO<\/button>/);
+  assert.match(page, /Vamos começar uma nova jornada\?/);
+  assert.match(page, /<button[^>]*data-intro-start disabled[^>]*>Decolar<\/button>/);
+  assert.match(page, /<button[^>]*data-intro-no[^>]*>Agora não<\/button>/);
   assert.match(runtime, /start\.addEventListener\('click',begin/);
   assert.match(runtime, /decline\.addEventListener\('click',\(\)=>\{\s*if\(!authorized\)choiceStatus\.textContent=/);
   assert.match(runtime, /function begin\(\)\{\s*if\(disposed\|\|authorized\|\|contextLost\|\|!director\?\.supported\)return;\s*authorized=true/);
