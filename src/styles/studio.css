@@ -279,6 +279,9 @@ h1 span:last-child {
   display: block;
 }
 .project .flight {
+  /* Sits on the same night disc as the other project glyphs. */
+  border-radius: 50%;
+  background: #25243e;
   object-fit: cover;
 }
 .secondary {

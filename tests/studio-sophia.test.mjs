@@ -101,7 +101,10 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
     assert.ok(scene.quaternion.angleTo(restTurn) > 1.2);
   }
   steps(0.5, true);
-  assert.ok(position(0).x > rest[0].x + 0.2);
+  // The glide is centred on her mark: it starts to the left and ends to the right, so the tail stays in frame.
+  assert.ok(position(0).x > rest[0].x + 0.08);
+  steps(0.08, true);
+  assert.ok(scene.position.x < -0.1);
   steps(1, true);
   assert.ok(scene.quaternion.angleTo(restTurn) < 1e-6);
   feet.forEach((_, i) => assert.ok(position(i).distanceTo(rest[i]) < 1e-6));

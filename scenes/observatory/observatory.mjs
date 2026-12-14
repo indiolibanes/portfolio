@@ -7,13 +7,31 @@ const fullTurn = Math.PI * 2;
 const homeYaw = -1.3;
 const homeElevation = 0.125;
 
+// The Studio embeds this page from the same origin, so it follows the Studio's language button.
+const studio = (() => {
+  try {
+    return window.parent !== window ? window.parent.document.documentElement : null;
+  } catch {
+    return null;
+  }
+})();
+function isEnglish() {
+  if (studio) return studio.lang === 'en';
+  try {
+    return localStorage.getItem('portfolio.lang') === 'en';
+  } catch {
+    return false;
+  }
+}
+const say = (pt, en) => (isEnglish() ? en : pt);
+
 async function runObservatory() {
   const canvas = document.querySelector('#view');
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.autoClear = false;
   const sophia = await loadSophia(document.querySelector('#model'));
   const { platform, alongTelescope } = createPlatform(sophia);
-  const { moon, moonGlow, moonScene, sky, twinklingStars } = createSky(alongTelescope(1.33));
+  const { moon, moonGlow, moonScene, sky, twinklingStars, fitStars } = createSky(alongTelescope(1.33));
   const foreground = new OrthographicCamera(-1, 1, 1, -1, 0.01, 30);
   const background = new PerspectiveCamera(58, 1, 0.1, 100);
   const wideTarget = new Vector3(-0.1, 0.685, 0.595);
@@ -82,7 +100,7 @@ async function runObservatory() {
   function syncPlayback() {
     cancelAnimationFrame(frame);
     lastFrame = undefined;
-    play.textContent = playing ? 'Pausar' : 'Animar';
+    play.textContent = playing ? say('Pausar', 'Pause') : say('Reproduzir', 'Play');
     if (playing && !document.hidden) frame = requestAnimationFrame(tick);
     render();
   }
@@ -131,12 +149,29 @@ async function runObservatory() {
 
   function setLens(active) {
     throughTelescope = active;
-    lens.textContent = active ? 'Voltar à Sophia' : 'Pela luneta';
+    lens.textContent = active ? say('Voltar à Sophia', 'Back to Sophia') : say('Pela luneta', 'Telescope');
     lens.setAttribute('aria-pressed', String(active));
     zoomIn.disabled = zoomOut.disabled = active;
     document.body.classList.toggle('lens', active);
     render();
   }
+
+  function translate() {
+    document.documentElement.lang = isEnglish() ? 'en' : 'pt-BR';
+    document.title = say('Sophia ✦ Observatório lunar', 'Sophia ✦ Lunar observatory');
+    for (const node of document.querySelectorAll('[data-en]')) {
+      node.dataset.pt ??= node.textContent;
+      node.textContent = say(node.dataset.pt, node.dataset.en);
+    }
+    for (const node of document.querySelectorAll('[data-en-label]')) {
+      const name = node.tagName === 'IMG' ? 'alt' : 'aria-label';
+      node.dataset.ptLabel ??= node.getAttribute(name);
+      node.setAttribute(name, say(node.dataset.ptLabel, node.dataset.enLabel));
+    }
+    lens.textContent = throughTelescope ? say('Voltar à Sophia', 'Back to Sophia') : say('Pela luneta', 'Telescope');
+    play.textContent = playing ? say('Pausar', 'Pause') : say('Reproduzir', 'Play');
+  }
+  if (studio) new MutationObserver(translate).observe(studio, { attributes: true, attributeFilter: ['lang'] });
 
   reset.onclick = () => {
     yaw = homeYaw;
@@ -188,6 +223,7 @@ async function runObservatory() {
     if (!width || !height) return;
     renderer.setPixelRatio(Math.min(2, devicePixelRatio, 1850 / Math.max(width, height)));
     renderer.setSize(width, height, false);
+    fitStars(height);
     render();
   }
   addEventListener('resize', resize);
@@ -196,6 +232,7 @@ async function runObservatory() {
     syncPlayback();
   });
   document.addEventListener('visibilitychange', syncPlayback);
+  translate();
   resize();
   syncPlayback();
   document.body.classList.add('ready');

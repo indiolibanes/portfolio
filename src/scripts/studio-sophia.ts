@@ -137,7 +137,13 @@ export async function mountSophia(
   };
   const locale = new MutationObserver(syncDances);
   locale.observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
-  const view = studioCamera(host, camera, () => renderer.render(scene, camera), events.signal);
+  // The warm rim light sits behind her. Seen from the back it becomes a front light and burns out the suit,
+  // so it fades as the camera orbits round.
+  const gaze = new Vector3();
+  const view = studioCamera(host, camera, () => {
+    rim.intensity = 1.1 + 2.7 * Math.max(0, -camera.getWorldDirection(gaze).z);
+    renderer.render(scene, camera);
+  }, events.signal);
   function pose(dt: number) {
     t += dt;
     const weight = 1 - Math.exp(-5 * dt);

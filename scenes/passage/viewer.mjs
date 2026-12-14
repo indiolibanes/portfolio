@@ -140,6 +140,12 @@ export async function mount(host) {
       frame = requestAnimationFrame(tick);
     }
   }
+  // Touch has no Home key: give the same way back that the other two scenes have.
+  host.querySelector('[data-recentre]').onclick = () => {
+    yaw = pitch = 0;
+    distance = initialDistance;
+    draw();
+  };
   toggle.onclick = () => {
     paused = !paused;
     sync();

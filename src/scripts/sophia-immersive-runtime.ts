@@ -16,6 +16,13 @@ if(page){
   hud=$('[data-launch-hud]'),count=$('[data-countdown]'),label=$('[data-countdown-label]'),
   playback=$('[data-playback]'),pauseButton=$<HTMLButtonElement>('[data-pause]'),
   replay=$('[data-replay]'),resetCamera=$('[data-camera-reset]'),mute=$<HTMLButtonElement>('[data-mute]');
+  // Someone who came from the Studio goes back there, not to Sophia's page.
+  const back=document.querySelector<HTMLAnchorElement>('.immersive__back');
+  if(back&&document.referrer.startsWith(location.origin+'/studio/')){
+    back.href='/studio/#criacao';
+    back.textContent='← Estúdio';
+    back.setAttribute('aria-label','Voltar ao Estúdio');
+  }
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),life=new AbortController();
  const audio=createLaunchAudio(message=>{$('[data-audio-status]').textContent=message;});
  const clock=new ActiveSceneClock();
@@ -79,7 +86,7 @@ if(page){
  showStandby();
  start.addEventListener('click',begin,{signal:life.signal});
  decline.addEventListener('click',()=>{
-  if(!authorized)choiceStatus.textContent='A plataforma fica em espera. Escolha YES quando quiser partir.';
+  if(!authorized)choiceStatus.textContent='A plataforma fica em espera. Escolha Decolar quando quiser partir.';
  },{signal:life.signal});
  mute.addEventListener('click',()=>{
   audio.setMuted(!audio.muted);
@@ -179,7 +186,7 @@ if(page){
    finally{loading=false;}
   }
   retry.addEventListener('click',()=>{void loadAstronaut();},{signal:life.signal});
-  pauseButton.addEventListener('click',()=>{userPaused=!userPaused;if(userPaused)clock.pause('user',performance.now());else clock.resume('user',performance.now());pauseButton.textContent=userPaused?'Continuar':'Pausar';pauseButton.setAttribute('aria-pressed',String(userPaused));pauseAudio();loop?.reconcile();},{signal:life.signal});
+  pauseButton.addEventListener('click',()=>{userPaused=!userPaused;if(userPaused)clock.pause('user',performance.now());else clock.resume('user',performance.now());pauseButton.textContent=userPaused?'Reproduzir':'Pausar';pauseButton.setAttribute('aria-pressed',String(userPaused));pauseAudio();loop?.reconcile();},{signal:life.signal});
   replay.addEventListener('click',()=>showStandby(true),{signal:life.signal});
   resetCamera.addEventListener('click',()=>{director?.resetCamera();loop?.wake();},{signal:life.signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clock.pause('hidden',performance.now());else clock.resume('hidden',performance.now());lastFrame=0;pauseAudio();loop?.reconcile();},{signal:life.signal});
