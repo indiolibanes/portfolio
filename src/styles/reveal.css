@@ -96,3 +96,17 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) .back
 @media print {
   html.reveal-on [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-portfolio-mode='studio'].reveal-on [data-reveal='studio-rise']:not(.is-in, :focus-within)[data-rv='rise'] {
+    transform: translateY(2.2rem);
+    filter: blur(5px);
+  }
+  html[data-portfolio-mode='studio'].reveal-on [data-reveal='studio-emerge']:not(.is-in, :focus-within)[data-rv='emerge'] {
+    clip-path: inset(100% 0 0);
+    transform: translateY(1.75rem);
+  }
+  html[data-portfolio-mode='studio'].reveal-on [data-reveal]:not([data-reveal='studio-emerge'], [data-reveal='iris'], [data-reveal='section']).is-in {
+    clip-path: none;
+  }
+}

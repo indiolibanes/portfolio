@@ -54,23 +54,29 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
     assert.ok(weighted.has(joint), joint);
   }
 
-  const poster = readFileSync(new URL('sophia-moonwalk.webp', base));
+  const poster = readFileSync(new URL('sophia-jazz.webp', base));
   assert.equal(poster.toString('ascii', 8, 12), 'WEBP');
   assert.ok(poster.length < 150 * 1024);
   scene.updateMatrixWorld(true);
   const costume = dressSophia(scene);
-  let triangles = 0;
-  let batches = 0;
   let hiddenStars = 0;
   scene.traverse((node) => {
     if (node.material?.name === 'Sophia_ForeheadStar_Glow' && !node.visible) hiddenStars++;
-    if (!node.isMesh || node.isSkinnedMesh) return;
-    assert.ok(node.geometry.attributes.position.array.every(Number.isFinite));
-    triangles += node.geometry.index.count / 3;
-    batches++;
   });
   assert.equal(hiddenStars, 1);
-  assert.ok(batches <= 16 && triangles >= 18000 && triangles < 45000);
+  for (const [outfit, moonwalk] of [['Jazz', false], ['Moonwalk', true]]) {
+    costume.select(moonwalk);
+    let triangles = 0;
+    let batches = 0;
+    scene.traverseVisible((node) => {
+      if (!node.isMesh || node.isSkinnedMesh) return;
+      assert.ok(node.geometry.attributes.position.array.every(Number.isFinite));
+      triangles += node.geometry.index.count / 3;
+      batches++;
+    });
+    assert.ok(batches <= 16 && triangles >= 18000 && triangles < 45000,
+      outfit + ': ' + batches + ' batches and ' + triangles + ' triangles');
+  }
   const head = scene.getObjectByName('mixamorigHead');
   const jewel = head.children.find((child) => child.isGroup);
   assert.ok(jewel?.children[0].isMesh);
@@ -202,9 +208,9 @@ test('Studio camera crosses the poles continuously and returns after a full diag
     clientWidth: 560,
     clientHeight: 520,
     setPointerCapture() {},
+    focus() {},
   });
-  const controls = new EventTarget();
-  const host = { querySelector: (selector) => (selector === 'canvas' ? canvas : controls) };
+  const host = { querySelector: () => canvas };
   const camera = new OrthographicCamera(-0.7, 0.7, 0.65, -0.65, 0.1, 10);
   const events = new AbortController();
   studioCamera(host, camera, () => {}, events.signal);

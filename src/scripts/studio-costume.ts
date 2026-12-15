@@ -26,11 +26,21 @@ function fabric(parent: Group, color: number, metalness: number, roughness: numb
       }
     }
   }
-  function finish() {
+  function finish(flare = false) {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
     geometry.setIndex(faces);
     geometry.computeVertexNormals();
+    if (flare) {
+      // Give the knee room on kicks without widening the resting silhouette.
+      const hem = geometry.attributes.position.clone();
+      for (let i = 0; i < hem.count; i++) {
+        const amount = Math.min(1, Math.max(0, (0.335 - hem.getY(i)) / 0.12));
+        hem.setX(i, hem.getX(i) + (hem.getX(i) + 0.175) * 0.14 * amount);
+        hem.setZ(i, hem.getZ(i) + Math.max(0, hem.getZ(i) - 0.135) * 0.67 * amount);
+      }
+      geometry.morphAttributes.position = [hem];
+    }
     const material = new MeshStandardMaterial({ color, side: DoubleSide, metalness, roughness });
     parent.add(new Mesh(geometry, material));
     return () => {
@@ -54,19 +64,21 @@ const profile = [
   [0.54, 0.106, 0.111, 0.158],
   [0.565, 0.087, 0.084, 0.15],
 ];
-function dress(a: number, y: number, extra = 0): Point {
+function dress(a: number, y: number, extra = 0, jazz = false): Point {
   let i = 1;
   while (i < profile.length - 1 && profile[i][0] < y) i++;
   const p = profile[i - 1],
     q = profile[i];
   const t = (y - p[0]) / (q[0] - p[0]);
-  const mix = (n: number) => p[n] + t * (q[n] - p[n]);
-  const fold = extra + 0.001 * Math.cos(20 * a) * Math.max(0, (0.37 - y) / 0.16);
+  const measure = (row: number[], index: number) =>
+    jazz && index === 1 && row[0] === 0.325 ? 0.164 : row[index];
+  const mix = (n: number) => measure(p, n) + t * (measure(q, n) - measure(p, n));
+  const fold = extra + (jazz ? 0.007 : 0.001) * Math.cos(20 * a) * Math.max(0, (0.37 - y) / 0.16);
   return [-0.175 + (mix(1) + fold) * Math.sin(a), y, mix(3) + (mix(2) + fold) * Math.cos(a)];
 }
 // Use the existing skin weights as a pattern so sleeves, trousers and
 // the left glove follow the animated joints without a second skeleton.
-function tailor(mesh: SkinnedMesh) {
+function tailor(mesh: SkinnedMesh, moonwalk: { value: boolean }) {
   const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
   const regions = mesh.skeleton.bones.map((b) =>
     /Arm|Hand/.test(b.name) ? 1 : /Leg|Hips/.test(b.name) ? 2 : 0,
@@ -86,6 +98,7 @@ function tailor(mesh: SkinnedMesh) {
   mesh.geometry.setAttribute('pattern', new Float32BufferAttribute(pattern, 4));
   const material = mesh.material as MeshStandardMaterial;
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.studioMoonwalk = moonwalk;
     shader.vertexShader =
       'attribute vec4 pattern; varying vec4 vSuit; varying vec3 vCloth;\n' +
       shader.vertexShader.replace(
@@ -93,11 +106,17 @@ function tailor(mesh: SkinnedMesh) {
         '#include <begin_vertex>\nvSuit=pattern;vCloth=position;',
       );
     shader.fragmentShader =
-      'varying vec4 vSuit; varying vec3 vCloth;\n' +
+      'uniform bool studioMoonwalk; varying vec4 vSuit; varying vec3 vCloth;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
- if(vSuit.y>.45 || (vSuit.x>.32 && vSuit.z<.015)){
+ if(!studioMoonwalk) {
+   float cuff=vSuit.z+.022;
+   if(vSuit.x>.35 && cuff>0.0) {
+     bool band=cuff<.008 || (cuff>.016 && cuff<.020);
+     diffuseColor.rgb=band ? vec3(.96,.56,.16) : vec3(.009,.075,.086);
+   }
+ }else if(vSuit.y>.45 || (vSuit.x>.32 && vSuit.z<.015)){
  diffuseColor.rgb=vec3(.92,.90,.87);
  if(vSuit.x>.32 && vSuit.z>-.001) diffuseColor.rgb=vec3(.43,.016,.03);
  }else if(vSuit.x>.32 && vSuit.w>0.){
@@ -110,7 +129,7 @@ function tailor(mesh: SkinnedMesh) {
       .replace(
         '#include <metalnessmap_fragment>',
         `#include <metalnessmap_fragment>
- if(!(vSuit.y>.45 || (vSuit.x>.32 && vSuit.z<.015)) && vSuit.x>.32 && vSuit.w>0.){
+ if(studioMoonwalk && !(vSuit.y>.45 || (vSuit.x>.32 && vSuit.z<.015)) && vSuit.x>.32 && vSuit.w>0.){
  float glint=step(.68,fract(sin(dot(floor(vCloth*170.),vec3(12.9898,78.233,37.719)))*43758.5453));
  roughnessFactor=mix(.56,.28,glint);
  metalnessFactor=mix(.16,.52,glint);
@@ -118,10 +137,10 @@ function tailor(mesh: SkinnedMesh) {
       );
   };
 }
-function shoe(fox: Object3D, left: boolean) {
+function shoe(fox: Object3D, left: boolean, moonwalk: boolean) {
   const group = new Group();
-  const leather = fabric(group, 0x080815, 0.21, 0.27);
-  const trim = fabric(group, 0xfffcf3, 0.34, 0.32);
+  const leather = fabric(group, moonwalk ? 0x080815 : 0x101c32, 0.21, 0.27);
+  const trim = fabric(group, moonwalk ? 0xfffcf3 : 0xf3bd69, 0.34, 0.32);
   const x = left ? -0.064 : -0.278,
     dir = left ? 1 : -1;
   const piping = fabric(group, 0xb0112b, 0.12, 0.4);
@@ -159,22 +178,27 @@ function shoe(fox: Object3D, left: boolean) {
         0.177 - 0.022 * t + (0.093 - 0.014 * t) * Math.cos(a),
       ];
     });
-  // The ribbed sock starts inside the shoe collar and follows the same foot
-  // pivot as the heel rises. Its upper edge is tucked under the shin's cuff.
-  trim.grid(48, 8, (u, v) => {
-    const a = tau * u;
-    const knit = 0.00065 * Math.cos(24 * a);
-    return [
-      x - dir * (0.015 + 0.010 * v) + (0.041 + 0.005 * v + knit) * Math.sin(a),
-      0.096 + 0.083 * v,
-      0.137 + 0.007 * v + (0.053 + 0.006 * v + knit) * Math.cos(a),
-    ];
-  });
+  if (moonwalk) {
+    // The ribbed sock starts inside the shoe collar and follows the same foot
+    // pivot as the heel rises. Its upper edge is tucked under the shin's cuff.
+    trim.grid(48, 8, (u, v) => {
+      const a = tau * u;
+      const knit = 0.00065 * Math.cos(24 * a);
+      return [
+        x - dir * (0.015 + 0.010 * v) + (0.041 + 0.005 * v + knit) * Math.sin(a),
+        0.096 + 0.083 * v,
+        0.137 + 0.007 * v + (0.053 + 0.006 * v + knit) * Math.cos(a),
+      ];
+    });
+  }
   const release = [leather.finish(), trim.finish(), piping.finish()];
   fox.getObjectByName(left ? 'mixamorigLeftFoot' : 'mixamorigRightFoot')!.attach(group);
-  return () => {
-    group.removeFromParent();
-    release.forEach((fn) => fn());
+  return {
+    group,
+    dispose() {
+      group.removeFromParent();
+      release.forEach((fn) => fn());
+    },
   };
 }
 
@@ -204,13 +228,98 @@ function trousers(fox: Object3D, left: boolean) {
   });
   const dispose = fabricLeg.finish();
   fox.getObjectByName(left ? 'mixamorigLeftLeg' : 'mixamorigRightLeg')!.attach(leg);
-  return () => {
-    leg.removeFromParent();
-    dispose();
+  return {
+    group: leg,
+    dispose() {
+      leg.removeFromParent();
+      dispose();
+    },
   };
 }
+function jazzDress(fox: Object3D) {
+  const gown = new Group();
+  const contour = (angle: number, height: number, extra = 0) => dress(angle, height, extra, true);
+  const velvet = fabric(gown, 0x09263c, 0.14, 0.64);
+  const satin = fabric(gown, 0x09606a, 0.32, 0.36);
+  const thread = fabric(gown, 0xf5bd69, 0.42, 0.34);
+  const fringe = new Group();
+  gown.add(fringe);
+  const silk = fabric(fringe, 0x118182, 0.34, 0.35);
+  const bronze = fabric(fringe, 0xd99a50, 0.44, 0.38);
+  const neck = (a: number) => 0.538 + 0.02 * Math.abs(Math.sin(a));
+  const waist = (a: number) => 0.35 + 0.039 * Math.abs(Math.sin(a));
+  velvet.grid(160, 36, (u, v) => contour(tau * u, 0.182 + (neck(tau * u) - 0.182) * v));
+  velvet.grid(80, 2, (u, v) => {
+    const [x, , z] = contour(tau * u, 0.182);
+    return [-0.175 + (x + 0.175) * v, 0.203 - 0.021 * v, 0.135 + (z - 0.135) * v];
+  });
+  function band(mat: typeof satin, line: (a: number) => number, width: number, offset: number) {
+    mat.grid(160, 4, (u, v) => contour(tau * u, line(tau * u) + width * v, offset));
+  }
+  band(satin, (a) => neck(a) - 0.024, 0.024, 0.002);
+  band(thread, (a) => neck(a) - 0.005, 0.005, 0.004);
+  band(thread, (a) => neck(a) - 0.025, 0.003, 0.004);
+  band(satin, waist, 0.023, 0.004);
+  band(thread, waist, 0.004, 0.006);
+  band(thread, (a) => waist(a) + 0.021, 0.004, 0.006);
+  // Faceted sunburst pin at the collar.
+  thread.grid(16, 3, (u, v) => {
+    const r = ((u * 16) % 2 ? 0.013 : 0.022) * v;
+    const y = 0.511 + r * Math.sin(tau * u);
+    return [-0.175 + r * Math.cos(tau * u), y, 0.301 - 0.014 * v - 0.38 * (y - 0.511)];
+  });
+  // Radiating gold embroidery follows the curved bodice on both sides.
+  for (const side of [0, Math.PI]) {
+    for (let n = -4; n <= 4; n++) {
+      const angle = n * 0.235;
+      thread.grid(2, 22, (u, v) =>
+        contour(side + angle * (0.23 + 0.77 * v) + 0.028 * (u - 0.5), 0.378 + (neck(angle) - 0.408) * v, 0.003),
+      );
+    }
+  }
+  // Staggered bias-cut fringe. The top edges overlap the backing throughout the swing.
+  for (let tier = 0; tier < 2; tier++) {
+    for (let i = 0; i < 100; i++) {
+      const mat = i % 5 === 0 ? bronze : silk;
+      mat.grid(3, 9, (u, v) => {
+        const drop = 1 - v;
+        const a = (tau * (i + 0.5 * tier + 0.83 * u)) / 100 + 0.038 * drop;
+        const y = waist(a) - 0.083 * tier - drop * (0.101 + 0.009 * Math.cos(a * 10));
+        return contour(
+          a,
+          y,
+          0.009 + 0.013 * (1 - tier) + 0.009 * drop + 0.002 * Math.sin(Math.PI * (u * 2 + drop)),
+        );
+      });
+    }
+  }
+  const release = [velvet, satin, thread, silk, bronze].map((cloth) =>
+    cloth.finish(cloth === velvet || cloth === silk || cloth === bronze),
+  );
+  const skirts: Mesh[] = [];
+  gown.traverse((node) => {
+    if (node instanceof Mesh && node.morphTargetInfluences?.length) skirts.push(node);
+  });
+  fox.getObjectByName('mixamorigSpine2')!.attach(gown);
+  return {
+    group: gown,
+    move(swing: number, bounce: number, bar: number) {
+      const flare = bar >= 1 ? 0 : 0.6 * Math.sin(8 * Math.PI * bar) ** 2 + 0.4 * Math.sin(4 * Math.PI * bar) ** 2;
+      for (const panel of skirts) panel.morphTargetInfluences![0] = flare;
+      fringe.rotation.z = 0.023 * swing;
+      fringe.position.set(0.008 * swing, 0.004 * swing + 0.002 * bounce, 0);
+    },
+    dispose() {
+      gown.removeFromParent();
+      release.forEach((fn) => fn());
+    },
+  };
+}
+
 export function dressSophia(fox: Object3D) {
+  const moonwalk = { value: false };
   const coat = new Group(),
+    hatGroup = new Group(),
     jewel = new Group();
   const wool = fabric(coat, 0xfffaf1, 0.025, 0.69),
     lapel = fabric(coat, 0xe1def2, 0.08, 0.38);
@@ -257,8 +366,8 @@ export function dressSophia(fox: Object3D) {
       ),
     );
   }
-  const felt = fabric(jewel, 0xfffbef, 0, 0.8),
-    ribbon = fabric(jewel, 0xd20d2f, 0.08, 0.43);
+  const felt = fabric(hatGroup, 0xfffbef, 0, 0.8),
+    ribbon = fabric(hatGroup, 0xd20d2f, 0.08, 0.43);
   function hat(u: number, y: number, r: number): Point {
     const a = tau * u,
       z = Math.cos(a) * r * 0.98;
@@ -276,7 +385,7 @@ export function dressSophia(fox: Object3D) {
   // Hide only the old inset so its corners cannot protrude on head turns.
   fox.traverse((node) => {
     if (node instanceof SkinnedMesh && (node.material as MeshStandardMaterial).name.startsWith('tripo_mat'))
-      tailor(node);
+      tailor(node, moonwalk);
     if (node instanceof Mesh && node.material.name === 'Sophia_ForeheadStar_Glow') node.visible = false;
   });
   const gem = fabric(jewel, 0xffad25, 0.19, 0.32);
@@ -289,14 +398,29 @@ export function dressSophia(fox: Object3D) {
     return [-0.175 + x, 0.742 + y, 0.32 - 0.4 * y - 0.011 * v - 3 * y * y - (t === 1 ? 0.019 : 0)];
   });
   const dispose = [wool, lapel, shirt, trim, felt, ribbon, gem].map((f) => f.finish());
-  dispose.push(shoe(fox, true), shoe(fox, false), trousers(fox, true), trousers(fox, false));
-  fox.getObjectByName('mixamorigHead')!.attach(jewel);
+  const jazz = jazzDress(fox);
+  const jazzPieces = [jazz, shoe(fox, true, false), shoe(fox, false, false)];
+  const moonwalkPieces = [shoe(fox, true, true), shoe(fox, false, true), trousers(fox, true), trousers(fox, false)];
+  const head = fox.getObjectByName('mixamorigHead')!;
+  head.attach(jewel);
+  head.attach(hatGroup);
   fox.getObjectByName('mixamorigSpine2')!.attach(coat);
+  function select(glide: boolean) {
+    moonwalk.value = glide;
+    coat.visible = hatGroup.visible = glide;
+    for (const piece of jazzPieces) piece.group.visible = !glide;
+    for (const piece of moonwalkPieces) piece.group.visible = glide;
+  }
+  select(false);
   return {
+    select,
+    move: jazz.move,
     dispose() {
       coat.removeFromParent();
+      hatGroup.removeFromParent();
       jewel.removeFromParent();
       dispose.forEach((fn) => fn());
+      for (const piece of [...jazzPieces, ...moonwalkPieces]) piece.dispose();
     },
   };
 }

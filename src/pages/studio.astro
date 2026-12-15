@@ -1,6 +1,7 @@
 ---
 import PortfolioLanguage from '../components/PortfolioLanguage.astro';
 import StudioSophia from '../components/StudioSophia.astro';
+import StudioSceneHelp from '../components/StudioSceneHelp.astro';
 import { PROFILE, PUBLIC_PAGES, SITE, STUDIO_PATH, SOCIALS } from '../config';
 import DiscoveryLinks from '../components/DiscoveryLinks.astro';
 import {
@@ -453,14 +454,12 @@ const path = [
       <section class="intro" aria-labelledby="headline">
         <div class="pitch">
           <p class="caption" data-reveal data-locale-en="Creative technology &amp; information architecture">Tecnologia criativa e arquitetura da informação</p>
-          <h1 id="headline" data-reveal>
+          <h1 id="headline" data-reveal="studio-rise">
             <span data-locale-en="Ideas in">Ideias em</span>{' '}
             <span data-locale-en="order.">ordem.</span>
           </h1>
-          <p class="intro-copy" data-reveal>
-            <span data-locale-en="I’m Kauê Alencar. I decide what comes first, what connects and what can go. From a technical report to a 3D scene, my work begins with ">Sou Kauê Alencar. Decido o que vem primeiro, o que se conecta e o que pode sair. De um relatório técnico a uma cena em 3D, começo pela </span><strong class="key" data-locale-en="hierarchy">hierarquia</strong>.
-          </p>
-          <nav class="paths" aria-label="Áreas de atuação" data-reveal>
+          <p class="intro-copy" data-reveal="studio-rise" data-locale-en="A creative technologist ties ideas and creativity to a consistent, predictable system grounded in the principles of information architecture.">Um tecnólogo criativo amarra ideias e a criatividade a um sistema consistente e previsível, princípios bem fundamentados da arquitetura da informação.</p>
+          <nav class="paths" aria-label="Áreas de atuação" data-reveal="studio-rise">
             {tracks.map((track) => (
               <a href={'#' + track.id}>
                 {track.label}
@@ -473,9 +472,9 @@ const path = [
       </section>
 
       <section class="skills" aria-labelledby="skills-title">
-        <h2 id="skills-title" class="caption" data-locale-en="Decisions in practice">Decisões na prática</h2>
+        <h2 id="skills-title" class="caption" data-reveal="studio-rise" data-locale-en="Decisions in practice">Decisões na prática</h2>
         {skills.map(([title, en, question, questionEn, work, href, d], i) => (
-          <a href={href} data-reveal>
+          <a href={href} data-reveal="studio-rise">
             <svg viewBox="0 0 68 64" aria-hidden="true"><path d={d} pathLength="1" /></svg>
             <strong data-locale-en={en}>{title}</strong>
             <span data-locale-en={questionEn}>{question}</span>
@@ -510,7 +509,7 @@ const path = [
           </p>
           {track.projects.map((project) => (
             <>
-              <a class="project" href={project.href} data-reveal>
+              <a class="project" href={project.href} data-reveal="studio-rise">
                 {project.art === 'rocket' && (
                   <img class="flight" data-reveal="iris" src="/assets/immersive-banner/sophia-rocket-still.webp" width="64" height="64" alt="" loading="lazy" />
                 )}
@@ -599,7 +598,7 @@ const path = [
               )}
             </p>
           </div>
-          <div class="lab-companion">
+          <div class="lab-companion" data-reveal="studio-bloom">
             <svg class="orbits" viewBox="0 0 500 340" aria-hidden="true">
               {[1,-1].map(sign => (
                 <g transform={'rotate(' + (sign*27) + ' 250 170)'}>
@@ -608,12 +607,13 @@ const path = [
                 </g>
               ))}
             </svg>
-            <div class="observatory" data-observatory>
+            <div class="observatory scene" data-observatory>
               <div class="observatory-poster">
                 <img src="/observatory/poster.webp" width="1080" height="800" loading="lazy" alt="Sophia observa a Lua em seu telescópio" />
               </div>
-              <button class="observatory-start" type="button" data-observatory-start aria-label="Explorar em 3D o observatório da Sophia" data-locale-en="Explore in 3D">Explorar em 3D</button>
+              <canvas tabindex="-1" aria-label="Observatório lunar da Sophia" aria-describedby="observatory-help"></canvas>
             </div>
+            <StudioSceneHelp id="observatory-help" telescope />
           </div>
           <fieldset class="lens" aria-describedby="studio-lens-note">
             <legend data-locale-en="Read the projects as">Ler os projetos como</legend>
@@ -633,7 +633,7 @@ const path = [
         </div>
         <div class="shared">
           {shared.map((project) => (
-            <article class="case" id={project.id} data-reveal aria-labelledby={project.id + '-title'}>
+            <article class="case" id={project.id} data-reveal="studio-rise" aria-labelledby={project.id + '-title'}>
               <header>
                 <img src={project.mark} width="52" height="52" alt="" loading="lazy" />
                 <div>
@@ -696,7 +696,7 @@ const path = [
             <input type="radio" name="version" value="after" />
             Depois
           </label>
-          <div class="sample" aria-live="polite" data-reveal="section">
+          <div class="sample" aria-live="polite" data-reveal="studio-emerge">
             <p class="file">
               <span aria-hidden="true">PDF</span> <span>Currículo.pdf</span> <small>8 MB</small>
             </p>
@@ -739,18 +739,11 @@ const path = [
         </p>
         <div class="path-title">
           <h2 id="trajetoria-title" data-reveal data-locale-en="From IT to creative technology">Da TI à tecnologia criativa</h2>
-          <div class="passage">
+          <div class="passage scene" data-reveal="studio-bloom">
             <img src="/passage/astronaut-cover-v4.webp" width="1200" height="800" loading="lazy" alt="Sophia em traje de astronauta perto de Saturno" />
-            <canvas tabindex="0" aria-describedby="flight-help" aria-label="Sophia 3D"></canvas>
-            <button type="button" data-flight aria-label="Explorar em 3D o voo da Sophia" data-locale-en="Explore in 3D">Explorar em 3D</button>
-            <button type="button" data-recentre data-locale-en="Recenter">Recentrar</button>
-            <button type="button" data-play>
-              <span data-locale-en="Pause">Pausar</span>
-              <span data-locale-en="Play">Reproduzir</span>
-            </button>
+            <canvas tabindex="-1" aria-describedby="flight-help" aria-label="Sophia 3D"></canvas>
           </div>
-          <p id="flight-help" data-locale-en="Drag to rotate. Pinch or scroll to zoom. On a keyboard, use the arrows, + and −.">Arraste para girar. Use a pinça ou a rolagem para aproximar. No teclado, use as setas, + e −.</p>
-          <p hidden role="alert" data-locale-en="Could not open the 3D flight. Try again.">Não foi possível abrir o voo em 3D. Tente novamente.</p>
+          <StudioSceneHelp id="flight-help" />
         </div>
         <ol>
           {path.map(([when, where, text], i) => (
@@ -765,9 +758,8 @@ const path = [
             <p class="when" data-locale-en="Next step">Próximo passo</p>
             <h3 data-locale-en="Collaborate on a project">Colaborar em um projeto</h3>
             <p>
-              <a href="#contato">
-                <span data-locale-en="Get in touch">Entrar em contato</span>
-                <span aria-hidden="true"> ↓</span>
+              <a class="contact-cue" href="#contato" aria-label="Entrar em contato">
+                <span aria-hidden="true">👆</span>
               </a>
             </p>
           </li>
@@ -777,23 +769,20 @@ const path = [
       <section id="contato" aria-labelledby="contact-title">
         <p class="caption" data-locale-en="Get in touch">Contato</p>
         <h2 id="contact-title" data-reveal data-locale-en="Have a project in mind?">Tem um projeto em mente?</h2>
-        <p data-locale-en="Tell me which collection, interface or idea you’re working on.">Conte qual acervo, interface ou ideia você tem em mãos.</p>
-        <div class="actions" data-reveal>
-          <a class="primary" href={'mailto:' + PROFILE.email}>
-            Enviar e-mail{' '}
-            <span aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="20" height="20">
-                <use href="#diagonal" />
-              </svg>
-            </span>
+        <p data-reveal="studio-rise" data-locale-en="Tell me which collection, interface or idea you’re working on.">Conte qual acervo, interface ou ideia você tem em mãos.</p>
+        <div class="actions" data-reveal="studio-rise">
+          <a class="primary contact-link" href={'mailto:' + PROFILE.email}>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+              <rect x="2.5" y="5" width="19" height="14" rx="3" />
+              <path d="m4 7 8 6 8-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span data-locale-en="Email">E-mail</span>
           </a>
-          <a class="secondary" href={PROFILE.whatsapp}>
-            Conversar no WhatsApp{' '}
-            <span aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="20" height="20">
-                <use href="#diagonal" />
-              </svg>
-            </span>
+          <a class="secondary contact-link" href={PROFILE.whatsapp}>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.198.297-.767.966-.94 1.164-.173.198-.347.223-.644.074-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.58-.487-.501-.669-.51-.173-.009-.372-.011-.57-.011-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.693.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.045 21.35h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.981.998-3.648-.235-.374A9.86 9.86 0 0 1 2.152 11.45c.002-5.447 4.435-9.88 9.892-9.88a9.82 9.82 0 0 1 6.988 2.895A9.82 9.82 0 0 1 21.92 11.45c-.002 5.447-4.435 9.9-9.875 9.9m8.413-18.297A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.89a11.84 11.84 0 0 0 1.588 5.93L.057 24l6.329-1.66a11.9 11.9 0 0 0 5.658 1.44h.005c6.554 0 11.89-5.335 11.893-11.89a11.82 11.82 0 0 0-3.484-8.837Z" />
+            </svg>
+            <span>WhatsApp</span>
           </a>
         </div>
       </section>
@@ -848,7 +837,7 @@ const path = [
           { rootMargin: '0px 0px -12% 0px' },
         );
         document
-          .querySelectorAll('.kicker, .summary, .intro-copy, .steps, .trajectory ol, .intersection-head, .trajectory, .observatory-poster')
+          .querySelectorAll('.kicker, .summary, .steps, .trajectory ol, .intersection-head, .trajectory, .observatory-poster')
           .forEach((element) => show.observe(element));
       }
       motion.addEventListener('change', () => {
@@ -898,32 +887,19 @@ const path = [
         });
       }
     </script>
-  <script>
-      const start = document.querySelector<HTMLButtonElement>('[data-flight]')!;
-      start.onclick = async () => {
-        const host = start.parentElement!;
-        const error = host.parentElement!.querySelector<HTMLElement>('[role="alert"]')!;
-        start.disabled = true;
-        error.hidden = true;
-        try {
-          const { mount } = await import('../../scenes/passage/viewer.mjs');
-          await mount(host);
-        } catch (cause) {
-          console.error('Could not load the Studio flight', cause);
-          start.disabled = false;
-          error.hidden = false;
-        }
-      };
-      const button = document.querySelector('[data-observatory-start]');
-      button?.addEventListener('click', () => {
-        const host = button.closest('[data-observatory]');
-        if (!host) return;
-        const frame = document.createElement('iframe');
-        frame.src = '/observatory/sophia.html';
-        frame.title = 'Observatório lunar da Sophia — cena interativa';
-        frame.setAttribute('allow', 'fullscreen');
-        host.replaceChildren(frame);
-      }, { once: true });
+    <script>
+      import { observeStudioScene } from '../scripts/studio-scenes';
+
+      const passage = document.querySelector<HTMLElement>('.passage')!;
+      observeStudioScene(passage, async (paused, context) => {
+        const { mount } = await import('../../scenes/passage/viewer.mjs');
+        await mount(passage, paused, context);
+      });
+      const observatory = document.querySelector<HTMLElement>('[data-observatory]')!;
+      observeStudioScene(observatory, async (paused, context) => {
+        const { mount } = await import('../scripts/studio-observatory');
+        await mount(observatory, paused, context);
+      });
     </script>
   </body>
 </html>

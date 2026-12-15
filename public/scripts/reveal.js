@@ -15,6 +15,8 @@
   } catch {}
   if (!enabled) return;
 
+  const studio = root.dataset.portfolioMode === 'studio';
+  const studioEffects = { 'studio-rise': 'rise', 'studio-bloom': 'bloom', 'studio-emerge': 'emerge' };
   const effects = ['rise', 'bloom', 'lighten'];
   // Seções "estáticas" (Curiosidades, Música) sorteiam num conjunto próprio, mais teatral.
   const sectionEffects = ['epicenter', 'dissolve', 'emerge', 'appear'];
@@ -51,9 +53,11 @@
   };
 
   const enter = (element) => {
-    const iris = element.getAttribute('data-reveal') === 'iris';
-    const section = element.getAttribute('data-reveal') === 'section';
-    const effect = element.closest('.playlists-title-row') ? 'appear' : iris ? 'iris' : pick(element, section ? sectionEffects : effects);
+    const type = element.getAttribute('data-reveal');
+    const iris = type === 'iris';
+    const section = type === 'section';
+    const sequence = studio ? studioEffects[type] : undefined;
+    const effect = element.closest('.playlists-title-row') ? 'appear' : iris ? 'iris' : sequence || pick(element, section ? sectionEffects : effects);
     element.setAttribute('data-rv', effect);
     if (effect === 'epicenter') {
       // Epicentro sorteado; a magnitude (0.6–1.4) escala o tremor que acompanha a abertura.
@@ -62,6 +66,7 @@
       element.style.setProperty('--rv-mag', between(0.6, 1.4).toFixed(2));
     }
     element.style.setProperty('--rv-dur', `${iris ? 850 : section && effect === 'epicenter' ? 850 : Math.round(between(minDurMs, maxDurMs))}ms`);
+    if (sequence) element.style.setProperty('--rv-dur', sequence === 'rise' ? '650ms' : '880ms');
     void element.offsetWidth; // consolida o estado escondido antes de entrar
     element.classList.add('is-in');
   };
@@ -76,9 +81,11 @@
     frame = 0;
     const batch = queue.filter((item) => inView.get(item.element));
     queue = [];
-    batch.sort((a, b) => a.x - b.x || a.y - b.y);
+    batch.sort(studio ? (a, b) => a.y - b.y || a.x - b.x : (a, b) => a.x - b.x || a.y - b.y);
     batch.forEach(({ element }, index) => {
-      const delay = Math.min(index * stepMs + Math.round(between(-jitterMs, jitterMs)), maxDelayMs);
+      const delay = studio
+        ? Math.min(index * 95, 285)
+        : Math.min(index * stepMs + Math.round(between(-jitterMs, jitterMs)), maxDelayMs);
       element.style.setProperty('--rv-delay', `${Math.max(0, delay)}ms`);
       enter(element);
     });
@@ -96,9 +103,9 @@
       const now = entry.isIntersecting;
       const was = inView.get(element) ?? false;
       inView.set(element, now);
-      if (now && !was) {
+      if (now && !was && !(studio && element.classList.contains('is-in'))) {
         entering.push({ element, x: Math.round(entry.boundingClientRect.left / 16), y: entry.boundingClientRect.top });
-      } else if (!now && was) {
+      } else if (!now && was && !studio) {
         held = held.filter((item) => item.element !== element);
         queue = queue.filter((item) => item.element !== element);
         leave(element);

@@ -18,14 +18,15 @@ const mime = {
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
-    const filename = resolve(root, '.' + pathname, pathname.endsWith('/') ? 'index.html' : '');
+    const file = pathname === '/observatory/sophia' ? pathname + '.html' : pathname;
+    const filename = resolve(root, '.' + file, file.endsWith('/') ? 'index.html' : '');
     if (!filename.startsWith(root + sep)) {
       res.writeHead(403).end();
       return;
     }
     const body = await readFile(filename);
     res.writeHead(200, { 'Content-Type':mime[extname(filename)] ?? 'application/octet-stream',
-      'Content-Security-Policy': pathname === '/observatory/sophia.html' ? csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'") : csp }).end(body);
+      'Content-Security-Policy': csp, 'X-Frame-Options': 'DENY' }).end(body);
   } catch {
     res.writeHead(404).end();
   }
@@ -91,7 +92,11 @@ try {
   assert.equal(await page.locator('[data-lab-motion]').isVisible(), false);
   assert.deepEqual(await page.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/rhea/#boundaries', '/praxis/#modules']);
-  assert.equal(await page.locator('.primary').innerText().then(value => value.trim()), 'Send an email');
+  assert.ok(await page.getByRole('link', {name:'Email', exact:true}).isVisible());
+  assert.ok(await page.getByRole('link', {name:'WhatsApp', exact:true}).isVisible());
+  await page.locator('.next').getByRole('link', {name:'Get in touch'}).click();
+  await page.waitForURL('**/studio/#contato');
+  assert.equal(await page.locator('.contact-cue').innerText(), '👆');
   assert.equal(await page.locator('.sample .before').isVisible(), true);
   await page.locator('input[value="after"]').check();
   assert.equal(await page.locator('.sample .after').isVisible(), true);
@@ -171,46 +176,72 @@ try {
     intrinsic: img.naturalWidth / img.naturalHeight,
   }));
   assert.ok(Math.abs(proportions.displayed - proportions.intrinsic) < 0.02, 'the cover keeps its proportions');
-  await passage.locator('[data-flight]').tap();
   const rocket = passage.locator('canvas');
-  await rocket.waitFor({state:'visible'});
+  await rocket.tap();
+  await passage.and(page.locator('[data-ready]')).waitFor();
   assert.deepEqual(flights.map(url => new URL(url).pathname), ['/passage/astronaut-flight-v1.glb.gz']);
-  const play = passage.locator('[data-play]');
-  assert.equal(await play.getAttribute('data-paused'), 'true');
   const still = await rocket.screenshot();
+  assert.ok((await rocket.screenshot()).equals(still), 'reduced motion keeps the flight paused');
   await rocket.press('ArrowLeft');
   const rotated = await rocket.screenshot();
   assert.ok(!rotated.equals(still), 'rotation changes the flight view');
   await rocket.press('+');
   assert.ok(!(await rocket.screenshot()).equals(rotated), 'zoom changes the flight view');
-  await play.tap();
-  assert.equal(await play.getAttribute('data-paused'), 'false');
-  await play.tap();
-  assert.equal(await play.getAttribute('data-paused'), 'true');
+  await rocket.press('Space');
+  const resumed = await rocket.screenshot();
+  await page.waitForTimeout(350);
+  assert.ok(!(await rocket.screenshot()).equals(resumed), 'Space resumes playback');
+  await rocket.press('Space');
+
+  const observatoryRequests = [];
+  page.on('request', req => {
+    if (/sophia[^/]*\.glb[^/]*\.gz$/.test(req.url())) observatoryRequests.push(req.url());
+  });
+  await page.goto(origin + '/studio/#intersecao');
+  const observatory = page.locator('[data-observatory]');
+  const lunarCanvas = observatory.locator('canvas');
+  await observatory.scrollIntoViewIfNeeded();
+  assert.deepEqual(observatoryRequests, [], 'reduced motion keeps the observatory poster until activation');
+  await lunarCanvas.tap();
+  await observatory.and(page.locator('[data-ready]')).waitFor();
+  assert.equal(observatoryRequests.length, 1);
+  assert.equal(await observatory.locator('iframe, button').count(), 0);
+  assert.equal(await lunarCanvas.getAttribute('aria-label'), 'Sophia’s lunar observatory');
+  await lunarCanvas.press('Home');
+  const wide = await lunarCanvas.screenshot();
+  await lunarCanvas.press('L');
+  assert.ok(await observatory.evaluate(el => el.classList.contains('lens')));
+  assert.ok(!(await lunarCanvas.screenshot()).equals(wide), 'the telescope brings the Moon into view');
+  await lunarCanvas.press('Home');
+  assert.ok((await lunarCanvas.screenshot()).equals(wide), 'Home restores the initial lunar framing');
+
+  const {x, y, width, height} = await lunarCanvas.boundingBox();
+  const touch = (type, offsets) => cdp.send('Input.dispatchTouchEvent', {
+    type,
+    touchPoints: offsets.map((offset, id) => ({ x: x + width / 2 + offset, y: y + height / 2, id })),
+  });
+  await touch('touchStart', [-24, 24]);
+  await touch('touchMove', [-60, 60]);
+  await touch('touchEnd', []);
+  assert.ok(!(await lunarCanvas.screenshot()).equals(wide), 'a mobile pinch changes the lunar framing');
   assert.deepEqual(await page.evaluate(() => window.studioCspFailures), []);
   await page.close();
 
   const firstPaint = await browser.newPage({viewport:{width:1100,height:760},reducedMotion:'no-preference'});
   const unexpectedModelLoads = [];
-  const observatoryLoads = [];
   firstPaint.on('request', request => {
-    if (request.url().endsWith('/observatory/sophia.html')) observatoryLoads.push(request.url());
     if (/three\.module|studio-sophia|studio\/sophia-v14/.test(request.url())) unexpectedModelLoads.push(request.url());
   });
   await firstPaint.addInitScript(() => {
     window.studioTransitions = [];
-    // Only the Studio page itself falls back to the poster; init scripts also run in
-    // the observatory iframe, which needs a real WebGL2 context.
-    if (window === window.top) {
-      const context = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
-        return kind === 'webgl2' ? null : context.call(this,kind,...args);
-      };
-    }
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
+      return kind === 'webgl2' ? null : context.call(this,kind,...args);
+    };
     document.addEventListener('transitionstart', event => {
       const element = event.target;
       const phase =
-        element.matches('.intro-copy .key') && event.propertyName === 'background-size' ? 'highlight'
+        element.matches('#headline') && event.propertyName === 'opacity' ? 'title'
         : element.matches('.steps') && event.pseudoElement === '::after' ? 'rail'
         : element.matches('.steps > li:first-child') && event.propertyName === 'opacity' ? 'method-first'
         : element.matches('.steps > li:last-child') && event.propertyName === 'opacity' ? 'method-last'
@@ -242,17 +273,20 @@ try {
     await firstPaint.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
     const initial = await firstPaint.evaluate(() => ({
       motion:document.documentElement.dataset.motion,
-      highlight:getComputedStyle(document.querySelector('.intro-copy .key')).backgroundSize,
+      neon:getComputedStyle(document.querySelector('#headline span')).animationName,
       entry:getComputedStyle(document.querySelector('.steps li')).opacity,
       rail:getComputedStyle(document.querySelector('.steps'),'::after').transform,
     }));
-    assert.match(initial.highlight, /^0(?:px|%) 100%$/);
+    assert.equal(initial.neon, 'studio-neon');
     assert.equal(initial.motion, 'on');
     assert.equal(initial.entry, '0');
     assert.equal(initial.rail, 'matrix(0, 0, 0, 1, 0, 0)');
   } finally { release(); }
-  await firstPaint.locator('.intro-copy[data-shown]').waitFor();
-  await firstPaint.waitForFunction(() => getComputedStyle(document.querySelector('.intro-copy .key')).backgroundSize === '100% 100%');
+  const headline = firstPaint.locator('#headline.is-in span').first();
+  await headline.waitFor();
+  const colorPhase = await headline.evaluate(element => getComputedStyle(element).backgroundPosition);
+  await firstPaint.waitForFunction(previous =>
+    getComputedStyle(document.querySelector('#headline span')).backgroundPosition !== previous, colorPhase);
   await firstPaint.locator('.steps').evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
   await firstPaint.locator('.steps[data-shown]').waitFor();
   await firstPaint.waitForFunction(() => getComputedStyle(document.querySelector('.steps li:last-child')).opacity === '1');
@@ -275,30 +309,13 @@ try {
       }, [limit, operator]);
     }
   }
-  assert.deepEqual(order.map(event => event.phase), ['highlight','rail','method-first','method-last','path-first','path-last']);
+  assert.deepEqual(order.map(event => event.phase), ['title','rail','method-first','method-last','path-first','path-last']);
   await firstPaint.locator('#intersecao').evaluate(el => el.scrollIntoView({behavior:'instant'}));
   const poster = firstPaint.locator('.observatory-poster');
   await poster.waitFor();
   await firstPaint.waitForFunction(() => getComputedStyle(
     document.querySelector('.observatory-poster'), '::after').animationName === 'observatory-twinkle');
-  assert.deepEqual(observatoryLoads, [], 'Observatory loads only after activation');
-  await firstPaint.locator('[data-observatory-start]').click();
-  const scene = firstPaint.frameLocator('[data-observatory] iframe');
-  const frameErrors = [];
-  firstPaint.on('console', msg => { if (msg.type() === 'error') frameErrors.push(msg.text()); });
-  firstPaint.on('pageerror', err => frameErrors.push(err.message));
-  try { await scene.locator('body.ready').waitFor({ timeout: 20000 }); }
-  catch (err) { console.error('Observatory diagnostics', frameErrors, await firstPaint.locator('[data-observatory] iframe').getAttribute('src')); throw err; }
-  assert.equal(observatoryLoads.length, 1);
-  const lens = scene.locator('#lens');
-  await lens.click();
-  assert.equal(await lens.getAttribute('aria-pressed'), 'true');
-  assert.ok(await scene.locator('#plus').isDisabled());
-  await scene.locator('#reset').click();
-  assert.equal(await lens.getAttribute('aria-pressed'), 'false');
-  assert.ok(await scene.locator('#plus').isEnabled());
-  await scene.locator('#play').click();
-  assert.equal(await scene.locator('#play').innerText(), 'Reproduzir');
+  assert.equal(await firstPaint.locator('[data-observatory][data-ready]').count(), 0);
   assert.deepEqual(await firstPaint.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/rhea/', '/praxis/']);
   if (capture) {
@@ -311,6 +328,34 @@ try {
     }
     await writeFile(resolve(evidence,'motion.json'),JSON.stringify({order,frames:rows},null,2));
   }
+  const desktop = await browser.newPage({ viewport:{width:1280,height:900}, reducedMotion:'no-preference' });
+  const errors = [];
+  desktop.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  desktop.on('pageerror', err => errors.push(err.message));
+  await desktop.goto(origin + '/studio/');
+  const stage = desktop.locator('[data-studio-fox]');
+  await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor();
+  assert.equal(await stage.locator('button').count(), 0);
+  await stage.and(desktop.locator('[data-dance="moonwalk"]')).waitFor({timeout:25000});
+  await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor({timeout:25000});
+  await desktop.locator('[data-observatory]').scrollIntoViewIfNeeded();
+  await desktop.locator('[data-observatory][data-ready]').waitFor();
+  assert.equal(await desktop.locator('[data-observatory] iframe').count(), 0);
+  const desktopLunar = desktop.locator('[data-observatory] canvas');
+  await desktopLunar.press('Space');
+  await desktopLunar.press('Home');
+  const startingView = await desktopLunar.screenshot();
+  const bounds = await desktopLunar.boundingBox();
+  await desktop.mouse.move(bounds.x + bounds.width * .4, bounds.y + bounds.height * .45);
+  await desktop.mouse.down();
+  await desktop.mouse.move(bounds.x + bounds.width * .65, bounds.y + bounds.height * .6, { steps: 5 });
+  await desktop.mouse.up();
+  assert.ok(!(await desktopLunar.screenshot()).equals(startingView), 'drag orbits the lunar scene');
+  await desktop.goto(origin + '/observatory/sophia');
+  await desktop.locator('main[data-ready]').waitFor();
+  await desktop.getByRole('button', {name:'Pela luneta'}).click();
+  assert.ok(await desktop.locator('main.lens').count());
+  assert.deepEqual(errors, []);
   console.log('Studio Chromium: lens, keyboard, AX note, English, context links, CSP, reduced motion, fonts and first paint.');
   console.log('Night highlight contrast: ' + measured.ratio.toFixed(2) + ':1.');
 } finally {

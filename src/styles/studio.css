@@ -223,23 +223,48 @@ h1 {
 h1 span {
   display: block;
 }
-h1 span:last-child {
-  color: var(--brick);
+#headline {
+  --neon-violet: #732bbb;
+  --neon-pink: #9d1659;
+  --neon-blue: #155fa4;
+  --neon-glow: #9a46e34d;
 }
-@media (prefers-reduced-motion: no-preference) {
-  #headline.is-in span:last-child {
-    background: linear-gradient(102deg, var(--brick) 40%, var(--gold), var(--brick) 60%) 100% / 280% 100%;
+[data-theme='night'] #headline {
+  --neon-violet: #ccb0ff;
+  --neon-pink: #ff9edc;
+  --neon-blue: #8ed9ff;
+  --neon-glow: #b65cff83;
+}
+@supports (background-clip: text) {
+  #headline span {
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+    background: linear-gradient(105deg, var(--neon-violet), var(--neon-pink), var(--neon-blue), var(--neon-violet)) 0% / 240% 100%;
     background-clip: text;
     color: transparent;
-    animation: title-light 1.65s ease-out 0.4s backwards;
+    filter: drop-shadow(0 0 0.13em var(--neon-glow));
   }
-  @keyframes title-light {
-    from {
-      background-position: 100%;
-    }
-    to {
-      background-position: 0;
-    }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #headline span {
+    animation: studio-neon 8s ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  #headline span:last-child {
+    animation-delay: -2.4s;
+  }
+  #headline.is-in span {
+    animation-play-state: running;
+  }
+  @keyframes studio-neon {
+    to { background-position: 100%; }
+  }
+}
+@media (forced-colors: active) {
+  #headline span {
+    background: none;
+    color: CanvasText;
+    filter: none;
   }
 }
 .intro-copy {
@@ -434,10 +459,37 @@ fieldset:has([value='after']:checked) .before {
 }
 #contato .actions {
   flex-direction: row;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
-#contato .primary {
-  padding-inline: 2rem;
+#contato .contact-link {
+  gap: 0.75rem;
+  border-radius: 2rem;
+  min-height: var(--target-min);
+  padding: 0.75rem 1.25rem;
+}
+#contato .contact-link span {
+  font-size: 1rem;
+}
+#contato .secondary {
+  border: 1px solid var(--edge);
+}
+#contato .secondary svg {
+  color: #176944;
+}
+[data-theme='night'] #contato .secondary svg {
+  color: #87eab0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #contato .contact-link svg {
+    transition: transform 420ms var(--ease-emphasized);
+  }
+  #contato .contact-link:is(:hover, :focus-visible) svg {
+    transform: translateY(-0.2rem) rotate(-10deg);
+  }
+  #contato .contact-link:is(:hover, :focus-visible) span {
+    transform: none;
+  }
 }
 @media (max-width: 50rem) {
   #contact-title {
@@ -598,10 +650,6 @@ footer a {
   .project h3 {
     font-size: 1.35rem;
   }
-  #contato .actions {
-    flex-direction: column;
-    gap: 0.45rem;
-  }
   footer {
     gap: 0.2rem 1rem;
     font-size: 0.83rem;
@@ -713,7 +761,7 @@ footer a {
   --brick: #ffadbc;
 }
 [data-theme='night']
-  :is(.skip, .paths a, .theme, summary, button.portfolio-language-button, details nav, .sample, .camera button) {
+  :is(.skip, .paths a, .theme, summary, button.portfolio-language-button, details nav, .sample) {
   background: #2b202c;
   border-color: #634856;
 }

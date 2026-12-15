@@ -210,8 +210,8 @@ if (process.argv.includes('--dist')) {
     'The shared Studio reveal must stay within an 8 KiB script budget');
   assert.match(studio, /<h1[^>]+data-reveal\b/);
   assert.match(studio, /<a[^>]+class="project"[^>]+data-reveal\b/);
-  assert.match(studio, /<img[^>]+studio\/sophia-moonwalk\.webp/);
-  assert.match(studioSection('intersecao'), /data-observatory-start/);
+  assert.match(studio, /<img[^>]+studio\/sophia-jazz\.webp/);
+  assert.match(studioSection('intersecao'), /data-observatory[\s\S]*?<canvas\b/);
   assert.match(studioSection('intersecao'), /\/observatory\/poster\.webp/);
   assert.ok(statSync(join(ROOT, 'dist/observatory/poster.webp')).size < 400_000, 'Observatory mobile poster budget');
   assert.match(read('dist/observatory/sophia.html'), /id="model" type="application\/octet-stream"/,

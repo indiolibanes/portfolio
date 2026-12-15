@@ -8,7 +8,6 @@ export function studioCamera(
   signal: AbortSignal,
 ) {
   const canvas = host.querySelector('canvas')!;
-  const controls = host.querySelector<HTMLElement>('[data-camera]')!;
   const target = new Vector3();
   let elevation = 0,
     angle = 0,
@@ -44,6 +43,7 @@ export function studioCamera(
     'pointerdown',
     (e) => {
       if (e.button !== 0 || points.size >= 2) return;
+      canvas.focus({ preventScroll: true });
       canvas.setPointerCapture(e.pointerId);
       points.set(e.pointerId, { x: e.clientX, y: e.clientY });
       dragged = points.size > 1;
@@ -79,36 +79,38 @@ export function studioCamera(
   canvas.addEventListener(
     'wheel',
     (e) => {
-      if (e.ctrlKey || !e.deltaY) return;
+      if (e.ctrlKey || !e.deltaY || document.activeElement !== canvas) return;
       e.preventDefault();
       zoom *= Math.exp(-Math.sign(e.deltaY) * 0.1);
       update();
     },
     { signal, passive: false },
   );
-  controls.addEventListener(
+  function reset() {
+    elevation = angle = 0;
+    zoom = 1;
+    update();
+  }
+  canvas.addEventListener('dblclick', reset, options);
+  canvas.addEventListener(
     'keydown',
     (event) => {
-      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-      event.preventDefault();
-      elevation += ((event.key === 'ArrowUp' ? 1 : -1) * Math.PI) / 6;
-      update();
-    },
-    options,
-  );
-  controls.addEventListener(
-    'click',
-    (e) => {
-      const action = (e.target as Element).closest('button')?.dataset.view;
-      if (!action) return;
-      if (action === 'reset') {
-        elevation = angle = 0;
-        zoom = 1;
+      const step = Math.PI / 12;
+      switch (event.key) {
+        case 'ArrowUp': elevation += step; break;
+        case 'ArrowDown': elevation -= step; break;
+        case 'ArrowLeft': angle += step; break;
+        case 'ArrowRight': angle -= step; break;
+        case '=':
+        case '+': zoom *= 1.15; break;
+        case '-': zoom /= 1.15; break;
+        case 'Home':
+          event.preventDefault();
+          reset();
+          return;
+        default: return;
       }
-      if (action === 'in') zoom += 0.15;
-      if (action === 'out') zoom -= 0.15;
-      if (action === 'left') angle += Math.PI / 6;
-      if (action === 'right') angle -= Math.PI / 6;
+      event.preventDefault();
       update();
     },
     options,
