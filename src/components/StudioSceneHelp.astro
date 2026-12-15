@@ -7,8 +7,8 @@ const { id, telescope = false } = Astro.props;
   <span class="scene-help-keys" data-locale-en="Arrows and +/− to explore, Home to reset, Space to pause.">Setas e +/− para explorar, Home para voltar, Espaço para pausar.</span>
   {telescope
     ? <>
-        <span class="scene-help-touch" data-locale-en="Double tap to look through the telescope.">Toque duas vezes para olhar pela luneta.</span>
-        <span class="scene-help-pointer" data-locale-en="Double click or press L to look through the telescope.">Clique duas vezes ou pressione L para olhar pela luneta.</span>
+        <span class="scene-help-touch" data-locale-en="Double tap to switch between Sophia and the telescope.">Toque duas vezes para alternar entre Sophia e a luneta.</span>
+        <span class="scene-help-pointer" data-locale-en="Double click or press L to switch between Sophia and the telescope.">Clique duas vezes ou pressione L para alternar entre Sophia e a luneta.</span>
       </>
     : <span class="scene-help-touch" data-locale-en="Double tap to reset the view.">Toque duas vezes para voltar à vista inicial.</span>}
 </p>
