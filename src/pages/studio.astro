@@ -16,7 +16,7 @@ import '../styles/studio-sections.css';
 
 const title = 'Kauê Alencar | Tecnologia criativa e arquitetura da informação';
 const description =
-  'Projetos de Kauê Alencar em arquitetura da informação, design de interação e documentação técnica. Experimentos com movimento e 3D assistidos por IA.';
+  'Ensaios, experiências interativas e projetos de arquitetura da informação de Kauê Alencar.';
 // Stable, public identity data for the portfolio's main page only.
 const personId = new URL('/#person', SITE.url).toString();
 const websiteId = new URL('/#website', SITE.url).toString();
@@ -80,8 +80,8 @@ const tracks = [
         name: 'Voo Prismático',
         tag: ['Direção de cena', 'Scene direction'] as Copy,
         text: [
-          'Da contagem regressiva até Saturno, a câmera e o ritmo da decolagem contam a história da Sophia sem diálogo.',
-          'From the countdown to Saturn, the camera and the rhythm of the launch tell Sophia’s story without dialogue.',
+          'Da contagem regressiva até Saturno, experimento com a Sophia como transmitir uma sensação de descoberta pelo ritmo e pelo olhar da câmera.',
+          'From the countdown to Saturn, I use Sophia’s flight to explore how rhythm and framing can convey a sense of discovery.',
         ] as Copy,
         href: '/immersive/',
         art: 'rocket',
@@ -458,7 +458,7 @@ const path = [
             <span data-locale-en="Ideas in">Ideias em</span>{' '}
             <span data-locale-en="order.">ordem.</span>
           </h1>
-          <p class="intro-copy" data-reveal="studio-rise" data-locale-en="A creative technologist ties ideas and creativity to a consistent, predictable system grounded in the principles of information architecture.">Um tecnólogo criativo amarra ideias e a criatividade a um sistema consistente e previsível, princípios bem fundamentados da arquitetura da informação.</p>
+          <p class="intro-copy" data-reveal="studio-rise" data-locale-en="I write essays to make sense of modern life. I’m drawn to language, philosophy and the symbols that give stories meaning. These questions also find their way into the interfaces and interactive experiences I build.">Escrevo ensaios para tentar entender a vida no mundo moderno. Volto sempre à linguagem, à filosofia e aos símbolos que dão sentido às histórias. Essas perguntas também aparecem nas interfaces e experiências interativas que crio.</p>
           <nav class="paths" aria-label="Áreas de atuação" data-reveal="studio-rise">
             {tracks.map((track) => (
               <a href={'#' + track.id}>
@@ -466,6 +466,7 @@ const path = [
                 <span aria-hidden="true">↓</span>
               </a>
             ))}
+            <a href="https://horologiarius.com/" data-locale-en="Read my essays">Ler meus ensaios</a>
           </nav>
         </div>
         <StudioSophia />
