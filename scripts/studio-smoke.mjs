@@ -350,6 +350,7 @@ try {
     }
     await writeFile(resolve(evidence,'motion.json'),JSON.stringify({order,frames:rows},null,2));
   }
+  await firstPaint.close();
   const desktop = await browser.newPage({ viewport:{width:1280,height:900}, reducedMotion:'no-preference' });
   const errors = [];
   desktop.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
@@ -365,8 +366,9 @@ try {
       changes.push([el.dataset.dance, Number(el.querySelector('.curtain').style.getPropertyValue('--curtain'))]);
     }).observe(el, {attributes:true, attributeFilter:['data-dance']});
   });
-  await stage.and(desktop.locator('[data-dance="moonwalk"]')).waitFor({timeout:25000});
-  await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor({timeout:25000});
+  // Software WebGL advances the animation more slowly when its frame time exceeds the pose delta cap.
+  await stage.and(desktop.locator('[data-dance="moonwalk"]')).waitFor({timeout:55000});
+  await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor({timeout:55000});
   assert.deepEqual(await desktop.evaluate(() => window.studioCostumeChanges.slice(0, 2)),
     [['moonwalk', 1], ['jazz', 1]], 'the panels fully cover both costume swaps');
   await desktop.waitForFunction(() => document.querySelector('.curtain').style.getPropertyValue('--curtain') === '0');
