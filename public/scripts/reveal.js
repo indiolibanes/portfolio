@@ -16,7 +16,9 @@
   if (!enabled) return;
 
   const studio = root.dataset.portfolioMode === 'studio';
-  const studioEffects = { 'studio-rise': 'rise', 'studio-bloom': 'bloom', 'studio-emerge': 'emerge' };
+  const studioEffects = {
+    'studio-rise': 'rise', 'studio-bloom': 'bloom', 'studio-emerge': 'emerge', 'studio-dissolve': 'dissolve',
+  };
   const effects = ['rise', 'bloom', 'lighten'];
   // Seções "estáticas" (Curiosidades, Música) sorteiam num conjunto próprio, mais teatral.
   const sectionEffects = ['epicenter', 'dissolve', 'emerge', 'appear'];

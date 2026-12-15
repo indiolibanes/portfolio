@@ -3,6 +3,7 @@ import {
   AmbientLight,
   BackSide,
   BufferGeometry,
+  CanvasTexture,
   DirectionalLight,
   Float32BufferAttribute,
   Mesh,
@@ -28,21 +29,22 @@ export function createSky(moonPosition) {
   };
 
   const moonScene = new Scene();
+  const { albedo, relief } = makeMoonTextures(random);
   const moon = new Mesh(
-    new SphereGeometry(0.509, 96, 64),
-    new MeshStandardMaterial({ map: makeMoonTexture(random), roughness: 1 }),
+    new SphereGeometry(0.41, 96, 64),
+    new MeshStandardMaterial({ map: albedo, bumpMap: relief, bumpScale: 0.018, roughness: 1 }),
   );
   moon.position.copy(moonPosition);
-  const sunlight = new DirectionalLight(16775394, 2.74);
-  sunlight.position.set(-5, 3, 4);
-  moonScene.add(moon, new AmbientLight(16772313, 0.83), sunlight);
+  const sunlight = new DirectionalLight(16775394, 1.8);
+  sunlight.position.set(-5, 3, -4);
+  moonScene.add(moon, new AmbientLight(16772313, 0.52), sunlight);
   const halo = surface(512);
   glow(halo, 256, 256, 256, '#e8ad8fff');
   glow(halo, 256, 256, 171, '#ffe9a7ff');
   const moonGlow = new Sprite(
     new SpriteMaterial({ map: texture(halo), blending: AdditiveBlending, depthWrite: false }),
   );
-  moonGlow.scale.setScalar(2.15);
+  moonGlow.scale.setScalar(1.73);
   moonScene.add(moonGlow);
 
   const sky = new Scene();
@@ -92,7 +94,7 @@ export function createSky(moonPosition) {
   return { moon, moonGlow, moonScene, sky, twinklingStars: stars[2], fitStars };
 }
 
-function makeMoonTexture(random) {
+function makeMoonTextures(random) {
   const width = 2048;
   const height = 1024;
   const moon = surface(width, height);
@@ -111,29 +113,45 @@ function makeMoonTexture(random) {
     noise.drawImage(grid.canvas, 0, 0, width, height);
   }
   const heightmap = noise.getImageData(0, 0, width, height);
+  const relief = surface(width, height);
+  relief.putImageData(heightmap, 0, 0);
   const pixels = heightmap.data;
   for (let pixel = 0; pixel < pixels.length; pixel += 4) {
     const gray = pixels[pixel];
-    const shadow = Math.max(0, Math.min(1, (127 - gray) / 12));
-    const light = 1.01 + (gray - 128) * 0.0024;
-    pixels[pixel] = 255 * light - 83 * shadow;
-    pixels[pixel + 1] = 235 * light - 85 * shadow;
-    pixels[pixel + 2] = 205 * light - 72 * shadow;
+    const mare = Math.max(0, Math.min(1, (134 - gray) / 30));
+    const light = 0.9 + (gray - 128) * 0.0024;
+    pixels[pixel] = 233 * light - 76 * mare;
+    pixels[pixel + 1] = 223 * light - 75 * mare;
+    pixels[pixel + 2] = 206 * light - 65 * mare;
   }
   moon.putImageData(heightmap, 0, 0);
   for (let i = 0; i < 5600; i++) {
     const x = random() * width;
     const y = random() * height;
-    const radius = 1 + Math.pow(random(), 34) * 25;
-    moon.save();
-    moon.translate(x, y);
-    moon.scale(1 / Math.max(0.36, Math.sin((Math.PI * y) / height)), 1);
-    circle(moon, 0, 0, radius, '#fffceb55');
-    circle(moon, 0, -radius * 0.09, radius * 0.89, '#61496144');
-    circle(moon, -radius * 0.13, radius * 0.04, radius * 0.79, '#efcead35');
-    moon.restore();
+    const radius = 1 + Math.pow(random(), 36) * 29;
+    const stretch = 1 / Math.max(0.36, Math.sin((Math.PI * y) / height));
+    const columns = [x];
+    if (x < radius * stretch) columns.push(x + width);
+    if (x > width - radius * stretch) columns.push(x - width);
+    for (const column of columns) {
+      moon.save();
+      moon.translate(column, y);
+      moon.scale(stretch, 1);
+      circle(moon, 0, 0, radius, '#f5e5d347');
+      circle(moon, -radius * 0.06, radius * 0.04, radius * 0.87, '#62565055');
+      circle(moon, radius * 0.11, radius * 0.08, radius * 0.64, '#c3ad902b');
+      moon.restore();
+      if (radius < 3) continue;
+      relief.save();
+      relief.translate(column, y);
+      relief.scale(stretch, 1);
+      circle(relief, 0, 0, radius, '#bcbcbc77');
+      circle(relief, -radius * 0.06, radius * 0.04, radius * 0.84, '#50505099');
+      circle(relief, 0, 0, radius * 0.56, '#74747477');
+      relief.restore();
+    }
   }
-  return texture(moon);
+  return { albedo: texture(moon), relief: new CanvasTexture(relief.canvas) };
 }
 
 function makeNebula(random) {

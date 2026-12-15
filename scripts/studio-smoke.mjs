@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 
 const root = resolve('dist');
 const evidence = process.env.STUDIO_EVIDENCE_DIR;
@@ -211,9 +212,19 @@ try {
   const wide = await lunarCanvas.screenshot();
   await lunarCanvas.press('L');
   assert.ok(await observatory.evaluate(el => el.classList.contains('lens')));
-  assert.ok(!(await lunarCanvas.screenshot()).equals(wide), 'the telescope brings the Moon into view');
+  const lunarView = await lunarCanvas.screenshot();
+  assert.ok(!lunarView.equals(wide), 'the telescope brings the Moon into view');
+  await lunarCanvas.press('ArrowRight');
+  const panned = await lunarCanvas.screenshot();
+  assert.ok(!panned.equals(lunarView), 'the optical view can pan across the sky');
+  await lunarCanvas.press('+');
+  assert.ok(!(await lunarCanvas.screenshot()).equals(panned), 'keyboard zoom works through the telescope');
   await lunarCanvas.press('Home');
-  assert.ok((await lunarCanvas.screenshot()).equals(wide), 'Home restores the initial lunar framing');
+  const [initialPixels, resetPixels] = await Promise.all([wide, await lunarCanvas.screenshot()]
+    .map(shot => sharp(shot).raw().toBuffer()));
+  assert.ok(resetPixels.length === initialPixels.length &&
+    resetPixels.every((value, i) => Math.abs(value - initialPixels[i]) <= 1),
+  'Home restores the initial lunar framing to within raster rounding');
 
   const {x, y, width, height} = await lunarCanvas.boundingBox();
   const touch = (type, offsets) => cdp.send('Input.dispatchTouchEvent', {
@@ -224,6 +235,17 @@ try {
   await touch('touchMove', [-60, 60]);
   await touch('touchEnd', []);
   assert.ok(!(await lunarCanvas.screenshot()).equals(wide), 'a mobile pinch changes the lunar framing');
+  await lunarCanvas.press('Home');
+  for (let i = 0; i < 2; i++) {
+    await touch('touchStart', [0]);
+    await touch('touchEnd', []);
+  }
+  await observatory.and(page.locator('.lens')).waitFor();
+  const lunarBeforePinch = await lunarCanvas.screenshot();
+  await touch('touchStart', [-24, 24]);
+  await touch('touchMove', [-60, 60]);
+  await touch('touchEnd', []);
+  assert.ok(!(await lunarCanvas.screenshot()).equals(lunarBeforePinch), 'a mobile pinch zooms through the telescope');
   assert.deepEqual(await page.evaluate(() => window.studioCspFailures), []);
   await page.close();
 
@@ -328,6 +350,7 @@ try {
     }
     await writeFile(resolve(evidence,'motion.json'),JSON.stringify({order,frames:rows},null,2));
   }
+  await firstPaint.close();
   const desktop = await browser.newPage({ viewport:{width:1280,height:900}, reducedMotion:'no-preference' });
   const errors = [];
   desktop.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
@@ -336,8 +359,19 @@ try {
   const stage = desktop.locator('[data-studio-fox]');
   await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor();
   assert.equal(await stage.locator('button').count(), 0);
-  await stage.and(desktop.locator('[data-dance="moonwalk"]')).waitFor({timeout:25000});
-  await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor({timeout:25000});
+  await stage.evaluate(el => {
+    const changes = [];
+    window.studioCostumeChanges = changes;
+    new MutationObserver(() => {
+      changes.push([el.dataset.dance, Number(el.querySelector('.curtain').style.getPropertyValue('--curtain'))]);
+    }).observe(el, {attributes:true, attributeFilter:['data-dance']});
+  });
+  // Software WebGL advances the animation more slowly when its frame time exceeds the pose delta cap.
+  await stage.and(desktop.locator('[data-dance="moonwalk"]')).waitFor({timeout:55000});
+  await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor({timeout:55000});
+  assert.deepEqual(await desktop.evaluate(() => window.studioCostumeChanges.slice(0, 2)),
+    [['moonwalk', 1], ['jazz', 1]], 'the panels fully cover both costume swaps');
+  await desktop.waitForFunction(() => document.querySelector('.curtain').style.getPropertyValue('--curtain') === '0');
   await desktop.locator('[data-observatory]').scrollIntoViewIfNeeded();
   await desktop.locator('[data-observatory][data-ready]').waitFor();
   assert.equal(await desktop.locator('[data-observatory] iframe').count(), 0);
@@ -351,6 +385,12 @@ try {
   await desktop.mouse.move(bounds.x + bounds.width * .65, bounds.y + bounds.height * .6, { steps: 5 });
   await desktop.mouse.up();
   assert.ok(!(await desktopLunar.screenshot()).equals(startingView), 'drag orbits the lunar scene');
+  await desktopLunar.dblclick();
+  assert.ok(await desktop.locator('[data-observatory].lens').count());
+  const beforeWheel = await desktopLunar.screenshot();
+  await desktop.mouse.wheel(0, -580);
+  await desktop.waitForFunction(() => document.activeElement === document.querySelector('[data-observatory] canvas'));
+  assert.ok(!(await desktopLunar.screenshot()).equals(beforeWheel), 'wheel zoom works through the telescope');
   await desktop.goto(origin + '/observatory/sophia');
   await desktop.locator('main[data-ready]').waitFor();
   await desktop.getByRole('button', {name:'Pela luneta'}).click();

@@ -20,6 +20,7 @@ const pulse = (x: number, width: number) => Math.exp(-((x / width) ** 2));
 
 export async function mountSophia(host: HTMLElement, startPaused: boolean, context: WebGL2RenderingContext) {
   const canvas = host.querySelector('canvas')!;
+  const curtain = host.querySelector<HTMLElement>('.curtain')!;
   const { scene: fox } = await parseStudioModel(
     await fetchStudioModel(model), model.slice(0, model.lastIndexOf('/') + 1),
   );
@@ -84,8 +85,16 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
   const costume = dressSophia(fox);
   const steps = jazzSteps(fox);
   const length = 6;
-  const interval = length + 0.9;
+  const closeSeconds = 0.55;
+  const closedSeconds = 0.28;
+  const openSeconds = 0.65;
+  const interval = length + closeSeconds + closedSeconds + openSeconds;
+  const easeCurtain = (progress: number) => {
+    const p = Math.max(0, Math.min(progress, 1));
+    return p * p * (3 - 2 * p);
+  };
   let danceIndex = -1;
+  let curtainClosure = 0;
   let t = 0,
     last = 0,
     frame = 0,
@@ -116,14 +125,24 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
     const attention = pulse(beat - 0.52, 0.38);
     const breath = Math.sin(1.62 * t);
     const danceTime = Math.max(0, t - 1.2);
-    const index = Math.floor(danceTime / interval);
-    const glide = index % 2 === 1;
-    if (t >= 1.2 && index !== danceIndex) {
-      danceIndex = index;
+    const phrase = Math.floor(danceTime / interval);
+    const phraseTime = danceTime % interval;
+    const intermission = phraseTime - length;
+    const closure = easeCurtain(intermission / closeSeconds)
+      - easeCurtain((intermission - closeSeconds - closedSeconds) / openSeconds);
+    if (closure !== curtainClosure) {
+      curtainClosure = closure;
+      curtain.style.setProperty('--curtain', String(closure));
+    }
+    // Hold both panels shut before revealing the next costume and lighting.
+    const outfit = phrase + Number(intermission >= closeSeconds + closedSeconds / 2);
+    const glide = outfit % 2 === 1;
+    if (t >= 1.2 && outfit !== danceIndex) {
+      danceIndex = outfit;
       costume.select(glide);
       host.dataset.dance = glide ? 'moonwalk' : 'jazz';
     }
-    const bar = Math.min(1, (danceTime % interval) / length);
+    const bar = phrase === outfit ? Math.min(1, phraseTime / length) : 0;
     // In the moonwalk the legs set the rhythm: the arms swing fore and aft against them, once per step.
     const move = steps(bar, glide);
     const envelope = Math.sin(Math.PI * bar) ** 2;
@@ -161,8 +180,8 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
   }
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
-    // 60 fps while she dances, 30 fps while she idles.
-    if (last && now - last < (t >= 1.2 && (t - 1.2) % interval < length ? 14 : 32)) return;
+    // Keep the curtain on the same frame clock as the choreography.
+    if (last && now - last < (t >= 1.2 ? 14 : 32)) return;
     pose(last ? Math.min(0.08, (now - last) / 1000) : 0);
     last = now;
   }

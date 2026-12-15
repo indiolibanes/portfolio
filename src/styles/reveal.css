@@ -106,7 +106,25 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) .back
     clip-path: inset(100% 0 0);
     transform: translateY(1.75rem);
   }
+  html[data-portfolio-mode='studio'].reveal-on [data-reveal='studio-dissolve']:not(.is-in, :focus-within)[data-rv='dissolve'] {
+    filter: blur(6px) saturate(.65);
+    transform: scale(1.015);
+  }
   html[data-portfolio-mode='studio'].reveal-on [data-reveal]:not([data-reveal='studio-emerge'], [data-reveal='iris'], [data-reveal='section']).is-in {
     clip-path: none;
+  }
+  html[data-portfolio-mode='studio'] #contato .primary.contact-link {
+    position: relative;
+    overflow: hidden;
+  }
+  html[data-portfolio-mode='studio'] #contato .primary.contact-link:is(:hover, :focus-visible)::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -60%;
+    width: 32%;
+    background: linear-gradient(100deg, transparent, #ffffff40, transparent);
+    transform: skewX(-18deg);
+    pointer-events: none;
+    animation: shine-sweep 920ms ease-out both;
   }
 }
