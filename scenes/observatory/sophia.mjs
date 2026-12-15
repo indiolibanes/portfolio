@@ -1,12 +1,9 @@
 import { Euler, Quaternion } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { parseStudioModel } from '../studio-model.mjs';
 import { sampleRoutine } from './routine.mjs';
 
-export async function loadSophia(modelElement) {
-  const packed = Uint8Array.from(atob(modelElement.textContent), (character) => character.charCodeAt(0));
-  const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const glb = await new Response(stream).arrayBuffer();
-  const { scene } = await new GLTFLoader().parseAsync(glb, '');
+export async function loadSophia(packed) {
+  const { scene } = await parseStudioModel(packed);
   scene.updateMatrixWorld(true);
 
   const bone = (name) => scene.getObjectByName('mixamorig' + name);

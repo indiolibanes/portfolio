@@ -7,29 +7,13 @@ const fullTurn = Math.PI * 2;
 const homeYaw = -1.3;
 const homeElevation = 0.125;
 
-// The Studio embeds this page from the same origin, so it follows the Studio's language button.
-const studio = (() => {
-  try {
-    return window.parent !== window ? window.parent.document.documentElement : null;
-  } catch {
-    return null;
-  }
-})();
-function isEnglish() {
-  if (studio) return studio.lang === 'en';
-  try {
-    return localStorage.getItem('portfolio.lang') === 'en';
-  } catch {
-    return false;
-  }
-}
-const say = (pt, en) => (isEnglish() ? en : pt);
-
-async function runObservatory() {
-  const canvas = document.querySelector('#view');
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+export async function mountObservatory(host, loadModel, { paused = false, standalone = false, context = null } = {}) {
+  const canvas = host.querySelector('canvas');
+  context ??= canvas.getContext('webgl2', { antialias: true, alpha: true });
+  if (!context) throw Error('WebGL2 unavailable');
+  const sophia = await loadSophia(await loadModel());
+  const renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: true });
   renderer.autoClear = false;
-  const sophia = await loadSophia(document.querySelector('#model'));
   const { platform, alongTelescope } = createPlatform(sophia);
   const { moon, moonGlow, moonScene, sky, twinklingStars, fitStars } = createSky(alongTelescope(1.33));
   const foreground = new OrthographicCamera(-1, 1, 1, -1, 0.01, 30);
@@ -38,18 +22,21 @@ async function runObservatory() {
   const closeTarget = new Vector3(-0.107, 0.534, 0.228);
   const target = new Vector3();
   const glowOffset = new Vector3();
-  const play = document.querySelector('#play');
-  const lens = document.querySelector('#lens');
-  const reset = document.querySelector('#reset');
-  const zoomIn = document.querySelector('#plus');
-  const zoomOut = document.querySelector('#minus');
+  const play = host.querySelector('#play');
+  const lens = host.querySelector('#lens');
+  const reset = host.querySelector('#reset');
+  const zoomIn = host.querySelector('#plus');
+  const zoomOut = host.querySelector('#minus');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const pointers = new Map();
   let yaw = homeYaw;
   let elevation = homeElevation;
   let zoom = 1;
   let throughTelescope = false;
-  let playing = !reduceMotion.matches;
+  let playing = !paused && !reduceMotion.matches;
+  let visible = false;
+  const events = new AbortController();
+  const options = { signal: events.signal };
   let elapsed = 0;
   let lastFrame;
   let frame;
@@ -100,9 +87,8 @@ async function runObservatory() {
   function syncPlayback() {
     cancelAnimationFrame(frame);
     lastFrame = undefined;
-    play.textContent = playing ? say('Pausar', 'Pause') : say('Reproduzir', 'Play');
-    if (playing && !document.hidden) frame = requestAnimationFrame(tick);
-    render();
+    if (play) play.textContent = playing ? say('Pausar', 'Pause') : say('Reproduzir', 'Play');
+    if (visible && playing && !document.hidden) frame = requestAnimationFrame(tick);
   }
 
   function setZoom(next) {
@@ -116,10 +102,11 @@ async function runObservatory() {
   }
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (pointers.size >= 2) return;
+    if (event.button !== 0 || pointers.size >= 2) return;
+    canvas.focus({ preventScroll: true });
     canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, event);
-  });
+  }, options);
   canvas.addEventListener('pointermove', (event) => {
     const previous = pointers.get(event.pointerId);
     if (!previous) return;
@@ -133,90 +120,77 @@ async function runObservatory() {
       elevation += (fullTurn * (event.clientY - previous.clientY)) / canvas.clientHeight;
       render();
     }
-  });
+  }, options);
   for (const eventName of ['lostpointercapture', 'pointercancel', 'pointerup']) {
-    canvas.addEventListener(eventName, (event) => pointers.delete(event.pointerId));
+    canvas.addEventListener(eventName, (event) => pointers.delete(event.pointerId), options);
   }
   canvas.addEventListener(
     'wheel',
     (event) => {
-      if (event.ctrlKey || throughTelescope) return;
+      if (event.ctrlKey || throughTelescope || (!standalone && document.activeElement !== canvas)) return;
       event.preventDefault();
       setZoom(zoom * Math.exp(-event.deltaY * 0.001));
     },
-    { passive: false },
+    { ...options, passive: false },
   );
 
+  const say = (pt, en) => document.documentElement.lang === 'en' ? en : pt;
   function setLens(active) {
     throughTelescope = active;
-    lens.textContent = active ? say('Voltar à Sophia', 'Back to Sophia') : say('Pela luneta', 'Telescope');
-    lens.setAttribute('aria-pressed', String(active));
-    zoomIn.disabled = zoomOut.disabled = active;
-    document.body.classList.toggle('lens', active);
+    host.classList.toggle('lens', active);
+    if (lens) {
+      lens.textContent = active ? say('Voltar à Sophia', 'Back to Sophia') : say('Pela luneta', 'Telescope');
+      lens.setAttribute('aria-pressed', String(active));
+      zoomIn.disabled = zoomOut.disabled = active;
+    }
     render();
   }
 
-  function translate() {
-    document.documentElement.lang = isEnglish() ? 'en' : 'pt-BR';
-    document.title = say('Sophia ✦ Observatório lunar', 'Sophia ✦ Lunar observatory');
-    for (const node of document.querySelectorAll('[data-en]')) {
-      node.dataset.pt ??= node.textContent;
-      node.textContent = say(node.dataset.pt, node.dataset.en);
-    }
-    for (const node of document.querySelectorAll('[data-en-label]')) {
-      const name = node.tagName === 'IMG' ? 'alt' : 'aria-label';
-      node.dataset.ptLabel ??= node.getAttribute(name);
-      node.setAttribute(name, say(node.dataset.ptLabel, node.dataset.enLabel));
-    }
-    lens.textContent = throughTelescope ? say('Voltar à Sophia', 'Back to Sophia') : say('Pela luneta', 'Telescope');
-    play.textContent = playing ? say('Pausar', 'Pause') : say('Reproduzir', 'Play');
-  }
-  if (studio) new MutationObserver(translate).observe(studio, { attributes: true, attributeFilter: ['lang'] });
-
-  reset.onclick = () => {
+  function resetView() {
     yaw = homeYaw;
     elevation = homeElevation;
     zoom = 1;
     setLens(false);
-  };
-  lens.onclick = () => setLens(!throughTelescope);
-  play.onclick = () => {
+  }
+  function togglePlayback() {
     playing = !playing;
     syncPlayback();
-  };
-  zoomIn.onclick = () => setZoom(zoom * 1.18);
-  zoomOut.onclick = () => setZoom(zoom / 1.18);
-  addEventListener('keydown', (event) => {
+  }
+  function toggleLens() {
+    setLens(!throughTelescope);
+  }
+  function zoomBy(amount) {
+    if (!throughTelescope) setZoom(zoom * amount);
+  }
+  if (standalone) {
+    reset.onclick = resetView;
+    lens.onclick = toggleLens;
+    play.onclick = togglePlayback;
+    zoomIn.onclick = () => zoomBy(1.18);
+    zoomOut.onclick = () => zoomBy(1 / 1.18);
+  }
+  canvas.addEventListener('dblclick', toggleLens, options);
+  (standalone ? window : canvas).addEventListener('keydown', (event) => {
     switch (event.key) {
       case 'Escape':
-      case 'Home':
-        reset.click();
-        return;
+      case 'Home': resetView(); break;
       case '+':
-      case '=':
-        zoomIn.click();
-        return;
-      case '-':
-        zoomOut.click();
-        return;
-      case 'ArrowLeft':
-        yaw += Math.PI / 12;
+      case '=': zoomBy(1.18); break;
+      case '-': zoomBy(1 / 1.18); break;
+      case 'l':
+      case 'L': if (!event.repeat) toggleLens(); break;
+      case ' ':
+        if (standalone && event.target instanceof HTMLButtonElement) return;
+        if (!event.repeat) togglePlayback();
         break;
-      case 'ArrowRight':
-        yaw -= Math.PI / 12;
-        break;
-      case 'ArrowUp':
-        elevation += Math.PI / 12;
-        break;
-      case 'ArrowDown':
-        elevation -= Math.PI / 12;
-        break;
-      default:
-        return;
+      case 'ArrowLeft': yaw += Math.PI / 12; render(); break;
+      case 'ArrowRight': yaw -= Math.PI / 12; render(); break;
+      case 'ArrowUp': elevation += Math.PI / 12; render(); break;
+      case 'ArrowDown': elevation -= Math.PI / 12; render(); break;
+      default: return;
     }
     event.preventDefault();
-    render();
-  });
+  }, options);
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -226,16 +200,31 @@ async function runObservatory() {
     fitStars(height);
     render();
   }
-  addEventListener('resize', resize);
+  const size = new ResizeObserver(resize);
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncPlayback();
+  });
+  canvas.addEventListener('webglcontextlost', () => {
+    visible = false;
+    syncPlayback();
+    events.abort();
+    size.disconnect();
+    visibility.disconnect();
+    renderer.dispose();
+    delete host.dataset.ready;
+    host.dataset.static = '';
+    canvas.tabIndex = -1;
+  }, options);
   reduceMotion.addEventListener('change', () => {
     playing = !reduceMotion.matches;
     syncPlayback();
-  });
-  document.addEventListener('visibilitychange', syncPlayback);
-  translate();
+  }, options);
+  document.addEventListener('visibilitychange', syncPlayback, options);
+  sophia.pose(0);
   resize();
   syncPlayback();
-  document.body.classList.add('ready');
+  host.dataset.ready = '';
+  size.observe(host);
+  visibility.observe(host);
 }
-
-runObservatory().catch((error) => console.warn('The observatory is using its still image.', error));

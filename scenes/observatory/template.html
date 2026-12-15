@@ -105,11 +105,11 @@
         color: #ede9ff;
         text-shadow: 0 1px 4px black;
       }
-      body:not(.ready) footer,
-      .ready img {
+      main:not([data-ready]) footer,
+      main[data-ready] img {
         display: none;
       }
-      .lens main:after {
+      .lens:after {
         content: '';
         position: absolute;
         inset: 0;
@@ -177,7 +177,7 @@
   </head>
   <body>
     <main>
-      <canvas id="view" aria-label="Sophia observa a Lua. Arraste ou use as setas para girar." data-en-label="Sophia watches the Moon. Drag or use the arrow keys to rotate."></canvas>
+      <canvas id="view" tabindex="0" aria-label="Sophia observa a Lua. Arraste ou use as setas para girar." data-en-label="Sophia watches the Moon. Drag or use the arrow keys to rotate."></canvas>
       <img src="__POSTER__" alt="Sophia sentada ao telescópio sob a Lua cheia" data-en-label="Sophia at her telescope under the full Moon" />
       <header>
         <div>

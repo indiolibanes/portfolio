@@ -13,48 +13,15 @@ import {
   Points,
   PointsMaterial,
   Scene,
-  Texture,
-  RepeatWrapping,
-  ClampToEdgeWrapping,
   WebGLRenderer,
 } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { fetchStudioModel, parseStudioModel } from '../studio-model.mjs';
 import { sky, sun } from './sky.mjs';
 
-export async function mount(host) {
+export async function mount(host, startPaused, context) {
   const canvas = host.querySelector('canvas');
-  // Keep the astronaut export separate from the older unsuited model in browser and CDN caches.
-  const response = await fetch('/passage/astronaut-flight-v1.glb.gz');
-  if (!response.ok) throw Error('Missing flight');
-  const bytes = await response.arrayBuffer();
-  const glb =
-    new Uint8Array(bytes)[0] === 31
-      ? await new Response(
-          new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),
-        ).arrayBuffer()
-      : bytes;
-  // The site disallows fetch(blob:). Decode embedded images directly instead
-  // of asking ImageBitmapLoader to fetch a temporary URL.
-  const loader = new GLTFLoader();
-  loader.register((parser) => ({
-    name: 'PassageTextures',
-    async loadTexture(index) {
-      const { source, sampler } = parser.json.textures[index];
-      const { bufferView, mimeType } = parser.json.images[source];
-      const data = await parser.getDependency('bufferView', bufferView);
-      const image = await createImageBitmap(new Blob([data], { type: mimeType }), {
-        colorSpaceConversion: 'none',
-      });
-      const texture = new Texture(image);
-      const settings = parser.json.samplers?.[sampler];
-      texture.wrapS = settings?.wrapS === 33071 ? ClampToEdgeWrapping : RepeatWrapping;
-      texture.wrapT = settings?.wrapT === 33071 ? ClampToEdgeWrapping : RepeatWrapping;
-      texture.flipY = false;
-      texture.needsUpdate = true;
-      return texture;
-    },
-  }));
-  const { scene: flight, animations } = await loader.parseAsync(glb, '');
+  const model = await fetchStudioModel('/passage/astronaut-flight-v1.glb.gz');
+  const { scene: flight, animations } = await parseStudioModel(model);
   // Keep the skinned visor and avoid tinting the face twice through the dome.
   const dome = flight.getObjectByName('Helmet_Glass');
   if (!dome || !dome.isMesh) throw Error('Missing helmet in the astronaut flight asset');
@@ -69,7 +36,7 @@ export async function mount(host) {
        #include <opaque_fragment>`,
     );
   };
-  const renderer = new WebGLRenderer({ canvas, antialias: true });
+  const renderer = new WebGLRenderer({ canvas, context, antialias: true });
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1.5, 0.01, 50);
   fitFlightWave(flight, animations[0]);
@@ -107,8 +74,9 @@ export async function mount(host) {
     frame = 0,
     last = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = reduced.matches;
-  const toggle = host.querySelector('[data-play]');
+  let paused = startPaused || reduced.matches;
+  const events = new AbortController();
+  const options = { signal: events.signal };
   function draw() {
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
     camera.position.set(0, 0, distance).applyQuaternion(camera.quaternion);
@@ -134,31 +102,20 @@ export async function mount(host) {
   }
   function sync() {
     cancelAnimationFrame(frame);
-    toggle.dataset.paused = String(paused);
     if (visible && !document.hidden && !paused) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
     }
   }
-  // Touch has no Home key: give the same way back that the other two scenes have.
-  host.querySelector('[data-recentre]').onclick = () => {
-    yaw = pitch = 0;
-    distance = initialDistance;
-    draw();
-  };
-  toggle.onclick = () => {
-    paused = !paused;
-    sync();
-  };
-  reduced.onchange = () => {
+  reduced.addEventListener('change', () => {
     paused = reduced.matches;
     sync();
-  };
-  document.addEventListener('visibilitychange', sync);
-  new IntersectionObserver(([entry]) => {
+  }, options);
+  document.addEventListener('visibilitychange', sync, options);
+  const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
-  }).observe(canvas);
+  });
   function resize() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(host.clientWidth, host.clientHeight, false);
@@ -166,7 +123,7 @@ export async function mount(host) {
     camera.updateProjectionMatrix();
     draw();
   }
-  new ResizeObserver(resize).observe(host);
+  const size = new ResizeObserver(resize);
   const pointers = new Map();
   const span = () => {
     const [a, b] = pointers.values();
@@ -179,12 +136,16 @@ export async function mount(host) {
     distance = MathUtils.clamp(distance * factor, 0.82, 3.4);
     draw();
   }
-  canvas.onpointerdown = (e) => {
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || pointers.size >= 2) return;
+    canvas.focus({ preventScroll: true });
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, e);
-  };
-  canvas.onlostpointercapture = (e) => pointers.delete(e.pointerId);
-  canvas.onpointermove = (e) => {
+  }, options);
+  for (const type of ['lostpointercapture', 'pointerup', 'pointercancel']) {
+    canvas.addEventListener(type, (e) => pointers.delete(e.pointerId), options);
+  }
+  canvas.addEventListener('pointermove', (e) => {
     const old = pointers.get(e.pointerId);
     if (!old) return;
     const before = pointers.size === 2 ? span() : 0;
@@ -192,12 +153,22 @@ export async function mount(host) {
     if (before) adjust(0, 0, before / Math.max(1, span()));
     else if (pointers.size === 1)
       adjust((old.clientX - e.clientX) * 0.012, (old.clientY - e.clientY) * 0.012);
-  };
-  canvas.onwheel = (e) => {
+  }, options);
+  canvas.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || document.activeElement !== canvas) return;
     e.preventDefault();
     adjust(0, 0, Math.exp(e.deltaY * 0.001));
-  };
-  canvas.onkeydown = (e) => {
+  }, { ...options, passive: false });
+  canvas.addEventListener('dblclick', () => adjust(-yaw, -pitch, initialDistance / distance), options);
+  canvas.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) {
+        paused = !paused;
+        sync();
+      }
+      return;
+    }
     const key = {
       ArrowRight: [0.15, 0],
       ArrowLeft: [-0.15, 0],
@@ -212,11 +183,23 @@ export async function mount(host) {
       e.preventDefault();
       adjust(...key);
     }
-  };
+  }, options);
+  canvas.addEventListener('webglcontextlost', () => {
+    visible = false;
+    sync();
+    events.abort();
+    size.disconnect();
+    visibility.disconnect();
+    renderer.dispose();
+    delete host.dataset.ready;
+    host.dataset.static = '';
+    canvas.tabIndex = -1;
+  }, options);
   mixer.update(0);
   updateStars(0);
   resize();
   sync();
   host.dataset.ready = '';
-  canvas.focus({ preventScroll: true });
+  visibility.observe(host);
+  size.observe(host);
 }

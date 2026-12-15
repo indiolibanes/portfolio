@@ -41,17 +41,13 @@
   color: var(--gold);
 }
 
-/* Keywords: a highlighter stroke under the words that carry the pitch. */
-mark,
-.intro-copy .key {
+mark {
   color: inherit;
   background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%) no-repeat 0 0 /
     100% 100%;
   padding-inline: 0.08em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-}
-mark {
   font-weight: 650;
 }
 .summary {
@@ -145,35 +141,7 @@ mark {
   grid-area: 1/2/3/3;
   display: grid;
   place-items: center;
-  aspect-ratio: 500/340;
   background: radial-gradient(closest-side, #ffcd6a61, transparent);
-}
-[data-lab-motion] {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: var(--target-min);
-  height: var(--target-min);
-  border: 1px solid var(--edge);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  cursor: pointer;
-}
-[data-lab-motion] svg {
-  vertical-align: middle;
-}
-[data-lab-motion][aria-pressed='true'] .play,
-[data-lab-motion][aria-pressed='false'] .pause {
-  display: none;
-}
-.lab-companion:has([aria-pressed='false']) .orbits ellipse {
-  animation-play-state: paused;
-}
-.lab-companion figure {
-  width: 58%;
-  margin: 0 7% 0 0;
-  position: relative;
 }
 .lab-companion img {
   width: 100%;
@@ -546,38 +514,74 @@ fieldset.lens label {
   border-radius: 1rem;
   background: #070b1c;
 }
-.passage :is(img, canvas) {
+.passage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.scene canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  cursor: zoom-in;
 }
-.passage img { object-fit: contain; }
-.passage canvas { touch-action: none; cursor: grab; }
-.passage canvas:active { cursor: grabbing; }
-.passage canvas:focus-visible { outline: 2px solid white; outline-offset: -4px; }
-.passage button {
-  position: absolute;
-  bottom: .7rem;
-  right: .75rem;
-  padding: .65rem 1rem;
-  min-height: var(--target-min);
-  border-radius: 2rem;
-  background: #080e20db;
-  color: #fff3d9;
-  border: 1px solid #fff3d980;
-  cursor: pointer;
-  font: inherit;
-  font-size: .88rem;
+.scene[data-ready] canvas {
+  touch-action: none;
+  cursor: grab;
 }
-.passage button[data-recentre] { right: auto; left: .75rem; }
-.passage button:disabled { cursor: progress; opacity: .6; }
-.passage:not([data-ready]) :is(canvas, [data-play], [data-recentre]),
-.passage[data-ready] :is(img, [data-flight]),
-.passage [data-paused="true"] span:first-child,
-.passage [data-paused="false"] span:last-child,
-.passage:not([data-ready]) + p { display: none; }
-#flight-help { font-size: .85rem; line-height: 1.45; margin: .6rem 0; }
+.scene[data-ready] canvas:active { cursor: grabbing; }
+.scene canvas:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -4px;
+}
+.scene:not([data-interactive]) canvas,
+.scene[data-static] canvas,
+.scene:not([data-ready]) + .scene-help {
+  display: none;
+}
+.scene:not([data-ready]) canvas {
+  opacity: 0;
+  touch-action: manipulation;
+}
+.scene:not([data-ready]):has(canvas:focus-visible) {
+  outline: var(--focus-ring-width) solid #7951a7;
+  outline-offset: var(--focus-ring-offset);
+}
+.scene[data-ready] img { visibility: hidden; }
+.scene-help {
+  font-size: .8rem;
+  line-height: 1.45;
+  margin: .65rem 0 0;
+}
+@media (pointer: fine) {
+  .scene-help-touch { display: none; }
+}
+@media (pointer: coarse) {
+  .scene-help-pointer, .scene-help-keys { display: none; }
+  .scene-help:focus-within .scene-help-keys,
+  .scene:has(canvas:focus-visible) + .scene-help .scene-help-keys { display: inline; }
+}
+.contact-cue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  text-decoration: none;
+  font-size: 1.35rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact-cue span { transition: transform 450ms var(--ease-emphasized); }
+  .contact-cue:is(:hover, :focus-visible) span { transform: translateY(-.18rem); }
+  .scene[data-ready] canvas { animation: studio-scene-appear 440ms ease-out both; }
+  @keyframes studio-scene-appear {
+    from { opacity: .4; }
+  }
+}
 .trajectory ol {
   margin: 0;
   padding: 0;
@@ -713,11 +717,11 @@ footer .margin {
 
 /* Motion: clinical, one pass, in the order the eye reads. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion='on'] :is(mark, .intro-copy .key) {
+  [data-motion='on'] mark {
     background-size: 0 100%;
     transition: background-size 700ms var(--ease-emphasized) 250ms;
   }
-  [data-motion='on'] [data-shown] :is(mark, .key) {
+  [data-motion='on'] [data-shown] mark {
     background-size: 100% 100%;
   }
   [data-motion='on'] .kicker::before {
@@ -825,8 +829,23 @@ footer .margin {
   }
 }
 
-/* Interactive observatory starts only on request. */
-.lab-companion .observatory { position: relative; width: 100%; display: grid; justify-items: center; gap: .5rem; }
+/* The still and the 3D scene share the same frame. */
+.lab-companion .observatory {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1080 / 800;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #090e2b;
+}
+.lab-companion .observatory.lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle closest-side, transparent 76%, #03021977 87%,
+    #ffdb9a 87.5%, #171530 88%, #040518 91%);
+}
 .observatory-poster {
   position: relative;
   width: 100%;
@@ -836,7 +855,7 @@ footer .margin {
 }
 .lab-companion .observatory-poster img { display: block; width: 100%; height: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  .observatory-poster[data-shown]::after {
+  .observatory:not([data-ready]) .observatory-poster[data-shown]::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -855,11 +874,6 @@ footer .margin {
     79% { opacity: .63; }
   }
 }
-.lab-companion .observatory-start { position: absolute; z-index: 2; right: .75rem; bottom: .7rem; cursor: pointer; padding: .65rem 1rem; min-height: var(--target-min); border-radius: 2rem; border: 1px solid #fff3d980; background: #080e20db; color: #fff3d9; font: inherit; font-size: .88rem; }
-.lab-companion .observatory-start:focus-visible { outline: 3px solid #087780; outline-offset: 3px; }
-.lab-companion .observatory:has(iframe) { display: block; width: min(100%, 38rem); aspect-ratio: 4 / 3; }
-.lab-companion .observatory iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 1rem; background: #090e2b; }
-
 /* Path: the title stays beside the timeline, the rail fills as each step passes,
  * and the last step hands over to the contact. */
 @media (min-width: 50.01rem) {
@@ -888,11 +902,6 @@ footer .margin {
 }
 .trajectory li.next h3 {
   color: var(--brick);
-}
-.trajectory li.next a {
-  font-weight: 700;
-  color: var(--brick);
-  border-bottom: 1px solid currentColor;
 }
 .trajectory li:nth-last-child(2) {
   border-color: var(--gold);

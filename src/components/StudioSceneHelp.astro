@@ -1,0 +1,14 @@
+---
+const { id, telescope = false } = Astro.props;
+---
+<p class="scene-help" id={id}>
+  <span class="scene-help-touch" data-locale-en="Drag to orbit and pinch to zoom.">Arraste para girar e faça pinça para aproximar.</span>
+  <span class="scene-help-pointer" data-locale-en="Drag to orbit. Focus and scroll to zoom.">Arraste para girar. Dê foco à cena e role para aproximar.</span>
+  <span class="scene-help-keys" data-locale-en="Arrows and +/− to explore, Home to reset, Space to pause.">Setas e +/− para explorar, Home para voltar, Espaço para pausar.</span>
+  {telescope
+    ? <>
+        <span class="scene-help-touch" data-locale-en="Double tap to look through the telescope.">Toque duas vezes para olhar pela luneta.</span>
+        <span class="scene-help-pointer" data-locale-en="Double click or press L to look through the telescope.">Clique duas vezes ou pressione L para olhar pela luneta.</span>
+      </>
+    : <span class="scene-help-touch" data-locale-en="Double tap to reset the view.">Toque duas vezes para voltar à vista inicial.</span>}
+</p>

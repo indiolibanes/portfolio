@@ -202,9 +202,9 @@ test('Studio camera crosses the poles continuously and returns after a full diag
     clientWidth: 560,
     clientHeight: 520,
     setPointerCapture() {},
+    focus() {},
   });
-  const controls = new EventTarget();
-  const host = { querySelector: (selector) => (selector === 'canvas' ? canvas : controls) };
+  const host = { querySelector: () => canvas };
   const camera = new OrthographicCamera(-0.7, 0.7, 0.65, -0.65, 0.1, 10);
   const events = new AbortController();
   studioCamera(host, camera, () => {}, events.signal);

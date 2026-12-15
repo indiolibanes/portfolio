@@ -9,7 +9,7 @@ const [template, model, poster, viewer] = await Promise.all([
   readFile(new URL('sophia.glb.gz', source)),
   readFile(new URL('public/observatory/poster.webp', root)),
   build({
-    entryPoints: [fileURLToPath(new URL('observatory.mjs', source))],
+    entryPoints: [fileURLToPath(new URL('standalone.mjs', source))],
     bundle: true,
     format: 'esm',
     platform: 'browser',

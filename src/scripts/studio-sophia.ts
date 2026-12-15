@@ -13,28 +13,16 @@ import {
   MeshStandardMaterial,
   SRGBColorSpace,
 } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { fetchStudioModel, parseStudioModel } from '../../scenes/studio-model.mjs';
 
 const model = '/assets/characters/sophia/studio/sophia-v14.glb.gz';
 const pulse = (x: number, width: number) => Math.exp(-((x / width) ** 2));
 
-export async function mountSophia(
-  host: HTMLElement, context: WebGL2RenderingContext, signal: AbortSignal, startPaused = false,
-) {
+export async function mountSophia(host: HTMLElement, startPaused: boolean, context: WebGL2RenderingContext) {
   const canvas = host.querySelector('canvas')!;
-  const toggle = host.querySelector<HTMLButtonElement>('[data-pause]')!;
-  const response = await fetch(model, { signal });
-  if (!response.ok) throw Error('Sophia asset unavailable');
-  const bytes = await response.arrayBuffer();
-  // Some CDNs already decode gzip on the wire.
-  const glb =
-    new Uint8Array(bytes)[0] === 31
-      ? await new Response(
-          new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),
-        ).arrayBuffer()
-      : bytes;
-  signal.throwIfAborted();
-  const { scene: fox } = await new GLTFLoader().parseAsync(glb, model.slice(0, model.lastIndexOf('/') + 1));
+  const { scene: fox } = await parseStudioModel(
+    await fetchStudioModel(model), model.slice(0, model.lastIndexOf('/') + 1),
+  );
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.outputColorSpace = SRGBColorSpace;
   const scene = new Scene();
@@ -95,16 +83,9 @@ export async function mountSophia(
 
   const costume = dressSophia(fox);
   const steps = jazzSteps(fox);
-  const controls = host.querySelector<HTMLElement>('[data-camera]')!;
-  const jazz = host.querySelector<HTMLButtonElement>('[data-jazz]')!;
-  const moonwalk = host.querySelector<HTMLButtonElement>('[data-moonwalk]')!;
-  const status = host.querySelector<HTMLElement>('[data-dance-status]')!;
-  let glide = false;
-  let dance = -10;
-  // A dance asked for while another is running waits for the end instead of cutting it off.
-  let queued: boolean | null = null;
-  let playing = false;
   const length = 6;
+  const interval = length + 0.9;
+  let danceIndex = -1;
   let t = 0,
     last = 0,
     frame = 0,
@@ -119,24 +100,6 @@ export async function mountSophia(
     blink = 1.55;
   const events = new AbortController();
   const options = { signal: events.signal };
-  const syncDances = () => {
-    for (const button of [moonwalk, jazz]) {
-      const wanted = button === moonwalk;
-      button.setAttribute('aria-pressed', String(playing && wanted === glide));
-      button.toggleAttribute('data-queued', queued === wanted);
-    }
-    const en = document.documentElement.lang === 'en';
-    const name = (isGlide: boolean) => isGlide ? 'Moonwalk' : 'Jazz';
-    const messages = [];
-    if (playing) {
-      const action = paused ? (en ? 'Paused: ' : 'Pausada: ') : (en ? 'Playing: ' : 'Em andamento: ');
-      messages.push(action + name(glide));
-    }
-    if (queued !== null) messages.push(en ? 'Up next: ' + name(queued) : 'Na fila: ' + name(queued));
-    status.textContent = messages.join(' · ');
-  };
-  const locale = new MutationObserver(syncDances);
-  locale.observe(document.documentElement, { attributes:true, attributeFilter:['lang'] });
   // The warm rim light sits behind her. Seen from the back it becomes a front light and burns out the suit,
   // so it fades as the camera orbits round.
   const gaze = new Vector3();
@@ -152,24 +115,22 @@ export async function mountSophia(
     const beat = t - notice;
     const attention = pulse(beat - 0.52, 0.38);
     const breath = Math.sin(1.62 * t);
-    // Eight counts of swing with alternating support.
-    if (queued !== null && t - dance >= length) {
-      steps(1);
-      glide = queued;
-      dance = t;
-      queued = null;
-      syncDances();
-    } else if (playing && t - dance >= length) {
-      playing = false;
-      syncDances();
+    const danceTime = Math.max(0, t - 1.2);
+    const index = Math.floor(danceTime / interval);
+    const glide = index % 2 === 1;
+    if (t >= 1.2 && index !== danceIndex) {
+      danceIndex = index;
+      costume.select(glide);
+      host.dataset.dance = glide ? 'moonwalk' : 'jazz';
     }
-    const bar = Math.min(1, (t - dance) / length);
+    const bar = Math.min(1, (danceTime % interval) / length);
     // In the moonwalk the legs set the rhythm: the arms swing fore and aft against them, once per step.
     const move = steps(bar, glide);
     const envelope = Math.sin(Math.PI * bar) ** 2;
     const swing = glide ? 0 : envelope * Math.sin(8 * Math.PI * bar);
     const arms = 0.3 * move.arms;
     const bounce = envelope * Math.sin(16 * Math.PI * bar);
+    if (!glide) costume.move(swing, bounce, bar);
 
     const welcome = pulse(beat - 0.63, 0.4);
     shoulder(0.045 - 0.34 * envelope - 0.42 * swing - 0.38 * welcome + 0.018 * breath, arms);
@@ -201,7 +162,7 @@ export async function mountSophia(
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
     // 60 fps while she dances, 30 fps while she idles.
-    if (last && now - last < (t - dance < length || queued !== null ? 14 : 32)) return;
+    if (last && now - last < (t >= 1.2 && (t - 1.2) % interval < length ? 14 : 32)) return;
     pose(last ? Math.min(0.08, (now - last) / 1000) : 0);
     last = now;
   }
@@ -226,9 +187,10 @@ export async function mountSophia(
     sync();
     visibility.disconnect();
     size.disconnect();
-    locale.disconnect();
     events.abort();
-    canvas.hidden = controls.hidden = true;
+    delete host.dataset.ready;
+    host.dataset.static = '';
+    canvas.tabIndex = -1;
     for (const mesh of meshes) {
       mesh.geometry.dispose();
       mesh.skeleton.dispose();
@@ -242,16 +204,18 @@ export async function mountSophia(
   }
   canvas.addEventListener('webglcontextlost', dispose, options);
   document.addEventListener('visibilitychange', sync, options);
-  toggle.addEventListener(
-    'click',
-    () => {
-      paused = !paused;
-      toggle.setAttribute('aria-pressed', String(!paused));
-      syncDances();
-      sync();
-    },
-    options,
-  );
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  reduceMotion.addEventListener('change', () => {
+    paused = reduceMotion.matches;
+    sync();
+  }, options);
+  canvas.addEventListener('keydown', (event) => {
+    if (event.code !== 'Space') return;
+    event.preventDefault();
+    if (event.repeat) return;
+    paused = !paused;
+    sync();
+  }, options);
   const intro = host.closest('section')!;
   intro.addEventListener(
     'pointermove',
@@ -280,34 +244,12 @@ export async function mountSophia(
     },
     options,
   );
-  for (const button of [moonwalk, jazz]) {
-    button.addEventListener(
-      'click',
-      () => {
-        if (paused) toggle.click();
-        const wanted = button === moonwalk;
-        if (t - dance < length) {
-          // Same dance again cancels a waiting change; the other one waits for the end of this one.
-          queued = glide === wanted ? null : wanted;
-          syncDances();
-          return;
-        }
-        steps(1);
-        glide = wanted;
-        dance = t;
-        playing = true;
-        syncDances();
-      },
-      options,
-    );
-  }
   intro.querySelectorAll('a').forEach((link) => {
     link.addEventListener('focus', greet, options);
     link.addEventListener('pointerenter', greet, options);
   });
   try {
     if (
-      signal.aborted ||
       context.isContextLost() ||
       !meshes.length ||
       meshes.some((mesh) => !(mesh.material as MeshStandardMaterial).map)
@@ -315,9 +257,7 @@ export async function mountSophia(
       throw Error('Sophia could not be displayed');
     }
     resize();
-    canvas.hidden = controls.hidden = false;
-    syncDances();
-    toggle.setAttribute('aria-pressed', String(!paused));
+    host.dataset.ready = '';
     visibility.observe(host);
     size.observe(host);
   } catch (error) {

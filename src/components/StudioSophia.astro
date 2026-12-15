@@ -1,129 +1,46 @@
-<div class="observatory" data-studio-fox>
-  <div class="art" aria-hidden="true">
-    <div class="velvet"></div>
-    <div class="boards"></div>
-    <div class="beam"></div>
-    <svg class="dust" viewBox="0 0 560 520">
-      {Array.from({ length: 52 }, (_, i) => (
-        <circle
-          cx={280 + Math.sin(i * 49) * (44 + ((i * 113) % 370) * 0.36)}
-          cy={54 + ((i * 113) % 370)}
-          r={0.5 + (i % 4) * 0.38}
-          fill="#fff0be"
-          opacity={0.25 + (i % 5) * 0.14}
-        />
-      ))}
-    </svg>
-    <div class="pool"></div>
-    <img
-      class="poster"
-      src="/assets/characters/sophia/studio/sophia-moonwalk.webp"
-      alt=""
-      width="1050"
-      height="975"
-      fetchpriority="high"
-    />
-    <canvas hidden></canvas>
-  </div>
-  <button class="enable" data-enable hidden aria-label="Explorar em 3D a Sophia no palco">
-    Explorar em 3D
-  </button>
-  <div class="camera" data-camera hidden>
-    <div role="group" aria-label="Câmera da Sophia">
-      <button data-view="left" aria-label="Girar para a esquerda">
-        ↶
-      </button>
-      <button data-view="out" aria-label="Afastar">
-        −
-      </button>
-      <button data-view="reset" aria-keyshortcuts="ArrowUp ArrowDown" aria-label="Recentrar">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="5" />
-          <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
-        </svg>
-      </button>
-      <button data-view="in" aria-label="Aproximar">
-        +
-      </button>
-      <button data-view="right" aria-label="Girar para a direita">
-        ↷
-      </button>
-
-      <button type="button" data-pause aria-pressed="true" aria-label="Animação da Sophia">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-          <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z" />
-          <path class="play" d="M6 3l15 9-15 9z" />
-        </svg>
-      </button>
+---
+import StudioSceneHelp from './StudioSceneHelp.astro';
+---
+<div class="stage">
+  <div class="observatory scene" data-studio-fox data-reveal="studio-bloom">
+    <div class="art">
+      <div class="velvet"></div>
+      <div class="boards"></div>
+      <div class="beam"></div>
+      <svg class="dust" aria-hidden="true" viewBox="0 0 560 520">
+        {Array.from({ length: 52 }, (_, i) => (
+          <circle
+            cx={280 + Math.sin(i * 49) * (44 + ((i * 113) % 370) * 0.36)}
+            cy={54 + ((i * 113) % 370)}
+            r={0.5 + (i % 4) * 0.38}
+            fill="#fff0be"
+            opacity={0.25 + (i % 5) * 0.14}
+          />
+        ))}
+      </svg>
+      <div class="pool"></div>
+      <img
+        class="poster"
+        src="/assets/characters/sophia/studio/sophia-jazz.webp"
+        alt=""
+        width="1050"
+        height="975"
+        fetchpriority="high"
+      />
+      <canvas tabindex="-1" aria-label="Sophia no palco" aria-describedby="stage-help"></canvas>
     </div>
-    <div class="dances">
-      <button data-moonwalk lang="en" type="button" aria-pressed="false">
-        Moonwalk
-      </button>
-      <button data-jazz lang="en" type="button" aria-pressed="false">
-        Jazz
-      </button>
-    </div>
-    <p class="dance-status" data-dance-status role="status" aria-atomic="true"></p>
-    <p data-locale-en="Drag to rotate. Pinch or scroll to zoom.">
-      Arraste para girar. Use a pinça ou a rolagem para aproximar.
-    </p>
   </div>
+  <StudioSceneHelp id="stage-help" />
 </div>
 
 <script>
-  const host = document.querySelector<HTMLElement>('[data-studio-fox]')!;
-  const canvas = host.querySelector('canvas')!;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  let cleanup: (() => void) | undefined;
-  let pending: AbortController | undefined;
-  let visible = false;
+  import { observeStudioScene } from '../scripts/studio-scenes';
 
-  const enable = host.querySelector<HTMLButtonElement>('[data-enable]')!;
-  async function refresh(manual = false) {
-    const supported = Boolean(window.WebGL2RenderingContext && window.DecompressionStream);
-    if (!manual && (reduced.matches || connection?.saveData)) {
-      enable.hidden = !supported;
-      pending?.abort();
-      cleanup?.();
-      pending = cleanup = undefined;
-      return;
-    }
-    enable.hidden = true;
-    if (!supported) host.dataset.static = '';
-    if ((!visible && !manual) || pending || !supported) return;
-    // A browser can expose the WebGL2 interface while the device cannot allocate a context.
-    const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
-    if (!context) {
-      host.dataset.static = '';
-      return;
-    }
-    const request = (pending = new AbortController());
-    try {
-      const { mountSophia } = await import('../scripts/studio-sophia');
-      if (!request.signal.aborted) {
-        const dispose = await mountSophia(host, context, request.signal, reduced.matches);
-        if (request.signal.aborted) dispose();
-        else {
-          delete host.dataset.static;
-          cleanup = dispose;
-        }
-      }
-    } catch (err) {
-      if (!request.signal.aborted) {
-        host.dataset.static = '';
-        console.warn('Sophia is using the lightweight fallback.', err);
-      }
-    }
-  }
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible && !pending) refresh();
+  const host = document.querySelector<HTMLElement>('[data-studio-fox]')!;
+  observeStudioScene(host, async (paused, context) => {
+    const { mountSophia } = await import('../scripts/studio-sophia');
+    await mountSophia(host, paused, context);
   });
-  observer.observe(host);
-  enable.addEventListener('click', () => refresh(true));
-  reduced.addEventListener('change', () => refresh());
 </script>
 
 <style>
@@ -142,110 +59,6 @@
     width: 100%;
     height: 100%;
   }
-  .art:has(canvas:not([hidden])) .poster {
-    visibility: hidden;
-  }
-  canvas {
-    touch-action: none;
-    cursor: grab;
-  }
-  canvas:active {
-    cursor: grabbing;
-  }
-  .camera {
-    position: absolute;
-    top: calc(100% + 1rem);
-    width: 100%;
-    text-align: center;
-  }
-  .camera [role='group'] {
-    display: flex;
-    justify-content: center;
-    gap: clamp(0px, 1cqw, 6px);
-  }
-  .camera p {
-    font-size: 0.8rem;
-    line-height: 1.35;
-    margin-top: 0.65rem;
-  }
-  button {
-    padding: 0;
-    font: bold 1.25rem system-ui;
-    flex-shrink: 1;
-    width: var(--target-min);
-    height: var(--target-min);
-    border: 0;
-    border-radius: 50%;
-    color: var(--ink);
-    background: var(--paper);
-    box-shadow: none;
-    border: 1px solid var(--edge);
-    cursor: pointer;
-  }
-  button:hover {
-    color: var(--brick);
-  }
-  button[data-jazz] {
-    font-size: 0.82rem;
-  }
-  .observatory {
-    margin-bottom: 12.5rem;
-  }
-  @container (max-width: 320px) {
-    button {
-      width: 13.8cqw;
-    }
-  }
-  .dances {
-    display: flex;
-    gap: 0.75rem;
-    justify-content: center;
-    margin-top: 0.7rem;
-  }
-  .dances button {
-    border-radius: 2rem;
-    width: auto;
-    padding: 0 1.25rem;
-    font-size: 0.95rem;
-  }
-  .dances button[aria-pressed='true'] {
-    background: #84233f;
-    color: white;
-  }
-  .dances button[data-queued] {
-    border: 2px dashed currentColor;
-  }
-  .camera .dance-status {
-    min-height: 1.35em;
-    margin-block: 0.4rem 0;
-    font-weight: 650;
-  }
-  .camera .dance-status + p {
-    margin-top: 0.35rem;
-  }
-  /* Same pill, in the same corner, as the other two 3D scenes on this page. */
-  button.enable {
-    position: absolute;
-    right: 0.75rem;
-    bottom: 0.7rem;
-    z-index: 2;
-    width: auto;
-    padding: 0.65rem 1rem;
-    border-radius: 2rem;
-    background: #080e20db;
-    color: #fff3d9;
-    border-color: #fff3d980;
-    font: inherit;
-    font-size: 0.88rem;
-  }
-  button svg {
-    vertical-align: middle;
-  }
-  [aria-pressed='true'] .play,
-  [aria-pressed='false'] .pause {
-    display: none;
-  }
-
   .art {
     overflow: hidden;
     background: #180810;
@@ -310,13 +123,13 @@
   canvas {
     filter: drop-shadow(0 1cqw 1.25cqw #3b0a0085);
   }
-  .observatory:has([data-enable]:not([hidden])),
-  .observatory[data-static] {
-    margin-bottom: 0;
-  }
   @media (prefers-reduced-motion: no-preference) {
-    .beam {
-      animation: focus-light 1.5s var(--ease-emphasized) both;
+    [data-dance] .beam {
+      animation: focus-light 2s var(--ease-emphasized) both;
+    }
+    [data-dance='moonwalk'] .beam {
+      background: conic-gradient(from 155deg at 50% -15%, transparent, #a88bff6b 7deg, #e8d7ffcc 25deg, #82d7ff6b 43deg, transparent 50deg);
+      animation-name: encore-light;
     }
     .dust {
       animation: float-dust 4s ease-out both;
@@ -329,6 +142,9 @@
       70% {
         transform: rotate(4deg) scaleX(1.15);
       }
+    }
+    @keyframes encore-light {
+      from { opacity: 0.35; transform: rotate(11deg); }
     }
     @keyframes float-dust {
       from {
