@@ -1,0 +1,51 @@
+{
+  "name": "portfolio-essays",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node --import tsx src/build.ts",
+    "build:preview": "node --import tsx src/build.ts preview",
+    "build:drafts": "node --import tsx src/build.ts drafts",
+    "typecheck": "tsc --noEmit",
+    "preview": "node scripts/serve.mjs preview-dist",
+    "preview:drafts": "node scripts/serve.mjs draft-dist",
+    "test": "node --import tsx --test scripts/editorial.test.ts",
+    "test:browser": "node scripts/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "hast-util-to-string": "3.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rehype-katex": "7.0.1",
+    "rehype-sanitize": "6.0.0",
+    "rehype-stringify": "10.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.2",
+    "unified": "11.0.5",
+    "unist-util-visit": "5.2.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/hast": "3.0.5",
+    "@types/mdast": "4.0.4",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
+  },
+  "overrides": {
+    "katex": "0.19.1"
+  }
+}
