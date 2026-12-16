@@ -44,6 +44,8 @@ const structuredData = {
 };
 const canonicalUrl = new URL(STUDIO_PATH, SITE.url).href;
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
+const essaysOrigin = 'https://essays.indiolibanes.dev/';
+const essaysHref = import.meta.env.PUBLIC_ESSAYS_URL === essaysOrigin ? essaysOrigin : 'https://horologiarius.com/';
 const legacy = { ...CREATIVE_ANCHOR_PATHS, ...documentationProjectPaths };
 const doc = PUBLIC_PAGES.documentation.path;
 // Mirrors the simplified process at /documentation/#curadoria.
@@ -466,7 +468,7 @@ const path = [
                 <span aria-hidden="true">↓</span>
               </a>
             ))}
-            <a href="https://horologiarius.com/" data-locale-en="Read my essays">Ler meus ensaios</a>
+            <a href={essaysHref} data-locale-en="Read my essays">Ler meus ensaios</a>
           </nav>
         </div>
         <StudioSophia />
