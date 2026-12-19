@@ -119,3 +119,46 @@ test('the bilingual review uses short public URLs', () => {
   assert.equal(articlePath('review-3-6-en'), '/3-6-review-en/');
   assert.equal(articlePath('another-article'), '/textos/another-article/');
 });
+
+test('an italic opening line becomes a notice and the next paragraph the lede', async () => {
+  const render = async (body: string) => (await renderMarkdown(parseSource('research-notes.md', base + body))).html;
+  const withNotice = await render('*Spoiler warning: details follow.*\n\nThe essay begins.\n\nSecond paragraph.');
+  assert.match(withNotice, /<p class="notice"><em>Spoiler warning/);
+  assert.match(withNotice, /<p class="lede">The essay begins\./);
+  assert.equal((withNotice.match(/class="lede"/g) ?? []).length, 1);
+  const plain = await render('It begins *here* with emphasis.\n\nSecond.');
+  assert.match(plain, /<p class="lede">It begins/);
+  assert.doesNotMatch(plain, /notice/);
+  const heading = await render('## Start\n\nBody.');
+  assert.doesNotMatch(heading, /lede|notice/);
+});
+
+test('a translation is not offered as the newer or older article', async () => {
+  const temp = await mkdtemp(join(tmpdir(), 'essays-neighbours-'));
+  const run = () => execFileSync(process.execPath, ['--import', 'tsx', 'src/build.ts', 'production'], {
+    cwd: temp, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  try {
+    await mkdir(join(temp, 'content'));
+    await cp(join(root, 'src'), join(temp, 'src'), { recursive: true });
+    await cp(join(root, 'fixtures'), join(temp, 'fixtures'), { recursive: true });
+    await cp(join(root, 'package.json'), join(temp, 'package.json'));
+    await cp(join(root, 'tsconfig.json'), join(temp, 'tsconfig.json'));
+    await symlink(join(root, 'node_modules'), join(temp, 'node_modules'), 'dir');
+    const file = (slug: string, language: string, published: string, extra = '') => base
+      .replace('research-notes', slug).replace('language: en', `language: ${language}${extra}`)
+      .replace('2026-12-13', published) + 'Text.';
+    await writeFile(join(temp, 'content', 'pair-en.md'), file('pair-en', 'en', '2026-12-20', '\ntranslation: pair-pt'));
+    await writeFile(join(temp, 'content', 'pair-pt.md'), file('pair-pt', 'pt-BR', '2026-12-20', '\ntranslation: pair-en'));
+    await writeFile(join(temp, 'content', 'solo.md'), file('solo', 'en', '2026-12-10'));
+    run();
+    const page = await readFile(join(temp, 'dist/textos/pair-pt/index.html'), 'utf8');
+    const nav = /<nav class="article-nav"[\s\S]*?<\/nav>/.exec(page)?.[0] ?? '';
+    assert.match(nav, /href="\/textos\/solo\/"/);
+    assert.doesNotMatch(nav, /pair-en/);
+    assert.match(page, /data-translation="true" href="\/textos\/pair-en\/"/);
+    assert.match(page, /rel="icon" href="\/favicon\.svg"/);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});

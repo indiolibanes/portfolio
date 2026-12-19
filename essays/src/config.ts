@@ -23,6 +23,9 @@ export const categoryLabels: Record<Locale, Record<Category, string>> = {
   },
 };
 
+// A language is always named in itself, whatever language the page is written in.
+export const languageNames: Record<Locale, string> = { 'pt-BR': 'Português', en: 'English' };
+
 export const copy = {
   'pt-BR': {
     description: 'Ensaios e análises de Kauê Alencar sobre tecnologia, cultura, filosofia e estética.',
@@ -35,6 +38,11 @@ export const copy = {
     navigation: 'Entre publicações', newer: 'Mais recente', older: 'Mais antiga',
     missing: 'Página não encontrada', home: 'Voltar ao índice', notes: 'Notas',
     backToNote: 'Voltar à referência da nota',
+    lede: 'Escrevo ensaios para tentar entender a vida no mundo moderno.',
+    ledeNote: 'Volto sempre à linguagem, à filosofia e aos símbolos que dão sentido às histórias.',
+    author: 'Autor', published: 'Publicado', length: 'Leitura', language: 'Idioma',
+    switchHint: 'Dois cliques em uma área vazia da página também alternam o idioma.',
+    back: 'Voltar ao índice',
   },
   en: {
     description: 'Essays and short analyses by Kauê Alencar on technology, culture, philosophy and aesthetics.',
@@ -47,6 +55,11 @@ export const copy = {
     navigation: 'Between publications', newer: 'Newer article', older: 'Older article',
     missing: 'Page not found', home: 'Back to the index', notes: 'Notes',
     backToNote: 'Return to the footnote reference',
+    lede: 'I write essays to make sense of modern life.',
+    ledeNote: 'I’m drawn to language, philosophy and the symbols that give stories meaning.',
+    author: 'Author', published: 'Published', length: 'Reading time', language: 'Language',
+    switchHint: 'Double-clicking an empty area of the page also switches the language.',
+    back: 'Back to the index',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

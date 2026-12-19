@@ -8,7 +8,7 @@ import rehypeKatex from 'rehype-katex';
 import rehypeStringify from 'rehype-stringify';
 import { visit } from 'unist-util-visit';
 import { toString } from 'hast-util-to-string';
-import type { Root } from 'hast';
+import type { Element, Root } from 'hast';
 import type { Root as MarkdownRoot } from 'mdast';
 import { copy } from './config.js';
 import { mediaName } from './content.js';
@@ -60,6 +60,22 @@ export async function renderMarkdown(source: Source) {
           node.properties.decoding = 'async';
         }
       });
+    })
+    .use(() => (tree: Root) => {
+      // A first paragraph set entirely in italics is a notice (a spoiler warning, say). The
+      // paragraph that opens the essay proper becomes the lede, which carries the drop cap.
+      const blocks = tree.children.filter((node): node is Element => node.type === 'element');
+      const paragraph = (node?: Element) => node?.tagName === 'p';
+      const notice = (node: Element) => {
+        const parts = node.children.filter(child => child.type !== 'text' || child.value.trim());
+        return parts.length === 1 && parts[0].type === 'element' && parts[0].tagName === 'em';
+      };
+      let opening = blocks[0];
+      if (paragraph(opening) && notice(opening)) {
+        opening.properties.className = ['notice'];
+        opening = blocks[1];
+      }
+      if (paragraph(opening)) opening.properties.className = ['lede'];
     })
     .use(rehypeKatex, { output: 'mathml', trust: false, strict: 'error', maxExpand: 1000, maxSize: 20 })
     .use(rehypeStringify);
