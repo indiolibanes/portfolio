@@ -8,6 +8,7 @@ category: culture
 tags: [jogos, narrativa, Wuthering Waves]
 draft: false
 language: pt-BR
+translation: review-3-6-en
 subtitle: "Qingxiao, o cultivo e os limites de uma fórmula que ainda funciona"
 ---
 
