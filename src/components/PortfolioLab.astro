@@ -2,6 +2,7 @@
 import SophiaSigil from './SophiaSigil.astro';
 import SophiaLabWebP from './SophiaLabWebP.astro';
 import ImmersiveBanner from './ImmersiveBanner.astro';
+import EssaysBanner from './EssaysBanner.astro';
 import RheaFace from './rhea/RheaFace.astro';
 import IrisMark from './rhea/IrisMark.astro';
 import PraxisMark from './PraxisMark.astro';
@@ -578,6 +579,8 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
       </div>
     </div>
   </article>}
+
+  {projectNumbers.has('reflexao') && <EssaysBanner />}
 
   {projectNumbers.has('arquitetura') && <article
     id="arquitetura"

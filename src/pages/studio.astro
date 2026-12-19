@@ -4,6 +4,7 @@ import StudioSophia from '../components/StudioSophia.astro';
 import StudioSceneHelp from '../components/StudioSceneHelp.astro';
 import { PROFILE, PUBLIC_PAGES, SITE, STUDIO_PATH, SOCIALS } from '../config';
 import DiscoveryLinks from '../components/DiscoveryLinks.astro';
+import { essaysHref } from '../essays-link';
 import {
   CREATIVE_ANCHOR_PATHS,
   documentationProjectPaths,
@@ -44,8 +45,6 @@ const structuredData = {
 };
 const canonicalUrl = new URL(STUDIO_PATH, SITE.url).href;
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
-const essaysOrigin = 'https://essays.indiolibanes.dev/';
-const essaysHref = import.meta.env.PUBLIC_ESSAYS_URL === essaysOrigin ? essaysOrigin : 'https://horologiarius.com/';
 const legacy = { ...CREATIVE_ANCHOR_PATHS, ...documentationProjectPaths };
 const doc = PUBLIC_PAGES.documentation.path;
 // Mirrors the simplified process at /documentation/#curadoria.

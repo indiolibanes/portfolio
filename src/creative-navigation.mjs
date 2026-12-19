@@ -42,7 +42,7 @@ export const DOCUMENTATION_PROJECT_ANCHORS = {
 
 const sectionAnchors = {
   sobre: ['about-title'],
-  lab: ['lab-title', ...CREATIVE_PROJECT_ANCHORS['voo-prismatico'], ...CREATIVE_PROJECT_ANCHORS.rhea, ...CREATIVE_PROJECT_ANCHORS.praxis, ...CREATIVE_PROJECT_ANCHORS.reflexao],
+  lab: ['lab-title', ...CREATIVE_PROJECT_ANCHORS['voo-prismatico'], ...CREATIVE_PROJECT_ANCHORS.rhea, ...CREATIVE_PROJECT_ANCHORS.praxis, ...CREATIVE_PROJECT_ANCHORS.reflexao, 'ensaios', 'essays-banner-title'],
   percurso: ['background-title', ...CREATIVE_PROJECT_ANCHORS.astrofisica],
   metodo: ['method-title', 'method-projector-light', 'method-projection-face', 'method-screen-paper', 'method-flow-arrow', 'fl-rough'],
   bastidores: ['projetos', 'projects-title', 'curiosities-teaser-title'],
