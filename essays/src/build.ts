@@ -162,7 +162,7 @@ async function generate(directory: string, mode: Mode) {
   ));
   await write('font-licenses.txt', fontLicenses.join('\n\n'));
   await write('_headers', headers(mode));
-  await write('_redirects', '/textos/entre-a-sombra-e-a-formula-wuthering-waves-3-6/ /review-3-6/ 301\n');
+  await write('_redirects', '/textos/entre-a-sombra-e-a-formula-wuthering-waves-3-6/ /3-6-review/ 301\n/review-3-6/ /3-6-review/ 301\n/review-3-6-en/ /3-6-review-en/ 301\n');
   if (mode === 'production') {
     await write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${assetUrl('/sitemap.xml')}\n`);
     await write('sitemap.xml', sitemap(articles));
