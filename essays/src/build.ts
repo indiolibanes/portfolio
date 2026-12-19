@@ -136,7 +136,7 @@ async function generate(directory: string, mode: Mode) {
     const alternate = article.translation ? bySlug.get(article.translation) : undefined;
     const newer = articles[index - 1];
     const older = articles[index + 1];
-    await html(`textos/${article.slug}/index.html`, createElement(Page, {
+    await html(`${articlePath(article.slug).slice(1)}index.html`, createElement(Page, {
       mode, assets, article, alternate, canonical: canonical(article), locale: article.language,
       title: article.title, description: article.description,
       children: createElement(ArticlePage, { mode, article, newer, older, alternate }),
@@ -162,7 +162,7 @@ async function generate(directory: string, mode: Mode) {
   ));
   await write('font-licenses.txt', fontLicenses.join('\n\n'));
   await write('_headers', headers(mode));
-  await write('_redirects', '# Directory routes use the host’s built-in trailing-slash normalization.\n');
+  await write('_redirects', '/textos/entre-a-sombra-e-a-formula-wuthering-waves-3-6/ /review-3-6/ 301\n');
   if (mode === 'production') {
     await write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${assetUrl('/sitemap.xml')}\n`);
     await write('sitemap.xml', sitemap(articles));
