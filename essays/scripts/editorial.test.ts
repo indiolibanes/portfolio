@@ -76,7 +76,7 @@ test('production, review and draft builds have distinct publication boundaries',
       .replace('draft: false', 'draft: true') + 'Hidden marker.');
 
     run('production');
-    assert.match(await read('dist', '_redirects'), /\/textos\/entre-a-sombra-e-a-formula-wuthering-waves-3-6\/ \/review-3-6\/ 301/);
+    assert.match(await read('dist', '_redirects'), /\/textos\/entre-a-sombra-e-a-formula-wuthering-waves-3-6\/ \/3-6-review\/ 301/);
     const index = await read('dist', 'index.html');
     const article = await read('dist', 'textos/research-notes/index.html');
     const feed = await read('dist', 'rss.xml');
@@ -115,7 +115,7 @@ test('production, review and draft builds have distinct publication boundaries',
 });
 
 test('the bilingual review uses short public URLs', () => {
-  assert.equal(articlePath('entre-a-sombra-e-a-formula-wuthering-waves-3-6'), '/review-3-6/');
-  assert.equal(articlePath('review-3-6-en'), '/review-3-6-en/');
+  assert.equal(articlePath('entre-a-sombra-e-a-formula-wuthering-waves-3-6'), '/3-6-review/');
+  assert.equal(articlePath('review-3-6-en'), '/3-6-review-en/');
   assert.equal(articlePath('another-article'), '/textos/another-article/');
 });
