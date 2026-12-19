@@ -1,7 +1,4 @@
 ---
-// Convite ao site de ensaios (essays.indiolibanes.dev). Fica só no modo Criativo, no Laboratório,
-// logo abaixo de "Reflexão": é onde a escrita aparece como trabalho. No Studio o link continua discreto
-// e o modo documental não o recebe. Sem imagens nem scripts: os seis sinais são SVG decorativo.
 import { essaysHref } from '../essays-link';
 ---
 <aside id="ensaios" class="essays-banner" aria-labelledby="essays-banner-title" data-essays-banner>
@@ -46,7 +43,6 @@ import { essaysHref } from '../essays-link';
     font: 500 .76rem/1.4 ui-monospace, 'SFMono-Regular', Menlo, monospace;
     letter-spacing: .14em; text-transform: uppercase; color: var(--eb-brick);
   }
-  /* O losango dourado é a marca de seção do Studio e do site de ensaios. */
   .essays-banner__eyebrow::before {
     content: ''; flex: none; width: .6em; height: .6em; border: 1.5px solid var(--eb-gold); transform: rotate(45deg);
   }
@@ -61,7 +57,7 @@ import { essaysHref } from '../essays-link';
     border-radius: var(--radius-xs); background: var(--eb-brick); color: #fff; font-weight: 700; text-decoration: none;
     transition: background-color .18s ease;
   }
-  .essays-banner__cta::after { content: '→'; }
+  .essays-banner__cta::after { content: '→' / ''; }
   .essays-banner__cta:hover { background: #7b1b33; }
   .essays-banner__cta:focus-visible { outline: 3px solid #7951a7; outline-offset: 3px; }
   .essays-banner__signs {
@@ -74,7 +70,6 @@ import { essaysHref } from '../essays-link';
     .essays-banner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: 32px; }
     .essays-banner__signs { justify-self: end; }
   }
-  /* Modo sério: mesma estrutura, sem cor de acento nos sinais. */
   :global(html[data-serious-mode='true']) .essays-banner { border-radius: var(--radius-xs); }
   :global(html[data-serious-mode='true']) .essays-banner__signs { color: var(--eb-copy); }
   :global(html[data-serious-mode='true']) .essays-banner__signs svg:nth-child(3n + 2) { color: var(--eb-copy); }

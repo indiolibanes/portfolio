@@ -660,13 +660,6 @@ fieldset.lens label {
   color: var(--copy);
 }
 
-/* The essays live elsewhere; one quiet link is enough. */
-footer .margin {
-  gap: 0.35rem;
-  color: var(--copy);
-  font-weight: 500;
-}
-
 @media (max-width: 60rem) {
   .steps {
     grid-template-columns: 1fr 1fr;
@@ -772,13 +765,6 @@ footer .margin {
   .flow li + li::before {
     animation: connect 260ms var(--ease-emphasized) backwards;
     animation-delay: inherit;
-  }
-  footer .margin .hand {
-    transform-origin: 12px 13.5px;
-    transition: transform 900ms var(--ease-emphasized);
-  }
-  footer .margin:is(:hover, :focus-visible) .hand {
-    transform: rotate(360deg);
   }
   @keyframes lens-in {
     from {

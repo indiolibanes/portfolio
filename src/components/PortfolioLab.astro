@@ -580,7 +580,7 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
     </div>
   </article>}
 
-  {projectNumbers.has('reflexao') && <EssaysBanner />}
+  {isCreativeLanding && projectNumbers.has('reflexao') && <EssaysBanner />}
 
   {projectNumbers.has('arquitetura') && <article
     id="arquitetura"
