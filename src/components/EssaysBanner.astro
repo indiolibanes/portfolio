@@ -1,0 +1,79 @@
+---
+import { essaysHref } from '../essays-link';
+---
+<aside id="ensaios" class="essays-banner" aria-labelledby="essays-banner-title" data-essays-banner>
+  <div class="essays-banner__copy">
+    <p class="essays-banner__eyebrow" data-locale-en="Essays · in Portuguese and English">Ensaios · em português e inglês</p>
+    <h2 id="essays-banner-title" class="essays-banner__title" data-locale-en="Essays">Ensaios</h2>
+    <p class="essays-banner__lede" data-locale-en="I write essays to make sense of modern life. I’m drawn to language, philosophy and the symbols that give stories meaning.">Escrevo ensaios para tentar entender a vida no mundo moderno. Volto sempre à linguagem, à filosofia e aos símbolos que dão sentido às histórias.</p>
+    <p class="essays-banner__actions">
+      <a class="essays-banner__cta" href={essaysHref} data-locale-en="Read my essays">Ler meus ensaios</a>
+    </p>
+  </div>
+  <div class="essays-banner__signs" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9" y="9" width="30" height="30" rx="2"/><rect x="19" y="19" width="10" height="10"/></svg>
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M24 8 41 38H7Z"/><circle cx="24" cy="8" r="3.4"/><circle cx="41" cy="38" r="3.4"/><circle cx="7" cy="38" r="3.4"/></svg>
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="18" cy="24" r="12"/><circle cx="30" cy="24" r="12"/></svg>
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 24C12 11 36 11 44 24 36 37 12 37 4 24Z"/><circle cx="24" cy="24" r="4.5"/></svg>
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M24 4 44 24 24 44 4 24Z"/><path d="M24 15 33 24 24 33 15 24Z"/></svg>
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="24" cy="24" r="18"/><path d="M24 6A18 18 0 0 0 24 42Z" fill="currentColor" fill-opacity=".22" stroke="none"/></svg>
+  </div>
+</aside>
+
+<style>
+  .essays-banner {
+    --eb-paper: #fbf6eb;
+    --eb-ink: #281d28;
+    --eb-copy: #51434b;
+    --eb-brick: #92223e;
+    --eb-gold: #b57929;
+    display: grid;
+    gap: 20px;
+    margin: clamp(24px, 4vw, 48px) auto;
+    width: min(1120px, calc(100% - 32px));
+    padding: clamp(22px, 4vw, 44px);
+    border: 1px solid #d7c7b4;
+    border-radius: var(--radius-md);
+    background: var(--eb-paper);
+    color: var(--eb-ink);
+  }
+  :global(.lab) > .essays-banner { margin: 0; width: 100%; scroll-margin-top: 96px; }
+  .essays-banner__eyebrow {
+    display: flex; align-items: center; gap: .7em; margin: 0 0 12px;
+    font: 500 .76rem/1.4 ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--eb-brick);
+  }
+  .essays-banner__eyebrow::before {
+    content: ''; flex: none; width: .6em; height: .6em; border: 1.5px solid var(--eb-gold); transform: rotate(45deg);
+  }
+  .essays-banner__title {
+    margin: 0; font-family: var(--font-display, Georgia, serif); font-weight: 600;
+    font-size: clamp(1.9rem, 5vw, 3.1rem); line-height: 1.05; color: var(--eb-ink);
+  }
+  .essays-banner__lede { margin: 14px 0 0; max-width: 46ch; color: var(--eb-copy); line-height: 1.6; font-size: 1.05rem; }
+  .essays-banner__actions { margin: 22px 0 0; }
+  .essays-banner__cta {
+    display: inline-flex; align-items: center; gap: .5em; min-height: var(--target-min); padding: 0 22px;
+    border-radius: var(--radius-xs); background: var(--eb-brick); color: #fff; font-weight: 700; text-decoration: none;
+    transition: background-color .18s ease;
+  }
+  .essays-banner__cta::after { content: '→' / ''; }
+  .essays-banner__cta:hover { background: #7b1b33; }
+  .essays-banner__cta:focus-visible { outline: 3px solid #7951a7; outline-offset: 3px; }
+  .essays-banner__signs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-content: center; justify-items: center;
+    color: var(--eb-brick); max-width: 320px; width: 100%;
+  }
+  .essays-banner__signs svg { width: clamp(44px, 9vw, 64px); height: auto; }
+  .essays-banner__signs svg:nth-child(3n + 2) { color: var(--eb-gold); }
+  @media (min-width: 860px) {
+    .essays-banner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: 32px; }
+    .essays-banner__signs { justify-self: end; }
+  }
+  :global(html[data-serious-mode='true']) .essays-banner { border-radius: var(--radius-xs); }
+  :global(html[data-serious-mode='true']) .essays-banner__signs { color: var(--eb-copy); }
+  :global(html[data-serious-mode='true']) .essays-banner__signs svg:nth-child(3n + 2) { color: var(--eb-copy); }
+  @media (prefers-reduced-motion: reduce) {
+    .essays-banner__cta { transition: none; }
+  }
+</style>
