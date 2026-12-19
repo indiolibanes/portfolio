@@ -55,6 +55,21 @@ Use `language: en` for English. Set `translation` to the other article's slug in
 
 The production command `npm run build` writes `dist/`, including HTML, RSS, sitemap, robots, headers, and fingerprinted assets. An empty site is valid and has an empty RSS channel. No editorial variables, service credentials, CMS or database are required.
 
+## Editorial template
+
+The look is one template, not per-essay styling. It borrows the portfolio's Studio mode (warm paper, brick and gold, an aubergine night theme) and is built from a few rules:
+
+- **Category sign and accent.** Each category has one colour and one geometric sign (`src/sigils.tsx`, accents in `src/style.css`). A page takes both from its category, so a new essay needs no styling. An uncategorised essay gets the brick accent and a plain diamond. Colour is never the only cue: the category name always sits beside the sign.
+- **Numbering.** Essays are numbered in publication order and shown as `◇ 01 / Culture`. A translation shares the number of its original.
+- **Header.** Centred and symmetrical: sign between two rules, kicker, title, subtitle and a four-cell sheet (author, date, reading time, language). The language cell links to the translation.
+- **Opening.** A first paragraph set entirely in italics becomes a notice (a spoiler warning, for example). The next paragraph is the lede and takes the drop cap. Nothing in the Markdown changes for this.
+- **Body.** Newsreader at about 66 characters a line and 1.72 line height. Paragraphs run on with a first-line indent, like a printed essay; a heading, list or quote restarts flush left. Level-two headings are numbered `01`, `02`, … and match the table of contents. `**bold**` takes the portfolio's marker highlight; `---` becomes a diamond rule.
+- **Fonts.** Fraunces for display, Newsreader for text, Inter for small interface text and IBM Plex Mono for labels, all open-licensed and self-hosted (licences in `font-licenses.txt`).
+- **Language gesture.** A page with a translation switches to it on a double click or double tap, as the portfolio does. A mouse double click only counts on empty ground, never on text, so selecting a word still works; a double tap counts on any inert area. The visible language link stays the primary route and the page works without JavaScript.
+- **Motion.** The category sign is drawn once when a page opens, rows lift on hover and pages cross-fade. All of it is off under `prefers-reduced-motion`.
+
+`fixtures/demo-modelo.md` shows every element in the review build (`npm run build:preview`).
+
 ## Verification
 
 ```sh

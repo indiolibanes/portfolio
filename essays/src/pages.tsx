@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { articlePath, categories, categoryLabels, copy, displayDate, site } from './config.js';
+import { articlePath, categories, categoryLabels, copy, displayDate, languageNames, site } from './config.js';
 import type { Category, Locale } from './config.js';
 import type { Mode } from './content.js';
 import type { Article } from './markdown.js';
+import { Sigil } from './sigils.js';
 
 export type Assets = { css: string; js: string };
 type PageProps = {
@@ -20,6 +21,22 @@ type PageProps = {
 
 function jsonLd(value: object) {
   return JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+// Essays are numbered in publication order. A translation shares the number of its original.
+export function numbering(articles: Article[]) {
+  const numbers = new Map<string, number>();
+  const ordered = [...articles].sort((a, b) => a.published.localeCompare(b.published) || a.slug.localeCompare(b.slug));
+  let next = 1;
+  for (const article of ordered) {
+    if (numbers.has(article.slug)) continue;
+    numbers.set(article.slug, next);
+    if (article.translation) numbers.set(article.translation, next);
+    next++;
+  }
+  return numbers;
 }
 
 export function Page({
@@ -54,7 +71,10 @@ export function Page({
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <meta name="color-scheme" content="light dark" />
+      <meta name="theme-color" content="#fbf6eb" media="(prefers-color-scheme: light)" />
+      <meta name="theme-color" content="#18121c" media="(prefers-color-scheme: dark)" />
       <title>{metaTitle}</title>
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       <meta name="description" content={metaDescription} />
       <link rel="stylesheet" href={assets.css} />
       <script src={assets.js} />
@@ -91,7 +111,7 @@ export function Page({
       <a className="skip-link" href="#main">{labels.skip}</a>
       <div className="shell">
         <header className="masthead">
-          <a className="masthead-name" href="/">{site.name}</a>
+          <a className="masthead-name" href="/"><span className="wordmark-glyph" aria-hidden="true"></span>{site.name}</a>
           <div className="masthead-utilities">
             <a href={site.portfolio}>{labels.portfolio} <span className="external-arrow" aria-hidden="true"></span></a>
             <label className="theme" data-theme-control hidden>
@@ -117,6 +137,7 @@ export function Page({
   </html>;
 }
 
+
 function PostDate({ date, locale = site.locale }: { date: string; locale?: Locale }) {
   return <time dateTime={date}>{displayDate(date, locale)}</time>;
 }
@@ -124,7 +145,7 @@ function PostDate({ date, locale = site.locale }: { date: string; locale?: Local
 function EntryLabel({ article, locale }: { article: Article; locale: Locale }) {
   const labels = copy[locale];
   return <>
-    {article.category && <span>{categoryLabels[locale][article.category]}</span>}
+    {article.category && <span className="entry-category">{categoryLabels[locale][article.category]}</span>}
     {article.demo && <span className="demo-marker">{labels.demo}</span>}
     {article.draft && <span className="demo-marker">{labels.draft}</span>}
   </>;
@@ -133,41 +154,68 @@ function EntryLabel({ article, locale }: { article: Article; locale: Locale }) {
 export function IndexPage({ articles, mode, category }: { articles: Article[]; mode: Mode; category?: Category }) {
   const locale = site.locale;
   const labels = copy[locale];
+  const numbers = numbering(articles);
   const populated = categories.filter(key => articles.some(article => article.category === key));
   const showFilters = articles.length >= 3 && populated.length >= 2;
   const selected = category ? articles.filter(article => article.category === category) : articles;
   const featured = category ? undefined : selected[0];
+  const number = (article: Article) => pad(numbers.get(article.slug) ?? 0);
 
   return <main id="main" tabIndex={-1} className="index-page">
     <div className="index-heading">
-      <h1>{category ? categoryLabels[locale][category] : site.name}</h1>
-      <p>{site.author}</p>
+      <div className="index-title">
+        <p className="kicker"><span className="kicker-mark" aria-hidden="true"></span>{category ? labels.archive : site.author}</p>
+        <h1>{category ? categoryLabels[locale][category] : site.name}</h1>
+      </div>
+      <div className="index-lede">
+        {category ? <span data-category={category}><Sigil category={category} className="sigil-hero" /></span> : <>
+          <p className="lede-main">{labels.lede}</p>
+          <p className="lede-note">{labels.ledeNote}</p>
+          {populated.length > 0 && <div className="sigil-row" aria-hidden="true">
+            {populated.map(key => <span key={key} data-category={key}><Sigil category={key} /></span>)}
+          </div>}
+        </>}
+      </div>
     </div>
     {mode === 'preview' && <p className="preview-notice">{labels.demoNotice}</p>}
-    {featured && <section className="featured" aria-labelledby="featured-label">
-      <div className="featured-meta">
-        <h2 id="featured-label" className="eyebrow">{labels.latest}</h2>
-        <PostDate date={featured.published} />
-        <EntryLabel article={featured} locale={locale} />
+    {featured && <section className="featured" data-category={featured.category} aria-labelledby="featured-label">
+      <div className="featured-sigil" aria-hidden="true">
+        <Sigil category={featured.category} className="sigil-feature" />
+        <span className="featured-number">{number(featured)}</span>
       </div>
-      <div className="featured-entry" lang={featured.language}>
-        <h3><a href={articlePath(featured.slug)}>{featured.title}</a></h3>
-        <p>{featured.description}</p>
-        <span className="featured-link" aria-hidden="true">→</span>
+      <div className="featured-body">
+        <div className="featured-meta">
+          <h2 id="featured-label" className="eyebrow">{labels.latest}</h2>
+          <PostDate date={featured.published} />
+          <EntryLabel article={featured} locale={locale} />
+        </div>
+        <div className="featured-entry" lang={featured.language}>
+          <h3><a href={articlePath(featured.slug)}>{featured.title}</a></h3>
+          <p>{featured.description}</p>
+        </div>
       </div>
+      <span className="featured-link" aria-hidden="true">→</span>
     </section>}
     <section className="archive" aria-labelledby="archive-title">
       <div className="archive-heading">
         <h2 id="archive-title">{labels.archive}</h2>
         {showFilters && <nav className="filters" aria-label={labels.filter}>
           <a href={category ? '/' : '#archive-title'} aria-current={!category ? 'page' : undefined}>{labels.all}</a>
-          {populated.map(key => <a key={key} href={`/categorias/${key}/`}
-            aria-current={key === category ? 'page' : undefined}>{categoryLabels[locale][key]}</a>)}
+          {populated.map(key => <a key={key} data-category={key} href={`/categorias/${key}/`}
+            aria-current={key === category ? 'page' : undefined}><Sigil category={key} />{categoryLabels[locale][key]}</a>)}
         </nav>}
       </div>
       {selected.length ? <ol className="entries">
-        {selected.map(article => <li className="entry" key={article.slug}>
-          <div className="entry-meta"><PostDate date={article.published} /><EntryLabel article={article} locale={locale} /></div>
+        {selected.map(article => <li className="entry" data-category={article.category} key={article.slug}>
+          <div className="entry-meta">
+            <div className="entry-id" aria-hidden="true">
+              <span className="entry-number">{number(article)}</span>
+              <Sigil category={article.category} className="sigil-entry" />
+            </div>
+            <PostDate date={article.published} />
+            <EntryLabel article={article} locale={locale} />
+            {article.language !== locale && <span className="lang-tag" lang={article.language}>{article.language.toUpperCase()}</span>}
+          </div>
           <div className="entry-copy" lang={article.language}>
             <h3><a href={articlePath(article.slug)}>{article.title}</a></h3>
             <p>{article.description}</p>
@@ -179,30 +227,60 @@ export function IndexPage({ articles, mode, category }: { articles: Article[]; m
   </main>;
 }
 
-export function ArticlePage({ article, newer, older, alternate, mode }: {
-  article: Article; newer?: Article; older?: Article; alternate?: Article; mode: Mode;
+export function ArticlePage({ article, newer, older, alternate, mode, number }: {
+  article: Article; newer?: Article; older?: Article; alternate?: Article; mode: Mode; number: number;
 }) {
   const locale = article.language;
   const labels = copy[locale];
   const headings = article.headings.filter(heading => heading.depth <= 3);
   const showToc = headings.length > 0 && (article.toc ?? (headings.length >= 4 && article.minutes >= 5));
   const shareUrl = mode === 'production' ? new URL(articlePath(article.slug), site.origin).href : '';
+  // Portuguese is always listed first, so the pair keeps one order on both pages.
+  const versions = (alternate ? [article, alternate] : [article]).sort((a, b) => +(a.language === 'en') - +(b.language === 'en'));
 
-  return <main id="main" tabIndex={-1} className="reading-page">
+  return <main id="main" tabIndex={-1} className="reading-page" data-category={article.category}>
     <article>
+      <nav className="crumb" aria-label={labels.back}><a href="/">{labels.archive}</a></nav>
       <header className="reading-header">
-        <div className="reading-kicker"><a href="/">{labels.archive}</a><EntryLabel article={article} locale={locale} /></div>
+        <div className="ornament" aria-hidden="true">
+          <span className="ornament-rule"></span>
+          <Sigil category={article.category} className="sigil-title" />
+          <span className="ornament-rule"></span>
+        </div>
+        <p className="reading-kicker">
+          <span className="kicker">
+            <span className="kicker-mark" aria-hidden="true"></span>
+            <span className="kicker-index">{pad(number)}</span>
+            {article.category && <span>{categoryLabels[locale][article.category]}</span>}
+          </span>
+          {article.demo && <span className="demo-marker">{labels.demo}</span>}
+          {article.draft && <span className="demo-marker">{labels.draft}</span>}
+        </p>
         <h1>{article.title}</h1>
         {article.subtitle && <p className="subtitle">{article.subtitle}</p>}
-        <div className="byline">
-          <span>{article.author}</span>
-          <PostDate date={article.published} locale={locale} />
-          <span>{article.minutes} {labels.read}</span>
-          {article.updated && <span>{labels.updated} <PostDate date={article.updated} locale={locale} /></span>}
-          {alternate && <a href={articlePath(alternate.slug)} lang={alternate.language} hrefLang={alternate.language}>
-            {alternate.language === 'en' ? 'English' : 'Português'}
-          </a>}
-        </div>
+        <dl className="ficha">
+          <div><dt>{labels.author}</dt><dd>{article.author}</dd></div>
+          <div>
+            <dt>{labels.published}</dt>
+            <dd>
+              <PostDate date={article.published} locale={locale} />
+              {article.updated && <small>{labels.updated} <PostDate date={article.updated} locale={locale} /></small>}
+            </dd>
+          </div>
+          <div><dt>{labels.length}</dt><dd>{article.minutes} {labels.read}</dd></div>
+          <div>
+            <dt>{labels.language}</dt>
+            <dd className="ficha-language">
+              {versions.flatMap((version, position) => {
+                const item = version.slug === article.slug
+                  ? <span key={version.slug} lang={version.language} aria-current="true">{languageNames[version.language]}</span>
+                  : <a key={version.slug} data-translation href={articlePath(version.slug)} lang={version.language}
+                    hrefLang={version.language} title={labels.switchHint}>{languageNames[version.language]}</a>;
+                return position ? [<i key={`sep-${position}`} aria-hidden="true">/</i>, item] : [item];
+              })}
+            </dd>
+          </div>
+        </dl>
       </header>
       {article.cover && <figure className="cover"><img {...article.cover} /></figure>}
       <div className={`reading-grid${showToc ? ' with-toc' : ''}`}>
@@ -214,6 +292,7 @@ export function ArticlePage({ article, newer, older, alternate, mode }: {
         </nav>}
         <div className="reading-copy">
           <div className="prose" dangerouslySetInnerHTML={{ __html: article.html }} />
+          <div className="fleuron" aria-hidden="true"><span></span><i></i><span></span></div>
           <div className="share" data-share hidden>
             <button type="button" data-copy={shareUrl} data-copied={labels.copied} data-copy-error={labels.copyError}>
               {labels.share}
@@ -225,8 +304,8 @@ export function ArticlePage({ article, newer, older, alternate, mode }: {
       </div>
     </article>
     {(newer || older) && <nav className="article-nav" aria-label={labels.navigation}>
-      {[{ article: newer, label: labels.newer }, { article: older, label: labels.older }].map(({ article: neighbor, label }) =>
-        neighbor && <a key={neighbor.slug} href={articlePath(neighbor.slug)}>
+      {[{ article: newer, label: labels.newer, side: 'newer' }, { article: older, label: labels.older, side: 'older' }].map(({ article: neighbor, label, side }) =>
+        neighbor && <a key={neighbor.slug} data-side={side} href={articlePath(neighbor.slug)}>
           <span className="eyebrow">{label}</span><span lang={neighbor.language}>{neighbor.title}</span>
         </a>
       )}

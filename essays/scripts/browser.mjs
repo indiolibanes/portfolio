@@ -135,6 +135,36 @@ try {
     await context.close();
   }
 
+  // Language gesture: a mouse double click counts on empty ground only; a double tap counts anywhere inert.
+  const gesture = await browser.newContext({ viewport: { width: 1280, height: 900 }, hasTouch: true, baseURL: origin });
+  const reader = await gesture.newPage();
+  const faults = [];
+  reader.on('pageerror', error => faults.push(error.message));
+  await reader.goto(articlePath);
+  await reader.mouse.dblclick(24, 600);
+  await reader.waitForURL('**/textos/demo-reading-note/');
+  assert.equal(await reader.locator('html').getAttribute('lang'), 'en');
+  await reader.goto(articlePath);
+  await reader.locator('.prose p').first().dblclick();
+  await reader.waitForTimeout(400);
+  assert.ok(reader.url().endsWith(articlePath), 'a double click on the text selects a word and stays');
+  assert.ok((await reader.evaluate(() => getSelection().toString())).length > 0);
+  await reader.getByRole('link', { name: 'English', exact: true }).dblclick();
+  await reader.waitForURL('**/textos/demo-reading-note/');
+  await reader.goto(articlePath);
+  const text = await reader.locator('.prose p').first().boundingBox();
+  const x = text.x + 40;
+  const y = text.y + text.height / 2;
+  await reader.touchscreen.tap(x, y);
+  await reader.touchscreen.tap(x, y);
+  await reader.waitForURL('**/textos/demo-reading-note/');
+  await reader.goto('/');
+  await reader.mouse.dblclick(24, 600);
+  await reader.waitForTimeout(300);
+  assert.equal(new URL(reader.url()).pathname, '/', 'a page without a translation ignores the gesture');
+  assert.deepEqual(faults, []);
+  await gesture.close();
+
   const noJs = await browser.newContext({ javaScriptEnabled: false, baseURL: origin });
   const basic = await noJs.newPage();
   await basic.goto('/');

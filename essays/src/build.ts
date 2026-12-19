@@ -11,7 +11,7 @@ import { loadSources, mediaName } from './content.js';
 import type { Mode } from './content.js';
 import { renderMarkdown } from './markdown.js';
 import type { Article } from './markdown.js';
-import { ArticlePage, IndexPage, MissingPage, Page } from './pages.js';
+import { ArticlePage, IndexPage, MissingPage, Page, numbering } from './pages.js';
 import type { Assets } from './pages.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -103,6 +103,7 @@ async function generate(directory: string, mode: Mode) {
   );
   const assets = await emitAssets(directory);
   const bySlug = new Map(articles.map(article => [article.slug, article]));
+  const numbers = numbering(articles);
 
   async function write(relative: string, text: string) {
     const path = join(directory, relative);
@@ -134,12 +135,14 @@ async function generate(directory: string, mode: Mode) {
   const media = new Map<string, boolean>();
   for (const [index, article] of articles.entries()) {
     const alternate = article.translation ? bySlug.get(article.translation) : undefined;
-    const newer = articles[index - 1];
-    const older = articles[index + 1];
+    // A translation is the same text, not a neighbour in the archive.
+    const others = (list: Article[]) => list.filter(other => other !== alternate);
+    const newer = others(articles.slice(0, index)).at(-1);
+    const older = others(articles.slice(index + 1))[0];
     await html(`${articlePath(article.slug).slice(1)}index.html`, createElement(Page, {
       mode, assets, article, alternate, canonical: canonical(article), locale: article.language,
       title: article.title, description: article.description,
-      children: createElement(ArticlePage, { mode, article, newer, older, alternate }),
+      children: createElement(ArticlePage, { mode, article, newer, older, alternate, number: numbers.get(article.slug) ?? 0 }),
     }));
     if (article.cover) article.assets.add(mediaName(article.cover.src));
     for (const name of article.assets) {
@@ -157,10 +160,12 @@ async function generate(directory: string, mode: Mode) {
     await cp(path, join(directory, 'media', name));
   }
 
-  const fontLicenses = await Promise.all(['newsreader', 'inter'].map(name =>
-    readFile(join(root, 'node_modules', '@fontsource-variable', name, 'LICENSE'), 'utf8')
-  ));
+  const fontLicenses = await Promise.all([
+    '@fontsource-variable/newsreader', '@fontsource-variable/inter', '@fontsource-variable/fraunces', '@fontsource/ibm-plex-mono',
+  ].map(name => readFile(join(root, 'node_modules', name, 'LICENSE'), 'utf8')));
   await write('font-licenses.txt', fontLicenses.join('\n\n'));
+  // The wordmark's gold diamond, legible on light and dark browser chrome alike.
+  await write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 4 28 16 16 28 4 16Z" fill="none" stroke="#b57929" stroke-width="3.2" stroke-linejoin="round"/></svg>\n');
   await write('_headers', headers(mode));
   await write('_redirects', '/textos/entre-a-sombra-e-a-formula-wuthering-waves-3-6/ /3-6-review/ 301\n/review-3-6/ /3-6-review/ 301\n/review-3-6-en/ /3-6-review-en/ 301\n');
   if (mode === 'production') {
