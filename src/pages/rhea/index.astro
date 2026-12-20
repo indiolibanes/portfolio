@@ -11,6 +11,39 @@ import '../../styles/iris-mark.css';
 
 const REPO = 'https://github.com/indiolibanes/RHEA';
 const DOCS = REPO + '/blob/main/docs/';
+const PRIVATE_RHEA = 'https://private.horologiarius.com/rhea/';
+const workspaceTools = [
+  {
+    name: 'Google Drive', path: 'gdrive', icons: ['drive'],
+    en: 'Browse and organize the files in your connected Drive account.',
+    pt: 'Encontre e organize os arquivos da sua conta conectada ao Drive.',
+  },
+  {
+    name: 'MEGA', path: 'mega', icons: ['mega'],
+    en: 'Open the collections you have connected to RHEA.',
+    pt: 'Abra as coleções que você conectou à RHEA.',
+  },
+  {
+    name: 'Íris', path: 'iris', icons: ['iris'],
+    en: 'Organize illustration collections and follow artists and tags.',
+    pt: 'Organize coleções de ilustrações e acompanhe artistas e tags.',
+  },
+  {
+    name: 'Telegram', path: 'library', icons: ['telegram'],
+    en: 'Browse your media library and its Telegram sources.',
+    pt: 'Consulte sua biblioteca de mídia e as fontes do Telegram.',
+  },
+  {
+    name: 'Scrinium', path: 'scrinium', icons: ['scrinium'],
+    en: 'Encrypted backups and restores in the Obsidian plugin.',
+    pt: 'Backup e restauração cifrados pelo plugin do Obsidian.',
+  },
+  {
+    name: 'Assistants', namePt: 'Assistentes', path: '#assistente', icons: ['gpt', 'claude', 'gemini'],
+    en: 'Manage the assistants connected through MCP and review their permissions.',
+    pt: 'Gerencie os assistentes conectados por MCP e revise suas permissões.',
+  },
+];
 
 const title = 'RHEA: organize your private digital libraries';
 const description =
@@ -188,6 +221,7 @@ const steps = [
         <span class="rhea-bar__name" aria-hidden="true">RHEA</span>
       </a>
       <nav class="rhea-bar__nav" aria-label="RHEA">
+        <a href="#workspace" data-pt="Ferramentas">Tools</a>
         <a href="#overview" data-pt="Visão geral">Overview</a>
         <a href="#boundaries" data-pt="Limites">Boundaries</a>
         <a href="#start" data-pt="Começar">Get started</a>
@@ -240,13 +274,40 @@ const steps = [
           <a href="https://gemini.google.com/" aria-label="Gemini" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/googlegemini/8E75FF" alt="Gemini" width="30" height="30" loading="lazy" /></a>
         </div>
         <p class="rhea-hero__actions" data-kx-reveal="up" data-kx-delay="1300" data-kx-watch>
-          <a class="rhea-button rhea-button--primary kx-rim kx-magnet kx-nudge" data-kx-magnet data-pt="Ver o repositório" href={REPO} rel="noopener noreferrer">
+          <a class="rhea-button rhea-button--primary kx-rim kx-magnet kx-nudge" data-kx-magnet data-pt="Abrir espaço privado" href={PRIVATE_RHEA} rel="noreferrer">
+            Open private workspace <span aria-hidden="true">↗</span>
+          </a>
+          <a class="rhea-button kx-glow kx-magnet kx-nudge" data-kx-magnet data-pt="Ver o repositório" href={REPO} rel="noopener noreferrer">
             View the repository <span aria-hidden="true">↗</span>
           </a>
           <a class="rhea-button kx-glow kx-magnet kx-nudge" data-kx-magnet data-pt="Ler o guia de configuração" href={DOCS + 'google-drive-oauth.md'} rel="noopener noreferrer">
             Read the setup guide <span aria-hidden="true">↗</span>
           </a>
         </p>
+      </section>
+
+      <section id="workspace" class="rhea-section rhea-section--white" aria-labelledby="workspace-title">
+        <div class="rhea-section__head">
+          <h2 id="workspace-title" data-pt="Ferramentas da RHEA">RHEA tools</h2>
+          <p data-pt="Escolha a ferramenta que você quer abrir. Os links levam ao Horologiarius Private, onde você pode entrar na sua conta.">
+            Choose a tool to open it in Horologiarius Private. You can sign in there.
+          </p>
+        </div>
+        <ul class="rhea-workspace-tools">
+          {workspaceTools.map((tool) => (
+            <li>
+              <a href={new URL(tool.path, PRIVATE_RHEA).href} rel="noreferrer">
+                <span class="rhea-workspace-tools__icons" aria-hidden="true">
+                  {tool.icons.map((icon) => (
+                    <img src={`/rhea/workspace/${icon}.svg`} alt="" width="22" height="22" loading="lazy" decoding="async" />
+                  ))}
+                </span>
+                <h3><span data-pt={tool.namePt}>{tool.name}</span> <span aria-hidden="true">↗</span></h3>
+                <p data-pt={tool.pt}>{tool.en}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id="overview" class="rhea-section rhea-section--ivory" aria-labelledby="overview-title">
@@ -748,6 +809,29 @@ npm run dev</code></pre>
   .rhea-section--forest .rhea-section__head p:not(.rhea-eyebrow) { color: var(--on-deep-muted); }
   .rhea-eyebrow { color: var(--eyebrow); margin-bottom: 0.8rem; }
   .rhea-section--forest .rhea-eyebrow { color: var(--on-deep-accent); }
+
+  .rhea-workspace-tools {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0.9rem; list-style: none; margin: 0 auto; padding: 0; max-width: 64rem;
+  }
+  .rhea-workspace-tools a {
+    display: grid; align-content: start; gap: 0.6rem; height: 100%;
+    padding: 1.2rem 1.35rem; border: 1px solid var(--rule-paper); border-radius: 0.55rem;
+    background: var(--paper); color: var(--ink); text-decoration: none;
+  }
+  .rhea-workspace-tools a:hover,
+  .rhea-workspace-tools a:focus-visible { border-color: var(--ink-accent); }
+  .rhea-workspace-tools a:focus-visible { outline: 2px solid var(--ink-accent); outline-offset: 2px; }
+  .rhea-workspace-tools__icons {
+    display: flex; gap: 0.45rem; justify-self: start; background: #141b18;
+    border-radius: 0.4rem; padding: 0.4rem;
+  }
+  .rhea-workspace-tools h3 {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    font-family: var(--serif); font-size: var(--h3); line-height: 1.18; color: var(--heading);
+  }
+  .rhea-workspace-tools h3 > :last-child { color: var(--ink-accent); font-size: 1rem; }
+  .rhea-workspace-tools p { color: var(--ink-muted); }
 
   .rhea-parts h3,
   .rhea-steps h3,
