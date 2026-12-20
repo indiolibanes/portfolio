@@ -40,6 +40,43 @@ try {
     ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {}),
     args:['--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'],
   });
+  const privateHost = 'https://private.horologiarius.com';
+  const expectedTools = ['gdrive', 'mega', 'iris', 'library', 'scrinium', '#assistente']
+    .map(tool => new URL(tool, privateHost + '/rhea/').href);
+  for (const width of [390, 1280]) {
+    const rhea = await browser.newPage({ viewport:{width,height:844}, reducedMotion:'reduce' });
+    const privateRequests = [];
+    await rhea.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === origin) return route.continue();
+      if (url.origin === privateHost || url.hostname === 'drive.google.com' || url.hostname.endsWith('.googleapis.com')) {
+        privateRequests.push({ url:url.href, navigation:route.request().isNavigationRequest() });
+        return route.fulfill({ body:'Simulated private sign-in', contentType:'text/plain' });
+      }
+      return route.abort();
+    });
+    assert.equal((await rhea.goto(origin + '/rhea/#workspace')).status(), 200);
+    const tools = rhea.locator('#workspace');
+    assert.equal(await tools.getByRole('heading', { name:'RHEA tools' }).count(), 1);
+    const links = tools.getByRole('link');
+    assert.deepEqual(await links.evaluateAll(items => items.map(item => item.href)), expectedTools);
+    assert.ok(await rhea.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const icon of await tools.locator('img').all()) {
+      await icon.scrollIntoViewIfNeeded();
+      await rhea.waitForFunction(src => [...document.images].some(image =>
+        image.getAttribute('src') === src && image.complete && image.naturalWidth > 0), await icon.getAttribute('src'));
+    }
+    await rhea.getByRole('button', { name:'Ler esta página em português' }).click();
+    await tools.getByRole('heading', { name:'Ferramentas da RHEA' }).waitFor();
+    assert.deepEqual(privateRequests, [], 'the portfolio must not contact the Drive or private workspace on load');
+    await tools.getByRole('link', { name:/Scrinium/ }).click();
+    assert.deepEqual(privateRequests, [{ url:privateHost + '/rhea/scrinium', navigation:true }]);
+    assert.equal((await rhea.goto(origin + '/rhea/gdrive/')).status(), 404);
+    assert.equal((await rhea.goto(origin + '/rhea/scrinium/')).status(), 404);
+    await rhea.close();
+  }
+  console.log('RHEA Chromium: bilingual tools, icons, viewport widths, private navigation and no public workspace routes.');
+
   const page = await browser.newPage({
     viewport:{width:390,height:844}, isMobile:true, hasTouch:true,
     colorScheme:'dark', reducedMotion:'reduce',
