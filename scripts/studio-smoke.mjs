@@ -96,6 +96,7 @@ try {
       if (width === 390) await olympus.locator('.mobile-nav summary').click();
       await olympus.getByRole('button',{name:'Tom Marfim',exact:true}).filter({visible:true}).click();
       assert.equal(await olympus.locator('html').getAttribute('data-tone'),'marfim');
+      if (width === 390) await olympus.locator('.mobile-nav summary').click();
       await nav.getByRole('link',{name:'Scrinium',exact:true}).click();
       assert.deepEqual(outbound,['https://private.horologiarius.com/rhea/scrinium']);
       await olympus.close();
