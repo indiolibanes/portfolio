@@ -108,6 +108,18 @@ const tracks = [
         art: 'commits',
         nameEn: 'This portfolio',
       },
+      {
+        name: 'Entre a sombra e a fórmula',
+        nameEn: 'Between the Shadow and the Formula',
+        tag: ['Ensaio · Wuthering Waves 3.6', 'Essay · Wuthering Waves 3.6'] as Copy,
+        text: [
+          'Uma leitura da jornada de Qingxiao, do arquétipo da sombra e dos sinais de desgaste na narrativa do jogo.',
+          'A reading of Qingxiao’s journey, the shadow archetype and the strain showing in the game’s storytelling.',
+        ] as Copy,
+        href: new URL('/3-6-review/', essaysHref).href,
+        hrefEn: new URL('/3-6-review-en/', essaysHref).href,
+        art: 'essay',
+      },
     ],
   },
   {
@@ -511,7 +523,10 @@ const path = [
           </p>
           {track.projects.map((project) => (
             <>
-              <a class="project" href={project.href} data-reveal="studio-rise">
+              <a class="project" href={project.href}
+                data-essay-pt={'hrefEn' in project ? project.href : undefined}
+                data-essay-en={'hrefEn' in project ? project.hrefEn : undefined}
+                data-reveal="studio-rise">
                 {project.art === 'rocket' && (
                   <img class="flight" data-reveal="iris" src="/assets/immersive-banner/sophia-rocket-still.webp" width="64" height="64" alt="" loading="lazy" />
                 )}
@@ -539,6 +554,13 @@ const path = [
                     <circle cx="22" cy="18" r="4" fill="#ffcf7a" />
                     <circle cx="22" cy="34" r="4" fill="#ffcf7a" />
                     <circle cx="42" cy="46" r="4" fill="#fff4dc" />
+                  </svg>
+                )}
+                {project.art === 'essay' && (
+                  <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
+                    <circle cx="32" cy="32" r="29" fill="#33253b" />
+                    <path d="M17 20c6-2 11-1 15 3 4-4 9-5 15-3v22c-6-2-11-1-15 3-4-4-9-5-15-3zM32 23v22"
+                      fill="none" stroke="#f2d9be" stroke-width="2" stroke-linejoin="round" />
                   </svg>
                 )}
                 {project.art === 'tree' && (
@@ -800,6 +822,16 @@ const path = [
     <script>
       import { studioModeLinks } from '../creative-navigation.mjs';
       import { visibleContext } from '../scripts/portfolio-mode-context';
+      const essayLink = document.querySelector<HTMLAnchorElement>('[data-essay-en]');
+      if (essayLink) {
+        const syncEssayLink = () => {
+          const destination = document.documentElement.lang === 'en'
+            ? essayLink.dataset.essayEn : essayLink.dataset.essayPt;
+          if (destination) essayLink.href = destination;
+        };
+        window.addEventListener('portfolio:language', syncEssayLink);
+        syncEssayLink();
+      }
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const avatar = document.querySelector<HTMLVideoElement>('.identity video')!;
       const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
