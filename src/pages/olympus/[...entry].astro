@@ -1,0 +1,127 @@
+---
+import '../../olympus/fonts.css';
+import '../../olympus/tokens.css';
+import '../../olympus/styles.css';
+import '../../olympus/tones.css';
+import '../../olympus/autoral.css';
+import '../../olympus/lamps.css';
+import '../../olympus/ui.css';
+import BrandIcon from '../../olympus/BrandIcon.astro';
+import RheaFace from '../../olympus/RheaFace.astro';
+import WorkspaceNav from '../../olympus/WorkspaceNav.astro';
+import { privateRhea, workspaceLinks } from '../../olympus/workspace-links';
+
+export function getStaticPaths() {
+  const branch = process.env.CF_PAGES_BRANCH || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME;
+  return branch === 'preview/olympus-private-interface' ? [{ params: { entry: undefined } }] : [];
+}
+
+const groups = [
+  {
+    title: 'Arquivos do Drive',
+    entries: workspaceLinks.filter(([, label]) => ['Google Drive', 'Meu Drive', 'Nuvem'].includes(label)),
+  },
+  {
+    title: 'Bibliotecas',
+    entries: workspaceLinks.filter(([, label]) => ['MEGA', 'Íris', 'Telegram'].includes(label)),
+  },
+  {
+    title: 'Assistentes e backup',
+    entries: workspaceLinks.filter(([, label]) => ['Assistente', 'Scrinium'].includes(label)),
+  },
+];
+---
+<!doctype html>
+<html lang="pt-BR" data-mode="autoral" data-tone="floresta" data-theme="dark" data-glass="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <title>Olympus · RHEA</title>
+  <script is:inline src="/olympus/settings.js"></script>
+  <script>
+    import { mountWorkspaceFace } from '../../olympus/lamps';
+    mountWorkspaceFace();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <div class="shell">
+    <aside class="sidebar prism-surface">
+      <a href="/olympus/" class="brand" aria-label="Olympus, início"><RheaFace rows={7} /><span><strong>Olympus</strong><small>RHEA</small></span></a>
+      <WorkspaceNav class="side-nav" />
+      <div class="side-bottom"><p class="overline">Aparência</p><div class="view-options"></div></div>
+    </aside>
+    <div class="workspace">
+      <header class="mobile-head prism-surface">
+        <div class="mobile-masthead">
+          <a href="/olympus/" class="brand" aria-label="Olympus, início"><RheaFace rows={7} /><span><strong>Olympus</strong><small>RHEA</small></span></a>
+          <details class="mobile-nav">
+            <summary>Aparência</summary>
+            <div class="view-options prism-surface"></div>
+          </details>
+        </div>
+        <WorkspaceNav class="section-nav" />
+      </header>
+      <main id="conteudo" tabindex="-1">
+        <header class="intro">
+          <div class="intro-copy">
+            <h1 id="rhea-title">RHEA</h1>
+            <p>Abra suas bibliotecas, gerencie assistentes e acesse o Scrinium no Horologiarius Private.</p>
+          </div>
+          <div class="intro-greeting">
+            <button type="button" id="rhea-poke" aria-describedby="rhea-greeting"><RheaFace label="Rhea" /></button>
+            <p id="rhea-greeting">Olá, eu sou a Rhea.</p>
+          </div>
+        </header>
+        <div id="armazenamento" class="drive-connection" aria-labelledby="h-drive">
+          <div class="drive-context">
+            <h2 id="h-drive" class="rhea-branded-heading"><BrandIcon provider="drive" />Google Drive</h2>
+            <p>A conexão e os arquivos são acessados no Horologiarius Private.</p>
+          </div>
+          <div class="drive-actions rhea-controls">
+            <a class="editorial-action rhea-primary" href={privateRhea + '/rhea/'} rel="noreferrer">Abrir espaço privado</a>
+          </div>
+        </div>
+        {groups.map(({ title, entries }, index) => (
+          <section class="olympus-panel prism-surface" aria-labelledby={`group-${index}`}>
+            <h2 id={`group-${index}`}>{title}</h2>
+            <ul>
+              {entries.map(([href, label, icon]) => (
+                <li>
+                  <a class="editorial-action" href={privateRhea + href} rel="noreferrer">
+                    {typeof icon === 'string'
+                      ? <BrandIcon provider={icon} />
+                      : <span class="rhea-brand-stack" aria-hidden="true">{icon.map(provider => <BrandIcon provider={provider} />)}</span>}
+                    {label}<span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </main>
+    </div>
+  </div>
+  <template id="view-template">
+    <div class="appearance" role="group" aria-label="Aparência">
+      <div class="tones" role="group" aria-label="Tom">
+        <button type="button" data-select-tone="floresta" aria-label="Tom Floresta" title="Floresta"><span></span></button>
+        <button type="button" data-select-tone="terra" aria-label="Tom Terra" title="Terra"><span></span></button>
+        <button type="button" data-select-tone="marfim" aria-label="Tom Marfim" title="Marfim"><span></span></button>
+      </div>
+      <button class="editorial-action" type="button" data-toggle-glass aria-pressed="true">Vidro prismático</button>
+    </div>
+  </template>
+</body>
+</html>
+<style>
+  .olympus-panel { padding: clamp(1rem, 2.5vw, 1.5rem); border: var(--rule); border-radius: var(--ui-radius-card); }
+  .olympus-panel ul {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    list-style: none; margin: .8rem 0 0; padding: 0; gap: .6rem;
+  }
+  .olympus-panel a { display: flex; align-items: center; gap: .55rem; }
+  .olympus-panel a > :last-child { margin-inline-start: auto; }
+</style>
