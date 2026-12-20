@@ -241,7 +241,8 @@ export function ArticlePage({ article, newer, older, alternate, mode, number }: 
   return <main id="main" tabIndex={-1} className="reading-page" data-category={article.category}>
     <article>
       <nav className="crumb" aria-label={labels.back}><a href="/">{labels.archive}</a></nav>
-      <header className="reading-header">
+      <header className={article.cover ? "reading-header has-cover" : "reading-header"}>
+        {article.cover && <img className="cover" {...article.cover} />}
         <div className="ornament" aria-hidden="true">
           <span className="ornament-rule"></span>
           <Sigil category={article.category} className="sigil-title" />
@@ -282,7 +283,6 @@ export function ArticlePage({ article, newer, older, alternate, mode, number }: 
           </div>
         </dl>
       </header>
-      {article.cover && <figure className="cover"><img {...article.cover} /></figure>}
       <div className={`reading-grid${showToc ? ' with-toc' : ''}`}>
         {showToc && <nav className="toc" aria-label={labels.toc}>
           <h2 className="eyebrow">{labels.toc}</h2>
