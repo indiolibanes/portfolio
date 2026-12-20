@@ -2,7 +2,7 @@
 // This is a source-level check by default. Pass --dist after astro build to
 // validate generated HTML too, without contacting an external search engine.
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import {
   CREATIVE_ANCHOR_PATHS, CREATIVE_SECTIONS, DOCUMENTATION_SECTIONS, DOCUMENTATION_PATH, DOCUMENTATION_PROJECT_ANCHORS, creativeNeighbours,
@@ -164,6 +164,22 @@ if (process.argv.includes('--dist')) {
     assert.ok(read('functions/experimentos/'+path+'/index.js').includes('checkPrivateAccess'));
     assert.match(htmlAt('/experimentos/'+path+'/'),/noindex/);
   }
+  // The portfolio presents RHEA; every tool is a navigation to the authenticated host.
+  const rhea = htmlAt('/rhea/');
+  const rheaWorkspace = (rhea.match(/<section\b[^>]*\bid="workspace"[^>]*>[\s\S]*?<\/section>/) ?? [])[0];
+  assert.ok(rheaWorkspace, 'Missing public RHEA workspace entry');
+  const tools = [...rheaWorkspace.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
+  const privateBase = 'https://private.horologiarius.com/rhea/';
+  const privateTools = ['gdrive', 'mega', 'iris', 'library', 'scrinium', '#assistente'];
+  assert.deepEqual(tools.map(tool => tool.href), privateTools.map(tool => new URL(tool, privateBase).href));
+  assert.ok(tools.every(tool => tool.rel === 'noreferrer'));
+  assert.ok([...rhea.matchAll(/<a\b[^>]*>/g)].some(([tag]) => attributes(tag).href === privateBase),
+    'Missing private workspace entry');
+  assert.doesNotMatch(rheaWorkspace, /<(?:iframe|form|script)\b|\b(?:action|src)="https:/i);
+  for (const route of [...privateTools.filter(tool => !tool.startsWith('#')), 'acervo']) {
+    assert.ok(!existsSync(join(ROOT, 'dist/rhea', route, 'index.html')), 'Private workspace route in portfolio: ' + route);
+  }
+
   const landing = htmlAt('/creative/');
   const documentation = htmlAt(documentationPath);
 
