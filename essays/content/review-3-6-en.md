@@ -10,6 +10,13 @@ draft: false
 language: en
 translation: entre-a-sombra-e-a-formula-wuthering-waves-3-6
 subtitle: "Qingxiao, cultivation, and the limits of a formula that still works"
+cover:
+  src: /media/wuthering-waves-3-6.webp
+  alt: "Official Wuthering Waves 3.6 artwork with Qingxiao and a swordsman beneath flowering branches."
+  width: 1536
+  height: 864
+  credit: "Official version 3.6 artwork © Kuro Games"
+  source: https://wutheringwaves.kurogames.com/en/main/news/detail/5281
 ---
 
 *Spoiler warning: this article discusses the story of Wuthering Waves version 3.6, including aspects of Qingxiao's journey and the antagonist.*
