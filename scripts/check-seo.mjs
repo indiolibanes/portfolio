@@ -180,6 +180,23 @@ if (process.argv.includes('--dist')) {
     assert.ok(!existsSync(join(ROOT, 'dist/rhea', route, 'index.html')), 'Private workspace route in portfolio: ' + route);
   }
 
+  const previewBranch = process.env.CF_PAGES_BRANCH || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME;
+  const olympusHtml = join(ROOT, 'dist/olympus/index.html');
+  if (previewBranch === 'preview/olympus-private-interface') {
+    const olympus = htmlAt('/olympus/');
+    const olympusLinks = [...olympus.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    const paths = ['/rhea/arquivos', '/rhea/#assistente', '/rhea/mega', '/rhea/iris',
+      '/rhea/library', '/rhea/acervo', '/rhea/gdrive', '/rhea/scrinium'];
+    assert.match(meta(olympus, 'robots') ?? '', /\bnoindex\b/i);
+    for (const path of paths) {
+      const url = 'https://private.horologiarius.com' + path;
+      assert.equal(olympusLinks.filter(link => link.href === url && link.rel === 'noreferrer').length, 3);
+    }
+    assert.doesNotMatch(olympus, /<(?:iframe|form)\b|\/api\/relay\//i);
+  } else {
+    assert.ok(!existsSync(olympusHtml), 'Olympus rehearsal must remain on its preview branch');
+  }
+
   const landing = htmlAt('/creative/');
   const documentation = htmlAt(documentationPath);
 

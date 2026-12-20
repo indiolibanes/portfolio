@@ -77,6 +77,33 @@ try {
   }
   console.log('RHEA Chromium: bilingual tools, icons, viewport widths, private navigation and no public workspace routes.');
 
+  if ((process.env.CF_PAGES_BRANCH || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME) === 'preview/olympus-private-interface') {
+    for (const width of [390, 1280]) {
+      const olympus = await browser.newPage({ viewport:{width,height:844}, reducedMotion:'reduce' });
+      const outbound = [];
+      await olympus.route('**/*', async route => {
+        const req = route.request();
+        if (new URL(req.url()).origin === origin) return route.continue();
+        outbound.push(req.url());
+        return route.fulfill({body:'Protected workspace fixture',contentType:'text/plain'});
+      });
+      assert.equal((await olympus.goto(origin + '/olympus/')).status(),200);
+      assert.equal(await olympus.getByRole('heading',{name:'RHEA',exact:true}).count(),1);
+      assert.ok(await olympus.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const nav = olympus.getByRole('navigation',{name:'Navegação da RHEA',exact:true}).filter({visible:true});
+      assert.equal(await nav.getByRole('link').count(),8);
+      assert.deepEqual(outbound,[]);
+      if (width === 390) await olympus.locator('.mobile-nav summary').click();
+      await olympus.getByRole('button',{name:'Tom Marfim',exact:true}).filter({visible:true}).click();
+      assert.equal(await olympus.locator('html').getAttribute('data-tone'),'marfim');
+      if (width === 390) await olympus.locator('.mobile-nav summary').click();
+      await nav.getByRole('link',{name:'Scrinium',exact:true}).click();
+      assert.deepEqual(outbound,['https://private.horologiarius.com/rhea/scrinium']);
+      await olympus.close();
+    }
+    console.log('Olympus Chromium: navegação do Private, tons, celular/desktop e nenhum acesso externo automático.');
+  }
+
   const page = await browser.newPage({
     viewport:{width:390,height:844}, isMobile:true, hasTouch:true,
     colorScheme:'dark', reducedMotion:'reduce',

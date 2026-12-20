@@ -1,0 +1,18 @@
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/olympus/fonts/atkinson-regular.woff') format('woff');
+  font-display: swap;
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('/olympus/fonts/atkinson-bold.woff') format('woff');
+  font-display: swap;
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('/rhea/fonts/eb-garamond-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400;
+}
