@@ -10,6 +10,13 @@ draft: false
 language: pt-BR
 translation: review-3-6-en
 subtitle: "Qingxiao, o cultivo e os limites de uma fórmula que ainda funciona"
+cover:
+  src: /media/wuthering-waves-3-6.webp
+  alt: "Arte oficial de Wuthering Waves 3.6 com Qingxiao e um espadachim sob galhos floridos."
+  width: 1536
+  height: 864
+  credit: "Arte oficial da versão 3.6 © Kuro Games"
+  source: https://wutheringwaves.kurogames.com/en/main/news/detail/5281
 ---
 
 *Aviso: este texto contém spoilers da história da versão 3.6 de Wuthering Waves, incluindo aspectos da jornada de Qingxiao e do antagonista.*

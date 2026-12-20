@@ -242,7 +242,8 @@ export function ArticlePage({ article, newer, older, alternate, mode, number }: 
     <article>
       <nav className="crumb" aria-label={labels.back}><a href="/">{labels.archive}</a></nav>
       <header className={article.cover ? "reading-header has-cover" : "reading-header"}>
-        {article.cover && <img className="cover" {...article.cover} />}
+        {article.cover && <img className="cover" src={article.cover.src} alt={article.cover.alt}
+          width={article.cover.width} height={article.cover.height} />}
         <div className="ornament" aria-hidden="true">
           <span className="ornament-rule"></span>
           <Sigil category={article.category} className="sigil-title" />
@@ -283,6 +284,9 @@ export function ArticlePage({ article, newer, older, alternate, mode, number }: 
           </div>
         </dl>
       </header>
+      {article.cover?.credit && <p className="cover-credit">
+        <a href={article.cover.source}>{article.cover.credit}</a>
+      </p>}
       <div className={`reading-grid${showToc ? ' with-toc' : ''}`}>
         {showToc && <nav className="toc" aria-label={labels.toc}>
           <h2 className="eyebrow">{labels.toc}</h2>

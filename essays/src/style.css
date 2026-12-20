@@ -399,7 +399,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
   align-content: end;
   min-block-size: clamp(27rem, 57vw, 49rem);
   max-inline-size: none;
-  padding: clamp(1rem, 4vw, 3rem);
+  padding: clamp(9rem, 26vw, 24rem) clamp(1rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
   overflow: hidden;
   background: var(--paper-2);
 }
@@ -408,7 +408,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(transparent 6%, var(--paper) 87%);
+  background: linear-gradient(transparent 18%, var(--paper) 67%);
 }
 .reading-header.has-cover .ficha { inline-size: min(100%, 52rem); margin-inline: auto; }
 .cover {
@@ -417,10 +417,11 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
   z-index: -2;
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
-  object-position: center 35%;
-  opacity: .36;
+  object-fit: contain;
+  object-position: center top;
+  opacity: .72;
 }
+.cover-credit { margin: .65rem auto 0; text-align: center; color: var(--copy); font: 400 .78rem/1.5 var(--sans); }
 .prose img { display: block; max-inline-size: 100%; block-size: auto; }
 
 .reading-grid {
@@ -605,7 +606,7 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
 @media print {
   :root { --paper: #fff; --paper-2: #fff; --ink: #000; --copy: #333; --accent: #000; --edge: #bbb; --strong: #555; }
   .masthead-utilities, .site-footer nav, .share, .toc, .article-nav, .crumb, .fleuron, .ornament, .cover { display: none !important; }
-  .reading-header.has-cover { min-block-size: 0; background: none; }
+  .reading-header.has-cover { min-block-size: 0; padding-block-start: 0; background: none; }
   .prose { font-size: 11.5pt; }
   .prose > p.lede::first-letter { color: #000; }
 }

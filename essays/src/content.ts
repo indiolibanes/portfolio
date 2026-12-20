@@ -15,7 +15,7 @@ export type Metadata = {
   updated?: string;
   category?: Category;
   tags: string[];
-  cover?: { src: string; alt: string; width: number; height: number };
+  cover?: { src: string; alt: string; width: number; height: number; credit?: string; source?: string };
   draft: boolean;
   language: Locale;
   canonical?: string;
@@ -64,8 +64,9 @@ export function mediaName(source: string) {
 
 function validateCover(value: unknown) {
   const data = record(value);
-  if (Object.keys(data).sort().join(',') !== 'alt,height,src,width') {
-    throw new Error('cover must contain src, alt, width and height');
+  const keys = Object.keys(data).sort().join(',');
+  if (keys !== 'alt,height,src,width' && keys !== 'alt,credit,height,source,src,width') {
+    throw new Error('cover must contain src, alt, width and height, with optional credit and source together');
   }
   const src = string(data.src, 'cover.src');
   mediaName(src);
@@ -74,7 +75,13 @@ function validateCover(value: unknown) {
       !Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) {
     throw new Error('Cover dimensions must be positive integers');
   }
-  return { src, alt: string(data.alt, 'cover.alt'), width, height };
+  const image = { src, alt: string(data.alt, 'cover.alt'), width, height };
+  if (data.credit === undefined) return image;
+  const source = new URL(string(data.source, 'cover.source'));
+  if (source.protocol !== 'https:' || source.username || source.password) {
+    throw new Error('cover.source must be an absolute HTTPS URL without credentials');
+  }
+  return { ...image, credit: string(data.credit, 'cover.credit'), source: source.href };
 }
 
 export function parseSource(file: string, raw: string, demo = false): Source {
