@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+// scrinium-publications-v1: reviewed public Markdown destination.
+export async function getStaticPaths() {
+  const entries=await getCollection('publications',entry=>entry.data.status==='published');
+  return entries.map(entry=>({params:{slug:entry.id},props:{entry}}));
+}
+const {entry}=Astro.props;
+const {Content}=await render(entry);
+---
+<BaseLayout title={entry.data.title} description={entry.data.description}>
+  <main id="conteudo" class="editorial-publication" lang={entry.data.language}>
+    <nav aria-label="Navegação"><a href="/publicacoes/">Publicações</a></nav>
+    <header>
+      <p>{entry.data.type} · <time datetime={entry.data.pubDate.toISOString().slice(0,10)}>{entry.data.pubDate.toISOString().slice(0,10)}</time></p>
+      <h1>{entry.data.title}</h1>
+      <p>{entry.data.description}</p>
+    </header>
+    <article><Content /></article>
+  </main>
+</BaseLayout>
+<style>
+.editorial-publication {max-width:74ch;margin:auto;padding:clamp(1rem,4vw,3rem);line-height:1.75;overflow-wrap:anywhere}
+.editorial-publication header {margin-block:2rem}
+.editorial-publication h1 {line-height:1.2}
+.editorial-publication article :global(img) {max-width:100%;height:auto}
+</style>
