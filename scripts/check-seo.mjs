@@ -171,7 +171,11 @@ if (process.argv.includes('--dist')) {
   const tools = [...rheaWorkspace.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
   const privateBase = 'https://private.horologiarius.com/rhea/';
   const privateTools = ['gdrive', 'mega', 'iris', 'library', 'scrinium', '#assistente'];
-  assert.deepEqual(tools.map(tool => tool.href), privateTools.map(tool => new URL(tool, privateBase).href));
+  const scriniumUrl = 'https://olympus.indiolibanes.dev/rhea/scrinium/';
+  assert.deepEqual(tools.map(tool => tool.href),
+    privateTools.map(tool => tool === 'scrinium' ? scriniumUrl : new URL(tool, privateBase).href));
+  assert.match(rheaWorkspace, /Scriptorium web editor/);
+  assert.match(rheaWorkspace, /editor Web Scriptorium/);
   assert.ok(tools.every(tool => tool.rel === 'noreferrer'));
   assert.ok([...rhea.matchAll(/<a\b[^>]*>/g)].some(([tag]) => attributes(tag).href === privateBase),
     'Missing private workspace entry');
