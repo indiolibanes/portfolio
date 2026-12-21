@@ -169,15 +169,15 @@ if (process.argv.includes('--dist')) {
   const rheaWorkspace = (rhea.match(/<section\b[^>]*\bid="workspace"[^>]*>[\s\S]*?<\/section>/) ?? [])[0];
   assert.ok(rheaWorkspace, 'Missing public RHEA workspace entry');
   const tools = [...rheaWorkspace.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
-  const privateBase = 'https://private.horologiarius.com/rhea/';
+  const olympusBase = 'https://olympus.indiolibanes.dev/rhea/';
   const privateTools = ['gdrive', 'mega', 'iris', 'library', 'scrinium', '#assistente'];
-  const scriniumUrl = 'https://olympus.indiolibanes.dev/rhea/scrinium/';
   assert.deepEqual(tools.map(tool => tool.href),
-    privateTools.map(tool => tool === 'scrinium' ? scriniumUrl : new URL(tool, privateBase).href));
+    privateTools.map(tool => new URL(tool === 'scrinium' ? 'scrinium/' : tool, olympusBase).href));
+  assert.doesNotMatch(rhea, /href="https:\/\/private\.horologiarius\.com\/rhea(?:[/"#?]|$)/i);
   assert.match(rheaWorkspace, /Scriptorium web editor/);
   assert.match(rheaWorkspace, /editor Web Scriptorium/);
   assert.ok(tools.every(tool => tool.rel === 'noreferrer'));
-  assert.ok([...rhea.matchAll(/<a\b[^>]*>/g)].some(([tag]) => attributes(tag).href === privateBase),
+  assert.ok([...rhea.matchAll(/<a\b[^>]*>/g)].some(([tag]) => attributes(tag).href === olympusBase),
     'Missing private workspace entry');
   assert.doesNotMatch(rheaWorkspace, /<(?:iframe|form|script)\b|\b(?:action|src)="https:/i);
   for (const route of [...privateTools.filter(tool => !tool.startsWith('#')), 'acervo']) {

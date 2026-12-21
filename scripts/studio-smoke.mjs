@@ -44,7 +44,7 @@ try {
   const olympusHost = 'https://olympus.indiolibanes.dev';
   const scriniumUrl = olympusHost + '/rhea/scrinium/';
   const expectedTools = ['gdrive', 'mega', 'iris', 'library', 'scrinium', '#assistente']
-    .map(tool => tool === 'scrinium' ? scriniumUrl : new URL(tool, privateHost + '/rhea/').href);
+    .map(tool => tool === 'scrinium' ? scriniumUrl : new URL(tool, olympusHost + '/rhea/').href);
   for (const width of [390, 1280]) {
     const rhea = await browser.newPage({ viewport:{width,height:844}, reducedMotion:'reduce' });
     const privateRequests = [];
@@ -62,6 +62,8 @@ try {
     assert.equal(await tools.getByRole('heading', { name:'RHEA tools' }).count(), 1);
     const links = tools.getByRole('link');
     assert.deepEqual(await links.evaluateAll(items => items.map(item => item.href)), expectedTools);
+    assert.equal(await rhea.getByRole('link', { name:/Open private workspace/ }).getAttribute('href'), olympusHost + '/rhea/');
+    assert.equal(await rhea.locator('a[href^="' + privateHost + '/rhea"]').count(), 0);
     assert.ok(await rhea.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     for (const icon of await tools.locator('img').all()) {
       await icon.scrollIntoViewIfNeeded();
@@ -73,6 +75,12 @@ try {
     assert.deepEqual(privateRequests, [], 'the portfolio must not contact Drive, Private or Olympus on load');
     await tools.getByRole('link', { name:/Scrinium/ }).click();
     assert.deepEqual(privateRequests, [{ url:scriniumUrl, navigation:true }]);
+    await rhea.goto(origin + '/rhea/');
+    await rhea.getByRole('link', { name:/Open private workspace|Abrir espaço privado/ }).click();
+    assert.deepEqual(privateRequests, [
+      { url:scriniumUrl, navigation:true },
+      { url:olympusHost + '/rhea/', navigation:true },
+    ]);
     assert.equal((await rhea.goto(origin + '/rhea/gdrive/')).status(), 404);
     assert.equal((await rhea.goto(origin + '/rhea/scrinium/')).status(), 404);
     await rhea.close();
