@@ -11,7 +11,7 @@ import '../../styles/iris-mark.css';
 
 const REPO = 'https://github.com/indiolibanes/RHEA';
 const DOCS = REPO + '/blob/main/docs/';
-const PRIVATE_RHEA = 'https://private.horologiarius.com/rhea/';
+const OLYMPUS_RHEA = 'https://olympus.indiolibanes.dev/rhea/';
 const workspaceTools = [
   {
     name: 'Google Drive', path: 'gdrive', icons: ['drive'],
@@ -34,7 +34,7 @@ const workspaceTools = [
     pt: 'Consulte sua biblioteca de mídia e as fontes do Telegram.',
   },
   {
-    name: 'Scrinium', path: 'https://olympus.indiolibanes.dev/rhea/scrinium/', icons: ['scrinium'],
+    name: 'Scrinium', path: 'scrinium/', icons: ['scrinium'],
     en: 'Encrypted Obsidian backups and restores, with a protected preview of the Scriptorium web editor.',
     pt: 'Backup e restauração cifrados no Obsidian, com a prévia protegida do editor Web Scriptorium.',
   },
@@ -274,7 +274,7 @@ const steps = [
           <a href="https://gemini.google.com/" aria-label="Gemini" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/googlegemini/8E75FF" alt="Gemini" width="30" height="30" loading="lazy" /></a>
         </div>
         <p class="rhea-hero__actions" data-kx-reveal="up" data-kx-delay="1300" data-kx-watch>
-          <a class="rhea-button rhea-button--primary kx-rim kx-magnet kx-nudge" data-kx-magnet data-pt="Abrir espaço privado" href={PRIVATE_RHEA} rel="noreferrer">
+          <a class="rhea-button rhea-button--primary kx-rim kx-magnet kx-nudge" data-kx-magnet data-pt="Abrir espaço privado" href={OLYMPUS_RHEA} rel="noreferrer">
             Open private workspace <span aria-hidden="true">↗</span>
           </a>
           <a class="rhea-button kx-glow kx-magnet kx-nudge" data-kx-magnet data-pt="Ver o repositório" href={REPO} rel="noopener noreferrer">
@@ -289,14 +289,14 @@ const steps = [
       <section id="workspace" class="rhea-section rhea-section--white" aria-labelledby="workspace-title">
         <div class="rhea-section__head">
           <h2 id="workspace-title" data-pt="Ferramentas da RHEA">RHEA tools</h2>
-          <p data-pt="Escolha a ferramenta que você quer abrir. O Scrinium fica no Olympus; as demais ferramentas permanecem no Horologiarius Private. Ambos exigem autenticação.">
-            Scrinium opens on Olympus; the other tools remain in Horologiarius Private. Both require sign-in.
+          <p data-pt="Escolha a ferramenta que você quer abrir no Olympus. O acesso exige autenticação.">
+            Choose a tool to open it on Olympus. Sign-in is required.
           </p>
         </div>
         <ul class="rhea-workspace-tools">
           {workspaceTools.map((tool) => (
             <li>
-              <a href={new URL(tool.path, PRIVATE_RHEA).href} rel="noreferrer">
+              <a href={new URL(tool.path, OLYMPUS_RHEA).href} rel="noreferrer">
                 <span class="rhea-workspace-tools__icons" aria-hidden="true">
                   {tool.icons.map((icon) => (
                     <img src={`/rhea/workspace/${icon}.svg`} alt="" width="22" height="22" loading="lazy" decoding="async" />
