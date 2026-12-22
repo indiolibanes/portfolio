@@ -262,15 +262,23 @@ const steps = [
           Telegram publishing and storage, and encrypted Scrinium backups. ChatGPT, Claude and Gemini
           connect through MCP, with only the permissions you give them.
         </p>
-        <div class="rhea-ecosystem" aria-label="Connected storage services and AI assistants" data-pt-aria-label="Serviços de armazenamento e assistentes de IA integráveis">
+        <div class="rhea-ecosystem" aria-label="Olympus tools, storage services and AI assistants" data-pt-aria-label="Ferramentas do Olympus, armazenamento e assistentes de IA">
           <span class="rhea-sr" data-pt="Integrações:">Integrations:</span>
-          <a href="https://telegram.org/" aria-label="Telegram" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram" width="30" height="30" loading="lazy" /></a>
-          <a href="https://mega.io/" aria-label="MEGA" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/mega/D9272E" alt="MEGA" width="30" height="30" loading="lazy" /></a>
-          <a href="https://drive.google.com/" aria-label="Google Drive" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Google_Drive_icon_(2020).svg" alt="Google Drive" width="30" height="30" loading="lazy" /></a>
-          <span class="rhea-ecosystem__divider" aria-hidden="true"></span>
-          <a href="https://chatgpt.com/" aria-label="ChatGPT" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/ChatGPT-Logo.svg" alt="ChatGPT" width="30" height="30" loading="lazy" /></a>
-          <a href="https://claude.ai/" aria-label="Claude" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/claude/D97757" alt="Claude" width="30" height="30" loading="lazy" /></a>
-          <a href="https://gemini.google.com/" aria-label="Gemini" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/googlegemini/8E75FF" alt="Gemini" width="30" height="30" loading="lazy" /></a>
+          <span class="rhea-ecosystem__group">
+            <a href={OLYMPUS_RHEA} aria-label="RHEA" rel="noreferrer"><img src="/olympus/tools/rhea.png" alt="RHEA" width="30" height="30" loading="lazy" /></a>
+            <a href={OLYMPUS_RHEA + 'iris'} aria-label="Íris" rel="noreferrer"><img src="/olympus/tools/iris.svg" alt="Íris" width="30" height="30" loading="lazy" /></a>
+            <a href={OLYMPUS_RHEA + 'scrinium'} aria-label="Scrinium" rel="noreferrer"><img src="/olympus/tools/scrinium.svg" alt="Scrinium" width="30" height="30" loading="lazy" /></a>
+          </span>
+          <span class="rhea-ecosystem__group">
+            <a href="https://telegram.org/" aria-label="Telegram" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram" width="30" height="30" loading="lazy" /></a>
+            <a href="https://mega.io/" aria-label="MEGA" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/mega/D9272E" alt="MEGA" width="30" height="30" loading="lazy" /></a>
+            <a href="https://drive.google.com/" aria-label="Google Drive" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Google_Drive_icon_(2020).svg" alt="Google Drive" width="30" height="30" loading="lazy" /></a>
+          </span>
+          <span class="rhea-ecosystem__group">
+            <a href="https://chatgpt.com/" aria-label="ChatGPT" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/ChatGPT-Logo.svg" alt="ChatGPT" width="30" height="30" loading="lazy" /></a>
+            <a href="https://claude.ai/" aria-label="Claude" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/claude/D97757" alt="Claude" width="30" height="30" loading="lazy" /></a>
+            <a href="https://gemini.google.com/" aria-label="Gemini" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/googlegemini/8E75FF" alt="Gemini" width="30" height="30" loading="lazy" /></a>
+          </span>
         </div>
         <p class="rhea-hero__actions" data-kx-reveal="up" data-kx-delay="1300" data-kx-watch>
           <a class="rhea-button rhea-button--primary kx-rim kx-magnet kx-nudge" data-kx-magnet data-pt="Abrir espaço privado" href={OLYMPUS_RHEA} rel="noreferrer">
@@ -743,12 +751,13 @@ npm run dev</code></pre>
   .rhea-hero h1 em { display: block; color: var(--on-deep-accent); font-style: italic; }
   .rhea-ecosystem {
     display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
-    gap: 1rem; margin: 1.5rem auto 0; width: min(100%, 30rem);
+    gap: 1rem; margin: 1.5rem auto 0; width: min(100%, 40rem);
   }
+  .rhea-ecosystem__group { display: inline-flex; align-items: center; gap: inherit; }
+  .rhea-ecosystem__group + .rhea-ecosystem__group { border-left: 1px solid var(--rule-deep); padding-left: 0.9rem; }
   .rhea-ecosystem a { display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; opacity: 0.84; transition: opacity 180ms ease, transform 180ms ease; }
   .rhea-ecosystem a:hover { opacity: 1; transform: translateY(-2px); }
   .rhea-ecosystem img { display: block; max-width: 1.9rem; max-height: 1.9rem; }
-  .rhea-ecosystem__divider { width: 1px; height: 1.8rem; background: var(--rule-deep); }
 
   .rhea-hero__lead { max-width: 56ch; margin-top: 1.6rem; font-size: clamp(1.05rem, 1.5vw, 1.2rem); color: var(--on-deep-muted); }
   .rhea-hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-top: 2.2rem; }
