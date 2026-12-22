@@ -24,6 +24,10 @@ const norm = (s) =>
 const same = new Set([
   'Kauê Alencar',
   'RHEA',
+  'Olympus',
+  'ChatGPT',
+  'Claude',
+  'Gemini',
   'Praxis',
   'PDF',
   'Sophia',

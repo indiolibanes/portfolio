@@ -59,7 +59,7 @@ for (const [id, title] of [
 check('lab cards: 9 standardized statuses',
   (lab.match(/data-status="(?:progress|published)"/g) || []).length === 9);
 check('rhea: card links to its own page and repository',
-  /<article\s+id="rhea"[\s\S]*?href="\/olympus\/"[\s\S]*?href="https:\/\/github\.com\/indiolibanes\/RHEA"[\s\S]*?<\/article>/.test(lab));
+  /<article\s+id="rhea"[\s\S]*?href="\/olympus\/"[\s\S]*?href="https:\/\/github\.com\/indiolibanes\/Olympus"[\s\S]*?<\/article>/.test(lab));
 check('praxis: both cards link to the project page and the repository, and each track has its own anchor',
   ['praxis', 'praxis-fluxo'].every(id => new RegExp('<article\\s+id="' + id + '"[\\s\\S]*?href="/praxis/"[\\s\\S]*?href="https://github\\.com/indiolibanes/Praxis"[\\s\\S]*?</article>').test(lab)));
 const scenesJs = read('public/scripts/scenes.js');

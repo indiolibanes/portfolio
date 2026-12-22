@@ -864,8 +864,8 @@
   "Agradecimento a seus criadores e à comunidade de preservação e estudo de animações. Experiência independente e não oficial. Nenhum asset privado integra o build público.": "Thanks to the creators and the animation preservation and research community. This independent, unofficial experience ships without private assets in its public build.",
   "Em desenvolvimento": "In development",
   "código aberto": "open source",
-  "Seu Drive ao alcance dos assistentes.": "Your Drive, within reach of assistants.",
-  "e nenhum passo além.": "and no further.",
+  "Suas bibliotecas digitais em um só lugar.": "Your digital libraries in one place.",
+  "Com os assistentes sob o seu controle.": "With assistants under your control.",
   "Um espaço de trabalho auto-hospedado para bibliotecas digitais, armazenamento em nuvem e assistentes de IA. Integra Google Drive, MEGA e Telegram, com catalogação, metadados e reconstrução controlada de acervos. O acesso dos assistentes via MCP permanece restrito a uma pasta dedicada, com permissões revogáveis.": "A self-hosted workspace for digital libraries, cloud storage and AI assistants. It integrates Google Drive, MEGA and Telegram, with cataloging, metadata and controlled library reconstruction. Assistant access via MCP remains restricted to a dedicated folder, with revocable permissions.",
   "Licença MIT · auto-hospedado": "MIT license · self-hosted",
   "Conhecer o Olympus →": "Explore Olympus →",
@@ -1155,5 +1155,9 @@
   "Voltar ao Estúdio": "Back to the Studio",
   "Entrar em contato": "Get in touch",
   "Sophia no palco": "Sophia on stage",
-  "Observatório lunar da Sophia": "Sophia’s lunar observatory"
+  "Observatório lunar da Sophia": "Sophia’s lunar observatory",
+  "Pasta dedicada": "Dedicated folder",
+  "Ferramentas do Olympus": "Olympus tools",
+  "Telegram e Nuvem": "Telegram and Cloud",
+  "Explore Voo Prismático, Olympus e Reflexão, projetos em que escrita, design e tecnologia se encontram.": "Explore Prismatic Flight, Olympus and Reflection, projects where writing, design and technology meet."
 }

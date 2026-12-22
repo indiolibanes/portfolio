@@ -194,26 +194,36 @@ const lenses = [
   { id: 'info', label: ['Informação', 'Information'] as Copy },
 ] as const;
 const question: Run[] = [
-  ['RHEA e Praxis nasceram da mesma pergunta: como deixar a ', 'RHEA and Praxis grew from the same question: how do you make '],
+  ['Olympus e Praxis nasceram da mesma pergunta: como deixar a ', 'Olympus and Praxis grew from the same question: how do you make '],
   ['automação útil', 'automation useful', true],
   [' sem tirar a ', ' without taking the '],
   ['decisão', 'decision', true],
   [' de quem usa?', ' away from the people who use it?'],
 ];
+// What Olympus brings together: icon, then the Portuguese and English names.
+const olympusTools: (readonly [string, string, string])[] = [
+  ['drive', 'Google Drive', 'Google Drive'],
+  ['mega', 'MEGA', 'MEGA'],
+  ['iris', 'Íris', 'Íris'],
+  ['telegram', 'Telegram e Nuvem', 'Telegram and Cloud'],
+  ['scrinium', 'Scrinium', 'Scrinium'],
+];
+const assistantMarks = [['gpt', 'ChatGPT'], ['claude', 'Claude'], ['gemini', 'Gemini']] as const;
 const shared = [
   {
     id: 'rhea-shared',
-    name: 'RHEA',
-    mark: '/rhea/rhea-mark.svg',
+    name: 'Olympus',
+    mark: '/olympus/brand/olympus-mark.svg',
+    tools: olympusTools,
     status: 'Em desenvolvimento',
-    motto: ['Seu Drive, ao alcance dos seus assistentes.', 'Your Drive, within reach of your assistants.'] as Copy,
+    motto: ['Suas bibliotecas digitais em um só lugar.', 'Your digital libraries in one place.'] as Copy,
     code: {
       tag: 'Interfaces para automação',
       text: 'Desenhei um percurso para revisar o que um assistente pretende alterar no Drive antes de autorizar a operação.',
       flow: [
         ['Assistente', 'cliente autorizado'],
         ['Gateway MCP', 'OAuth revogável'],
-        ['Pasta RHEA', 'escopo drive.file'],
+        ['Pasta dedicada', 'escopo drive.file'],
       ],
       href: PUBLIC_PAGES.rhea.path,
     },
@@ -230,6 +240,7 @@ const shared = [
   },
   {
     id: 'praxis-shared',
+    tools: [] as typeof olympusTools,
     name: 'Praxis',
     mark: '/praxis/praxis-mark.svg',
     status: 'Em desenvolvimento',
@@ -666,6 +677,17 @@ const path = [
                 </div>
               </header>
               <p class="motto" data-locale-en={project.motto[1]}>{project.motto[0]}</p>
+              {project.tools.length > 0 && (
+                <ul class="case-tools" aria-label="Ferramentas do Olympus">
+                  {project.tools.map(([icon, pt, en]) => (
+                    <li><img src={'/olympus/tools/' + icon + '.svg'} width="22" height="22" alt="" loading="lazy" /><span data-locale-en={en}>{pt}</span></li>
+                  ))}
+                  <li class="assistants">
+                    {assistantMarks.map(([icon, name]) => <img class={icon} src={'/olympus/tools/' + icon + '.svg'} width="22" height="22" alt={name} loading="lazy" />)}
+                    <span data-locale-en="Assistants via MCP">Assistentes via MCP</span>
+                  </li>
+                </ul>
+              )}
               {(['code', 'info'] as const).map((lens) => {
                 const view = project[lens];
                 return (
@@ -688,8 +710,8 @@ const path = [
                       )}
                     </ol>
                     <a class="case-link" href={view.href}>
-                      <span data-locale-en={lens === 'code' ? 'Explore ' + project.name : project.name === 'RHEA' ? 'See access boundaries' : 'See the modules'}>
-                        {lens === 'code' ? 'Conhecer ' + project.name : project.name === 'RHEA' ? 'Ver limites de acesso' : 'Ver os módulos'}
+                      <span data-locale-en={lens === 'code' ? 'Explore ' + project.name : project.name === 'Olympus' ? 'See access boundaries' : 'See the modules'}>
+                        {lens === 'code' ? 'Conhecer ' + project.name : project.name === 'Olympus' ? 'Ver limites de acesso' : 'Ver os módulos'}
                       </span>
                       <span aria-hidden="true">
                         <svg viewBox="0 0 20 20" width="18" height="18">

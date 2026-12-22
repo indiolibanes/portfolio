@@ -20,7 +20,7 @@ A prioridade técnica é manter **leitura, acessibilidade, degradação graciosa
 - build: Astro estático, Node.js 22.12+ (versão fixada em `.node-version`);
 - experiências 3D públicas: **Hsin · The Moon Fox V2.0.1** e **Shorekeeper · laboratório de inspeção 3D** (entrega autenticada com alternativa de importação local);
 - personagem autoral do portfólio: **Sophia**, presente em `/sophia/`, na 404 e em protótipos isolados;
-- projetos de código aberto com página própria: **RHEA** (`/rhea/`) e **Praxis** (`/praxis/`), ambos fora dos modos de leitura e em inglês, com troca para português por toque duplo;
+- projetos de código aberto com página própria: **Olympus** (`/olympus/`, antes RHEA) e **Praxis** (`/praxis/`), ambos fora dos modos de leitura e em inglês, com troca para português por toque duplo;
 - **Praxis** também aparece como cartão no Laboratório do modo Criativo e como caso no modo Documentação;
 - Música: seis playlists do Apple Music e link para o perfil no Last.fm;
 - QA: resultados gerados não são versionados em `main`; evidências volumosas devem permanecer como artifacts de CI.
@@ -34,7 +34,7 @@ A prioridade técnica é manter **leitura, acessibilidade, degradação graciosa
 | `/creative/{about,lab,journey,method,backstage,music,contact}/` | sete páginas criativas na ordem editorial |
 | `/curiosities/` | notas e curiosidades do autor |
 | `/sophia/` | registro narrativo da Sophia |
-| `/rhea/` | página do projeto RHEA, identidade própria em inglês (troca para português por toque duplo) |
+| `/olympus/` | página do projeto Olympus (`/rhea/` redireciona para cá), identidade própria em inglês (troca para português por toque duplo) |
 | `/praxis/` | página do projeto Praxis, em inglês primeiro, com a mesma troca de idioma |
 | `/experiments/` | Hsin V2.0.1 no terraço lunar 3D; `noindex` |
 | `/experimentos/sk/` | laboratório Shorekeeper; entrega autenticada e importação local |
@@ -59,7 +59,7 @@ A página é numerada como o modo criativo e separa o que é de cada prática:
 | --- | --- | --- |
 | 01 Criação | `#criacao` | só projetos criativos: Voo Prismático, Astrophysics Application, bastidores do portfólio |
 | 02 Informação | `#informacao` | só projetos documentais: Tecnologia NIR, sistema editorial, fluxo de publicação, tradução |
-| 03 Interseção | `#intersecao` | RHEA e Praxis, lidos por uma lente (Criação ou Informação), cada lente com o seu estudo de caso |
+| 03 Interseção | `#intersecao` | Olympus e Praxis, lidos por uma lente (Criação ou Informação), cada lente com o seu estudo de caso |
 | 04 Método | `#processo` | as quatro etapas, da concepção à documentação, e a nota sobre autoria e IA |
 | 05 Percurso | `#trajetoria` | trajetória resumida |
 
@@ -80,7 +80,7 @@ Cada projeto aparece onde o seu papel faz sentido. A numeração vem de `PORTFOL
 | Projeto | Criativo (γ) | Documentação (α) e Volume (β) | Página própria |
 | --- | --- | --- | --- |
 | Voo Prismático | Laboratório (✦) | — | `/immersive/` |
-| RHEA | Laboratório 01 | — | `/rhea/` |
+| Olympus | Laboratório 01 | — | `/olympus/` |
 | **Praxis** | Laboratório 02 | Laboratório 05 (caso de organização da informação) | `/praxis/` |
 | Reflexão | Laboratório 03 | — | — |
 | Astrophysics Application | Percurso (estudo de caso) | Percurso | — |
@@ -99,16 +99,16 @@ Regras que a estrutura impõe:
 - **Marcas vivas.** `PraxisMark.astro` e `rhea/IrisMark.astro` são SVG inline (a arte estática continua em `public/praxis/`). O anel da Praxis gira, a estrela respira e gira um quarto de volta de tempos em tempos, e o brilho pequeno cintila. A Íris abre e fecha as lâminas como um obturador. A Íris também aparece, bem discreta, no céu do cartão da RHEA e no banner de `/rhea/`. O movimento (`praxis-mark.css`, `iris-mark.css`) só roda sem preferência de movimento reduzido, fora do Sério e da Documentação e quando a página não o desligou (`html[data-motion='off']`).
 - Ao adicionar um projeto: incluir em `PORTFOLIO_PROJECTS`, declarar as âncoras em `creative-navigation.mjs`, criar o cartão em `PortfolioLab.astro` e atualizar `scripts/check-ux-contract.mjs` (cartão e contagem de status) e `tests/creative-navigation.test.mjs`.
 
-## RHEA e Praxis
+## Olympus e Praxis
 
 São projetos de código aberto de Kauê Alencar com páginas independentes. Elas **não** usam o `BaseLayout`: modos de leitura, cursor e sprites do portfólio ficam de fora. Cada uma tem identidade própria, é escrita em inglês e troca para português por toque (ou clique) duplo, com um botão `PT` de nome acessível (`rhea-lang.mjs`).
 
-| | RHEA | Praxis |
+| | Olympus | Praxis |
 | --- | --- | --- |
-| Rota | `/rhea/` | `/praxis/` |
-| Em uma frase | espaço de trabalho auto-hospedado que liga o Google Drive a assistentes MCP por uma única pasta, com permissões revogáveis e mudanças revisadas | assistente que assume candidaturas, formulários, burocracia, conversões de arquivo e e-mail profissional e deixa só as decisões com a pessoa |
-| Repositório | [indiolibanes/RHEA](https://github.com/indiolibanes/RHEA) · licença MIT | [indiolibanes/Praxis](https://github.com/indiolibanes/Praxis) · licença AGPL-3.0 |
-| Arquivos aqui | `src/pages/rhea/`, `src/components/rhea/` (rosto e Íris), `public/rhea/` | `src/pages/praxis/`, `src/components/PraxisMark.astro`, `src/styles/praxis-page.css`, `public/praxis/` |
+| Rota | `/olympus/` | `/praxis/` |
+| Em uma frase | espaço de trabalho auto-hospedado para bibliotecas digitais: Google Drive, MEGA, Íris, Telegram, Scrinium e assistentes MCP com permissões revogáveis | assistente que assume candidaturas, formulários, burocracia, conversões de arquivo e e-mail profissional e deixa só as decisões com a pessoa |
+| Repositório | [indiolibanes/Olympus](https://github.com/indiolibanes/Olympus) · licença MIT | [indiolibanes/Praxis](https://github.com/indiolibanes/Praxis) · licença AGPL-3.0 |
+| Arquivos aqui | `src/pages/olympus/`, `src/components/rhea/` (rosto e Íris), `public/olympus/`, `public/rhea/` | `src/pages/praxis/`, `src/components/PraxisMark.astro`, `src/styles/praxis-page.css`, `public/praxis/` |
 | No portfólio | Laboratório (Criativo) e menção no Método | Laboratório (Criativo e Documentação) |
 
 As duas páginas são indexáveis (constam no sitemap e no RSS), têm Open Graph próprio e entram em `check:seo` com `lang="en"`. O estado real de cada projeto, o que está em uso, disponível ou planejado, é mantido nos repositórios; a página do portfólio só descreve o que o projeto já lista.
@@ -349,7 +349,7 @@ Pontos de entrada recomendados:
 - [`docs/sophia-404-3d.md`](./docs/sophia-404-3d.md) — 404 3D;
 - [`docs/archive/sophia6h/`](./docs/archive/sophia6h/) — parecer histórico compacto da Sophia 6H.
 
-A documentação de **RHEA** e **Praxis** vive nos repositórios de cada projeto ([RHEA](https://github.com/indiolibanes/RHEA), [Praxis](https://github.com/indiolibanes/Praxis)); aqui ficam apenas as páginas e os cartões que os apresentam.
+A documentação de **RHEA** e **Praxis** vive nos repositórios de cada projeto ([Olympus](https://github.com/indiolibanes/Olympus), [Praxis](https://github.com/indiolibanes/Praxis)); aqui ficam apenas as páginas e os cartões que os apresentam.
 
 ## Próximas otimizações
 
@@ -367,12 +367,12 @@ Detalhes e números estão em `docs/code-audit-2026-11-02.md`.
 
 A origem canônica deste portfólio é `https://indiolibanes.dev` (definida em `astro.config.mjs` e `src/config.ts`). Evite publicar uma segunda origem indexável sem redirecionamento permanente para a URL canônica.
 
-- **Indexáveis:** `/`, `/documentation/`, `/curiosities/`, `/sophia/`, `/rhea/` e `/praxis/`. Essas URLs constam no sitemap e usam o domínio canônico.
+- **Indexáveis:** `/`, `/documentation/`, `/curiosities/`, `/sophia/`, `/olympus/` e `/praxis/`. Essas URLs constam no sitemap e usam o domínio canônico.
 - **Fora do índice:** `/404`, `/immersive/` e `/experiments/**` (incluindo Hsin, Shorekeeper e o preview de dupla). A exclusão do índice não substitui autenticação.
 - **Metadados:** `src/components/BaseHead.astro` define título, descrição, canonical, Open Graph e Twitter Cards. A página inicial publica um grafo JSON-LD `Person` + `WebSite`; o cartão de compartilhamento continua a ser gerado por `scripts/generate-og.mjs`.
 - **Cabeçalhos:** `public/_headers` aplica `X-Robots-Tag: noindex` às rotas experimentais. Não aplicar `X-Robots-Tag: index` globalmente: isso conflita com páginas que solicitam `noindex`.
 - **Sitemap:** manter apenas as URLs públicas canônicas. Não preencher `lastmod` com a data do build nem datas estimadas; só publicar datas verificáveis de alteração do conteúdo.
-- **RSS:** [indiolibanes.dev/rss.xml](https://indiolibanes.dev/rss.xml). O feed lista as páginas editoriais e de projetos publicadas. Hoje ele inclui Praxis, RHEA, Sophia e Curiosidades. Para incluir uma nova entrada, atualize os metadados em `src/config.ts` e a seleção em `src/pages/rss.xml.ts`.
+- **RSS:** [indiolibanes.dev/rss.xml](https://indiolibanes.dev/rss.xml). O feed lista as páginas editoriais e de projetos publicadas. Hoje ele inclui Praxis, Olympus, Sophia e Curiosidades. Para incluir uma nova entrada, atualize os metadados em `src/config.ts` e a seleção em `src/pages/rss.xml.ts`.
 - **Verificação:** `npm run check:seo` inspeciona os arquivos-fonte; `npm run build` também verifica HTML, canonicals, dados estruturados e diretivas dos arquivos compilados. O CI de PR executa ambos.
 
 A presença do site no Google depende também de entrega HTTP, configuração Cloudflare e Google Search Console. O teste local não confirma indexação em serviços externos.

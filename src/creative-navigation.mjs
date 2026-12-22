@@ -2,7 +2,7 @@
 // share a continuous page without the Creative-only music section.
 export const CREATIVE_SECTIONS = Object.freeze([
   { id: 'sobre', label: 'Sobre', path: '/creative/about/', description: 'Conheça Kauê Alencar, sua trajetória entre tecnologia, linguagem e estética e o trabalho que desenvolve com Sophia e RHEA.' },
-  { id: 'lab', label: 'Laboratório', path: '/creative/lab/', description: 'Explore Voo Prismático, RHEA e Reflexão, projetos em que escrita, design e tecnologia se encontram.', scenes: true },
+  { id: 'lab', label: 'Laboratório', path: '/creative/lab/', description: 'Explore Voo Prismático, Olympus e Reflexão, projetos em que escrita, design e tecnologia se encontram.', scenes: true },
   { id: 'percurso', label: 'Percurso', path: '/creative/journey/', description: 'Da automação ao design de experiências, com formação, trajetória profissional e o estudo de caso Astrophysics Application.', scenes: true },
   { id: 'metodo', label: 'Método', path: '/creative/method/', description: 'Da ideia à estrutura: escrita, curadoria, prototipagem e revisão no processo criativo de Kauê Alencar.', scenes: true },
   { id: 'bastidores', label: 'Bastidores', path: '/creative/backstage/', description: 'Veja o código, o histórico e as decisões de design e publicação por trás do portfólio de Kauê Alencar.', scenes: true },

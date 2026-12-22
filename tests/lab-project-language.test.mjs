@@ -12,7 +12,7 @@ const english = JSON.parse(readFileSync(join(root, 'src/data/portfolio-en.json')
 const norm = (s) => s.trim().replace(/\s+/g, ' ').normalize('NFC');
 
 // Names, acronyms and licences that read the same in both languages.
-const same = new Set(['RHEA', 'Olympus', 'PRAXIS', 'MCP', 'OAuth', 'Google Drive', 'Gemini', 'Claude', 'ChatGPT']);
+const same = new Set(['RHEA', 'Olympus', 'Íris', 'Scrinium', 'MEGA', 'PRAXIS', 'MCP', 'OAuth', 'Google Drive', 'Gemini', 'Claude', 'ChatGPT']);
 
 function card(id) {
   const start = lab.indexOf(`id="${id}"`);
