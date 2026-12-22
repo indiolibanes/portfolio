@@ -3,13 +3,11 @@
  * Motion only starts once the page script sets data-motion="on"; without JS or with
  * reduced motion every element is shown in its final state. */
 :root {
-  --mark: #ffe1a3;
   --lens-code: var(--brick);
   --lens-info: #1e6f70;
   --sunken: inset 4px 5px 12px #64505224, inset -4px -4px 8px white;
 }
 :root[data-theme='night'] {
-  --mark: #6b4a1d;
   --lens-code: var(--brick);
   --lens-info: #8fe3d6;
   --sunken: inset 2px 3px 12px #030410, 0 1px 1px #41476b;
@@ -41,15 +39,6 @@
   color: var(--gold);
 }
 
-mark {
-  color: inherit;
-  background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%) no-repeat 0 0 /
-    100% 100%;
-  padding-inline: 0.08em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  font-weight: 650;
-}
 .summary {
   max-width: 36em;
   font-size: 1.08rem;
@@ -710,13 +699,6 @@ fieldset.lens label {
 
 /* Motion: clinical, one pass, in the order the eye reads. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion='on'] mark {
-    background-size: 0 100%;
-    transition: background-size 700ms var(--ease-emphasized) 250ms;
-  }
-  [data-motion='on'] [data-shown] mark {
-    background-size: 100% 100%;
-  }
   [data-motion='on'] .kicker::before {
     transition: transform 600ms var(--ease-emphasized);
     transform: rotate(-45deg) scale(0.4);
