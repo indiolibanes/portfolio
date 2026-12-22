@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const entries=(await getCollection('publications',entry=>entry.data.status==='published')).sort((a,b)=>b.data.pubDate.valueOf()-a.data.pubDate.valueOf()||a.id.localeCompare(b.id));
+---
+<BaseLayout title="Publicações" description="Textos autorais do portfólio.">
+  <main id="conteudo" class="editorial-list">
+    <nav><a href="/studio/">Portfólio</a></nav>
+    <h1>Publicações</h1>
+    {entries.length===0 ? <p>Nenhuma publicação disponível.</p> : <ul>{entries.map(entry=><li><a href={`/publicacoes/${entry.id}/`}>{entry.data.title}</a><p>{entry.data.description}</p></li>)}</ul>}
+  </main>
+</BaseLayout>
+<style>
+.editorial-list {max-width:74ch;margin:auto;padding:clamp(1rem,4vw,3rem)}
+.editorial-list ul {padding:0;list-style:none}
+.editorial-list li {padding-block:1rem;border-bottom:1px solid currentColor}
+</style>
