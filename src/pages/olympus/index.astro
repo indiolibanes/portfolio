@@ -3,13 +3,11 @@
 // so the portfolio's modes, cursor, sprites and share card stay out of it.
 import { SITE } from '../../config';
 import DiscoveryLinks from '../../components/DiscoveryLinks.astro';
-import RheaFace from '../../components/rhea/RheaFace.astro';
 import IrisMark from '../../components/rhea/IrisMark.astro';
-import '../../styles/rhea-lamps.css';
 import '../../styles/rhea-kinetic.css';
 import '../../styles/iris-mark.css';
 
-const REPO = 'https://github.com/indiolibanes/RHEA';
+const REPO = 'https://github.com/indiolibanes/Olympus';
 const DOCS = REPO + '/blob/main/docs/';
 const OLYMPUS_RHEA = 'https://olympus.indiolibanes.dev/rhea/';
 const workspaceTools = [
@@ -54,9 +52,9 @@ const title = 'Olympus: organize your private digital libraries';
 const description =
   'Olympus is an open-source, self-hosted workspace to organize private, custom digital libraries across Google Drive, MEGA and Telegram, with optional AI assistant connections.';
 const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
-const ogImageUrl = new URL('/rhea/og-rhea.jpg', SITE.url).toString();
+const ogImageUrl = new URL('/olympus/og-olympus.jpg', SITE.url).toString();
 const ogImageAlt =
-  'Rhea, a face formed by small glowing lamps inside a gold ring, above the words "Your Drive, within reach of your assistants. And no further." on deep green.';
+  'The Olympus mark, a mountain inside a gold ring, above the words "Your digital libraries in one place." on deep green.';
 
 const tones = [
   { id: 'forest', label: 'Forest', pt: 'Tom Floresta' },
@@ -104,8 +102,8 @@ const route = [
 const boundaries = [
   {
     term: 'One folder',
-    pt: { term: 'Uma só pasta', text: 'A RHEA pede ao Google apenas o escopo drive.file e confere, para cada arquivo e pasta que devolve, se ele realmente está dentro da pasta RHEA criada pelo app.' },
-    text: 'RHEA asks Google only for the drive.file scope and checks, for every file and folder it returns, that it really lives under the app-created RHEA folder.',
+    pt: { term: 'Uma só pasta', text: 'O Olympus pede ao Google apenas o escopo drive.file e confere, para cada arquivo e pasta que devolve, se ele realmente está dentro da pasta RHEA criada pelo app.' },
+    text: 'Olympus asks Google only for the drive.file scope and checks, for every file and folder it returns, that it really lives under the app-created RHEA folder.',
   },
   {
     term: 'Separate permissions',
@@ -252,21 +250,17 @@ const steps = [
           <IrisMark class="rhea-hero__iris" size={200} gradientId="iris-ring-hero" live />
         </div>
         <div class="rhea-hero__face" data-kx-reveal="zoom">
-          <button class="rhea-hero__poke" type="button" aria-describedby="rhea-greet">
-            <RheaFace size={210} label="Rhea, the Olympus assistant" />
-          </button>
-          <p class="rhea-greet" id="rhea-greet" data-kx="auto" data-kx-loop="off" data-kx-wait="500">Hi, I'm Rhea.</p>
-          <p class="rhea-sr" id="rhea-greet-live" role="status"></p>
+          <img class="olympus-hero-mark" src="/olympus/brand/olympus-mark-animated.svg" alt="" width="210" height="210" />
         </div>
         <p class="rhea-label" data-kx="neon" data-kx-wait="250" data-pt="Em desenvolvimento · Código aberto · MIT"><span class="rhea-diamond kx-pulse" aria-hidden="true"></span> In development · Open source · MIT</p>
-        <h1 id="rhea-hero-title" data-kx="atoms" data-kx-loop="off" data-kx-wait="450" data-pt="Seu Drive, ao alcance dos seus assistentes.">
-          Your Drive, within reach of your assistants.
-          <em data-kx="neon" data-kx-wait="2100" data-pt="E nenhum passo além.">And no further.</em>
+        <h1 id="rhea-hero-title" data-kx="atoms" data-kx-loop="off" data-kx-wait="450">
+          Olympus
+          <em data-kx="neon" data-kx-wait="1400" data-pt="Suas bibliotecas digitais em um só lugar.">Your digital libraries in one place.</em>
         </h1>
-        <p class="rhea-hero__lead" data-kx-reveal="up" data-kx-delay="900" data-pt="O Olympus ajuda você a organizar bibliotecas digitais privadas, customizadas e gerenciadas por você. Diversas bibliotecas especializadas. Conecte Google Drive, MEGA e Telegram e use ChatGPT, Claude e Gemini pelo MCP, com permissões controladas por você.">
-          Olympus helps you organize private, custom digital libraries, managed by you.
-          Multiple specialized libraries. Connect Google Drive, MEGA and Telegram, and use
-          ChatGPT, Claude and Gemini through MCP, with permissions you control.
+        <p class="rhea-hero__lead" data-kx-reveal="up" data-kx-delay="900" data-pt="Um workspace auto-hospedado para bibliotecas privadas: arquivos do Google Drive e do MEGA, descobertas da Íris, publicações e armazenamento no Telegram e backups cifrados do Scrinium. ChatGPT, Claude e Gemini entram pelo MCP, só com as permissões que você der.">
+          A self-hosted workspace for private libraries: Google Drive and MEGA files, Íris finds,
+          Telegram publishing and storage, and encrypted Scrinium backups. ChatGPT, Claude and Gemini
+          connect through MCP, with only the permissions you give them.
         </p>
         <div class="rhea-ecosystem" aria-label="Connected storage services and AI assistants" data-pt-aria-label="Serviços de armazenamento e assistentes de IA integráveis">
           <span class="rhea-sr" data-pt="Integrações:">Integrations:</span>
@@ -389,8 +383,8 @@ const steps = [
         </ol>
         <div class="rhea-code" data-kx-reveal="tilt">
           <p class="rhea-code__label" data-kx="neon" data-pt="Veja a interface localmente · Node.js 24">Preview the interface locally · Node.js 24</p>
-          <pre><code>git clone https://github.com/indiolibanes/RHEA.git
-cd RHEA/apps/web
+          <pre><code>git clone https://github.com/indiolibanes/Olympus.git
+cd Olympus/apps/web
 npm ci
 npm test
 npm run dev</code></pre>
@@ -403,59 +397,32 @@ npm run dev</code></pre>
     </main>
 
     <footer class="rhea-footer">
-      <RheaFace size={56} />
+      <img src="/olympus/brand/olympus-mark.svg" alt="" width="56" height="56" />
       <p>
         <span data-pt="O Olympus é de código aberto, sob a">Olympus is open source under the</span>
         <a href={REPO + '/blob/main/LICENSE'} rel="noopener noreferrer" data-pt="Licença MIT">MIT License</a><span data-pt=". Está em desenvolvimento, então interfaces e instalação ainda podem mudar.">. It is in development, so interfaces and setup may still change.</span>
       </p>
       <p class="rhea-footer__by">
-        <span data-pt="Um projeto de">A project by</span> <a href="/studio/">Kauê Alencar</a> · <a href={REPO} rel="noopener noreferrer">indiolibanes/RHEA</a>
+        <span data-pt="Um projeto de">A project by</span> <a href="/studio/">Kauê Alencar</a> · <a href={REPO} rel="noopener noreferrer">indiolibanes/Olympus</a>
       </p>
     </footer>
     <script>
-      import { initRheaLamps } from '../../scripts/rhea-lamps.mjs';
       import { initRheaKinetic } from '../../scripts/rhea-kinetic.mjs';
       import { initRheaLang } from '../../scripts/rhea-lang.mjs';
 
-      initRheaLamps();
       const kinetic = initRheaKinetic();
 
-      // Rhea's lines, in both languages. The greeting follows the page language.
-      const lines = {
-        en: [
-          'Only the RHEA folder. Nothing else in your Drive.',
-          'I propose. You decide.',
-          'Revoke me whenever you like.',
-          'Your instance, your keys.',
-          "Hi, I'm Rhea.",
-        ],
-        pt: [
-          'Só a pasta RHEA. Nada mais no seu Drive.',
-          'Eu proponho. Você decide.',
-          'Revogue-me quando quiser.',
-          'Sua instância, suas chaves.',
-          'Oi, eu sou a Rhea.',
-        ],
-      };
       const titles = {
         en: document.title,
-        pt: 'Olympus: Google Drive para assistentes MCP, dentro de uma só pasta',
+        pt: 'Olympus: suas bibliotecas digitais em um só lugar',
       };
-      const greet = document.getElementById('rhea-greet');
-      const greetLive = document.getElementById('rhea-greet-live');
-      const faceLabel = document.querySelector('.rhea-hero__poke [data-rhea-lamps]');
-      let shown = lines.en.length - 1;
-      let current = 'en';
 
       // Double tap (or double click) turns the page into Portuguese, clockwise;
       // the next one turns it back, counter-clockwise.
       initRheaLang({
         button: document.querySelector('.rhea-lang'),
-        onChange: (lang, dir) => {
-          current = lang;
+        onChange: (lang) => {
           document.title = titles[lang];
-          faceLabel?.setAttribute('aria-label', lang === 'pt' ? 'Rhea, a assistente do Olympus' : 'Rhea, the Olympus assistant');
-          if (greet) kinetic.turn(greet, lines[lang][shown], dir);
         },
       });
 
@@ -489,7 +456,6 @@ npm run dev</code></pre>
         reflect();
       }
 
-      // Rhea answers when poked, with the promises the project actually keeps.
       const motionButton = document.querySelector('.rhea-motion');
       if (motionButton) {
         motionButton.hidden = false;
@@ -501,15 +467,6 @@ npm run dev</code></pre>
         });
       }
 
-      const poke = document.querySelector('.rhea-hero__poke');
-      let line = 0;
-      poke?.addEventListener('click', (event) => {
-        if (event.detail === 0) poke.querySelector('[data-rhea-lamps]')?.dispatchEvent(new CustomEvent('rhea:poke'));
-        shown = line++ % lines.en.length;
-        const text = lines[current][shown];
-        if (greet) kinetic.setText(greet, text);
-        if (greetLive) greetLive.textContent = text;
-      });
     </script>
   </body>
 </html>
@@ -517,6 +474,11 @@ npm run dev</code></pre>
 
 
 <style is:global>
+  .olympus-hero-mark {
+    width: clamp(150px, 18vw, 210px);
+    height: auto;
+  }
+
   @font-face {
     font-family: 'RHEA Garamond';
     src: url('/rhea/fonts/eb-garamond-latin-400-normal.woff2') format('woff2');
