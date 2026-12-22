@@ -44,6 +44,7 @@ const same = new Set([
   'Voo Prismático',
   'Tecnologia NIR',
   'Currículo.pdf',
+  'Projeto.pdf',
   'Awari',
   'SENAI',
   'MPF/RO',

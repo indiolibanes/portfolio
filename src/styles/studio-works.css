@@ -1,0 +1,148 @@
+/* The Studio as a room of works: plates with depth, ranked by size. */
+.works {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 2rem);
+  margin-block: 1.8rem;
+  perspective: 1400px;
+}
+.works .project {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  padding: 0.7rem 0.7rem 1.2rem;
+  border-radius: 1.1rem;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 1.2rem 2.2rem -1.4rem #2b1a3a66;
+}
+/* Rank: one lead piece per room, then its companions. */
+.works .project:first-child {
+  grid-column: span 6;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: clamp(1.2rem, 3vw, 2.6rem);
+  padding-bottom: 0.7rem;
+}
+.works .project:first-child .plate {
+  grid-row: 1 / -1;
+}
+.works .project:first-child > div {
+  grid-row: 2;
+}
+.works .project:first-child > p {
+  grid-row: 3;
+}
+#criacao .works .project:not(:first-child) {
+  grid-column: span 3;
+}
+.works .plate {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  background: linear-gradient(150deg, #2b2257, #14102b);
+}
+.works .shot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.works .shot[src$='.jpg'] {
+  height: 86%;
+  width: auto;
+  box-shadow: 1rem 1rem 2rem #0009;
+  transform: rotate(-4deg);
+}
+.works .emblem {
+  width: 46%;
+}
+.works .project > div {
+  margin: 0.9rem 0.5rem 0;
+}
+.works .project h3 {
+  margin: 0;
+  font: 700 clamp(1.15rem, 1.7vw, 1.5rem) / 1.15 StudioBook, Georgia, serif;
+}
+.works .project:first-child h3 {
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+}
+.works .project small {
+  color: var(--brick);
+  font: 0.8rem StudioMono, monospace;
+}
+.works .project > p {
+  margin: 0.5rem 0.5rem 0;
+  color: var(--copy);
+}
+
+/* Featured projects: the same plate, standing on its picture. */
+.case > .shot {
+  width: 100%;
+  height: auto;
+  margin-bottom: 1.4rem;
+  border-radius: 0.6rem;
+}
+.shared {
+  perspective: 1400px;
+}
+
+.example {
+  perspective: 1200px;
+}
+.sample {
+  transform-style: preserve-3d;
+}
+
+/* The flight is the room's last window. */
+.flight-stage {
+  max-width: 62rem;
+  margin: 0 auto 3rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The picture tilts, not the card: the card's transform belongs to the entrance. */
+  .works .shot,
+  .works .emblem,
+  .case > .shot {
+    translate: calc(var(--tx, 0) * 14px) calc(var(--ty, 0) * 14px);
+    transition: translate 0.3s var(--ease-emphasized);
+  }
+  .works .plate,
+  .case > .shot {
+    transform: perspective(900px) rotateX(calc(var(--ty, 0) * -10deg)) rotateY(calc(var(--tx, 0) * 10deg));
+    transition:
+      transform 0.3s var(--ease-emphasized),
+      translate 0.3s var(--ease-emphasized);
+  }
+  .works .project:is(:hover, :focus-visible) {
+    box-shadow:
+      0 0 0 1px var(--brick),
+      0 2.2rem 3rem -1.6rem #2b1a3a80;
+  }
+  .sample .before,
+  fieldset:has([value='after']:checked) .after {
+    animation: turn 0.55s var(--ease-emphasized);
+  }
+  @keyframes turn {
+    from {
+      opacity: 0;
+      transform: rotateY(-70deg);
+    }
+  }
+}
+
+@media (max-width: 50rem) {
+  .works .project,
+  .works .project:first-child,
+  #criacao .works .project:not(:first-child) {
+    grid-column: span 6;
+  }
+  .works .project:first-child {
+    display: flex;
+  }
+}

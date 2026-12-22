@@ -14,86 +14,26 @@
 }
 
 /* ◇ 01 / Criação — the creative mode's section numbering, set in mono. */
-.kicker {
-  display: flex;
-  align-items: center;
-  gap: 0.55em;
-  margin: 0 0 0.6rem;
-  font:
-    400 clamp(0.72rem, 1vw, 0.84rem) StudioMono,
-    monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--brick);
-}
-.kicker::before {
-  content: '';
-  width: 0.55em;
-  height: 0.55em;
-  border: 1.5px solid var(--gold);
-  transform: rotate(45deg);
-  flex: none;
-}
-.kicker .index::after {
-  content: ' /';
-  color: var(--gold);
-}
+
+
+
 
 .summary {
   max-width: 36em;
   font-size: 1.08rem;
 }
 
-.nir-process {
-  padding: 1.5rem 0;
-  border-block: 1px solid var(--edge);
-}
-.nir-process h3 {
-  font-size: 1.4rem;
-}
-.nir-process ol {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  padding: 0;
-  list-style: none;
-  gap: 1rem;
-  margin-bottom: 0;
-}
-.nir-process li {
-  position: relative;
-  border-top: 2px solid var(--edge);
-  padding-top: 0.65rem;
-}
-.nir-process li:nth-child(4) {
-  border-color: var(--lens-info);
-  font-weight: bold;
-  color: var(--lens-info);
-}
-.nir-process small {
-  display: block;
-}
+
+
+
+
+
+
 @media (max-width: 50rem) {
-  .nir-process ol {
-    grid-template-columns: 1fr 1fr;
-  }
+  
 }
-.project .glyph {
-  display: block;
-  width: 100%;
-  max-width: 64px;
-  height: auto;
-}
-.project .cover {
-  display: block;
-  width: 67%;
-  max-width: 43px;
-  height: auto;
-  aspect-ratio: 43 / 64;
-  margin-inline: auto;
-  border-radius: var(--radius-xs);
-  object-fit: cover;
-  box-shadow: 0 4px 10px #25243e33;
-}
+
+
 
 /* 03 — the shared projects, each read through one lens at a time. */
 .intersection {
@@ -405,96 +345,26 @@ fieldset.lens label {
 }
 
 /* 04 — method: four steps on a rail that fills as the section comes into view. */
-.process,
-.trajectory {
+.process {
   padding-block: clamp(4rem, 7vw, 7rem);
   border-top: 1px solid var(--edge);
 }
-.process h2,
-.trajectory h2 {
+.process h2 {
   margin: 0 0 0.4em;
 }
-.steps {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: clamp(1rem, 2.4vw, 2rem);
-  margin: 2.6rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.steps::before,
-.steps::after {
-  content: '';
-  position: absolute;
-  left: 1.2rem;
-  right: 1.2rem;
-  top: 1.2rem;
-  height: 2px;
-  background: var(--edge);
-}
-.steps::after {
-  background: linear-gradient(90deg, var(--lens-code), var(--lens-info));
-  transform-origin: left;
-}
-.steps li {
-  position: relative;
-  z-index: 1;
-}
-.steps .dot {
-  display: grid;
-  place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: var(--raised);
-  font:
-    400 0.9rem StudioMono,
-    monospace;
-  color: var(--brick);
-}
-.steps .phase {
-  margin: 1.1rem 0 0.2rem;
-  font:
-    400 0.76rem StudioMono,
-    monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--brick);
-}
-.steps h3 {
-  margin: 0 0 0.35em;
-  font-size: 1.3rem;
-}
-.steps p:last-child {
-  margin: 0;
-  color: var(--copy);
-  font-size: 0.96rem;
-}
-.steps svg {
-  display: block;
-  width: min(88%, 11rem);
-  margin: 1.8rem auto;
-  transform: rotate(-5deg);
-}
-.steps li:nth-child(even) svg {
-  transform: rotate(4deg);
-  stroke: var(--lens-info);
-}
-.trajectory {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem 5%;
-  position: relative;
-}
-.trajectory .kicker {
-  grid-column: 1/-1;
-}
-.path-title {
-  position: relative;
-  align-self: start;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 .passage {
   margin-top: 1.25rem;
   position: relative;
@@ -552,115 +422,44 @@ fieldset.lens label {
   .scene-help:focus-within .scene-help-keys,
   .scene:has(canvas:focus-visible) + .scene-help .scene-help-keys { display: inline; }
 }
-.contact-cue {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--target-min);
-  height: var(--target-min);
-  border: 1px solid var(--edge);
-  border-radius: 50%;
-  text-decoration: none;
-  font-size: 1.35rem;
-}
+
 @media (prefers-reduced-motion: no-preference) {
-  .contact-cue span { transition: transform 450ms var(--ease-emphasized); }
-  .contact-cue:is(:hover, :focus-visible) span { transform: translateY(-.18rem); }
+  
+  
   .scene[data-ready] canvas { animation: studio-scene-appear 440ms ease-out both; }
   @keyframes studio-scene-appear {
     from { opacity: .4; }
   }
 }
-.trajectory ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.trajectory li {
-  padding: 1.4rem 0 1.4rem 2.4rem;
-  border-left: 1px solid var(--gold);
-  position: relative;
-}
-.trajectory li:first-child {
-  padding-top: 0;
-}
-.trajectory li:last-child {
-  border-color: transparent;
-  padding-bottom: 0;
-}
-.trajectory li::before {
-  content: '';
-  position: absolute;
-  left: -0.46rem;
-  width: 0.88rem;
-  height: 0.88rem;
-  transform: rotate(45deg);
-  background: var(--brick);
-  outline: 0.36rem solid var(--paper);
-}
-.trajectory li:last-child::after {
-  content: '';
-  position: absolute;
-  border-left: 1px solid var(--gold);
-  height: 1.2rem;
-  left: -1px;
-  top: 0;
-}
+
+
+
+
+
+
 @media (prefers-reduced-motion: no-preference) {
   .intersection {
     transition:
       background-color 0.7s ease,
       box-shadow 0.7s ease;
   }
-  [data-motion='on'] .trajectory ol > li:not(:focus-within) {
-    transform: translateX(-0.85rem);
-  }
-  [data-motion='on'] .trajectory ol[data-shown] > li:not(:focus-within) {
-    transform: none;
-  }
-  .trajectory ol[data-shown] li::before {
-    animation: seal 0.9s var(--ease-emphasized) calc(var(--step) * 280ms) backwards;
-  }
+  
+  
+  
 }
 @media (max-width: 50rem) {
-  .trajectory {
-    grid-template-columns: 1fr;
-  }
-  .trajectory ol {
-    margin-left: 0.7rem;
-  }
-}
-.trajectory .when {
-  margin: 0;
-  font:
-    400 0.76rem StudioMono,
-    monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--copy);
-}
-.trajectory h3 {
-  margin: 0.3rem 0 0.4rem;
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
-}
-.trajectory li p:last-child {
-  margin: 0;
-  font-size: 0.95rem;
-  color: var(--copy);
+  
+  
 }
 
+
+
+
 @media (max-width: 60rem) {
-  .steps {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 2.2rem;
-  }
-  .steps::before,
-  .steps::after {
-    display: none;
-  }
+  
+  
 }
 @media (max-width: 36rem) {
-  .steps,
   .flow {
     grid-template-columns: 1fr;
   }
@@ -769,16 +568,8 @@ fieldset.lens label {
   html[data-portfolio-mode='studio'].reveal-on [data-reveal=''].is-in {
     clip-path: none;
   }
-  .project h3 {
-    background: linear-gradient(var(--brick), var(--brick)) left bottom / 0 1px no-repeat;
-    transition:
-      background-size var(--duration-slower) var(--ease-emphasized),
-      color var(--duration-slow) ease;
-  }
-  .project:is(:hover, :focus-visible) h3 {
-    background-size: 100% 1px;
-    color: var(--brick);
-  }
+  
+  
   .controls summary svg,
   .case-link svg {
     transition: transform var(--duration-slow) var(--ease-emphasized);

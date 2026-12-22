@@ -152,8 +152,6 @@ try {
   await page.keyboard.press('ArrowRight');
   assert.ok(await fieldset.getByRole('radio', {name:'Information'}).isChecked());
   assert.ok(await page.getByRole('link', {name:'See access boundaries'}).first().isVisible());
-  assert.equal(await page.locator('.nir-process li').count(),6);
-  assert.ok(await page.getByRole('heading', {name:'From wood chips to sheets'}).isVisible());
 
   assert.equal(await page.locator('[data-lab-motion]').isVisible(), false);
   assert.deepEqual(await page.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
