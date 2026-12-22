@@ -14,6 +14,7 @@ import '../styles/design-tokens.css';
 import '../styles/reveal.css';
 import '../styles/studio.css';
 import '../styles/studio-sections.css';
+import '../styles/studio-outline.css';
 
 const title = 'Kauê Alencar | Tecnologia criativa e arquitetura da informação';
 const description =
@@ -64,9 +65,36 @@ type Run = readonly [string, string, boolean?];
 // Each practice lists only its own work. Projects that belong to both live in the intersection.
 const tracks = [
   {
+    id: 'escrita',
+    label: 'Ensaios',
+    index: '01',
+    kicker: ['Escrita', 'Writing'] as Copy,
+    heading: 'Ensaios',
+    summary: [
+      ['É por onde começo. Escrevo sobre ', 'This is where I start. I write about '],
+      ['linguagem, filosofia e símbolos', 'language, philosophy and symbols', true],
+      [' para entender o que as histórias querem dizer.', ' to understand what stories are trying to say.'],
+    ] as Run[],
+    more: 'Ler meus ensaios',
+    projects: [
+      {
+        name: 'Entre a sombra e a fórmula',
+        nameEn: 'Between the Shadow and the Formula',
+        tag: ['Ensaio · Wuthering Waves 3.6', 'Essay · Wuthering Waves 3.6'] as Copy,
+        text: [
+          'Uma leitura da jornada de Qingxiao, do arquétipo da sombra e dos sinais de desgaste na narrativa do jogo.',
+          'A reading of Qingxiao’s journey, the shadow archetype and the strain showing in the game’s storytelling.',
+        ] as Copy,
+        href: new URL('/3-6-review/', essaysHref).href,
+        hrefEn: new URL('/3-6-review-en/', essaysHref).href,
+        art: 'essay',
+      },
+    ],
+  },
+  {
     id: 'criacao',
     label: 'Direção criativa',
-    index: '01',
+    index: '02',
     kicker: ['Criação', 'Creative'] as Copy,
     heading: 'Direção criativa',
     summary: [
@@ -108,24 +136,12 @@ const tracks = [
         art: 'commits',
         nameEn: 'This portfolio',
       },
-      {
-        name: 'Entre a sombra e a fórmula',
-        nameEn: 'Between the Shadow and the Formula',
-        tag: ['Ensaio · Wuthering Waves 3.6', 'Essay · Wuthering Waves 3.6'] as Copy,
-        text: [
-          'Uma leitura da jornada de Qingxiao, do arquétipo da sombra e dos sinais de desgaste na narrativa do jogo.',
-          'A reading of Qingxiao’s journey, the shadow archetype and the strain showing in the game’s storytelling.',
-        ] as Copy,
-        href: new URL('/3-6-review/', essaysHref).href,
-        hrefEn: new URL('/3-6-review-en/', essaysHref).href,
-        art: 'essay',
-      },
     ],
   },
   {
     id: 'informacao',
     label: 'Arquitetura da informação',
-    index: '02',
+    index: '03',
     kicker: ['Informação', 'Information'] as Copy,
     heading: 'Arquitetura da informação',
     summary: [
@@ -267,25 +283,35 @@ const shared = [
     },
   },
 ] as const;
-const skills = [
-  ['Hierarquia visual', 'Visual hierarchy', 'Onde o olhar pousa primeiro?', 'What catches the eye first?', 'Voo Prismático', '/immersive/', 'M4 32 Q34 -12 64 32 Q34 76 4 32 Z M44 32 A10 10 0 1 1 24 32 A10 10 0 1 1 44 32'],
-  ['Curadoria', 'Curation', 'Como reencontrar uma nota meses depois?', 'How do you find a note months later?', 'Sistema editorial', PUBLIC_PAGES.editorial.path, 'M4 19H29L35 25H64V55H4Z M12 18V10H56V23 M16 35H45 M16 43H37'],
-  ['Escrita técnica', 'Technical writing', 'Onde a medição entra no processo?', 'Where does measurement fit into the process?', 'Tecnologia NIR', PUBLIC_PAGES.nir.path, 'M4 34H14L21 16L33 54L44 8L53 34H64'],
-] as const;
 const steps = [
   [['Intenção', 'Intent'], ['O que travou?', 'What went wrong?'], ['O arquivo foi recusado. Quem se candidata precisa saber se perdeu o que já preencheu.', 'The file was rejected. Applicants need to know if they lost their work.'], 'M18 12H94L119 37V86H18Z M94 12V37H119 M34 36H78 M34 52H85 M34 66H72 M111 54L143 86 M143 54L111 86'],
   [['Protótipo', 'Prototype'], ['Duas versões', 'Two versions'], ['Peço à IA um protótipo que alterne entre o erro técnico e uma orientação em linguagem simples.', 'I ask AI for a prototype that switches between the technical error and plain guidance.'], 'M8 8H108V66H8Z M8 24H108 M22 39H71 M22 51H55 M68 37H151V90H68Z M81 51H133 M81 63H125 M81 75H111'],
   [['Revisão', 'Review'], ['E no celular?', 'On a phone?'], ['Confiro se o limite e a próxima ação continuam juntos na tela pequena.', 'I check that the limit and next step stay together on a small screen.'], 'M42 4H96Q103 4 103 12V86Q103 94 96 94H42Q35 94 35 86V12Q35 4 42 4 M59 13H79 M60 84H78 M46 31H92 M46 43H82 M79 60L98 76L140 27'],
   [['Registro', 'Record'], ['A regra fica', 'A rule to keep'], ['Registro o que a mensagem precisa dizer e a condição para prometer que os dados foram salvos.', 'I record what the message must say and when it can promise that the data was saved.'], 'M14 11Q50 3 80 18Q111 3 146 11V82Q110 75 80 90Q48 75 14 82Z M80 18V90 M27 28L66 34 M27 43L66 49 M27 58L51 62 M94 34L133 28 M94 49L133 43 M94 64L118 60'],
 ] as const;
-// A slow band of the words the work is made of, between the decisions and the tracks.
-const ticker = [
-  ['Hierarquia', 'Hierarchy'],
-  ['Curadoria', 'Curation'],
-  ['Taxonomia', 'Taxonomy'],
-  ['Escrita técnica', 'Technical writing'],
-  ['Design de interação', 'Interaction design'],
-] as const;
+// The page read as an outline: chapters, the question each one answers, and what sits under it.
+type Entry = readonly [string, string, string]; // Portuguese, English, fragment
+const chapter = (id: string) =>
+  tracks.find((track) => track.id === id)!.projects.map(
+    (project, i): Entry => [project.name, 'nameEn' in project ? project.nameEn : project.name, id + '-' + (i + 1)],
+  );
+const outline: { id: string; title: Copy; question: Copy; entries: Entry[] }[] = [
+  { id: 'escrita', title: ['Ensaios', 'Essays'], question: ['O que essa história quer dizer?', 'What is this story saying?'], entries: chapter('escrita') },
+  { id: 'criacao', title: ['Direção criativa', 'Creative direction'], question: ['Onde o olhar pousa primeiro?', 'What catches the eye first?'], entries: chapter('criacao') },
+  { id: 'informacao', title: ['Arquitetura da informação', 'Information architecture'], question: ['Como reencontrar uma nota meses depois?', 'How do you find a note months later?'], entries: chapter('informacao') },
+  {
+    id: 'intersecao', title: ['Interseção', 'Intersection'], question: ['Quem fica com a decisão?', 'Who keeps the decision?'],
+    entries: [['Olympus', 'Olympus', 'rhea-shared'], ['Praxis', 'Praxis', 'praxis-shared']],
+  },
+  {
+    id: 'exemplo', title: ['Método', 'Method'], question: ['O que travou?', 'What went wrong?'],
+    entries: [['Uma mensagem de erro', 'An error message', 'exemplo'], ['Da pergunta à regra', 'From question to rule', 'processo']],
+  },
+  {
+    id: 'trajetoria', title: ['Percurso', 'Path'], question: ['Como cheguei até aqui?', 'How did I get here?'],
+    entries: [['Da TI à tecnologia criativa', 'From IT to creative technology', 'trajetoria'], ['Contato', 'Contact', 'contato']],
+  },
+];
 const path = [
   [
     ['Formação acadêmica', 'Academic studies'],
@@ -430,6 +456,7 @@ const path = [
         <span>{PROFILE.name}</span>
       </a>
       <nav aria-label="Navegação principal">
+        <a href="#escrita" data-locale-en="Essays">Ensaios</a>
         <a href="#criacao">Criação</a>
         <a href="#informacao">Informação</a>
         <a href="#intersecao" data-locale-en="Intersection">Interseção</a>
@@ -477,49 +504,54 @@ const path = [
     <main id="conteudo" tabindex="-1">
       <section class="intro" aria-labelledby="headline">
         <div class="pitch">
-          <p class="caption" data-reveal data-locale-en="Creative technology &amp; information architecture">Tecnologia criativa e arquitetura da informação</p>
+          <ol class="rank" data-reveal>
+            <li><span data-locale-en="Essayist">Ensaísta</span>
+              <ol>
+                <li><span data-locale-en="with a background in design">com formação em design</span>
+                  <ol>
+                    <li><span data-locale-en="and a fixation on ranking systems">e obcecado por hierarquizar sistemas</span></li>
+                  </ol>
+                </li>
+              </ol>
+            </li>
+          </ol>
           <h1 id="headline" data-reveal="studio-rise">
             <span data-locale-en="Ideas in">Ideias em</span>{' '}
             <span data-locale-en="order.">ordem.</span>
           </h1>
           <p class="intro-copy" data-reveal="studio-rise" data-locale-en="I write essays to make sense of modern life. I’m drawn to language, philosophy and the symbols that give stories meaning. These questions also find their way into the interfaces and interactive experiences I build.">Escrevo ensaios para tentar entender a vida no mundo moderno. Volto sempre à linguagem, à filosofia e aos símbolos que dão sentido às histórias. Essas perguntas também aparecem nas interfaces e experiências interativas que crio.</p>
           <nav class="paths" aria-label="Áreas de atuação" data-reveal="studio-rise">
-            {tracks.map((track) => (
-              <a href={'#' + track.id}>
-                {track.label}
-                <span aria-hidden="true">↓</span>
-              </a>
-            ))}
-            <a href={essaysHref} data-locale-en="Read my essays">Ler meus ensaios</a>
+            <a href="#sumario">
+              <span class="label" data-locale-en="See the table of contents">Ver o sumário</span>
+              <span class="arrow" aria-hidden="true">↓</span>
+            </a>
           </nav>
         </div>
         <StudioSophia />
       </section>
 
-      <section class="skills" aria-labelledby="skills-title">
-        <h2 id="skills-title" class="caption" data-reveal="studio-rise" data-locale-en="Decisions in practice">Decisões na prática</h2>
-        {skills.map(([title, en, question, questionEn, work, href, d], i) => (
-          <a href={href} data-reveal="studio-rise">
-            <svg viewBox="0 0 68 64" aria-hidden="true"><path d={d} pathLength="1" /></svg>
-            <strong data-locale-en={en}>{title}</strong>
-            <span data-locale-en={questionEn}>{question}</span>
-            <small data-locale-en={i === 1 ? 'Editorial system' : work}>{work}</small>
-            <span aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20"><use href="#diagonal" /></svg></span>
-          </a>
-        ))}
+      <section class="toc" id="sumario" aria-labelledby="sumario-title">
+        <h2 id="sumario-title" class="caption" data-reveal="studio-rise" data-locale-en="Contents">Sumário</h2>
+        <ol>
+          {outline.map((item, i) => (
+            <li data-reveal="studio-rise">
+              <span class="n" aria-hidden="true">{i + 1}</span>
+              <div>
+                <a class="chapter" href={'#' + item.id} data-locale-en={item.title[1]}>{item.title[0]}</a>
+                <p data-locale-en={item.question[1]}>{item.question[0]}</p>
+              </div>
+              <ol>
+                {item.entries.map(([pt, en, target], j) => (
+                  <li>
+                    <span aria-hidden="true">{i + 1}.{j + 1}</span>
+                    <a href={'#' + target} data-locale-en={en}>{pt}</a>
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ol>
       </section>
-      <div class="ticker" aria-hidden="true">
-        {[0, 1].map(() => (
-          <p>
-            {ticker.map(([pt, en]) => (
-              <>
-                <span data-locale-en={en}>{pt}</span>
-                <b>✦</b>
-              </>
-            ))}
-          </p>
-        ))}
-      </div>
       {tracks.map((track) => (
         <section class="track" id={track.id} aria-labelledby={track.id + '-title'}>
           <p class="kicker">
@@ -532,9 +564,10 @@ const path = [
               key ? <mark data-locale-en={en}>{pt}</mark> : <span data-locale-en={en}>{pt}</span>,
             )}
           </p>
-          {track.projects.map((project) => (
+          <div class="branch">
+          {track.projects.map((project, i) => (
             <>
-              <a class="project" href={project.href}
+              <a class="project" id={track.id + '-' + (i + 1)} href={project.href}
                 data-essay-pt={'hrefEn' in project ? project.href : undefined}
                 data-essay-en={'hrefEn' in project ? project.hrefEn : undefined}
                 data-reveal="studio-rise">
@@ -594,7 +627,7 @@ const path = [
                   </svg>
                 )}
                 <div>
-                  <h3 data-locale-en={'nameEn' in project ? project.nameEn : undefined}>{project.name}</h3>
+                  <h3 data-num={Number(track.index) + '.' + (i + 1)} data-locale-en={'nameEn' in project ? project.nameEn : undefined}>{project.name}</h3>
                   <small data-locale-en={project.tag[1]}>{project.tag[0]}</small>
                 </div>
                 <p data-locale-en={project.text[1]}>{project.text[0]}</p>
@@ -616,16 +649,24 @@ const path = [
               )}
             </>
           ))}
-          <a class="more" href={track.href} data-reveal>
-            {track.more}
-            <span aria-hidden="true"> →</span>
-          </a>
+          </div>
+          {track.id === 'escrita' ? (
+            <a class="more" href={essaysHref} data-reveal>
+              <span data-locale-en="Read my essays">Ler meus ensaios</span>
+              <span aria-hidden="true"> →</span>
+            </a>
+          ) : (
+            <a class="more" href={'href' in track ? track.href : undefined} data-reveal>
+              {track.more}
+              <span aria-hidden="true"> →</span>
+            </a>
+          )}
         </section>
       ))}
       <section class="intersection" id="intersecao" aria-labelledby="intersecao-title">
         <div class="intersection-head">
           <div>
-            <p class="kicker"><span class="index">03</span><span data-locale-en="Featured projects">Projetos em destaque</span></p>
+            <p class="kicker"><span class="index">04</span><span data-locale-en="Featured projects">Projetos em destaque</span></p>
             <h2 id="intersecao-title" data-reveal data-locale-en="Intersection">Interseção</h2>
             <p class="summary" data-reveal>
               {question.map(([pt, en, key]) =>
@@ -667,12 +708,12 @@ const path = [
           </fieldset>
         </div>
         <div class="shared">
-          {shared.map((project) => (
+          {shared.map((project, n) => (
             <article class="case" id={project.id} data-reveal="studio-rise" aria-labelledby={project.id + '-title'}>
               <header>
                 <img src={project.mark} width="52" height="52" alt="" loading="lazy" />
                 <div>
-                  <h3 id={project.id + '-title'}>{project.name}</h3>
+                  <h3 id={project.id + '-title'} data-num={'4.' + (n + 1)}>{project.name}</h3>
                   <p class="status">{project.status}</p>
                 </div>
               </header>
@@ -726,7 +767,7 @@ const path = [
           ))}
         </div>
       </section>
-      <section class="example" aria-labelledby="example-title">
+      <section class="example" id="exemplo" aria-labelledby="example-title">
         <div>
           <p class="caption" data-locale-en="UX writing · Simulation">Escrita para interfaces · Simulação</p>
           <h2 id="example-title" data-reveal data-locale-en="Why didn’t my résumé go through?">Por que meu currículo não foi?</h2>
@@ -760,7 +801,7 @@ const path = [
 
       <section class="process" id="processo" aria-labelledby="processo-title">
         <p class="kicker">
-          <span class="index">04</span>
+          <span class="index">05</span>
           <span>Método</span>
         </p>
         <h2 id="processo-title" data-reveal data-locale-en="Behind the message">Por trás da mensagem</h2>
@@ -780,7 +821,7 @@ const path = [
 
       <section class="trajectory" id="trajetoria" aria-labelledby="trajetoria-title">
         <p class="kicker">
-          <span class="index">05</span>
+          <span class="index">06</span>
           <span>Percurso</span>
         </p>
         <div class="path-title">

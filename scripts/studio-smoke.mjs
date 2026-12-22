@@ -128,7 +128,6 @@ try {
   assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR');
   assert.equal(await page.locator('.observatory-poster').evaluate(element =>
     getComputedStyle(element, '::after').animationName), 'none');
-  assert.equal(await page.locator('.ticker p').first().evaluate(element => getComputedStyle(element).animationName), 'none');
   const fieldset = page.locator('fieldset.lens');
   const creative = fieldset.getByRole('radio', {name:'Criação'});
   const info = fieldset.getByRole('radio', {name:'Informação'});

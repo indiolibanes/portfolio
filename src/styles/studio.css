@@ -875,32 +875,6 @@ footer a {
     max-width: min(100%, 24rem);
   }
 }
-.skills {
-  border-top: 1px solid var(--edge);
-  padding-block: 2.8rem;
-}
-.skills h2 {
-  font:
-    400 0.85rem StudioMono,
-    monospace;
-  margin-bottom: 1.5rem;
-}
-.skills a {
-  display: grid;
-  grid-template-columns: 4rem 1.2fr 1.35fr 0.65fr 2rem;
-  align-items: center;
-  gap: 1.4rem;
-  padding: 1.4rem 0;
-  border-top: 1px solid var(--edge);
-}
-.skills strong {
-  font:
-    700 clamp(1.5rem, 2.5vw, 2.4rem)/1 StudioDisplay,
-    Georgia,
-    serif;
-  letter-spacing: -0.04em;
-}
-.skills svg,
 .steps svg {
   fill: none;
   stroke: var(--brick);
@@ -908,21 +882,7 @@ footer a {
   stroke-linejoin: round;
   stroke-width: 2.5;
 }
-.skills small {
-  font:
-    0.85rem StudioMono,
-    monospace;
-  color: var(--brick);
-}
-.skills span:last-child {
-  font-size: 1.8rem;
-  justify-self: end;
-}
-.skills a:is(:hover, :focus-visible) strong {
-  color: var(--brick);
-}
 @media (prefers-reduced-motion: no-preference) {
-  .skills .is-in path,
   .steps[data-shown] path {
     stroke-dasharray: 1;
     animation: ink-line 1.5s var(--ease-emphasized) calc(var(--step, 0) * 280ms + 0.2s) backwards;
@@ -931,33 +891,6 @@ footer a {
     from {
       stroke-dashoffset: 1;
     }
-  }
-  .skills strong,
-  .skills span {
-    transition: transform 0.45s var(--ease-emphasized);
-  }
-  .skills a:is(:hover, :focus-visible) strong {
-    transform: translateX(0.5rem);
-  }
-  .skills a:is(:hover, :focus-visible) span:last-child {
-    transform: translate(-0.25rem, -0.25rem) rotate(45deg);
-  }
-}
-@media (max-width: 50rem) {
-  .skills a {
-    grid-template-columns: 2.4rem 1fr 1.75rem;
-    gap: 0.4rem 0.9rem;
-  }
-  .skills a > svg {
-    grid-row: 1 / 4;
-    align-self: start;
-  }
-  .skills span:not(:last-child),
-  .skills small {
-    grid-column: 2;
-  }
-  .skills span:last-child {
-    grid-area: 1 / 3 / 4 / 4;
   }
 }
 @font-face {

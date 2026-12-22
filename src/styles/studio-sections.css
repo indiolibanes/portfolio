@@ -923,53 +923,6 @@ fieldset.lens label {
   }
 }
 
-/* Ticker: the vocabulary of the work, moving slowly; it stops on hover and
- * stays still with reduced motion. Decorative: the same words are in the sections. */
-.ticker {
-  display: flex;
-  overflow: hidden;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 1.1rem 0;
-  border-block: 1px solid var(--edge);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.ticker p {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 1.6rem;
-  margin: 0;
-  padding-right: 1.6rem;
-  font:
-    700 clamp(1.4rem, 3vw, 2.3rem) / 1 StudioDisplay,
-    serif;
-  white-space: nowrap;
-  color: var(--ink);
-}
-.ticker p > span:nth-of-type(odd) {
-  color: var(--brick);
-}
-.ticker b {
-  font-size: 0.55em;
-  color: var(--gold);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ticker p {
-    animation: ticker 60s linear infinite;
-  }
-  .ticker:hover p {
-    animation-play-state: paused;
-  }
-  @keyframes ticker {
-    to {
-      transform: translateX(-100%);
-    }
-  }
-}
-
 /* The tools Olympus brings together, listed under its motto. */
 .case-tools {
   display: flex;
