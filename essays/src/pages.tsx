@@ -151,62 +151,86 @@ function EntryLabel({ article, locale }: { article: Article; locale: Locale }) {
   </>;
 }
 
+// A work is one essay in all its languages. The index lists works, so a translation never
+// appears as a second essay. The site's own language leads when it exists.
+function works(articles: Article[]) {
+  const seen = new Set<string>();
+  return articles.flatMap(article => {
+    if (seen.has(article.slug)) return [];
+    const other = articles.find(candidate => candidate.slug === article.translation);
+    const [main, alternate] = other && other.language === site.locale ? [other, article] : [article, other];
+    seen.add(main.slug);
+    if (alternate) seen.add(alternate.slug);
+    return [{ main, alternate }];
+  });
+}
+
+function AlsoIn({ article }: { article?: Article }) {
+  if (!article) return null;
+  return <p className="also">
+    <span className="lang-tag" aria-hidden="true">{article.language.toUpperCase()}</span>
+    <a href={articlePath(article.slug)} lang={article.language} hrefLang={article.language}>{article.title}</a>
+  </p>;
+}
+
 export function IndexPage({ articles, mode, category }: { articles: Article[]; mode: Mode; category?: Category }) {
   const locale = site.locale;
   const labels = copy[locale];
   const numbers = numbering(articles);
   const populated = categories.filter(key => articles.some(article => article.category === key));
   const showFilters = articles.length >= 3 && populated.length >= 2;
-  const selected = category ? articles.filter(article => article.category === category) : articles;
+  const all = works(articles);
+  const selected = category ? all.filter(work => work.main.category === category) : all;
   const featured = category ? undefined : selected[0];
+  // The featured essay is not repeated below; with nothing else to list, the index steps aside.
+  const listed = featured ? selected.slice(1) : selected;
   const number = (article: Article) => pad(numbers.get(article.slug) ?? 0);
 
   return <main id="main" tabIndex={-1} className="index-page">
     <div className="index-heading">
-      <div className="index-title">
-        <p className="kicker"><span className="kicker-mark" aria-hidden="true"></span>{category ? labels.archive : site.author}</p>
-        <h1>{category ? categoryLabels[locale][category] : site.name}</h1>
-      </div>
-      <div className="index-lede">
-        {category ? <span data-category={category}><Sigil category={category} className="sigil-hero" /></span> : <>
-          <p className="lede-main">{labels.lede}</p>
-          <p className="lede-note">{labels.ledeNote}</p>
-          {populated.length > 0 && <div className="sigil-row" aria-hidden="true">
-            {populated.map(key => <span key={key} data-category={key}><Sigil category={key} /></span>)}
-          </div>}
-        </>}
-      </div>
+      <p className="kicker"><span className="kicker-mark" aria-hidden="true"></span>{category ? labels.archive : site.author}</p>
+      <h1>{category ? categoryLabels[locale][category] : site.name}</h1>
+      {category ? <span data-category={category}><Sigil category={category} className="sigil-hero" /></span> : <>
+        <p className="lede-main">{labels.lede}</p>
+        <p className="lede-note">{labels.ledeNote}</p>
+      </>}
     </div>
     {mode === 'preview' && <p className="preview-notice">{labels.demoNotice}</p>}
-    {featured && <section className="featured" data-category={featured.category} aria-labelledby="featured-label">
-      <div className="featured-sigil" aria-hidden="true">
-        <Sigil category={featured.category} className="sigil-feature" />
-        <span className="featured-number">{number(featured)}</span>
+    {featured && <section className="featured" data-category={featured.main.category} aria-labelledby="featured-label">
+      <div className="section-rule">
+        <h2 id="featured-label" className="eyebrow">{labels.latest}</h2>
       </div>
-      <div className="featured-body">
+      <div className="featured-card">
+        {featured.main.cover
+          ? <img className="featured-art" src={featured.main.cover.src} alt={featured.main.cover.alt}
+              width={featured.main.cover.width} height={featured.main.cover.height} fetchPriority="high" />
+          : <div className="featured-sigil" aria-hidden="true">
+              <Sigil category={featured.main.category} className="sigil-feature" />
+            </div>}
         <div className="featured-meta">
-          <h2 id="featured-label" className="eyebrow">{labels.latest}</h2>
-          <PostDate date={featured.published} />
-          <EntryLabel article={featured} locale={locale} />
+          <span aria-hidden="true">{number(featured.main)}</span>
+          <EntryLabel article={featured.main} locale={locale} />
+          <PostDate date={featured.main.published} />
+          <span>{featured.main.minutes} {labels.read}</span>
         </div>
-        <div className="featured-entry" lang={featured.language}>
-          <h3><a href={articlePath(featured.slug)}>{featured.title}</a></h3>
-          <p>{featured.description}</p>
+        <div className="featured-entry" lang={featured.main.language}>
+          <h3><a href={articlePath(featured.main.slug)}>{featured.main.title}</a></h3>
+          <p>{featured.main.description}</p>
         </div>
+        <AlsoIn article={featured.alternate} />
       </div>
-      <span className="featured-link" aria-hidden="true">→</span>
     </section>}
-    <section className="archive" aria-labelledby="archive-title">
-      <div className="archive-heading">
+    {(listed.length > 0 || showFilters || !featured) && <section className="archive" aria-labelledby="archive-title">
+      <div className="section-rule">
         <h2 id="archive-title">{labels.archive}</h2>
-        {showFilters && <nav className="filters" aria-label={labels.filter}>
-          <a href={category ? '/' : '#archive-title'} aria-current={!category ? 'page' : undefined}>{labels.all}</a>
-          {populated.map(key => <a key={key} data-category={key} href={`/categorias/${key}/`}
-            aria-current={key === category ? 'page' : undefined}><Sigil category={key} />{categoryLabels[locale][key]}</a>)}
-        </nav>}
       </div>
-      {selected.length ? <ol className="entries">
-        {selected.map(article => <li className="entry" data-category={article.category} key={article.slug}>
+      {showFilters && <nav className="filters" aria-label={labels.filter}>
+        <a href={category ? '/' : '#archive-title'} aria-current={!category ? 'page' : undefined}>{labels.all}</a>
+        {populated.map(key => <a key={key} data-category={key} href={`/categorias/${key}/`}
+          aria-current={key === category ? 'page' : undefined}><Sigil category={key} />{categoryLabels[locale][key]}</a>)}
+      </nav>}
+      {listed.length ? <ol className="entries">
+        {listed.map(({ main: article, alternate }) => <li className="entry" data-category={article.category} key={article.slug}>
           <div className="entry-meta">
             <div className="entry-id" aria-hidden="true">
               <span className="entry-number">{number(article)}</span>
@@ -216,14 +240,17 @@ export function IndexPage({ articles, mode, category }: { articles: Article[]; m
             <EntryLabel article={article} locale={locale} />
             {article.language !== locale && <span className="lang-tag" lang={article.language}>{article.language.toUpperCase()}</span>}
           </div>
-          <div className="entry-copy" lang={article.language}>
-            <h3><a href={articlePath(article.slug)}>{article.title}</a></h3>
-            <p>{article.description}</p>
+          <div className="entry-copy">
+            <div lang={article.language}>
+              <h3><a href={articlePath(article.slug)}>{article.title}</a></h3>
+              <p>{article.description}</p>
+            </div>
+            <AlsoIn article={alternate} />
           </div>
           <span className="entry-arrow" aria-hidden="true">→</span>
         </li>)}
-      </ol> : <p className="empty">{labels.empty}</p>}
-    </section>
+      </ol> : !featured && <p className="empty">{labels.empty}</p>}
+    </section>}
   </main>;
 }
 
@@ -241,9 +268,7 @@ export function ArticlePage({ article, newer, older, alternate, mode, number }: 
   return <main id="main" tabIndex={-1} className="reading-page" data-category={article.category}>
     <article>
       <nav className="crumb" aria-label={labels.back}><a href="/">{labels.archive}</a></nav>
-      <header className={article.cover ? "reading-header has-cover" : "reading-header"}>
-        {article.cover && <img className="cover" src={article.cover.src} alt={article.cover.alt}
-          width={article.cover.width} height={article.cover.height} />}
+      <header className="reading-header">
         <div className="ornament" aria-hidden="true">
           <span className="ornament-rule"></span>
           <Sigil category={article.category} className="sigil-title" />
@@ -284,9 +309,13 @@ export function ArticlePage({ article, newer, older, alternate, mode, number }: 
           </div>
         </dl>
       </header>
-      {article.cover?.credit && <p className="cover-credit">
-        <a href={article.cover.source}>{article.cover.credit}</a>
-      </p>}
+      {article.cover && <figure className="cover-figure">
+        <img className="cover" src={article.cover.src} alt={article.cover.alt}
+          width={article.cover.width} height={article.cover.height} fetchPriority="high" />
+        {article.cover.credit && <figcaption className="cover-credit">
+          <a href={article.cover.source}>{article.cover.credit}</a>
+        </figcaption>}
+      </figure>}
       <div className={`reading-grid${showToc ? ' with-toc' : ''}`}>
         {showToc && <nav className="toc" aria-label={labels.toc}>
           <h2 className="eyebrow">{labels.toc}</h2>
