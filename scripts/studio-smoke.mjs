@@ -128,12 +128,11 @@ try {
   assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR');
   assert.equal(await page.locator('.observatory-poster').evaluate(element =>
     getComputedStyle(element, '::after').animationName), 'none');
-  assert.equal(await page.locator('.ticker p').first().evaluate(element => getComputedStyle(element).animationName), 'none');
   const fieldset = page.locator('fieldset.lens');
   const creative = fieldset.getByRole('radio', {name:'Criação'});
   const info = fieldset.getByRole('radio', {name:'Informação'});
   assert.ok(await creative.isChecked());
-  assert.ok(await page.getByRole('link', {name:'Conhecer RHEA'}).first().isVisible());
+  assert.ok(await page.getByRole('link', {name:'Conhecer Olympus'}).first().isVisible());
   assert.equal(await page.locator('.case .info').first().isVisible(), false);
   await creative.focus();
   await page.keyboard.press('ArrowRight');
@@ -145,33 +144,20 @@ try {
   assert.equal(outline,'solid');
   await page.keyboard.press('ArrowLeft');
   assert.ok(await creative.isChecked());
-  const cdp = await page.context().newCDPSession(page);
-  const {root:dom} = await cdp.send('DOM.getDocument');
-  const fieldsetNode = await cdp.send('DOM.querySelector', {nodeId:dom.nodeId,selector:'fieldset.lens'});
-  const tree = await cdp.send('Accessibility.getPartialAXTree', {nodeId:fieldsetNode.nodeId});
-  assert.ok(tree.nodes.some(node => node.role?.value === 'group' &&
-    node.description?.value === 'Alterne para comparar as decisões'), 'lens note is the group description');
 
   await page.getByRole('button', {name:'EN — Read in English'}).click();
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.ok(await fieldset.getByRole('radio', {name:'Creative'}).isChecked());
-  assert.equal(await fieldset.getAttribute('aria-describedby'), 'studio-lens-note');
-  assert.equal(await page.locator('#studio-lens-note').textContent(), 'Switch to compare decisions');
   await fieldset.getByRole('radio', {name:'Creative'}).focus();
   await page.keyboard.press('ArrowRight');
   assert.ok(await fieldset.getByRole('radio', {name:'Information'}).isChecked());
   assert.ok(await page.getByRole('link', {name:'See access boundaries'}).first().isVisible());
-  assert.equal(await page.locator('.nir-process li').count(),6);
-  assert.ok(await page.getByRole('heading', {name:'From wood chips to sheets'}).isVisible());
 
   assert.equal(await page.locator('[data-lab-motion]').isVisible(), false);
   assert.deepEqual(await page.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/olympus/#boundaries', '/praxis/#modules']);
   assert.ok(await page.getByRole('link', {name:'Email', exact:true}).isVisible());
   assert.ok(await page.getByRole('link', {name:'WhatsApp', exact:true}).isVisible());
-  await page.locator('.next').getByRole('link', {name:'Get in touch'}).click();
-  await page.waitForURL('**/studio/#contato');
-  assert.equal(await page.locator('.contact-cue').innerText(), '👆');
   assert.equal(await page.locator('.sample .before').isVisible(), true);
   await page.locator('input[value="after"]').check();
   assert.equal(await page.locator('.sample .after').isVisible(), true);
@@ -179,20 +165,11 @@ try {
 
   const measured = await page.evaluate(async () => {
     await document.fonts.ready;
-    const mark = getComputedStyle(document.querySelector('#informacao mark'));
-    const color = value => value.startsWith('#')
-      ? value.slice(1).match(/../g).map(part => parseInt(part,16))
-      : value.match(/[\d.]+/g).map(Number).slice(0,3);
-    const lum = channels => channels.map(value => value / 255).map(value => value <= .04045
-      ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
-      .reduce((sum,value,i) => sum + value * [.2126,.7152,.0722][i],0);
-    const a = lum(color(mark.color)), b = lum(color(mark.getPropertyValue('--mark').trim()));
-    return {ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05), width:document.documentElement.scrollWidth,
+    return {width:document.documentElement.scrollWidth,
       motion:document.documentElement.dataset.motion, fonts:[...document.fonts]
         .filter(font => font.status === 'loaded').map(font => font.family),
       csp:window.studioCspFailures};
   });
-  assert.ok(measured.ratio >= 4.5, 'night highlighter contrast: ' + measured.ratio);
   assert.equal(measured.width,390);
   assert.equal(measured.motion,undefined);
   assert.ok(measured.fonts.includes('StudioDisplay') && measured.fonts.includes('StudioScript'));
