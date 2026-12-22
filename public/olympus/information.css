@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f6f3ee; --surface: #fffdf8; --ink: #24211e; --muted: #57524b;
+  --accent: #6d481f; --line: #d9d2c6;
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.65; font-size: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151412; --surface: #201e1b; --ink: #f5eee3; --muted: #c9bfb1; --accent: #efca8c; --line: #51493e; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+header, main, footer { max-width: 52rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+header { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
+.brand { font-family: Georgia, serif; font-size: 1.55rem; font-weight: bold; color: var(--ink); text-decoration: none; }
+nav { display: flex; gap: .4rem 1rem; flex-wrap: wrap; align-items: center; }
+nav a { padding-block: .4rem; font-size: .95rem; }
+nav a[aria-current] { font-weight: 700; text-decoration-thickness: 2px; }
+a { color: var(--accent); text-underline-offset: .18em; overflow-wrap: anywhere; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+main { padding-block: clamp(2rem, 5vw, 4rem); }
+h1, h2 { font-family: Georgia, serif; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: .25rem 0 1.25rem; }
+h2 { font-size: clamp(1.35rem, 3.3vw, 1.8rem); margin: 2rem 0 .6rem; }
+p, ul { margin: .5rem 0 1rem; }
+ul { padding-inline-start: 1.4em; }
+li + li { margin-top: .5rem; }
+.lead { font-size: clamp(1.1rem, 2.4vw, 1.3rem); color: var(--muted); }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .85rem; color: var(--muted); }
+.modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
+.modules article { background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; padding: 1.25rem; }
+.modules h2 { margin-top: 0; }
+footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; color: var(--muted); font-size: .9rem; }
+footer p { margin: .4rem 0; }
