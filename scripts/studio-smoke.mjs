@@ -57,9 +57,9 @@ try {
       }
       return route.abort();
     });
-    assert.equal((await rhea.goto(origin + '/rhea/#workspace')).status(), 200);
+    assert.equal((await rhea.goto(origin + '/olympus/#workspace')).status(), 200);
     const tools = rhea.locator('#workspace');
-    assert.equal(await tools.getByRole('heading', { name:'RHEA tools' }).count(), 1);
+    assert.equal(await tools.getByRole('heading', { name:'Olympus tools' }).count(), 1);
     const links = tools.getByRole('link');
     assert.deepEqual(await links.evaluateAll(items => items.map(item => item.href)), expectedTools);
     assert.equal(await rhea.getByRole('link', { name:/Open private workspace/ }).getAttribute('href'), olympusHost + '/rhea/');
@@ -71,11 +71,11 @@ try {
         image.getAttribute('src') === src && image.complete && image.naturalWidth > 0), await icon.getAttribute('src'));
     }
     await rhea.getByRole('button', { name:'Ler esta página em português' }).click();
-    await tools.getByRole('heading', { name:'Ferramentas da RHEA' }).waitFor();
+    await tools.getByRole('heading', { name:'Ferramentas do Olympus' }).waitFor();
     assert.deepEqual(privateRequests, [], 'the portfolio must not contact Drive, Private or Olympus on load');
     await tools.getByRole('link', { name:/Scrinium/ }).click();
     assert.deepEqual(privateRequests, [{ url:scriniumUrl, navigation:true }]);
-    await rhea.goto(origin + '/rhea/');
+    await rhea.goto(origin + '/olympus/');
     await rhea.getByRole('link', { name:/Open private workspace|Abrir espaço privado/ }).click();
     assert.deepEqual(privateRequests, [
       { url:scriniumUrl, navigation:true },
@@ -97,7 +97,7 @@ try {
         outbound.push(req.url());
         return route.fulfill({body:'Protected workspace fixture',contentType:'text/plain'});
       });
-      assert.equal((await olympus.goto(origin + '/olympus/')).status(),200);
+      assert.equal((await olympus.goto(origin + '/olympus-rehearsal/')).status(),200);
       assert.equal(await olympus.getByRole('heading',{name:'RHEA',exact:true}).count(),1);
       assert.ok(await olympus.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       const nav = olympus.getByRole('navigation',{name:'Navegação da RHEA',exact:true}).filter({visible:true});
@@ -166,7 +166,7 @@ try {
 
   assert.equal(await page.locator('[data-lab-motion]').isVisible(), false);
   assert.deepEqual(await page.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-    ['/rhea/#boundaries', '/praxis/#modules']);
+    ['/olympus/#boundaries', '/praxis/#modules']);
   assert.ok(await page.getByRole('link', {name:'Email', exact:true}).isVisible());
   assert.ok(await page.getByRole('link', {name:'WhatsApp', exact:true}).isVisible());
   await page.locator('.next').getByRole('link', {name:'Get in touch'}).click();
@@ -413,7 +413,7 @@ try {
     document.querySelector('.observatory-poster'), '::after').animationName === 'observatory-twinkle');
   assert.equal(await firstPaint.locator('[data-observatory][data-ready]').count(), 0);
   assert.deepEqual(await firstPaint.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-    ['/rhea/', '/praxis/']);
+    ['/olympus/', '/praxis/']);
   if (capture) {
     await capture.send('Page.stopScreencast');
     const rows = [];

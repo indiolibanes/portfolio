@@ -53,7 +53,7 @@ export const PUBLIC_PAGES = {
     description: 'Da nota no Obsidian à publicação do portfólio, com revisão, histórico em Git, geração em Astro e recuperação.',
   },
   rhea: {
-    path: '/rhea/',
+    path: '/olympus/',
     title: 'RHEA: Google Drive for MCP assistants, within one folder',
     description: 'RHEA is an open-source, self-hosted workspace that connects Google Drive to MCP-compatible assistants through one dedicated folder, with revocable grants and reviewed changes.',
   },
