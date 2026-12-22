@@ -54,8 +54,8 @@ export const PUBLIC_PAGES = {
   },
   rhea: {
     path: '/olympus/',
-    title: 'RHEA: Google Drive for MCP assistants, within one folder',
-    description: 'RHEA is an open-source, self-hosted workspace that connects Google Drive to MCP-compatible assistants through one dedicated folder, with revocable grants and reviewed changes.',
+    title: 'Olympus: organize your private digital libraries',
+    description: 'Olympus is an open-source, self-hosted workspace to organize private, custom digital libraries across Google Drive, MEGA and Telegram, with optional AI assistant connections.',
   },
   praxis: {
     path: '/praxis/',
@@ -105,9 +105,9 @@ export const PORTFOLIO_PROJECTS = [
   { id: 'arquitetura', track: 'documentation', index: '03', label: 'Arquitetura' },
   { id: 'documentacao', track: 'documentation', index: '04', label: 'Documentação' },
   { id: 'praxis-fluxo', track: 'documentation', index: '05', label: 'Praxis' },
-  { id: 'rhea-acervo', track: 'documentation', index: '06', label: 'RHEA' },
+  { id: 'rhea-acervo', track: 'documentation', index: '06', label: 'Olympus' },
   { id: 'voo-prismatico', track: 'creative', index: '✦', label: 'Voo Prismático' },
-  { id: 'rhea', track: 'creative', index: '01', label: 'RHEA' },
+  { id: 'rhea', track: 'creative', index: '01', label: 'Olympus' },
   { id: 'praxis', track: 'creative', index: '02', label: 'Praxis' },
   { id: 'reflexao', track: 'creative', index: '03', label: 'Reflexão' },
   { id: 'astrofisica', track: 'creative', index: '04', label: 'Astrophysics Application' },

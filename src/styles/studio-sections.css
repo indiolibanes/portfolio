@@ -969,3 +969,28 @@ fieldset.lens label {
     }
   }
 }
+
+/* The tools Olympus brings together, listed under its motto. */
+.case-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.1rem;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+.case-tools li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.case-tools img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+/* The OpenAI mark is white: darken it on the day theme. */
+:root:not([data-theme='night']) .case-tools img.gpt {
+  filter: invert(1);
+}

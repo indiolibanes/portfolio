@@ -3,7 +3,6 @@ import SophiaSigil from './SophiaSigil.astro';
 import SophiaLabWebP from './SophiaLabWebP.astro';
 import ImmersiveBanner from './ImmersiveBanner.astro';
 import EssaysBanner from './EssaysBanner.astro';
-import RheaFace from './rhea/RheaFace.astro';
 import IrisMark from './rhea/IrisMark.astro';
 import PraxisMark from './PraxisMark.astro';
 import { PORTFOLIO_PROJECTS } from '../config';
@@ -388,11 +387,11 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
 
       <div class="lab-project-book">
         <p>
-          <cite>Seu Drive ao alcance dos assistentes.</cite>
+          <cite>Suas bibliotecas digitais em um só lugar.</cite>
         </p>
 
         <span>
-          e nenhum passo além.
+          Com os assistentes sob o seu controle.
         </span>
       </div>
 
@@ -402,6 +401,14 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
         catalogação, metadados e reconstrução controlada de acervos. O acesso dos
         assistentes via MCP permanece restrito a uma pasta dedicada, com permissões revogáveis.
       </p>
+
+      <ul class="olympus-card-tools" aria-label="Ferramentas do Olympus">
+        <li><img src="/olympus/tools/drive.svg" alt="" width="20" height="20" />Google Drive</li>
+        <li><img src="/olympus/tools/mega.svg" alt="" width="20" height="20" />MEGA</li>
+        <li><img src="/olympus/tools/iris.svg" alt="" width="20" height="20" />Íris</li>
+        <li><img src="/olympus/tools/telegram.svg" alt="" width="20" height="20" />Telegram e Nuvem</li>
+        <li><img src="/olympus/tools/scrinium.svg" alt="" width="20" height="20" />Scrinium</li>
+      </ul>
 
       <div class="lab-project-footer">
         <span>
@@ -413,7 +420,7 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
           </a>
           <a
             class="lab-project-repo"
-            href="https://github.com/indiolibanes/RHEA"
+            href="https://github.com/indiolibanes/Olympus"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -426,12 +433,12 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
     <div class="lab-project-system lab-project-system-rhea">
       <div class="rhea-card-stage" aria-hidden="true">
         <span class="rhea-card-orbit"><span class="rhea-card-moon-x"><span class="rhea-card-moon-y"><i class="rhea-card-moon"></i></span></span></span>
-        <RheaFace size={168} class="rhea-card-mark" />
+        <img class="rhea-card-mark olympus-card-mark" src="/olympus/brand/olympus-mark-animated.svg" alt="" width="168" height="168" />
       </div>
       <ol class="rhea-card-route" aria-label="Percurso de uma solicitação no Olympus">
         <li><strong>Assistente</strong><small>cliente autorizado</small></li>
         <li><strong>Gateway MCP</strong><small>OAuth revogável</small></li>
-        <li><strong>Pasta RHEA</strong><small>escopo drive.file</small></li>
+        <li><strong>Pasta dedicada</strong><small>escopo drive.file</small></li>
       </ol>
     </div>
   </article>}
@@ -675,8 +682,6 @@ const ProjectHeading = isCreativeLanding ? 'h2' : 'h3';
   </article>}
 
   <script>
-    import { initRheaLamps } from '../scripts/rhea-lamps.mjs';
-    initRheaLamps();
     for (const id of ['rhea', 'praxis']) {
       const card = document.getElementById(id);
       if (card && 'IntersectionObserver' in window) {

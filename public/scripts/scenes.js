@@ -1964,7 +1964,7 @@
   const W_SOLID = 3.2;
   const W_DISS = 2.0;
   const WORD_SETS = {
-    rhea: { 'pt-BR': ['RHEA', 'Drive', 'MCP', 'sua pasta'], en: ['RHEA', 'Drive', 'MCP', 'your folder'] },
+    rhea: { 'pt-BR': ['OLYMPUS', 'Drive', 'MCP', 'sua pasta'], en: ['OLYMPUS', 'Drive', 'MCP', 'your folder'] },
     praxis: { 'pt-BR': ['PRAXIS', 'prepara', 'você revisa', 'você envia'], en: ['PRAXIS', 'prepares', 'you review', 'you send'] },
   };
   const WORD_INK = {
