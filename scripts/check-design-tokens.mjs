@@ -22,7 +22,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 // Files that render outside BaseLayout. They keep literals on purpose
 // (own identity / isolated surface) and must not use the new tokens.
 const STANDALONE = new Set([
-  'src/pages/rhea/index.astro',
+  'src/pages/olympus/index.astro',
   'src/styles/rhea-kinetic.css',
   'src/pages/praxis/index.astro',
   'src/styles/praxis-page.css',

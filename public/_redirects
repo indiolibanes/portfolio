@@ -44,3 +44,6 @@
 /experiments/hsin/* /experiments/ 301
 /experimentos/hsin-lab/* /experiments/ 301
 /experiments/hsin-lab/* /experiments/ 301
+# The RHEA project page is now Olympus.
+/rhea /olympus/ 301
+/rhea/ /olympus/ 301

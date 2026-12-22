@@ -59,7 +59,7 @@ for (const [id, title] of [
 check('lab cards: 9 standardized statuses',
   (lab.match(/data-status="(?:progress|published)"/g) || []).length === 9);
 check('rhea: card links to its own page and repository',
-  /<article\s+id="rhea"[\s\S]*?href="\/rhea\/"[\s\S]*?href="https:\/\/github\.com\/indiolibanes\/RHEA"[\s\S]*?<\/article>/.test(lab));
+  /<article\s+id="rhea"[\s\S]*?href="\/olympus\/"[\s\S]*?href="https:\/\/github\.com\/indiolibanes\/RHEA"[\s\S]*?<\/article>/.test(lab));
 check('praxis: both cards link to the project page and the repository, and each track has its own anchor',
   ['praxis', 'praxis-fluxo'].every(id => new RegExp('<article\\s+id="' + id + '"[\\s\\S]*?href="/praxis/"[\\s\\S]*?href="https://github\\.com/indiolibanes/Praxis"[\\s\\S]*?</article>').test(lab)));
 const scenesJs = read('public/scripts/scenes.js');
@@ -83,7 +83,7 @@ check('marks: live Praxis and Íris marks only run in Criativo, without a reduce
       && css.includes(":not([data-motion='off'])");
   }));
 check('marks: Íris appears in the RHEA card sky and in the RHEA page hero; Praxis mark is live in the Criativo card and the page hero',
-  /<IrisMark[^>]*rhea-card-iris[^>]*live/.test(lab) && /<IrisMark[^>]*rhea-hero__iris[^>]*live/.test(read('src/pages/rhea/index.astro'))
+  /<IrisMark[^>]*rhea-card-iris[^>]*live/.test(lab) && /<IrisMark[^>]*rhea-hero__iris[^>]*live/.test(read('src/pages/olympus/index.astro'))
   && /<PraxisMark[^>]*praxis-card-mark[^>]*live/.test(lab) && /<PraxisMark[^>]*px-hero__mark[^>]*live/.test(read('src/pages/praxis/index.astro')));
 check('music: static section anchor', hasId(music, 'section', 'musica'));
 check('music: favorite playlists title labels the section', music.includes('aria-labelledby="music-title"') && music.includes('<Heading id="music-title">Minhas playlists favoritas</Heading>'));

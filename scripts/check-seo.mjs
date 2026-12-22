@@ -24,10 +24,10 @@ const rssUrl = new URL('/rss.xml', base).href;
 
 const sitemap = read('public/sitemap.xml');
 const documentationPath = DOCUMENTATION_PATH;
-const editorialPaths = ['/curiosities/', '/sophia/', '/rhea/', '/praxis/', '/studio/nir/', '/studio/sistema-editorial/', '/studio/fluxo-de-publicacao/'];
+const editorialPaths = ['/curiosities/', '/sophia/', '/olympus/', '/praxis/', '/studio/nir/', '/studio/sistema-editorial/', '/studio/fluxo-de-publicacao/'];
 const sitemapPaths = ['/studio/', '/creative/', ...CREATIVE_SECTIONS.map(({ path }) => path), documentationPath, ...editorialPaths];
 // RHEA and Praxis are standalone, English-language project pages.
-const pageLang = pathname => ['/rhea/', '/praxis/'].includes(pathname) ? 'en' : 'pt-BR';
+const pageLang = pathname => ['/olympus/', '/praxis/'].includes(pathname) ? 'en' : 'pt-BR';
 const expectedUrls = sitemapPaths.map(path => new URL(path, base).toString());
 const urls = [...sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map(m => m[1].trim());
 assert.deepEqual(urls, expectedUrls, 'Sitemap must list exactly the public indexable pages');
@@ -165,7 +165,7 @@ if (process.argv.includes('--dist')) {
     assert.match(htmlAt('/experimentos/'+path+'/'),/noindex/);
   }
   // The portfolio presents RHEA; every tool is a navigation to the authenticated host.
-  const rhea = htmlAt('/rhea/');
+  const rhea = htmlAt('/olympus/');
   const rheaWorkspace = (rhea.match(/<section\b[^>]*\bid="workspace"[^>]*>[\s\S]*?<\/section>/) ?? [])[0];
   assert.ok(rheaWorkspace, 'Missing public RHEA workspace entry');
   const tools = [...rheaWorkspace.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
@@ -185,9 +185,9 @@ if (process.argv.includes('--dist')) {
   }
 
   const previewBranch = process.env.CF_PAGES_BRANCH || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME;
-  const olympusHtml = join(ROOT, 'dist/olympus/index.html');
+  const olympusHtml = join(ROOT, 'dist/olympus-rehearsal/index.html');
   if (previewBranch === 'preview/olympus-private-interface') {
-    const olympus = htmlAt('/olympus/');
+    const olympus = htmlAt('/olympus-rehearsal/');
     const olympusLinks = [...olympus.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
     const paths = ['/rhea/arquivos', '/rhea/#assistente', '/rhea/mega', '/rhea/iris',
       '/rhea/library', '/rhea/acervo', '/rhea/gdrive', '/rhea/scrinium'];
@@ -216,7 +216,7 @@ if (process.argv.includes('--dist')) {
   for (const [track, cases] of [
     ['criacao', ['/immersive/', 'https://www.behance.net/gallery/119235467/My-Debut-UX-Project', 'https://github.com/indiolibanes/portfolio']],
     ['informacao', ['/studio/nir/', '/studio/sistema-editorial/', '/studio/fluxo-de-publicacao/', documentationPath + '#traducao']],
-    ['intersecao', ['/rhea/', '/praxis/', '/rhea/#boundaries', '/praxis/#modules']],
+    ['intersecao', ['/olympus/', '/praxis/', '/olympus/#boundaries', '/praxis/#modules']],
   ]) {
     const section = studioSection(track);
     assert.ok(section && studio.includes('href="#' + track + '"'), 'Missing Studio section ' + track);

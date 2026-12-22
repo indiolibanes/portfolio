@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 test('public RHEA HTML is English-first and has a Portuguese fallback button', () => {
-  const page = readFileSync(new URL('../src/pages/rhea/index.astro', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../src/pages/olympus/index.astro', import.meta.url), 'utf8');
   assert.match(page, /<html lang="en"/);
   assert.match(page, /class="rhea-lang" lang="pt-BR"/);
   assert.match(page, /data-pt=/);

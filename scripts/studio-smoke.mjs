@@ -75,7 +75,7 @@ try {
     assert.deepEqual(privateRequests, [], 'the portfolio must not contact Drive, Private or Olympus on load');
     await tools.getByRole('link', { name:/Scrinium/ }).click();
     assert.deepEqual(privateRequests, [{ url:scriniumUrl, navigation:true }]);
-    await rhea.goto(origin + '/rhea/');
+    await rhea.goto(origin + '/olympus/');
     await rhea.getByRole('link', { name:/Open private workspace|Abrir espaço privado/ }).click();
     assert.deepEqual(privateRequests, [
       { url:scriniumUrl, navigation:true },
@@ -413,7 +413,7 @@ try {
     document.querySelector('.observatory-poster'), '::after').animationName === 'observatory-twinkle');
   assert.equal(await firstPaint.locator('[data-observatory][data-ready]').count(), 0);
   assert.deepEqual(await firstPaint.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-    ['/rhea/', '/praxis/']);
+    ['/olympus/', '/praxis/']);
   if (capture) {
     await capture.send('Page.stopScreencast');
     const rows = [];
