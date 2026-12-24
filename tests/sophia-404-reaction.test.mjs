@@ -9,12 +9,12 @@ test('the 404 uses the Lab reaction above the game and preserves the 2D cast', a
   assert.match(page, /<SophiaDetective\s*\/>/);
   assert.match(page, /<SophiaMascot\s*\/>/);
   assert.match(page, /<SophiaRoom2DTemp\s*\/>/);
-  assert.match(page, /<picture class="sophia-arcade-reaction"[\s\S]+?prefers-reduced-motion: reduce[\s\S]+?arcade-sophia-window-still\.webp[\s\S]+?<img\s+src="\/images\/sophia\/arcade-sophia-window\.webp"/);
+  assert.match(page, /<picture class="sophia-arcade-reaction"[\s\S]+?prefers-reduced-motion: reduce[\s\S]+?arcade-sophia-sill-still\.webp[\s\S]+?<img\s+src="\/images\/sophia\/arcade-sophia-sill\.webp"/);
   assert.doesNotMatch(page, /SophiaPortrait|sophia-404-stage|SOPHIA \/ LEGACY|data-sophia-canvas/);
 });
 
 test('the short 404 reaction is an animated WebP with transparency and a still alternative', async () => {
-  const loop = await read('public/images/sophia/arcade-sophia-window.webp');
+  const loop = await read('public/images/sophia/arcade-sophia-sill.webp');
   assert.equal(loop.toString('ascii', 0, 4), 'RIFF');
   assert.equal(loop.toString('ascii', 8, 16), 'WEBPVP8X');
   assert.equal(loop[20] & 0x12, 0x12);
@@ -33,7 +33,7 @@ test('the short 404 reaction is an animated WebP with transparency and a still a
     i += 8 + length + (length & 1);
   }
   assert.ok(frames >= 20 && duration >= 5500 && duration <= 7500 && infinite);
-  const still = await read('public/images/sophia/arcade-sophia-window-still.webp');
+  const still = await read('public/images/sophia/arcade-sophia-sill-still.webp');
   assert.equal(still.toString('ascii', 8, 16), 'WEBPVP8X');
   assert.equal(still[20] & 0x12, 0x10);
 });

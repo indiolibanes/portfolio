@@ -15,7 +15,7 @@ try {
     await page.goto('http://127.0.0.1:4321/404.html',{waitUntil:'domcontentloaded'});
     const info=await page.evaluate(()=>({
       tetris:!!document.querySelector('[data-tetris-canvas]'),
-      labReaction:!!document.querySelector('.sophia-arcade-reaction img[src$="arcade-sophia-window.webp"]'),
+      labReaction:!!document.querySelector('.sophia-arcade-reaction img[src$="arcade-sophia-sill.webp"]'),
       stage3d:[...document.querySelectorAll('[data-sophia-stage]')].map(el=>el.dataset.sophiaStage),
       room2d:!!document.querySelector('[data-sophia-room2d]'),
       overflow:document.documentElement.scrollWidth>innerWidth+4,
