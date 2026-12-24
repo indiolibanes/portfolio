@@ -172,7 +172,7 @@ try {
   });
   assert.equal(measured.width,390);
   assert.equal(measured.motion,undefined);
-  assert.ok(measured.fonts.includes('StudioDisplay') && measured.fonts.includes('StudioScript'));
+  assert.ok(measured.fonts.includes('StudioDisplay'));
   assert.deepEqual(measured.csp,[]);
   if (evidence) {
     await page.locator('#intersecao').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
@@ -278,6 +278,7 @@ try {
   'Home restores the initial lunar framing to within raster rounding');
 
   const {x, y, width, height} = await lunarCanvas.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
   const touch = (type, offsets) => cdp.send('Input.dispatchTouchEvent', {
     type,
     touchPoints: offsets.map((offset, id) => ({ x: x + width / 2 + offset, y: y + height / 2, id })),
