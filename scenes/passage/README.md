@@ -41,3 +41,9 @@ simulation of orbital dynamics.
 - [Saturn parameters](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html)
 - [Ring radii](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html)
 - [Solar radius](https://radiojove.gsfc.nasa.gov/education/sun/basics/material/sunfacts.htm)
+
+## Loading
+
+`round-floats.mjs` rounds the float vertex data before gzip (about 15 % smaller download, same
+accessors and names). `prepare.mjs` applies it. The cover (`astronaut-cover-v5.webp`, 1200 × 800) is a
+frame of this scene 2.6 s into the flight.

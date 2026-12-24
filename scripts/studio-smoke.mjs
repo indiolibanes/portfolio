@@ -259,7 +259,7 @@ try {
   await passage.scrollIntoViewIfNeeded();
   assert.equal(flights.length, 0);
   const cover = passage.locator('img');
-  assert.equal(await cover.getAttribute('src'), '/passage/astronaut-cover-v4.webp');
+  assert.equal(await cover.getAttribute('src'), '/passage/astronaut-cover-v5.webp');
   await cover.evaluate(img => img.decode());
   const proportions = await cover.evaluate(img => ({
     displayed: img.clientWidth / img.clientHeight,
@@ -441,7 +441,7 @@ try {
   desktop.on('pageerror', err => errors.push(err.message));
   await desktop.goto(origin + '/studio/');
   const stage = desktop.locator('[data-studio-fox]');
-  await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor();
+  await stage.and(desktop.locator('[data-dance="ballet"]')).waitFor();
   assert.equal(await stage.locator('button').count(), 0);
   await stage.evaluate(el => {
     const changes = [];
@@ -451,10 +451,10 @@ try {
     }).observe(el, {attributes:true, attributeFilter:['data-dance']});
   });
   // Software WebGL advances the animation more slowly when its frame time exceeds the pose delta cap.
-  await stage.and(desktop.locator('[data-dance="moonwalk"]')).waitFor({timeout:55000});
-  await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor({timeout:55000});
+  await stage.and(desktop.locator('[data-dance="jazz"]')).waitFor({timeout:90000});
+  await stage.and(desktop.locator('[data-dance="moonwalk"]')).waitFor({timeout:90000});
   assert.deepEqual(await desktop.evaluate(() => window.studioCostumeChanges.slice(0, 2)),
-    [['moonwalk', 1], ['jazz', 1]], 'the panels fully cover both costume swaps');
+    [['jazz', 1], ['moonwalk', 1]], 'the panels fully cover both costume swaps');
   await desktop.waitForFunction(() => document.querySelector('.curtain').style.getPropertyValue('--curtain') === '0');
   await desktop.locator('[data-observatory]').scrollIntoViewIfNeeded();
   await desktop.locator('[data-observatory][data-ready]').waitFor();

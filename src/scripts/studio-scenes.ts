@@ -11,7 +11,8 @@ export function observeStudioScene(host: HTMLElement, mount: (paused: boolean, c
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     load();
-  });
+    // Start a screen early, so the scene is usually moving by the time it scrolls into view.
+  }, { rootMargin: '600px 0px' });
   function load(manual = false) {
     if (started || (!manual && (!visible || motion.matches || connection?.saveData))) return;
     started = true;

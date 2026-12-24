@@ -19,9 +19,9 @@ import {
 import { fetchStudioModel, parseStudioModel } from '../studio-model.mjs';
 import { sky, sun } from './sky.mjs';
 
-export async function mount(host, startPaused, context) {
+export async function mount(host, startPaused, context, download) {
   const canvas = host.querySelector('canvas');
-  const model = await fetchStudioModel('/passage/astronaut-flight-v1.glb.gz');
+  const model = await (download ?? fetchStudioModel('/passage/astronaut-flight-v1.glb.gz'));
   const { scene: flight, animations } = await parseStudioModel(model);
   // Keep the skinned visor and avoid tinting the face twice through the dome.
   const dome = flight.getObjectByName('Helmet_Glass');
@@ -89,7 +89,8 @@ export async function mount(host, startPaused, context) {
   }
   function tick(now) {
     const dt = Math.min((now - last) / 1000, 0.1);
-    if (dt >= 1 / 30) {
+    // Up to 60 frames a second, also on faster screens.
+    if (dt >= 1 / 66) {
       gestures.restore();
       mixer.update(dt);
       gestures.apply(mixer.time);
@@ -121,7 +122,7 @@ export async function mount(host, startPaused, context) {
     sync();
   });
   function resize() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     renderer.setSize(host.clientWidth, host.clientHeight, false);
     camera.aspect = host.clientWidth / host.clientHeight;
     camera.updateProjectionMatrix();
