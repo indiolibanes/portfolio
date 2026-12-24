@@ -19,6 +19,14 @@ uses the checked-in gzip. The WebP is a paused first frame at 1200 × 800,
 without controls. A horizontal camera track follows the model's forward axis.
 Drag or use arrow keys for ±360° on each axis. Use Home to recenter.
 
+## Gestures
+
+`gestures.mjs` layers a 16-second arm routine (wave, superhero, open arms,
+pointing back) over the baked flight with two-bone IK. The baked arm tracks are
+held at their first pose by `wave.mjs`. The helmet is wide compared with the
+arms, so every target passes below or beside the dome; the test in
+`tests/studio-sophia.test.mjs` checks each suit panel against it over the loop.
+
 ## Geometry
 
 At 710,000 km from Saturn's center the equatorial diameter spans about 9.74°.

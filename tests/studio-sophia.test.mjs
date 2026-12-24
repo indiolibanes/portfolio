@@ -11,6 +11,7 @@ import test from 'node:test';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ConvexHull } from 'three/addons/math/ConvexHull.js';
 import { fitFlightWave } from '../scenes/passage/wave.mjs';
+import { flightGestures, gestureAt, gestureSeconds } from '../scenes/passage/gestures.mjs';
 
 test('Studio Sophia retains weighted joints and usable expressions after export', async () => {
   const base = new URL('../public/assets/characters/sophia/studio/', import.meta.url);
@@ -230,7 +231,7 @@ test('the skirts hang from her hips, move with a turn and settle again', async (
   }
 });
 
-test('The Studio path wave keeps both suit arms clear of the astronaut visor', async () => {
+test('The flight gestures keep both suit arms clear of the astronaut visor', async () => {
   const packed = readFileSync(new URL('../public/passage/astronaut-flight-v1.glb.gz', import.meta.url));
   const bytes = gunzipSync(packed);
   const loader = new GLTFLoader();
@@ -260,9 +261,15 @@ test('The Studio path wave keeps both suit arms clear of the astronaut visor', a
   const meshToDome = new Matrix4();
   const mixer = new AnimationMixer(scene);
   mixer.clipAction(clip).play();
-  for (let frame = 0; frame <= clip.duration * 60; frame++) {
-    mixer.setTime(frame / 60);
+  const gestures = flightGestures(scene);
+  const glove = scene.getObjectByName('mixamorigRightHand');
+  const travelled = new Box3();
+  for (let frame = 0; frame <= gestureSeconds * 30; frame++) {
+    gestures.restore();
+    mixer.update(frame ? 1 / 30 : 0);
+    gestures.apply(mixer.time);
     scene.updateMatrixWorld(true);
+    travelled.expandByPoint(glove.getWorldPosition(new Vector3()));
     toDome.copy(dome.matrixWorld)
       .multiply(dome.bindMatrixInverse)
       .multiply(dome.skeleton.bones[head].matrixWorld)
@@ -286,6 +293,9 @@ test('The Studio path wave keeps both suit arms clear of the astronaut visor', a
       }
     }
   }
+  // The arms really go somewhere, and the loop closes with both of them back at rest.
+  assert.ok(travelled.getSize(new Vector3()).length() > 0.18, 'right paw barely moved');
+  for (const state of [gestureAt(0), gestureAt(gestureSeconds)]) assert.equal(state.leftWeight + state.rightWeight, 0);
 });
 
 test('Studio camera crosses the poles continuously and returns after a full diagonal turn', () => {
