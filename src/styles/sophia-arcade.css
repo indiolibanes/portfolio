@@ -15,7 +15,8 @@
 .sophia-arcade-cabinet::before {left:2px}
 .sophia-arcade-cabinet::after {right:2px}
 .sophia-arcade-top {
-  position:relative; height:190px; overflow:hidden; border-radius:16px 16px 0 0;
+  /* Sophia leans past this frame, so it must not clip and has to paint over the marquee. */
+  position:relative; z-index:2; height:190px; border-radius:16px 16px 0 0;
   background: radial-gradient(ellipse at 50% 80%,#3f3361 0%,#0e1329 55%,#090a15 95%);
   border-bottom:1px solid #343356;
 }
@@ -27,11 +28,13 @@
   pointer-events: none;
 }
 .sophia-arcade-reaction img {
-  display: block;
-  width: auto;
-  height: 100%;
-  max-width: 100%;
-  object-fit: contain;
+  position: absolute;
+  top: -35%;
+  left: 50%;
+  height: 160%;
+  aspect-ratio: 1;
+  max-width: none;
+  transform: translateX(-50%);
   user-select: none;
   -webkit-user-drag: none;
 }
