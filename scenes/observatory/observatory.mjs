@@ -2,6 +2,7 @@ import { MathUtils, OrthographicCamera, PerspectiveCamera, Vector3, WebGLRendere
 import { loadSophia } from './sophia.mjs';
 import { createPlatform } from './platform.mjs';
 import { createSky } from './sky.mjs';
+import { createShootingStar } from './star.mjs';
 
 const fullTurn = Math.PI * 2;
 const homeYaw = -1.3;
@@ -14,10 +15,12 @@ export async function mountObservatory(host, loadModel, { paused = false, standa
   const sophia = await loadSophia(await loadModel());
   const renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: true });
   renderer.autoClear = false;
-  const { platform, alongTelescope } = createPlatform(sophia);
+  const { platform, alongTelescope, notebook } = createPlatform(sophia);
   const wideMoon = alongTelescope(1.33);
   const distantMoon = alongTelescope(24);
   const { moon, moonGlow, moonScene, sky, twinklingStars, fitStars } = createSky(wideMoon);
+  const shootingStar = createShootingStar();
+  moonScene.add(shootingStar.object);
   const foreground = new OrthographicCamera(-1, 1, 1, -1, 0.01, 30);
   const background = new PerspectiveCamera(58, 1, 0.1, 100);
   const telescope = new PerspectiveCamera(37, 1, 0.1, 100);
@@ -102,6 +105,8 @@ export async function mountObservatory(host, loadModel, { paused = false, standa
     if (lastFrame !== undefined) elapsed += Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
     sophia.pose(elapsed);
+    notebook.visible = sophia.acting(elapsed).write > 0.35;
+    shootingStar.update(elapsed, !throughTelescope);
     moon.rotation.y = 0.008 * elapsed;
     sky.rotation.y = 0.0017 * elapsed;
     twinklingStars.material.opacity = 0.78 + 0.22 * Math.sin(2 * elapsed);

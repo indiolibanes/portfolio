@@ -1,4 +1,5 @@
-import { Euler, Quaternion } from 'three';
+import { Euler, Quaternion, Vector3 } from 'three';
+import { reach } from '../reach.mjs';
 import { parseStudioModel } from '../studio-model.mjs';
 import { sampleRoutine } from './routine.mjs';
 
@@ -54,6 +55,12 @@ export async function loadSophia(packed) {
     Tail03: tail3,
   };
 
+  // The right arm is posed once; IK moves it only while she stretches, so put it back every frame.
+  function poseJointRest(chain) {
+    const rest = chain.map((joint) => joint.quaternion.clone());
+    return () => chain.forEach((joint, i) => joint.quaternion.copy(rest[i]));
+  }
+
   let expressionMesh;
   scene.traverse((node) => {
     if (node.isSkinnedMesh) {
@@ -62,14 +69,37 @@ export async function loadSophia(packed) {
     }
   });
 
+  // Hand targets for the later part of the routine, over the pose the offsets leave.
+  const arms = {
+    Left: ['Arm', 'ForeArm', 'Hand'].map((part) => bone('Left' + part)),
+    Right: ['Arm', 'ForeArm', 'Hand'].map((part) => bone('Right' + part)),
+  };
+  const restoreRight = poseJointRest(arms.Right);
+  function towards(side, weight, target, pole) {
+    if (weight <= 0) return;
+    const chain = arms[side];
+    const held = chain[2].getWorldPosition(new Vector3());
+    reach(chain, held.lerp(target, weight), pole);
+  }
+
   function pose(seconds) {
     const frame = sampleRoutine(seconds);
+    restoreRight();
     for (const [name, offsets] of Object.entries(frame.joints)) joints[name](...offsets);
+    const { write, wish, stretch } = frame.acting;
+    if (write || wish || stretch) scene.updateMatrixWorld(true);
+    // Scribbling: short strokes that creep along the line.
+    const stroke = seconds % 1.3;
+    // She writes with the near paw, so the viewer can follow the strokes.
+    towards('Right', write, new Vector3(-0.185 + 0.004 * Math.cos(23 * seconds), 0.445 + 0.006 * Math.sin(17 * seconds), 0.255 + 0.04 * stroke), new Vector3(-1, -0.4, -0.3));
+    towards('Left', wish, new Vector3(0.05, 0.6, 0.27), new Vector3(0.6, -1, -0.2));
+    towards('Left', stretch, new Vector3(0.04, 0.62, 0.32), new Vector3(1, -0.7, 0.1));
+    towards('Right', stretch, new Vector3(-0.25, 0.63, -0.03), new Vector3(-1, -0.7, 0.1));
     for (const [name, weight] of Object.entries(frame.morphs)) {
       const index = expressionMesh.morphTargetDictionary[name];
       if (index !== undefined) expressionMesh.morphTargetInfluences[index] = weight;
     }
   }
 
-  return { scene, bone, pose };
+  return { scene, bone, pose, acting: (seconds) => sampleRoutine(seconds).acting };
 }
