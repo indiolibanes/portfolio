@@ -43,7 +43,7 @@ try {
   const privateHost = 'https://private.horologiarius.com';
   const olympusHost = 'https://olympus.indiolibanes.dev';
   const scriniumUrl = olympusHost + '/rhea/scrinium/';
-  const expectedTools = ['gdrive', 'mega', 'iris', 'library', 'scrinium', '#assistente']
+  const expectedTools = ['gdrive', 'mega', 'iris', 'library', 'acervo', 'scrinium', 'arca', '#assistente']
     .map(tool => tool === 'scrinium' ? scriniumUrl : new URL(tool, olympusHost + '/rhea/').href);
   for (const width of [390, 1280]) {
     const rhea = await browser.newPage({ viewport:{width,height:844}, reducedMotion:'reduce' });
