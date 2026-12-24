@@ -12,11 +12,11 @@ export function rainbowExhaust(flight) {
   // A strip facing the viewer keeps the six bands distinct as the camera orbits.
   // It widens only after leaving the nozzle.
   const positions = [], uvs = [], indices = [];
-  const segments = 72;
+  const segments = 108;
   for (let step = 0; step <= segments; step++) {
     const t = step / segments;
     for (const side of [0, 1]) {
-      positions.push(t * 2.45, side - 0.5, 0);
+      positions.push(t * 3.9, side - 0.5, 0);
       uvs.push(t, side);
     }
     if (step) {
@@ -40,7 +40,7 @@ export function rainbowExhaust(flight) {
       void main() {
         band = uv;
         float x = position.x;
-        float width = mix(.105, .32, smoothstep(0., .7, x));
+        float width = mix(.105, .36, smoothstep(0., .9, x));
         float wave = sin(x * 10. - time * 6.) * .027 * smoothstep(0., .35, x);
         vec3 base = -modelViewMatrix[3].xyz;
         vec3 span = cross(base, modelViewMatrix[0].xyz);
@@ -58,7 +58,7 @@ export function rainbowExhaust(flight) {
         if(stripe > 2.5) color = vec3(1.,.94,.39);
         if(stripe > 3.5) color = vec3(1.,.61,.32);
         if(stripe > 4.5) color = vec3(1.,.35,.54);
-        float fade = .91 * (1. - smoothstep(.66, 1., band.x));
+        float fade = .91 * (1. - smoothstep(.72, 1., band.x));
         float edge = min(band.y, 1. - band.y);
         gl_FragColor = vec4(color, fade * smoothstep(0., .025, edge));
       }`,

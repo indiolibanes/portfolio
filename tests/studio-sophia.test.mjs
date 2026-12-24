@@ -1,7 +1,9 @@
 import { studioCamera } from '../src/scripts/studio-camera.ts';
-import { jazzSteps } from '../src/scripts/studio-steps.ts';
+import { createRig, onBall } from '../src/scripts/studio-rig.ts';
+import { acts, curtain, showAt, standing } from '../src/scripts/studio-choreography.ts';
+import { tutu, fringe } from '../src/scripts/studio-cloth.ts';
 import { AnimationMixer, Box3, Matrix4, OrthographicCamera, Vector3 } from 'three';
-import { dressSophia } from '../src/scripts/studio-costume.ts';
+import { dressSophia } from '../src/scripts/studio-wardrobe.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -9,6 +11,7 @@ import test from 'node:test';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ConvexHull } from 'three/addons/math/ConvexHull.js';
 import { fitFlightWave } from '../scenes/passage/wave.mjs';
+import { flightGestures, gestureAt, gestureSeconds } from '../scenes/passage/gestures.mjs';
 
 test('Studio Sophia retains weighted joints and usable expressions after export', async () => {
   const base = new URL('../public/assets/characters/sophia/studio/', import.meta.url);
@@ -54,98 +57,181 @@ test('Studio Sophia retains weighted joints and usable expressions after export'
     assert.ok(weighted.has(joint), joint);
   }
 
-  const poster = readFileSync(new URL('sophia-jazz.webp', base));
+  const poster = readFileSync(new URL('sophia-ballet.webp', base));
   assert.equal(poster.toString('ascii', 8, 12), 'WEBP');
   assert.ok(poster.length < 150 * 1024);
+});
+
+async function loadSophia() {
+  const bytes = gunzipSync(readFileSync(new URL('../public/assets/characters/sophia/studio/sophia-v14.glb.gz', import.meta.url)));
+  const loader = new GLTFLoader();
+  loader.register(() => ({ name: 'skipImageDecode', loadTexture: async () => null }));
+  const { scene } = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
   scene.updateMatrixWorld(true);
+  return scene;
+}
+const still = { ear: 0, tailLag: 0, tailLift: 0, time: 0 };
+
+test('each act has its own costume, cut from her body and bound to her skeleton', async () => {
+  const scene = await loadSophia();
+  const rig = createRig(scene);
   const costume = dressSophia(scene);
   let hiddenStars = 0;
   scene.traverse((node) => {
     if (node.material?.name === 'Sophia_ForeheadStar_Glow' && !node.visible) hiddenStars++;
   });
   assert.equal(hiddenStars, 1);
-  for (const [outfit, moonwalk] of [['Jazz', false], ['Moonwalk', true]]) {
-    costume.select(moonwalk);
+  const names = acts.map((act) => act.name);
+  assert.deepEqual(names, ['ballet', 'jazz', 'moonwalk']);
+  for (const name of names) {
+    costume.select(name);
     let triangles = 0;
     let batches = 0;
-    scene.traverseVisible((node) => {
-      if (!node.isMesh || node.isSkinnedMesh) return;
-      assert.ok(node.geometry.attributes.position.array.every(Number.isFinite));
-      triangles += node.geometry.index.count / 3;
-      batches++;
-    });
-    assert.ok(batches <= 16 && triangles >= 18000 && triangles < 45000,
-      outfit + ': ' + batches + ' batches and ' + triangles + ' triangles');
+    for (const piece of costume.outfits[name]) {
+      piece.traverse((node) => {
+        if (!node.isMesh) return;
+        assert.ok(node.geometry.attributes.position.array.every(Number.isFinite));
+        triangles += node.geometry.index.count / 3;
+        batches++;
+      });
+    }
+    assert.ok(batches <= 16 && triangles > 4000 && triangles < 45000, name + ': ' + batches + ' batches and ' + triangles + ' triangles');
+    for (const other of names) for (const piece of costume.outfits[other]) assert.equal(piece.visible, other === name);
   }
+
+  // A garment follows the limb it covers: lifting a hand moves the jacket sleeve with it.
+  const jacket = costume.outfits.moonwalk.find((piece) => piece.name === 'jacket');
+  const corner = new Vector3();
+  const positions = () => Array.from({ length: jacket.geometry.attributes.position.count }, (_, i) => jacket.getVertexPosition(i, corner).clone());
+  rig.apply(standing, still);
+  const before = positions();
+  rig.apply({ ...standing, rao: 0.8, rau: 0.6, raf: 0.2 }, still);
+  const moved = positions().filter((p, i) => p.distanceTo(before[i]) > 0.08).length;
+  assert.ok(moved > 40, 'sleeve vertices moved: ' + moved);
+
   const head = scene.getObjectByName('mixamorigHead');
-  const jewel = head.children.find((child) => child.isGroup);
-  assert.ok(jewel?.children[0].isMesh);
-
+  assert.ok(head.children.filter((child) => child.isGroup).length >= 3, 'tiara, feather and fedora are worn on the head');
   costume.dispose();
-  assert.equal(jewel.parent, null);
-  const steps = jazzSteps(scene);
-  const feet = ['Left', 'Right'].map((side) => scene.getObjectByName('mixamorig' + side + 'Foot'));
-  const rest = feet.map((foot) => foot.getWorldPosition(new Vector3()));
-  const position = (i) => feet[i].getWorldPosition(new Vector3());
-  for (let i = 0; i < 8; i++) {
-    const support = [1, 0, 0, 1, 0, 1, 1, 0][i];
-    steps(i / 8);
-    const planted = position(support);
-    steps((i + 0.5) / 8);
-    assert.ok(position(support).distanceTo(planted) < 0.005);
-    assert.ok(position(1 - support).y > rest[1 - support].y + 0.035);
-    if (i === 1 || i === 5) assert.ok(Math.abs(scene.position.x) > 0.07);
-  }
-  steps(1);
-  const restTurn = scene.quaternion.clone();
-  for (let i = 0; i < 8; i++) {
-    const phase = 0.14 + 0.72 * (((i % 4) + 0.5) / 4);
-    steps((Math.floor(i / 4) + phase) / 2, true);
-    const support = i % 2;
-    assert.ok(position(support).y > position(1 - support).y + 0.025, 'heel lift');
-    assert.ok(Math.abs(position(1 - support).y - rest[1 - support].y) < 0.004, 'sliding sole');
-    assert.ok(scene.quaternion.angleTo(restTurn) > 1.2);
-  }
-  steps(0.5, true);
-  // The glide is centred on her mark: it starts to the left and ends to the right, so the tail stays in frame.
-  assert.ok(position(0).x > rest[0].x + 0.08);
-  steps(0.08, true);
-  assert.ok(scene.position.x < -0.1);
-  steps(1, true);
-  assert.ok(scene.quaternion.angleTo(restTurn) < 1e-6);
-  feet.forEach((_, i) => assert.ok(position(i).distanceTo(rest[i]) < 1e-6));
-
-  // Fluidity at 60 fps: the body keeps gliding between steps and no foot jumps from one frame to the next.
-  const frames = 360;
-  const samples = [];
-  for (let k = 0; k <= frames; k++) {
-    const state = steps(k / frames, true);
-    samples.push({ body: scene.position.x, feet: feet.map((_, i) => position(i).clone()), state });
-  }
-  const cruise = (4 * 0.067) / ((4 - 0.6) * 0.54) / 60;
-  for (let k = Math.ceil(0.17 * frames); k < Math.floor(0.33 * frames); k++) {
-    const speed = Math.abs(samples[k + 1].body - samples[k].body);
-    assert.ok(Math.abs(speed - cruise) < 0.12 * cruise, 'body speed at frame ' + k + ': ' + speed + ' vs ' + cruise);
-  }
-  const worst = { speed: [0, 0], jerk: [0, 0], speedAt: [0, 0], jerkAt: [0, 0] };
-  for (let k = 1; k < frames; k++) {
-    feet.forEach((_, i) => {
-      const before = samples[k].feet[i].clone().sub(samples[k - 1].feet[i]);
-      const after = samples[k + 1].feet[i].clone().sub(samples[k].feet[i]);
-      const jerk = after.clone().sub(before).length();
-      if (after.length() > worst.speed[i]) [worst.speed[i], worst.speedAt[i]] = [after.length(), k];
-      if (jerk > worst.jerk[i]) [worst.jerk[i], worst.jerkAt[i]] = [jerk, k];
-    });
-    assert.ok(Math.abs(samples[k].state.arms) <= 1 && Math.abs(samples[k].state.turn) <= 1.31 + 1e-9);
-  }
-  const report = JSON.stringify(worst);
-  assert.ok(Math.max(...worst.speed) < 0.02, 'a foot moves too fast in one frame ' + report);
-  assert.ok(Math.max(...worst.jerk) < 0.005, 'a foot jerks between frames ' + report);
-  // The arms swing against the steps: opposite extremes on neighbouring beats.
-  assert.ok(Math.sign(samples[Math.round(0.16 * frames)].state.arms) !== Math.sign(samples[Math.round(0.25 * frames)].state.arms));
+  assert.equal(head.children.filter((child) => child.isGroup).length, 0);
 });
 
-test('The Studio path wave keeps both suit arms clear of the astronaut visor', async () => {
+test('every act starts and ends standing, stays on the floor and never jumps between frames', async () => {
+  const scene = await loadSophia();
+  const rig = createRig(scene);
+  const feet = ['Left', 'Right'].map((side) => scene.getObjectByName('mixamorig' + side + 'Foot'));
+  const hands = ['Left', 'Right'].map((side) => scene.getObjectByName('mixamorig' + side + 'Hand'));
+  const world = (node) => node.getWorldPosition(new Vector3());
+  rig.apply(standing, still);
+  const floor = feet.map((foot) => world(foot).y);
+  for (const act of acts) {
+    for (const t of [0, act.length]) {
+      for (const [channel, value] of Object.entries(act.pose(t))) {
+        assert.ok(Math.abs(value - standing[channel]) < 1e-6 || (channel === 'yaw' && Math.abs(Math.sin(value / 2)) < 1e-6),
+          act.name + ' does not stand at ' + t + ': ' + channel + ' ' + value);
+      }
+    }
+    let previous;
+    for (let frame = 0; frame <= Math.round(act.length * 60); frame++) {
+      const pose = act.pose(frame / 60);
+      assert.ok(Object.values(pose).every(Number.isFinite));
+      rig.apply(pose, still);
+      const now = [...feet, ...hands].map(world);
+      feet.forEach((_, i) => assert.ok(now[i].y > floor[i] - 0.008, act.name + ' foot under the floor at ' + (frame / 60).toFixed(2) + ' ' + (floor[i] - now[i].y)));
+      if (previous) {
+        now.forEach((p, i) => assert.ok(p.distanceTo(previous[i]) < 0.075,
+          act.name + ' jumps at ' + (frame / 60).toFixed(2) + ' limb ' + i + ': ' + p.distanceTo(previous[i])));
+      }
+      previous = now;
+    }
+  }
+});
+
+test('the ballet rises onto the toes, turns twice and takes to the air', async () => {
+  const scene = await loadSophia();
+  const rig = createRig(scene);
+  const left = scene.getObjectByName('mixamorigLeftFoot');
+  const toe = scene.getObjectByName('mixamorigLeftToeBase');
+  const world = (node) => node.getWorldPosition(new Vector3());
+  rig.apply(standing, still);
+  const rest = { foot: world(left), toe: world(toe) };
+  const [ballet] = acts;
+  rig.apply(ballet.pose(3.5), still);
+  assert.ok(world(left).y > rest.foot.y + 0.032, 'heel raised in relevé');
+  assert.ok(Math.abs(world(toe).y - rest.toe.y) < 0.012, 'toes stay down in relevé');
+  assert.ok(onBall(0.95).dy > 0.04);
+  let turned = 0;
+  let previous = ballet.pose(6.4).yaw;
+  for (let t = 6.4; t <= 8.6; t += 1 / 60) {
+    const yaw = ballet.pose(t).yaw;
+    turned += Math.atan2(Math.sin(yaw - previous), Math.cos(yaw - previous));
+    previous = yaw;
+  }
+  assert.ok(Math.abs(turned - 4 * Math.PI) < 0.05, 'pirouette turn ' + turned);
+  for (const t of [11.52, 12.07, 12.62]) assert.ok(ballet.pose(t).y > 0.07, 'sauté at ' + t);
+});
+
+test('the moonwalk keeps the supporting toe planted while the other sole slides', async () => {
+  const scene = await loadSophia();
+  const rig = createRig(scene);
+  const toes = ['Left', 'Right'].map((side) => scene.getObjectByName('mixamorig' + side + 'ToeBase'));
+  const moonwalk = acts[2];
+  // Phases 0.3 to 0.7 of each beat are free of the hand-over between feet.
+  for (const phrase of [0, 1]) {
+    for (let beat = 0; beat < 4; beat++) {
+      const at = (f) => {
+        const bar = (phrase + 0.14 + 0.72 * ((beat + f) / 4)) / 2;
+        rig.apply(moonwalk.pose(1.7 + bar * 6.2), still);
+        return toes.map((toe) => toe.getWorldPosition(new Vector3()));
+      };
+      const start = at(0.3),
+        end = at(0.7);
+      const support = beat % 2;
+      assert.ok(start[support].distanceTo(end[support]) < 0.012, 'support toe moved ' + start[support].distanceTo(end[support]));
+      assert.ok(start[1 - support].distanceTo(end[1 - support]) > 0.02, 'sliding sole did not slide');
+    }
+  }
+});
+
+test('the curtain is shut whenever the costume changes, and the acts repeat in order', () => {
+  let act = 'ballet';
+  const order = [act];
+  for (let t = 0; t < 90; t += 1 / 60) {
+    const show = showAt(t);
+    if (show.act.name === act) continue;
+    assert.ok(show.closure > 0.99, 'curtain open at a costume change: ' + show.closure);
+    order.push((act = show.act.name));
+  }
+  assert.deepEqual(order.slice(0, 4), ['ballet', 'jazz', 'moonwalk', 'ballet']);
+  assert.ok(curtain.close + curtain.closed + curtain.open < 2);
+});
+
+test('the skirts hang from her hips, move with a turn and settle again', async () => {
+  const scene = await loadSophia();
+  const rig = createRig(scene);
+  rig.apply(standing, still);
+  for (const skirt of [tutu(scene), fringe(scene)]) {
+    rig.apply(standing, still);
+    skirt.settle();
+    skirt.update(0);
+    const position = skirt.mesh.geometry.attributes.position;
+    const rest = Float32Array.from(position.array);
+    let swing = 0;
+    for (let frame = 0; frame < 60; frame++) {
+      rig.apply({ ...standing, yaw: frame * 0.15 }, still);
+      skirt.update(1 / 60);
+    }
+    assert.ok(position.array.every(Number.isFinite));
+    for (let i = 0; i < 40; i++) {
+      rig.apply(standing, still);
+      for (let j = 0; j < 6; j++) skirt.update(1 / 60);
+    }
+    for (let i = 0; i < rest.length; i++) swing = Math.max(swing, Math.abs(position.array[i] - rest[i]));
+    assert.ok(swing < 0.045, 'skirt did not settle: ' + swing);
+    skirt.dispose();
+  }
+});
+
+test('The flight gestures keep both suit arms clear of the astronaut visor', async () => {
   const packed = readFileSync(new URL('../public/passage/astronaut-flight-v1.glb.gz', import.meta.url));
   const bytes = gunzipSync(packed);
   const loader = new GLTFLoader();
@@ -175,9 +261,15 @@ test('The Studio path wave keeps both suit arms clear of the astronaut visor', a
   const meshToDome = new Matrix4();
   const mixer = new AnimationMixer(scene);
   mixer.clipAction(clip).play();
-  for (let frame = 0; frame <= clip.duration * 60; frame++) {
-    mixer.setTime(frame / 60);
+  const gestures = flightGestures(scene);
+  const glove = scene.getObjectByName('mixamorigRightHand');
+  const travelled = new Box3();
+  for (let frame = 0; frame <= gestureSeconds * 30; frame++) {
+    gestures.restore();
+    mixer.update(frame ? 1 / 30 : 0);
+    gestures.apply(mixer.time);
     scene.updateMatrixWorld(true);
+    travelled.expandByPoint(glove.getWorldPosition(new Vector3()));
     toDome.copy(dome.matrixWorld)
       .multiply(dome.bindMatrixInverse)
       .multiply(dome.skeleton.bones[head].matrixWorld)
@@ -201,6 +293,9 @@ test('The Studio path wave keeps both suit arms clear of the astronaut visor', a
       }
     }
   }
+  // The arms really go somewhere, and the loop closes with both of them back at rest.
+  assert.ok(travelled.getSize(new Vector3()).length() > 0.18, 'right paw barely moved');
+  for (const state of [gestureAt(0), gestureAt(gestureSeconds)]) assert.equal(state.leftWeight + state.rightWeight, 0);
 });
 
 test('Studio camera crosses the poles continuously and returns after a full diagonal turn', () => {

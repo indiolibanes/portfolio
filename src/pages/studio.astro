@@ -572,7 +572,7 @@ const shared = [
       <section id="contato" aria-labelledby="contact-title">
         <div class="flight-stage" id="trajetoria">
           <div class="passage scene" data-reveal="studio-dissolve">
-            <img src="/passage/astronaut-cover-v4.webp" width="1200" height="800" loading="lazy" alt="Sophia em traje de astronauta perto de Saturno" />
+            <img src="/passage/astronaut-cover-v5.webp" width="1200" height="800" loading="lazy" alt="Sophia em traje de astronauta perto de Saturno" />
             <canvas tabindex="-1" aria-describedby="flight-help" aria-label="Sophia 3D"></canvas>
           </div>
           <StudioSceneHelp id="flight-help" />
@@ -715,16 +715,29 @@ const shared = [
     </script>
     <script>
       import { observeStudioScene } from '../scripts/studio-scenes';
+      import lunarModel from '../../scenes/observatory/sophia.glb.gz?url';
+
+      // Ask for each model while its scene's script is still arriving.
+      const request = (url: string) => {
+        const download = fetch(url).then((response) => {
+          if (!response.ok) throw Error('Studio model unavailable');
+          return response.arrayBuffer();
+        });
+        download.catch(() => {});
+        return download;
+      };
 
       const passage = document.querySelector<HTMLElement>('.passage')!;
       observeStudioScene(passage, async (paused, context) => {
+        const download = request('/passage/astronaut-flight-v1.glb.gz');
         const { mount } = await import('../../scenes/passage/viewer.mjs');
-        await mount(passage, paused, context);
+        await mount(passage, paused, context, download);
       });
       const observatory = document.querySelector<HTMLElement>('[data-observatory]')!;
       observeStudioScene(observatory, async (paused, context) => {
+        const download = request(lunarModel);
         const { mount } = await import('../scripts/studio-observatory');
-        await mount(observatory, paused, context);
+        await mount(observatory, paused, context, download);
       });
     </script>
   </body>

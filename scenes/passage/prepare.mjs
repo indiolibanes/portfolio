@@ -2,6 +2,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { KHRMaterialsEmissiveStrength, KHRMaterialsUnlit } from '@gltf-transform/extensions';
 import { prune, resample, dedup } from '@gltf-transform/functions';
 import sharp from 'sharp';
+import { roundFloats } from './round-floats.mjs';
 import { gzipSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 const io = new NodeIO().registerExtensions([KHRMaterialsEmissiveStrength, KHRMaterialsUnlit]);
@@ -49,4 +50,4 @@ for (const tex of root.listTextures()) {
     .setMimeType(alpha ? 'image/png' : 'image/jpeg');
   console.log(tex.getName(), tex.getImage().length);
 }
-writeFileSync('public/passage/astronaut-flight-v1.glb.gz', gzipSync(await io.writeBinary(doc), { level: 9 }));
+writeFileSync('public/passage/astronaut-flight-v1.glb.gz', gzipSync(roundFloats(await io.writeBinary(doc)), { level: 9 }));

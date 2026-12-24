@@ -107,6 +107,13 @@ export function createPlatform(sophia) {
     navy,
   );
 
+  const notebook = createNotebook();
+  notebook.position.set(-0.185, 0.412, 0.3);
+  // Tipped towards the opening view, or a flat book would be seen edge on.
+  notebook.lookAt(-0.9, 0.95, 0.5);
+  notebook.visible = false;
+  platform.add(notebook);
+
   const deck = vector(-0.104, 0, 0.3);
   column(deck.x, -0.094, deck.z, 0.013, 0.66, brass, 0.68);
   column(deck.x, -0.081, deck.z, 0.067, 0.68, 1514041, 0.714);
@@ -131,7 +138,38 @@ export function createPlatform(sophia) {
     shadow.position.set(x, 0.001, z);
     platform.add(shadow);
   }
-  return { platform, alongTelescope };
+  return { platform, alongTelescope, notebook };
+}
+
+// An open field notebook, with the night's observations.
+function createNotebook() {
+  const page = surface(256);
+  page.fillStyle = '#f6ead0';
+  page.fillRect(0, 0, 256, 256);
+  page.strokeStyle = '#4a4070';
+  page.lineWidth = 5;
+  for (let line = 40; line < 236; line += 26) {
+    page.beginPath();
+    for (let x = 18; x < 112; x += 6) page.lineTo(x, line + 3 * Math.sin(x * 0.7 + line));
+    page.stroke();
+  }
+  // A sketch of the Moon on the facing page.
+  page.beginPath();
+  page.arc(190, 100, 44, 0, Math.PI * 2);
+  page.stroke();
+  for (const [x, y, r] of [[176, 86, 11], [205, 116, 7], [196, 78, 5]]) {
+    page.beginPath();
+    page.arc(x, y, r, 0, Math.PI * 2);
+    page.stroke();
+  }
+  page.fillStyle = '#c69758';
+  page.fillRect(126, 0, 4, 256);
+
+  const book = new Mesh(new PlaneGeometry(0.15, 0.1), new MeshStandardMaterial({ map: texture(page), side: DoubleSide, roughness: 0.85 }));
+  const cover = new Mesh(new PlaneGeometry(0.162, 0.112), new MeshStandardMaterial({ color: 0x8a2438, side: DoubleSide }));
+  cover.position.z = -0.003;
+  book.add(cover);
+  return book;
 }
 
 function addSkirt(platform) {

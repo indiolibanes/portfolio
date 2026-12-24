@@ -1,15 +1,15 @@
 import { AnimationMixer, MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
 
-// The left shoulder sits closer to the visor in this rig. Keep the wave
-// compact there and let the other forearm carry more of the gesture.
+// The baked wave sends both forearms through the visor. Set the shoulders lower, hold the arms at
+// their first pose, and leave the gestures to gestures.mjs.
 const arms = [
   {
-    side: 'Left', down: 0.054, outward: 0.03, roll: -0.15, pitch: -0.21,
-    sleeve: 0.77, sleeveOffset: 0.012, motion: [0.06, 0.45, 0.60],
+    side: 'Left', down: 0.082, outward: 0.048, roll: -0.15, pitch: -0.21,
+    sleeve: 0.68, sleeveOffset: 0.012,
   },
   {
-    side: 'Right', down: 0.047, outward: -0.031, roll: 0.24, pitch: 0,
-    sleeve: 0.83, sleeveOffset: 0, motion: [0.12, 0.56, 0.72],
+    side: 'Right', down: 0.058, outward: -0.031, roll: 0.24, pitch: 0,
+    sleeve: 0.83, sleeveOffset: 0,
   },
 ];
 
@@ -22,7 +22,7 @@ export function fitFlightWave(flight, clip) {
   const tracks = new Map(clip.tracks.map((track) => [track.name, track.values]));
   const flightRotation = flight.getWorldQuaternion(new Quaternion());
   const rotation = new Quaternion();
-  for (const { side, down, outward, roll, pitch, sleeve, sleeveOffset, motion } of arms) {
+  for (const { side, down, outward, roll, pitch, sleeve, sleeveOffset } of arms) {
     const arm = flight.getObjectByName('mixamorig' + side + 'Arm');
     const toJoint = arm.parent.getWorldQuaternion(new Quaternion()).invert().multiply(flightRotation);
     const offset = new Vector3(0, -down, outward).applyQuaternion(toJoint);
@@ -34,12 +34,12 @@ export function fitFlightWave(flight, clip) {
       positions[i + 1] += offset.y;
       positions[i + 2] += offset.z;
     }
-    // Shorten the authored arc while retaining its timing and wrist motion.
+    // Every key takes the first pose, tilted away from the body.
     for (const [joint, name] of ['Arm', 'ForeArm', 'Hand'].entries()) {
       const keys = tracks.get('mixamorig' + side + name + '.quaternion');
       const rest = new Quaternion().fromArray(keys);
       for (let i = 0; i < keys.length; i += 4) {
-        rotation.fromArray(keys, i).slerp(rest, 1 - motion[joint]);
+        rotation.copy(rest);
         if (joint === 0) rotation.premultiply(tilt);
         rotation.toArray(keys, i);
       }
