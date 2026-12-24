@@ -1,5 +1,7 @@
-import { jazzSteps } from './studio-steps';
-import { dressSophia } from './studio-costume';
+import { createRig } from './studio-rig';
+import { dressSophia } from './studio-wardrobe';
+import { tutu, fringe } from './studio-cloth';
+import { showAt, standing, type Act, type Pose } from './studio-choreography';
 import { studioCamera } from './studio-camera';
 import {
   Scene,
@@ -7,7 +9,6 @@ import {
   WebGLRenderer,
   HemisphereLight,
   DirectionalLight,
-  Quaternion,
   Vector3,
   SkinnedMesh,
   MeshStandardMaterial,
@@ -17,13 +18,19 @@ import { fetchStudioModel, parseStudioModel } from '../../scenes/studio-model.mj
 
 const model = '/assets/characters/sophia/studio/sophia-v14.glb.gz';
 const pulse = (x: number, width: number) => Math.exp(-((x / width) ** 2));
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+// She stands for a moment before the first step.
+const leadIn = 0.7;
 
-export async function mountSophia(host: HTMLElement, startPaused: boolean, context: WebGL2RenderingContext) {
+export async function mountSophia(
+  host: HTMLElement,
+  startPaused: boolean,
+  context: WebGL2RenderingContext,
+  download: Promise<ArrayBuffer> = fetchStudioModel(model),
+) {
   const canvas = host.querySelector('canvas')!;
   const curtain = host.querySelector<HTMLElement>('.curtain')!;
-  const { scene: fox } = await parseStudioModel(
-    await fetchStudioModel(model), model.slice(0, model.lastIndexOf('/') + 1),
-  );
+  const { scene: fox } = await parseStudioModel(await download, model.slice(0, model.lastIndexOf('/') + 1));
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.outputColorSpace = SRGBColorSpace;
   const scene = new Scene();
@@ -34,46 +41,6 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
   const rim = new DirectionalLight(0xffc332, 3.8);
   rim.position.set(0, 3, -3);
   scene.add(fox, new HemisphereLight(0xfffaff, 0xffddcf, 1.55), key, rim);
-  fox.updateMatrixWorld(true);
-
-  // Express each axis in the joint's bind space. Never accumulate offsets.
-  function pivot(name: string, x: number, y: number, z: number) {
-    const joint = fox.getObjectByName(name);
-    if (!joint) throw Error('Missing Sophia joint ' + name);
-    const rest = joint.quaternion.clone();
-    const axis = new Vector3(x, y, z)
-      .normalize()
-      .applyQuaternion(joint.getWorldQuaternion(new Quaternion()).invert());
-    const delta = new Quaternion();
-    return (angle: number) => joint.quaternion.copy(rest).multiply(delta.setFromAxisAngle(axis, angle));
-  }
-  // An arm that also swings fore and aft: the second axis is the body's own left-right axis (+ moves the arm back).
-  function armPivot(name: string, x: number, y: number, z: number) {
-    const joint = fox.getObjectByName(name);
-    if (!joint) throw Error('Missing Sophia joint ' + name);
-    const rest = joint.quaternion.clone();
-    const inverse = joint.getWorldQuaternion(new Quaternion()).invert();
-    const out = new Vector3(x, y, z).normalize().applyQuaternion(inverse);
-    const back = new Vector3(1, 0, 0).applyQuaternion(inverse);
-    const first = new Quaternion(),
-      second = new Quaternion();
-    return (angle: number, swing: number) =>
-      joint.quaternion
-        .copy(rest)
-        .multiply(first.setFromAxisAngle(out, angle))
-        .multiply(second.setFromAxisAngle(back, swing));
-  }
-  const yaw = pivot('mixamorigHead', 0, 1, 0);
-  const nod = pivot('mixamorigNeck', 1, 0, 0);
-  const tilt = pivot('mixamorigSpine2', 0, 0, 1);
-  const shoulder = armPivot('mixamorigRightArm', 0, 0, 1);
-  const elbow = pivot('mixamorigRightForeArm', -1, 0, -0.48);
-  const wrist = pivot('mixamorigRightHand', 0, 0, 1);
-  const relax = armPivot('mixamorigLeftArm', 0, 0, 1);
-  const reach = pivot('mixamorigLeftForeArm', -1, 0, 0);
-  const ears = ['L', 'R'].map((side) => pivot('POC_EarBase_' + side, 0, 0, 1));
-  const eyes = ['L', 'R'].map((side) => pivot('POC_Eye_' + side, 0, 1, 0));
-  const tail = Array.from({ length: 6 }, (_, i) => pivot('POC_Tail_0' + (i + 1), 0, 0, 1));
   const meshes: SkinnedMesh[] = [];
   fox.traverse((node) => {
     if (node instanceof SkinnedMesh) {
@@ -82,18 +49,12 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
     }
   });
 
+  const rig = createRig(fox);
   const costume = dressSophia(fox);
-  const steps = jazzSteps(fox);
-  const length = 6;
-  const closeSeconds = 0.55;
-  const closedSeconds = 0.28;
-  const openSeconds = 0.65;
-  const interval = length + closeSeconds + closedSeconds + openSeconds;
-  const easeCurtain = (progress: number) => {
-    const p = Math.max(0, Math.min(progress, 1));
-    return p * p * (3 - 2 * p);
-  };
-  let danceIndex = -1;
+  const skirts: Partial<Record<Act, ReturnType<typeof tutu>>> = { ballet: tutu(fox), jazz: fringe(fox) };
+  for (const skirt of Object.values(skirts)) scene.add(skirt!.mesh);
+
+  let worn: Act | undefined;
   let curtainClosure = 0;
   let t = 0,
     last = 0,
@@ -105,8 +66,10 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
     targetY = 0,
     x = 0,
     y = 0,
-    notice = 0,
-    blink = 1.55;
+    notice = -10,
+    blink = 2.4,
+    heading = 0,
+    tailLag = 0;
   const events = new AbortController();
   const options = { signal: events.signal };
   // The warm rim light sits behind her. Seen from the back it becomes a front light and burns out the suit,
@@ -116,73 +79,82 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
     rim.intensity = 1.1 + 2.7 * Math.max(0, -camera.getWorldDirection(gaze).z);
     renderer.render(scene, camera);
   }, events.signal);
-  function pose(dt: number) {
+
+  // A tap or a hovered link gets a wave, without stopping the dance.
+  function greeting(pose: Pose) {
+    const since = t - notice;
+    const amount = pulse(since - 0.8, 0.5);
+    if (amount < 0.02) return 0;
+    const wave = Math.sin(13 * since);
+    pose.rao += (0.82 + 0.12 * wave - pose.rao) * amount;
+    pose.rau += (0.42 - pose.rau) * amount;
+    pose.raf += (0.45 - pose.raf) * amount;
+    pose.rw += 0.35 * wave * amount;
+    pose.headRoll += 0.14 * amount;
+    pose.smile = Math.max(pose.smile, amount);
+    pose.brow = Math.max(pose.brow, 0.6 * amount);
+    return pulse(since - 0.3, 0.12);
+  }
+
+  function step(dt: number) {
     t += dt;
     const weight = 1 - Math.exp(-5 * dt);
     x += (targetX - x) * weight;
     y += (targetY - y) * weight;
-    const beat = t - notice;
-    const attention = pulse(beat - 0.52, 0.38);
+    const show = showAt(t - leadIn);
+    if (show.closure !== curtainClosure) {
+      curtainClosure = show.closure;
+      curtain.style.setProperty('--curtain', String(show.closure));
+    }
+    const changed = show.act.name !== worn;
+    if (changed) {
+      worn = show.act.name;
+      costume.select(worn);
+      for (const [name, skirt] of Object.entries(skirts)) skirt!.mesh.visible = name === worn;
+      host.dataset.dance = worn;
+    }
+    const pose = t < leadIn ? { ...standing } : show.act.pose(show.time);
     const breath = Math.sin(1.62 * t);
-    const danceTime = Math.max(0, t - 1.2);
-    const phrase = Math.floor(danceTime / interval);
-    const phraseTime = danceTime % interval;
-    const intermission = phraseTime - length;
-    const closure = easeCurtain(intermission / closeSeconds)
-      - easeCurtain((intermission - closeSeconds - closedSeconds) / openSeconds);
-    if (closure !== curtainClosure) {
-      curtainClosure = closure;
-      curtain.style.setProperty('--curtain', String(closure));
-    }
-    // Hold both panels shut before revealing the next costume and lighting.
-    const outfit = phrase + Number(intermission >= closeSeconds + closedSeconds / 2);
-    const glide = outfit % 2 === 1;
-    if (t >= 1.2 && outfit !== danceIndex) {
-      danceIndex = outfit;
-      costume.select(glide);
-      host.dataset.dance = glide ? 'moonwalk' : 'jazz';
-    }
-    const bar = phrase === outfit ? Math.min(1, phraseTime / length) : 0;
-    // In the moonwalk the legs set the rhythm: the arms swing fore and aft against them, once per step.
-    const move = steps(bar, glide);
-    const envelope = Math.sin(Math.PI * bar) ** 2;
-    const swing = glide ? 0 : envelope * Math.sin(8 * Math.PI * bar);
-    const arms = 0.3 * move.arms;
-    const bounce = envelope * Math.sin(16 * Math.PI * bar);
-    if (!glide) costume.move(swing, bounce, bar);
-
-    const welcome = pulse(beat - 0.63, 0.4);
-    shoulder(0.045 - 0.34 * envelope - 0.42 * swing - 0.38 * welcome + 0.018 * breath, arms);
-    elbow(0.55 * envelope + 0.4 * bounce + 0.48 + 0.92 * welcome);
-    wrist(0.4 * bounce + 0.26 * welcome * Math.sin(14 * beat));
-    relax(0.46 * envelope - 0.42 * swing - 0.045 + 0.018 * breath, -arms);
-    reach(0.55 * envelope - 0.4 * bounce + 0.36);
-    // While the body is in profile the head turns back towards the viewer.
-    yaw(0.17 * swing + 0.16 * x - 0.095 * attention - 0.09 - 0.45 * move.turn);
-    nod((glide ? 0.135 * envelope : 0) + 0.068 * bounce + 0.09 * y + 0.045 * attention + 0.012 * breath);
-    tilt(0.072 * swing + 0.012 * breath - 0.024 * attention);
-    eyes.forEach((turn) => turn(0.055 * x));
-    ears.forEach((turn, i) =>
-      turn((i ? -1 : 1) * (0.14 * pulse(beat - 0.28 - 0.12 * i, 0.115) + 0.018 * Math.sin(t * 2 + i))),
-    );
-    tail.forEach((turn, i) => turn((0.035 + 0.005 * i) * Math.sin(t * 1.55 - i * 0.48) + 0.03 * attention));
-    if (t > blink + 0.28) blink = t + 3.4 + Math.random() * 2.4;
+    pose.hipY += 0.0025 * (breath - 1);
+    pose.headYaw += 0.2 * x;
+    pose.headPitch += 0.1 * y;
+    pose.look += x;
+    const twitch = greeting(pose);
+    // The tail trails behind a turn and lifts with its speed.
+    // A finished pirouette drops its full turns, so compare headings around the circle.
+    const turned = Math.atan2(Math.sin(pose.yaw - heading), Math.cos(pose.yaw - heading));
+    const rate = !changed && dt > 0 ? clamp(turned / dt, -14, 14) : 0;
+    heading = pose.yaw;
+    tailLag += (-0.075 * rate - tailLag) * (changed ? 1 : 1 - Math.exp(-7 * dt));
+    rig.apply(pose, {
+      ear: 0.45 * twitch + 0.03 * Math.sin(2 * t),
+      tailLag,
+      tailLift: Math.min(0.5, Math.abs(tailLag) * 0.5),
+      time: t,
+    });
+    if (t > blink + 0.28) blink = t + 3.2 + Math.random() * 2.4;
     for (const mesh of meshes) {
-      const keys = mesh.morphTargetDictionary!,
-        values = mesh.morphTargetInfluences!;
+      const keys = mesh.morphTargetDictionary,
+        values = mesh.morphTargetInfluences;
+      if (!keys || !values) continue;
       // Full closure recesses the iris on v1.4. Keep the blink brief and partial.
-      values[keys.Blink_Both] = 0.84 * pulse(t - blink, 0.067);
-      values[keys.Smile] = 0.32 + 0.52 * attention;
-      values[keys.BrowRaise] = 0.52 * attention;
+      values[keys.Blink_Both] = Math.max(0.84 * pulse(t - blink, 0.067), clamp(pose.blink, 0, 1) * 0.84);
+      values[keys.Smile] = clamp(pose.smile, 0, 1) * 0.84;
+      values[keys.BrowRaise] = clamp(pose.brow, 0, 1) * 0.52;
       values[keys.Wind_Chest_6mm] = 0.4 + 0.38 * breath;
+    }
+    const skirt = skirts[worn!];
+    if (skirt) {
+      if (changed) skirt.settle();
+      skirt.update(dt);
     }
     renderer.render(scene, camera);
   }
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
     // Keep the curtain on the same frame clock as the choreography.
-    if (last && now - last < (t >= 1.2 ? 14 : 32)) return;
-    pose(last ? Math.min(0.08, (now - last) / 1000) : 0);
+    if (last && now - last < 14) return;
+    step(last ? Math.min(0.08, (now - last) / 1000) : 0);
     last = now;
   }
   function sync() {
@@ -198,7 +170,7 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
   function resize() {
     const width = Math.min(1050, Math.round(host.clientWidth * Math.min(2, devicePixelRatio)));
     renderer.setSize(width, Math.round((width * 520) / 560), false);
-    pose(0);
+    step(0);
   }
   function dispose() {
     if (disposed) return;
@@ -218,6 +190,7 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
       material.map?.dispose();
       material.dispose();
     }
+    for (const skirt of Object.values(skirts)) skirt!.dispose();
     costume.dispose();
     renderer.dispose();
   }
@@ -241,8 +214,8 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
     (e) => {
       if (paused || view.dragging || e.pointerType === 'touch') return;
       const rect = host.getBoundingClientRect();
-      targetX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 0.8));
-      targetY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      targetX = clamp(((e.clientX - rect.left) / rect.width) * 2 - 0.8, -1, 1);
+      targetY = clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
     },
     options,
   );
@@ -254,7 +227,7 @@ export async function mountSophia(host: HTMLElement, startPaused: boolean, conte
     options,
   );
   function greet() {
-    if (!paused && t - notice > 1.6) notice = t;
+    if (!paused && t - notice > 1.8) notice = t;
   }
   canvas.addEventListener(
     'pointerup',

@@ -21,7 +21,7 @@ import StudioSceneHelp from './StudioSceneHelp.astro';
       <div class="pool"></div>
       <img
         class="poster"
-        src="/assets/characters/sophia/studio/sophia-jazz.webp"
+        src="/assets/characters/sophia/studio/sophia-ballet.webp"
         alt=""
         width="1050"
         height="975"
@@ -39,8 +39,14 @@ import StudioSceneHelp from './StudioSceneHelp.astro';
 
   const host = document.querySelector<HTMLElement>('[data-studio-fox]')!;
   observeStudioScene(host, async (paused, context) => {
+    // Ask for the model while the script is still arriving.
+    const download = fetch('/assets/characters/sophia/studio/sophia-v14.glb.gz').then((response) => {
+      if (!response.ok) throw Error('Studio model unavailable');
+      return response.arrayBuffer();
+    });
+    download.catch(() => {});
     const { mountSophia } = await import('../scripts/studio-sophia');
-    await mountSophia(host, paused, context);
+    await mountSophia(host, paused, context, download);
   });
 </script>
 
@@ -153,6 +159,10 @@ import StudioSceneHelp from './StudioSceneHelp.astro';
     [data-dance] .beam {
       animation: focus-light 2s var(--ease-emphasized) both;
     }
+    [data-dance='ballet'] .beam {
+      background: conic-gradient(from 155deg at 50% -15%, transparent, #c9d4ff52 7deg, #fff6e6bb 25deg, #c9d4ff52 43deg, transparent 50deg);
+      animation-name: moon-light;
+    }
     [data-dance='moonwalk'] .beam {
       background: conic-gradient(from 155deg at 50% -15%, transparent, #a88bff6b 7deg, #e8d7ffcc 25deg, #82d7ff6b 43deg, transparent 50deg);
       animation-name: encore-light;
@@ -171,6 +181,9 @@ import StudioSceneHelp from './StudioSceneHelp.astro';
     }
     @keyframes encore-light {
       from { opacity: 0.35; transform: rotate(11deg); }
+    }
+    @keyframes moon-light {
+      from { opacity: 0.2; transform: scaleX(0.55); }
     }
     @keyframes float-dust {
       from {
