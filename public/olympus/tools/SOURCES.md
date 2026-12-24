@@ -7,6 +7,7 @@ Locally served SVGs for identification only. Product names and trademarks belong
 - Google Drive: [Super Tiny Icons](https://github.com/edent/SuperTinyIcons), MIT; white canvas removed and viewBox tightened.
 
 - Íris: original RHEA artwork, canonical file `docs/brand/iris-mark.svg`; not a third-party mark.
+- Nuvem (`cloud.svg`): original Olympus artwork; not a third-party mark.
 
 - gpt: https://raw.githubusercontent.com/lobehub/lobe-icons/master/packages/static-svg/icons/openai.svg
 - claude: https://raw.githubusercontent.com/lobehub/lobe-icons/master/packages/static-svg/icons/claude-color.svg
