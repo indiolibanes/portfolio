@@ -42,11 +42,19 @@ const workspaceTools = [
     pt: 'Backup e restauração cifrados no Obsidian, com a prévia protegida do editor Web Scriptorium.',
   },
   {
+    name: 'Arca', path: 'arca', icons: ['arca'],
+    en: 'Passwords, keys and small files, encrypted in the browser.',
+    pt: 'Senhas, chaves e arquivos pequenos, cifrados no navegador.',
+  },
+  {
     name: 'Assistants', namePt: 'Assistentes', path: '#assistente', icons: ['gpt', 'claude', 'gemini'],
     en: 'Manage the assistants connected through MCP and review their permissions.',
     pt: 'Gerencie os assistentes conectados por MCP e revise suas permissões.',
   },
 ];
+
+// The house marks have motion versions; the other services keep their static icons.
+const animatedMarks = ['iris', 'scrinium', 'arca'];
 
 const title = 'Olympus: organize your private digital libraries';
 const description =
@@ -257,18 +265,19 @@ const steps = [
           Olympus
           <em data-kx="neon" data-kx-wait="1400" data-pt="Suas bibliotecas digitais em um só lugar.">Your digital libraries in one place.</em>
         </h1>
-        <p class="rhea-hero__lead" data-kx-reveal="up" data-kx-delay="900" data-pt="Um workspace auto-hospedado para bibliotecas privadas: arquivos do Google Drive e do MEGA, descobertas da Íris, publicações e armazenamento no Telegram e backups cifrados do Scrinium. ChatGPT, Claude e Gemini entram pelo MCP, só com as permissões que você der.">
+        <p class="rhea-hero__lead" data-kx-reveal="up" data-kx-delay="900" data-pt="Um workspace auto-hospedado para bibliotecas privadas: arquivos do Google Drive e do MEGA, descobertas da Íris, publicações e armazenamento no Telegram e backups cifrados do Scrinium, além da Arca para senhas e arquivos pequenos. ChatGPT, Claude e Gemini entram pelo MCP, só com as permissões que você der.">
           A self-hosted workspace for private libraries: Google Drive and MEGA files, Íris finds,
-          Telegram publishing and storage, and encrypted Scrinium backups. ChatGPT, Claude and Gemini
+          Telegram publishing and storage, encrypted Scrinium backups and the Arca vault. ChatGPT, Claude and Gemini
           connect through MCP, with only the permissions you give them.
         </p>
         <div class="rhea-ecosystem" aria-label="Olympus tools, storage services and AI assistants" data-pt-aria-label="Ferramentas do Olympus, armazenamento e assistentes de IA">
           <span class="rhea-sr" data-pt="Integrações:">Integrations:</span>
           <span class="rhea-ecosystem__group">
-            <a href={OLYMPUS_RHEA} aria-label="RHEA" rel="noreferrer"><img src="/olympus/tools/rhea.png" alt="RHEA" width="30" height="30" loading="lazy" /></a>
+            <a href={OLYMPUS_RHEA} aria-label="RHEA" rel="noreferrer"><img src="/olympus/tools/rhea.svg" alt="RHEA" width="30" height="30" loading="lazy" /></a>
             <a href={OLYMPUS_RHEA + 'iris'} aria-label="Íris" rel="noreferrer"><img src="/olympus/tools/iris.svg" alt="Íris" width="30" height="30" loading="lazy" /></a>
             <a href={OLYMPUS_RHEA + 'scrinium'} aria-label="Scrinium" rel="noreferrer"><img src="/olympus/tools/scrinium.svg" alt="Scrinium" width="30" height="30" loading="lazy" /></a>
             <a href={OLYMPUS_RHEA + 'acervo'} aria-label="Nuvem" rel="noreferrer"><img src="/olympus/tools/cloud.svg" alt="Nuvem" width="30" height="30" loading="lazy" /></a>
+            <a href={OLYMPUS_RHEA + 'arca'} aria-label="Arca" rel="noreferrer"><img src="/olympus/tools/arca.svg" alt="Arca" width="30" height="30" loading="lazy" /></a>
           </span>
           <span class="rhea-ecosystem__group">
             <a href="https://telegram.org/" aria-label="Telegram" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram" width="30" height="30" loading="lazy" /></a>
@@ -291,6 +300,9 @@ const steps = [
           <a class="rhea-button kx-glow kx-magnet kx-nudge" data-kx-magnet data-pt="Ler o guia de configuração" href={DOCS + 'google-drive-oauth.md'} rel="noopener noreferrer">
             Read the setup guide <span aria-hidden="true">↗</span>
           </a>
+          <a class="rhea-button kx-glow kx-magnet kx-nudge" data-kx-magnet data-pt="Baixar APK para Android (alpha)" href={REPO + '/releases'} rel="noopener noreferrer">
+            Download Android APK (alpha) <span aria-hidden="true">↗</span>
+          </a>
         </p>
       </section>
 
@@ -307,7 +319,7 @@ const steps = [
               <a href={new URL(tool.path, OLYMPUS_RHEA).href} rel="noreferrer">
                 <span class="rhea-workspace-tools__icons" aria-hidden="true">
                   {tool.icons.map((icon) => (
-                    <img src={`/rhea/workspace/${icon}.svg`} alt="" width="22" height="22" loading="lazy" decoding="async" />
+                    <img src={animatedMarks.includes(icon) ? `/olympus/tools/${icon}.svg` : `/rhea/workspace/${icon}.svg`} alt="" width="22" height="22" loading="lazy" decoding="async" />
                   ))}
                 </span>
                 <h3><span data-pt={tool.namePt}>{tool.name}</span> <span aria-hidden="true">↗</span></h3>

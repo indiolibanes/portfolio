@@ -40,10 +40,23 @@ try {
     ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {}),
     args:['--disable-dev-shm-usage','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'],
   });
+  // Studio's essay cover belongs to a separate deployment. Keep the browser
+  // suite independent of that host's availability without masking other errors.
+  const essaysOrigin = process.env.PUBLIC_ESSAYS_URL || 'https://essays.indiolibanes.dev/';
+  const essayCover = new URL('/media/wuthering-waves-3-6.webp', essaysOrigin).href;
+  const coverFixture = await sharp({
+    create: { width: 960, height: 600, channels: 3, background: '#362845' },
+  }).webp().toBuffer();
+  async function studioPage(options) {
+    const page = await browser.newPage(options);
+    await page.route(essayCover, route =>
+      route.fulfill({body:coverFixture, contentType:'image/webp'}));
+    return page;
+  }
   const privateHost = 'https://private.horologiarius.com';
   const olympusHost = 'https://olympus.indiolibanes.dev';
   const scriniumUrl = olympusHost + '/rhea/scrinium/';
-  const expectedTools = ['gdrive', 'mega', 'iris', 'library', 'scrinium', '#assistente']
+  const expectedTools = ['gdrive', 'mega', 'iris', 'library', 'acervo', 'scrinium', 'arca', '#assistente']
     .map(tool => tool === 'scrinium' ? scriniumUrl : new URL(tool, olympusHost + '/rhea/').href);
   for (const width of [390, 1280]) {
     const rhea = await browser.newPage({ viewport:{width,height:844}, reducedMotion:'reduce' });
@@ -64,6 +77,8 @@ try {
     assert.deepEqual(await links.evaluateAll(items => items.map(item => item.href)), expectedTools);
     assert.equal(await rhea.getByRole('link', { name:/Open private workspace/ }).getAttribute('href'), olympusHost + '/rhea/');
     assert.equal(await rhea.locator('a[href^="' + privateHost + '/rhea"]').count(), 0);
+    assert.equal(await rhea.getByRole('link', {name:'Download Android APK (alpha)'}).getAttribute('href'),
+      'https://github.com/indiolibanes/Olympus/releases');
     assert.ok(await rhea.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     for (const icon of await tools.locator('img').all()) {
       await icon.scrollIntoViewIfNeeded();
@@ -72,6 +87,8 @@ try {
     }
     await rhea.getByRole('button', { name:'Ler esta página em português' }).click();
     await tools.getByRole('heading', { name:'Ferramentas do Olympus' }).waitFor();
+    assert.equal(await rhea.getByRole('link', {name:'Baixar APK para Android (alpha)'}).getAttribute('href'),
+      'https://github.com/indiolibanes/Olympus/releases');
     assert.deepEqual(privateRequests, [], 'the portfolio must not contact Drive, Private or Olympus on load');
     await tools.getByRole('link', { name:/Scrinium/ }).click();
     assert.deepEqual(privateRequests, [{ url:scriniumUrl, navigation:true }]);
@@ -114,7 +131,7 @@ try {
     console.log('Olympus Chromium: navegação do Private, tons, celular/desktop e nenhum acesso externo automático.');
   }
 
-  const page = await browser.newPage({
+  const page = await studioPage({
     viewport:{width:390,height:844}, isMobile:true, hasTouch:true,
     colorScheme:'dark', reducedMotion:'reduce',
   });
@@ -145,6 +162,13 @@ try {
   await page.keyboard.press('ArrowLeft');
   assert.ok(await creative.isChecked());
 
+  const essay = page.locator('#escrita .project[data-essay-pt$="/3-6-review/"]');
+  assert.equal(await essay.count(), 1);
+  assert.equal(await essay.locator('img').getAttribute('src'), essayCover);
+  await essay.scrollIntoViewIfNeeded();
+  await essay.locator('img').evaluate(img => img.decode());
+  assert.ok(await essay.locator('img').evaluate(img => img.naturalWidth > 0));
+  assert.equal(new URL(await essay.getAttribute('href')).pathname, '/3-6-review/');
   await page.getByRole('button', {name:'EN — Read in English'}).click();
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.ok(await fieldset.getByRole('radio', {name:'Creative'}).isChecked());
@@ -153,7 +177,7 @@ try {
   assert.ok(await fieldset.getByRole('radio', {name:'Information'}).isChecked());
   assert.ok(await page.getByRole('link', {name:'See access boundaries'}).first().isVisible());
 
-  assert.equal(await page.locator('[data-lab-motion]').isVisible(), false);
+  assert.equal(new URL(await essay.getAttribute('href')).pathname, '/3-6-review-en/');
   assert.deepEqual(await page.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/olympus/#boundaries', '/praxis/#modules']);
   assert.ok(await page.getByRole('link', {name:'Email', exact:true}).isVisible());
@@ -168,11 +192,25 @@ try {
     return {width:document.documentElement.scrollWidth,
       motion:document.documentElement.dataset.motion, fonts:[...document.fonts]
         .filter(font => font.status === 'loaded').map(font => font.family),
-      csp:window.studioCspFailures};
+      csp:window.studioCspFailures,
+      ratio: (() => {
+        const style = getComputedStyle(document.querySelector('#headline'));
+        const luminance = hex => {
+          const channels = hex.trim().slice(1).match(/../g).map(value => parseInt(value, 16) / 255);
+          const [r, g, b] = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+          return .2126 * r + .7152 * g + .0722 * b;
+        };
+        const paper = luminance(style.getPropertyValue('--paper'));
+        return Math.min(...['--neon-violet', '--neon-pink', '--neon-blue'].map(name =>
+          (luminance(style.getPropertyValue(name)) + .05) / (paper + .05)));
+      })()};
   });
   assert.equal(measured.width,390);
   assert.equal(measured.motion,undefined);
-  assert.ok(measured.fonts.includes('StudioDisplay') && measured.fonts.includes('StudioScript'));
+  assert.ok(measured.fonts.includes('StudioDisplay'));
+  assert.ok(measured.fonts.includes('StudioReading'));
+  assert.ok(measured.fonts.includes('StudioBook'));
+  assert.ok(measured.ratio >= 4.5, 'night title colors meet the AA normal-text contrast threshold');
   assert.deepEqual(measured.csp,[]);
   if (evidence) {
     await page.locator('#intersecao').evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
@@ -278,6 +316,7 @@ try {
   'Home restores the initial lunar framing to within raster rounding');
 
   const {x, y, width, height} = await lunarCanvas.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
   const touch = (type, offsets) => cdp.send('Input.dispatchTouchEvent', {
     type,
     touchPoints: offsets.map((offset, id) => ({ x: x + width / 2 + offset, y: y + height / 2, id })),
@@ -300,7 +339,7 @@ try {
   assert.deepEqual(await page.evaluate(() => window.studioCspFailures), []);
   await page.close();
 
-  const firstPaint = await browser.newPage({viewport:{width:1100,height:760},reducedMotion:'no-preference'});
+  const firstPaint = await studioPage({viewport:{width:1100,height:760},reducedMotion:'no-preference'});
   const unexpectedModelLoads = [];
   firstPaint.on('request', request => {
     if (/three\.module|studio-sophia|studio\/sophia-v14/.test(request.url())) unexpectedModelLoads.push(request.url());
@@ -315,11 +354,9 @@ try {
       const element = event.target;
       const phase =
         element.matches('#headline') && event.propertyName === 'opacity' ? 'title'
-        : element.matches('.steps') && event.pseudoElement === '::after' ? 'rail'
-        : element.matches('.steps > li:first-child') && event.propertyName === 'opacity' ? 'method-first'
-        : element.matches('.steps > li:last-child') && event.propertyName === 'opacity' ? 'method-last'
-        : element.matches('.trajectory ol > li:first-child') && event.propertyName === 'opacity' ? 'path-first'
-        : element.matches('.trajectory ol > li:last-child') && event.propertyName === 'opacity' ? 'path-last'
+        : element.matches('#escrita-1') && event.propertyName === 'opacity' ? 'essay'
+        : element.matches('#processo .sample') && event.propertyName === 'opacity' ? 'example'
+        : element.matches('#trajetoria .passage') && event.propertyName === 'opacity' ? 'flight'
         : null;
       if (phase && !window.studioTransitions.some(entry => entry.phase === phase)) {
         window.studioTransitions.push({phase,ms:Math.round(performance.now())});
@@ -337,7 +374,7 @@ try {
   }
   let release;
   const scripts = new Promise(done => { release = done; });
-  await firstPaint.route('**/_astro/*.js', async route => {
+  await firstPaint.route(/\/(?:_astro\/[^/]+\.js|scripts\/reveal\.js)$/, async route => {
     await scripts;
     await route.continue();
   });
@@ -347,44 +384,40 @@ try {
     const initial = await firstPaint.evaluate(() => ({
       motion:document.documentElement.dataset.motion,
       neon:getComputedStyle(document.querySelector('#headline span')).animationName,
-      entry:getComputedStyle(document.querySelector('.steps li')).opacity,
-      rail:getComputedStyle(document.querySelector('.steps'),'::after').transform,
+      title:getComputedStyle(document.querySelector('#headline')).opacity,
+      example:getComputedStyle(document.querySelector('#processo .sample')).opacity,
+      reveal:document.documentElement.classList.contains('reveal-on'),
     }));
     assert.equal(initial.neon, 'studio-neon');
     assert.equal(initial.motion, 'on');
-    assert.equal(initial.entry, '0');
-    assert.equal(initial.rail, 'matrix(0, 0, 0, 1, 0, 0)');
+    assert.equal(initial.title, '1', 'content is readable before reveal code runs');
+    assert.equal(initial.example, '1', 'the example remains readable without scripts');
+    assert.equal(initial.reveal, false);
   } finally { release(); }
   const headline = firstPaint.locator('#headline.is-in span').first();
   await headline.waitFor();
   const colorPhase = await headline.evaluate(element => getComputedStyle(element).backgroundPosition);
   await firstPaint.waitForFunction(previous =>
     getComputedStyle(document.querySelector('#headline span')).backgroundPosition !== previous, colorPhase);
-  await firstPaint.locator('.steps').evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
-  await firstPaint.locator('.steps[data-shown]').waitFor();
-  await firstPaint.waitForFunction(() => getComputedStyle(document.querySelector('.steps li:last-child')).opacity === '1');
-  await firstPaint.locator('.trajectory ol').evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
-  await firstPaint.locator('.trajectory ol[data-shown]').waitFor();
-  await firstPaint.waitForFunction(() => getComputedStyle(document.querySelector('.trajectory ol li:last-child')).opacity === '1');
-  const order = await firstPaint.evaluate(() => window.studioTransitions);
-  assert.deepEqual(unexpectedModelLoads, [], 'the poster fallback must not fetch the 3D runtime');
-  const rail = firstPaint.locator('.trajectory .rail').first();
-  if (await firstPaint.evaluate(() => CSS.supports('animation-timeline: view()'))) {
-    for (const [placement, limit, operator] of [[0.95, 0.2, 'below'], [0.25, 0.8, 'above']]) {
-      await rail.evaluate((element, fraction) => {
-        const top = scrollY + element.getBoundingClientRect().top - innerHeight * fraction;
-        scrollTo({ top, behavior: 'instant' });
-      }, placement);
-      await firstPaint.waitForFunction(([threshold, comparison]) => {
-        const element = document.querySelector('.trajectory .rail');
-        const progress = new DOMMatrix(getComputedStyle(element).transform).d;
-        return comparison === 'below' ? progress < threshold : progress > threshold;
-      }, [limit, operator]);
-    }
+  // Reveal waits for an actual gesture before animating offscreen content.
+  await firstPaint.keyboard.press('PageDown');
+  for (const [selector, effect] of [
+    ['#escrita-1', 'rise'], ['#processo .sample', 'emerge'], ['#trajetoria .passage', 'dissolve'],
+  ]) {
+    const region = firstPaint.locator(selector);
+    await region.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+    await region.and(firstPaint.locator('.is-in')).waitFor();
+    assert.equal(await region.getAttribute('data-rv'), effect);
+    await firstPaint.waitForFunction(selector =>
+      getComputedStyle(document.querySelector(selector)).opacity === '1', selector);
   }
-  assert.deepEqual(order.map(event => event.phase), ['title','rail','method-first','method-last','path-first','path-last']);
-  await firstPaint.locator('#intersecao').evaluate(el => el.scrollIntoView({behavior:'instant'}));
+  const order = await firstPaint.evaluate(() => window.studioTransitions);
+  for (const phase of ['essay', 'example', 'flight']) {
+    assert.ok(order.some(event => event.phase === phase), phase + ' reveal transition occurred');
+  }
+  assert.deepEqual(unexpectedModelLoads, [], 'the poster fallback must not fetch the 3D runtime');
   const poster = firstPaint.locator('.observatory-poster');
+  await poster.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
   await poster.waitFor();
   await firstPaint.waitForFunction(() => getComputedStyle(
     document.querySelector('.observatory-poster'), '::after').animationName === 'observatory-twinkle');
@@ -402,9 +435,9 @@ try {
     await writeFile(resolve(evidence,'motion.json'),JSON.stringify({order,frames:rows},null,2));
   }
   await firstPaint.close();
-  const desktop = await browser.newPage({ viewport:{width:1280,height:900}, reducedMotion:'no-preference' });
+  const desktop = await studioPage({ viewport:{width:1280,height:900}, reducedMotion:'no-preference' });
   const errors = [];
-  desktop.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  desktop.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text() + ' (' + msg.location().url + ')'); });
   desktop.on('pageerror', err => errors.push(err.message));
   await desktop.goto(origin + '/studio/');
   const stage = desktop.locator('[data-studio-fox]');
