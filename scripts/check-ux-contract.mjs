@@ -190,7 +190,7 @@ const mascotSrc = read('src/components/SophiaMascot.astro');
 const illustrationCss = read('src/styles/sophia-illustration.css');
 check('404: Lab reaction, detective, mascot and 2D room are wired in',
   ['SophiaDetective', 'SophiaMascot', 'SophiaRoom2DTemp'].every((n) => notFound.includes(`<${n} />`))
-  && notFound.includes('/images/sophia/arcade-sophia-lab.webp')
+  && notFound.includes('/images/sophia/arcade-sophia-window.webp')
   && !notFound.includes('<SophiaLounge />')
   && !/SophiaObserver|SophiaGamer|tetris-fox/.test(notFound));
 check('404: faithful 2D room keeps original architecture but not the old fox',
