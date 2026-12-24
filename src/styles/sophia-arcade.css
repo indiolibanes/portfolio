@@ -31,7 +31,9 @@
   position: absolute;
   top: -35%;
   left: 50%;
+  width: auto;
   height: 160%;
+  object-fit: contain;
   aspect-ratio: 1;
   max-width: none;
   transform: translateX(-50%);
