@@ -170,7 +170,7 @@ if (process.argv.includes('--dist')) {
   assert.ok(rheaWorkspace, 'Missing public RHEA workspace entry');
   const tools = [...rheaWorkspace.matchAll(/<a\b[^>]*>/g)].map(([tag]) => attributes(tag));
   const olympusBase = 'https://olympus.indiolibanes.dev/rhea/';
-  const privateTools = ['gdrive', 'mega', 'iris', 'library', 'acervo', 'scrinium', '#assistente'];
+  const privateTools = ['gdrive', 'mega', 'iris', 'library', 'acervo', 'scrinium', 'arca', '#assistente'];
   assert.deepEqual(tools.map(tool => tool.href),
     privateTools.map(tool => new URL(tool === 'scrinium' ? 'scrinium/' : tool, olympusBase).href));
   assert.doesNotMatch(rhea, /href="https:\/\/private\.horologiarius\.com\/rhea(?:[/"#?]|$)/i);
