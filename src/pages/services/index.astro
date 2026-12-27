@@ -1,0 +1,123 @@
+---
+// Test page for a writing and editing service. Unlisted on purpose: noindex,
+// not in the sitemap and not linked, until the offer is validated.
+import { PROFILE, SITE } from '../../config';
+
+const title = 'Revisão e escrita · Kauê Alencar';
+const description = 'Revisão, edição de texto e documentação, com exemplos de antes e depois.';
+const mail = `mailto:${PROFILE.email}?subject=${encodeURIComponent('Orçamento de texto')}`;
+
+const offers = [
+  ['Revisão textual', 'Correção, clareza e fluidez, sem trocar a sua voz.'],
+  ['Edição de conteúdo', 'Reorganização de ideias, cortes e estrutura do argumento.'],
+  ['Documentação', 'Guias, instruções e páginas que explicam um serviço ou produto.'],
+];
+
+const samples = [
+  {
+    id: 'academico',
+    kind: 'Trabalho acadêmico',
+    before: 'O presente trabalho tem como objetivo realizar uma análise acerca da questão da utilização das redes sociais por parte dos estudantes, sendo que isso pode vir a afetar o rendimento dos mesmos.',
+    after: 'Este trabalho analisa como o uso de redes sociais pode afetar o rendimento dos estudantes.',
+    notes: ['“Tem como objetivo realizar uma análise” virou “analisa”.', '“Acerca da questão da” e “por parte dos” saíram: não acrescentavam informação.', '“Os mesmos” deixou de substituir “estudantes”.'],
+  },
+  {
+    id: 'institucional',
+    kind: 'Texto institucional',
+    before: 'Somos uma empresa que preza pela excelência e qualidade, sempre buscando oferecer as melhores soluções para nossos clientes, com uma equipe altamente capacitada para atender suas necessidades.',
+    after: 'Consertamos computadores e notebooks. Você recebe o orçamento antes do serviço e acompanha cada etapa por mensagem.',
+    notes: ['Elogios genéricos deram lugar ao que a empresa faz.', 'As promessas viraram duas práticas que o cliente pode conferir.', 'Os detalhes novos (ramo e atendimento) viriam de perguntas ao cliente.'],
+  },
+  {
+    id: 'interface',
+    kind: 'Texto de interface',
+    before: 'Erro 422: a operação não pôde ser concluída devido a parâmetros inválidos.',
+    after: 'O CEP precisa ter 8 números. Confira e tente de novo.',
+    notes: ['A mensagem diz o que está errado e como resolver.', 'O código técnico fica no registro do sistema, não na tela.'],
+  },
+];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">{PROFILE.name} · Escrita e documentação</p>
+        <h1>Da ideia à expressão.</h1>
+        <p class="lead">Revisão, edição e organização de texto. Clareza sem apagar quem escreveu.</p>
+        <p><a class="button" href={mail}>Pedir orçamento</a></p>
+      </header>
+
+      <section aria-labelledby="oferta">
+        <h2 id="oferta">O que faço</h2>
+        <ul class="offers">
+          {offers.map(([name, text]) => (
+            <li><h3>{name}</h3><p>{text}</p></li>
+          ))}
+        </ul>
+        <p class="aside">Sob consulta: narrativa, textos de divulgação e textos de interface (UX writing).</p>
+      </section>
+
+      <section aria-labelledby="amostras">
+        <h2 id="amostras">Antes e depois</h2>
+        <p>Exemplos fictícios, escritos para demonstrar o método. Não são trabalhos de clientes.</p>
+        {samples.map((sample) => (
+          <article aria-labelledby={sample.id}>
+            <h3 id={sample.id}>{sample.kind}</h3>
+            <div class="pair">
+              <figure><figcaption>Antes</figcaption><blockquote>{sample.before}</blockquote></figure>
+              <figure class="after"><figcaption>Depois</figcaption><blockquote>{sample.after}</blockquote></figure>
+            </div>
+            <ul class="notes">{sample.notes.map((note) => <li>{note}</li>)}</ul>
+          </article>
+        ))}
+      </section>
+
+      <section aria-labelledby="processo">
+        <h2 id="processo">Como funciona</h2>
+        <ol>
+          <li>Você envia o texto, o público e o prazo.</li>
+          <li>Combinamos preço e escopo antes de começar.</li>
+          <li>Entrego a versão revisada com as alterações explicadas.</li>
+        </ol>
+        <p>Uso ferramentas de IA como apoio e digo onde. Em trabalho acadêmico, reviso o que você escreveu; não escrevo por você.</p>
+        <p><a class="button" href={mail}>Pedir orçamento</a></p>
+      </section>
+
+      <footer><a href={SITE.url}>indiolibanes.dev</a></footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #f7f3ea; color: #25221d; font: 1.0625rem/1.7 Georgia, 'Times New Roman', serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: 1.1; margin: 0.4rem 0 1rem; font-weight: 400; }
+  h2 { font-weight: 400; border-top: 1px solid #d8d0bf; padding-top: 2rem; margin-top: 3rem; }
+  h3 { font-size: 1.1rem; margin: 0 0 0.3rem; }
+  .eyebrow, figcaption { font: 600 0.75rem/1.4 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #7a5a22; }
+  .lead { font-size: 1.25rem; }
+  .button { display: inline-block; background: #25221d; color: #f7f3ea; text-decoration: none; padding: 0.7rem 1.4rem; border-radius: 2rem; font-family: system-ui, sans-serif; }
+  a:focus-visible { outline: 3px solid #7a5a22; outline-offset: 3px; }
+  .offers { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
+  .offers p { margin: 0; }
+  .aside { font-style: italic; }
+  article { margin-top: 2rem; }
+  .pair { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  figure { margin: 0; padding: 1rem 1.25rem; border: 1px solid #d8d0bf; border-radius: 0.625rem; }
+  figure.after { background: #fffdf8; border-color: #7a5a22; }
+  blockquote { margin: 0.5rem 0 0; }
+  .notes { font-size: 0.95rem; color: #575044; }
+  footer { margin-top: 4rem; }
+  footer a { color: inherit; }
+</style>
