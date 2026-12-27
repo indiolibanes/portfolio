@@ -58,8 +58,8 @@ const samples: { id: string; kind: Text; en: Proof; pt: Proof }[] = [
 ];
 const views: [string, Text][] = [['marked', { en: 'Marked', pt: 'Marcado' }], ['before', { en: 'Before', pt: 'Antes' }], ['after', { en: 'After', pt: 'Depois' }]];
 const steps: [Text, Text][] = [
-  [{ en: 'Reading', pt: 'Leitura' }, { en: 'You send the text, the audience and the deadline.', pt: 'Você envia o texto, o público e o prazo.' }],
-  [{ en: 'Agreement', pt: 'Acordo' }, { en: 'We agree on price and scope before I start.', pt: 'Combinamos preço e escopo antes de começar.' }],
+  [{ en: 'Reading', pt: 'Leitura' }, { en: 'You send the text, its length, audience, goal and deadline.', pt: 'Você envia o texto, o tamanho, o público, o objetivo e o prazo.' }],
+  [{ en: 'Agreement', pt: 'Acordo' }, { en: 'I quote a fixed price for a defined delivery before starting.', pt: 'Antes de começar, passo um valor fechado para uma entrega definida.' }],
   [{ en: 'Delivery', pt: 'Entrega' }, { en: 'You get the edited text, with the changes explained.', pt: 'Você recebe a versão revisada, com as alterações explicadas.' }],
 ];
 ---
@@ -95,7 +95,7 @@ const steps: [Text, Text][] = [
           <span data-l="en" lang="en">From <del>intention</del> <ins>idea</ins> to expression.</span>
           <span data-l="pt" lang="pt-BR">Da <del>intenção</del> <ins>ideia</ins> à expressão.</span>
         </h1>
-        <p class="lead"><Both en="Editing, proofreading and organising text. Clarity without erasing the writer." pt="Revisão, edição e organização de texto. Clareza sem apagar quem escreveu." /></p>
+        <p class="lead"><Both en="I help writers and small businesses make their texts clearer and better structured, keeping their intention and voice." pt="Ajudo autores e pequenos negócios a tornar textos mais claros e bem estruturados, preservando a intenção e a voz de quem escreveu." /></p>
         <p><a class="cta" href={mail}><Both en="Ask for a quote" pt="Pedir orçamento" /></a></p>
       </header>
 
@@ -112,6 +112,15 @@ const steps: [Text, Text][] = [
         </ul>
         <p class="hand"><Both en="on request: storytelling, copy and interface text (UX writing)" pt="sob consulta: narrativa, divulgação e textos de interface (UX writing)" /></p>
         <p class="intro"><Both en="I work mainly in Portuguese. Ask me before sending English text." pt="Trabalho principalmente em português. Para textos em inglês, consulte antes." /></p>
+      </section>
+
+      <section aria-labelledby="scope">
+        <h2 id="scope"><Both en="Scope" pt="Escopo" /></h2>
+        <ul class="steps scope">
+          <li><b><Both en="Good fit" pt="Indicado para" /></b><Both en="Short articles, about pages, portfolio texts and professional introductions." pt="Artigos curtos, páginas de apresentação, textos de portfólio e apresentações profissionais." /></li>
+          <li><b><Both en="Included" pt="Incluído" /></b><Both en="Language corrections, suggestions on clarity and structure, notes on style and one round of adjustments." pt="Correções de português, sugestões de clareza e organização, comentários de estilo e uma rodada de ajustes." /></li>
+          <li><b><Both en="Not offered" pt="Não faço" /></b><Both en="Whole books, specialised academic review or technical validation. In health texts, clinical accuracy stays with a qualified professional." pt="Livros inteiros, revisão acadêmica especializada ou validação técnica. Em textos de saúde, a precisão clínica fica com um profissional qualificado." /></li>
+        </ul>
       </section>
 
       <section aria-labelledby="samples">
@@ -142,6 +151,8 @@ const steps: [Text, Text][] = [
           {steps.map(([name, text]) => <li><b><Both {...name} /></b><Both {...text} /></li>)}
         </ol>
         <p class="intro"><Both en="I use AI tools as support and say where. In academic work, I edit what you wrote; I do not write it for you." pt="Uso ferramentas de IA como apoio e digo onde. Em trabalho acadêmico, reviso o que você escreveu; não escrevo por você." /></p>
+        <p class="intro"><Both en="You can ask for a free sample of one paragraph before deciding." pt="Antes de decidir, você pode pedir uma amostra grátis de um parágrafo." /></p>
+        <p class="intro"><Both en="I am an Industrial Automation technician and I develop my own projects combining research, language and information organisation." pt="Sou técnico em Automação Industrial e desenvolvo projetos autorais que unem pesquisa, linguagem e organização da informação." /></p>
         <p class="end"><a class="cta" href={mail}><Both en="Ask for a quote" pt="Pedir orçamento" /></a></p>
       </section>
 
@@ -338,6 +349,7 @@ const steps: [Text, Text][] = [
   .in .proof del { animation: redden 1.2s ease-out both; }
   .in .proof ins { animation: glow 1.6s 0.6s ease-out both; }
   .steps li { border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.25rem 1rem; background: var(--glass); }
+  .scope li::before { display: none; }
   .steps li::before { animation: pulse 2.8s ease-in-out infinite; }
   .progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 3; background: linear-gradient(90deg, var(--amber), var(--red), var(--violet)); transform-origin: left; transform: scaleX(0); animation: grow linear; animation-timeline: scroll(); }
   :global(.atom) { position: fixed; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--violet); pointer-events: none; z-index: 4; }
