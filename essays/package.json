@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "node scripts/serve.mjs preview-dist",
     "preview:drafts": "node scripts/serve.mjs draft-dist",
-    "test": "node --import tsx --test scripts/editorial.test.ts",
+    "test": "node --import tsx --test scripts/editorial.test.ts scripts/parked.test.mjs",
     "test:browser": "node scripts/browser.mjs"
   },
   "dependencies": {
