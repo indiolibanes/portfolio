@@ -5,7 +5,7 @@ export const categories = ['technology', 'ai', 'culture', 'philosophy', 'aesthet
 export type Category = typeof categories[number];
 
 export const site = {
-  name: 'Essays',
+  name: 'Parallaxis',
   author: 'Kauê Alencar',
   portfolio: 'https://indiolibanes.dev/studio/',
   origin: 'https://essays.indiolibanes.dev',
@@ -28,7 +28,7 @@ export const languageNames: Record<Locale, string> = { 'pt-BR': 'Português', en
 
 export const copy = {
   'pt-BR': {
-    description: 'Ensaios e análises de Kauê Alencar sobre tecnologia, cultura, filosofia e estética.',
+    description: 'Ensaios de Kauê Alencar sobre cultura pop e entretenimento, vistos de outro ângulo.',
     portfolio: 'Portfólio', skip: 'Ir para o conteúdo', theme: 'Tema', light: 'Claro', dark: 'Escuro',
     system: 'Sistema', latest: 'Mais recente', archive: 'Índice', date: 'Data', entry: 'Publicação',
     filter: 'Categorias', all: 'Todas', empty: 'Nenhuma publicação por enquanto.',
@@ -38,14 +38,14 @@ export const copy = {
     navigation: 'Entre publicações', newer: 'Mais recente', older: 'Mais antiga',
     missing: 'Página não encontrada', home: 'Voltar ao índice', notes: 'Notas',
     backToNote: 'Voltar à referência da nota',
-    lede: 'Escrevo ensaios para tentar entender a vida no mundo moderno.',
-    ledeNote: 'Volto sempre à linguagem, à filosofia e aos símbolos que dão sentido às histórias.',
+    lede: 'Ensaios sobre cultura pop, vistos de outro ângulo.',
+    ledeNote: 'Jogos, histórias e entretenimento, lidos pelos símbolos que carregam.',
     author: 'Autor', published: 'Publicado', length: 'Leitura', language: 'Idioma',
     switchHint: 'Dois cliques em uma área vazia da página também alternam o idioma.',
     back: 'Voltar ao índice',
   },
   en: {
-    description: 'Essays and short analyses by Kauê Alencar on technology, culture, philosophy and aesthetics.',
+    description: 'Essays by Kauê Alencar on pop culture and entertainment, seen from another angle.',
     portfolio: 'Portfolio', skip: 'Skip to content', theme: 'Theme', light: 'Light', dark: 'Dark',
     system: 'System', latest: 'Latest', archive: 'Index', date: 'Date', entry: 'Publication',
     filter: 'Categories', all: 'All', empty: 'No publications yet.',
@@ -55,8 +55,8 @@ export const copy = {
     navigation: 'Between publications', newer: 'Newer article', older: 'Older article',
     missing: 'Page not found', home: 'Back to the index', notes: 'Notes',
     backToNote: 'Return to the footnote reference',
-    lede: 'I write essays to make sense of modern life.',
-    ledeNote: 'I’m drawn to language, philosophy and the symbols that give stories meaning.',
+    lede: 'Essays on pop culture, seen from another angle.',
+    ledeNote: 'Games, stories and entertainment, read through the symbols they carry.',
     author: 'Author', published: 'Published', length: 'Reading time', language: 'Language',
     switchHint: 'Double-clicking an empty area of the page also switches the language.',
     back: 'Back to the index',
