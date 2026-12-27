@@ -576,7 +576,6 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) {
   a { transition: text-decoration-color 160ms ease, color 160ms ease; }
   .share button { transition: background-color 160ms ease, border-color 160ms ease; }
-  .wordmark { animation: converge 1.6s var(--ease) both; }
   /* The mark draws itself once: viewpoints, sight lines, the far marks, then the walker. */
   .parallax-ray { stroke-dasharray: 1; animation: ray .9s var(--ease) .35s both; }
   .view-dot, .view-ring { transform-box: fill-box; transform-origin: center; animation: pop .5s var(--ease) both; }
@@ -599,9 +598,44 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
     6% { opacity: 1; }
     to { stroke-dashoffset: 0; opacity: 1; }
   }
-  /* Switching language or opening an essay cross-fades instead of flashing. */
+  /* The page arrives in reading order, after the mark has begun to draw itself. */
+  .index-heading > .kicker, .lede-main, .lede-note, .definition,
+  .reading-header > * { animation: rise .7s var(--ease) both; }
+  .index-heading > .kicker { animation-delay: .15s; }
+  .index-heading h1.wordmark { animation: rise .7s var(--ease) .25s both, converge 1.6s var(--ease) .25s both; }
+  .lede-main { animation-delay: .45s; }
+  .lede-note { animation-delay: .6s; }
+  .definition { animation-delay: .75s; }
+  .reading-header > :nth-child(2) { animation-delay: .08s; }
+  .reading-header > :nth-child(3) { animation-delay: .16s; }
+  .reading-header > :nth-child(n + 4) { animation-delay: .26s; }
+  .featured-art { transition: scale .7s var(--ease); }
+  .featured-card:hover .featured-art { scale: 1.015; }
+  @keyframes rise { from { opacity: 0; translate: 0 1.1rem; } }
+
+  /* Below the fold, rules open from the centre and pieces rise as they are scrolled to. */
+  @supports (animation-timeline: view()) {
+    .featured-card, .entry, .archive > .section-rule, .prose h2, .cover-figure, .article-nav, .fleuron {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 220px;
+    }
+    .section-rule::before, .section-rule::after {
+      animation: open linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 260px;
+    }
+    .section-rule::before { transform-origin: right; }
+    .section-rule::after { transform-origin: left; }
+    @keyframes open { from { scale: 0 1; } }
+  }
+
+  /* Changing page or language is a change of viewpoint: one leaves to the side, the other arrives. */
   @view-transition { navigation: auto; }
-  ::view-transition-group(root) { animation-duration: 260ms; }
+  ::view-transition-old(root) { animation: 220ms var(--ease) both leave; }
+  ::view-transition-new(root) { animation: 420ms var(--ease) 90ms both arrive; }
+  @keyframes leave { to { opacity: 0; translate: -3rem 0; } }
+  @keyframes arrive { from { opacity: 0; translate: 3rem 0; } }
 }
 @media print {
   :root { --paper: #fff; --paper-2: #fff; --ink: #000; --copy: #333; --accent: #000; --edge: #bbb; --strong: #555; }
