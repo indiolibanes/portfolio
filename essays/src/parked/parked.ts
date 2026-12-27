@@ -172,7 +172,7 @@ async function start() {
     wear(royals.crown, 'mixamorigHead', cx, 0.87, 0.155),
     wear(royals.collar, 'mixamorigSpine2', cx, neck.y - 0.025, neck.z),
     wear(royals.cape, 'mixamorigSpine2', cx, neck.y - 0.22, neck.z),
-    wear(royals.monocle, 'mixamorigHead', eye.x, eye.y, eye.z + 0.062),
+    wear(royals.monocle, 'mixamorigHead', eye.x, eye.y, eye.z + 0.09),
   ];
   scene.add(royals.cup);
   for (const piece of costume.outfits.moonwalk) {
@@ -298,6 +298,8 @@ async function start() {
 
   function dress(on: boolean) {
     royal.value = on ? 1 : 0;
+    // The green back light suits the banknotes; on the white face of the royal look it reads as a stain.
+    rim.color.set(on ? 0x9db8ff : 0x9dff6a);
     suit.jacket.color.set(on ? 0x14215f : 0x1f6b3a);
     suit.trousers.color.set(on ? 0x9b0f2a : 0x1f6b3a);
     suit.loafer.color.set(on ? 0x14215f : 0x8fbf7a);
@@ -341,7 +343,8 @@ async function start() {
     for (const mesh of meshes) {
       const keys = mesh.morphTargetDictionary, values = mesh.morphTargetInfluences;
       if (!keys || !values) continue;
-      values[keys.Blink_Both] = shown ? 0.55 : 0.38;
+      // The model has a real lid now, so the sly look can be heavy without touching the irises.
+      values[keys.Blink_Both] = shown ? 0.34 : 0.28;
       values[keys.Smile] = shown ? 0.55 : 0.9;
       values[keys.BrowRaise] = 0.45;
       values[keys.Wind_Chest_6mm] = 0.4 + 0.3 * Math.sin(1.6 * t);

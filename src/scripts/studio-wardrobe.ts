@@ -444,12 +444,12 @@ function tiara(front: Front) {
   crown.add(
     sheet(80, 3, (u, v) => {
       const x = centreX + (u - 0.5) * 0.13;
-      const y = 0.77 - 0.022 * (2 * u - 1) ** 2 + v * height(u);
+      const y = 0.797 - 0.026 * (2 * u - 1) ** 2 + v * height(u);
       return [x, y, front(x, y) + 0.01 + 0.004 * v];
     }, 0xf6c65a, 0.24, 0.58),
-    jewel(front, centreX, 0.806, 0.008, 0xdcecff),
-    jewel(front, centreX - 0.026, 0.781, 0.0055, 0x8fa4ee),
-    jewel(front, centreX + 0.026, 0.781, 0.0055, 0x8fa4ee),
+    jewel(front, centreX, 0.833, 0.008, 0xdcecff),
+    jewel(front, centreX - 0.026, 0.807, 0.0055, 0x8fa4ee),
+    jewel(front, centreX + 0.026, 0.807, 0.0055, 0x8fa4ee),
   );
   return crown;
 }
@@ -471,16 +471,33 @@ function feather(front: Front) {
   return plume;
 }
 
-// A four-point cabochon on the forehead, in place of the inset star that pokes through on head turns.
-function starJewel() {
-  return sheet(8, 3, (u, t) => {
-    const v = Math.min(1, 1.5 * t);
-    const a = tau * u,
-      r = (Math.round(u * 8) % 2 ? 0.35 : 1) * v;
-    const x = 0.028 * Math.cos(a) * r,
-      y = 0.036 * Math.sin(a) * r;
-    return [centreX + x, 0.738 + y, 0.32 - 0.4 * y - 0.011 * v - 3 * y * y - (t === 1 ? 0.019 : 0)];
-  }, 0xffad25, 0.19, 0.32);
+// Her forehead mark: a tall four-point star with a small one above and below, laid on the fur,
+// in place of the inset star that pokes through on head turns.
+function starJewel(front: (x: number, y: number) => number) {
+  const mark = new Group();
+  for (const [cy, width, height] of [
+    [0.737, 0.025, 0.035],
+    [0.783, 0.0085, 0.012],
+    [0.689, 0.009, 0.013],
+  ]) {
+    // u runs around the star, v from its heart out to its concave edge.
+    const star = (colour: number, from: number, to: number, lift: number) => {
+      const mesh = sheet(48, 6, (u, v) => {
+        const side = (u % 0.25) * 4;
+        const corner = Math.floor(u * 4) * (tau / 4);
+        const a = (1 - side) ** 2 + 0.26 * side * (1 - side),
+          b = side ** 2 + 0.26 * side * (1 - side);
+        const r = from + (to - from) * v;
+        const x = centreX + width * r * (a * Math.cos(corner) - b * Math.sin(corner)),
+          y = cy + height * r * (a * Math.sin(corner) + b * Math.cos(corner));
+        return [x, y, front(x, y) + lift + 0.0016 * (1 - r)];
+      }, colour, 0.3, 0.15);
+      mesh.material.emissive.set(colour).multiplyScalar(0.22);
+      return mesh;
+    };
+    mark.add(star(0xffc52e, 0, 0.8, 0.0025), star(0xd9740f, 0.8, 1, 0.0025));
+  }
+  return mark;
 }
 
 export function dressSophia(fox: Object3D) {
@@ -601,7 +618,7 @@ export function dressSophia(fox: Object3D) {
   outfits.ballet.push(wear(tiara(front), head));
   outfits.moonwalk.push(wear(fedora(), head));
   outfits.jazz.push(wear(feather(front), head));
-  const forehead = wear(starJewel(), head);
+  const forehead = wear(starJewel(front), head);
 
   // Hide the fur an outfit covers, a little inside each edge.
   const hide = new Float32Array(shape.rest.length * 3);

@@ -137,8 +137,8 @@ export async function mountSophia(
       const keys = mesh.morphTargetDictionary,
         values = mesh.morphTargetInfluences;
       if (!keys || !values) continue;
-      // Full closure recesses the iris on v1.4. Keep the blink brief and partial.
-      values[keys.Blink_Both] = Math.max(0.84 * pulse(t - blink, 0.067), clamp(pose.blink, 0, 1) * 0.84);
+      // A blink closes the lid fully; lowered lids held by a pose stay a little more open.
+      values[keys.Blink_Both] = Math.max(pulse(t - blink, 0.067), clamp(pose.blink, 0, 1) * 0.84);
       values[keys.Smile] = clamp(pose.smile, 0, 1) * 0.84;
       values[keys.BrowRaise] = clamp(pose.brow, 0, 1) * 0.52;
       values[keys.Wind_Chest_6mm] = 0.4 + 0.38 * breath;

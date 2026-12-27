@@ -113,6 +113,12 @@ export function createRig(fox: Object3D) {
   }));
   const ears = ['L', 'R'].map((s) => joint('POC_EarBase_' + s));
   const eyes = ['L', 'R'].map((s) => joint('POC_Eye_' + s));
+  // A glance slides each iris along its eyeball. Turning the bone would sink one side of it into the eye.
+  const glances = eyes.map((eye, i) => {
+    const at = worldPosition(eye);
+    const moved = eye.parent!.worldToLocal(at.clone().add(new Vector3(0.0045, 0, 0.0045 * (i ? 0.62 : -0.76))));
+    return moved.sub(eye.parent!.worldToLocal(at));
+  });
   const tail = Array.from({ length: 6 }, (_, i) => joint('POC_Tail_0' + (i + 1)));
   const hipsRest = worldPosition(hips);
 
@@ -195,7 +201,7 @@ export function createRig(fox: Object3D) {
 
     turn(neck, pose.headPitch * 0.4, pose.headYaw * 0.4, pose.headRoll * 0.4);
     turn(head, pose.headPitch * 0.6, pose.headYaw * 0.6, pose.headRoll * 0.6);
-    eyes.forEach((eye) => turn(eye, 0, pose.look * 0.08, 0));
+    eyes.forEach((eye, i) => eye.position.addScaledVector(glances[i], pose.look));
     ears.forEach((ear, i) => turn(ear, extra.ear * 0.4, 0, (i ? -1 : 1) * extra.ear * (i ? 0.8 : 1)));
     tail.forEach((bone, i) => {
       const t = i / 5;
