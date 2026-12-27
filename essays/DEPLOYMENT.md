@@ -45,3 +45,14 @@ The portfolio Pages project uses the public build variable **`PUBLIC_ESSAYS_URL=
 5. Verify that the Creative Lab banner and Studio link reach the live editorial index after the portfolio build. If a rollback is needed, restore the prior portfolio deployment and restore the approved DNS target if the launch changed it.
 
 Official references: [Pages monorepos](https://developers.cloudflare.com/pages/configuration/monorepos/), [build watch paths](https://developers.cloudflare.com/pages/configuration/build-watch-paths/), [build image](https://developers.cloudflare.com/pages/configuration/build-image/), [custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/), [headers](https://developers.cloudflare.com/pages/configuration/headers/), [serving and caching](https://developers.cloudflare.com/pages/configuration/serving-pages/), [preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/).
+
+## Move to parallaxis.indiolibanes.dev
+
+Do these in Cloudflare **before** merging the change of address, so no published link breaks.
+
+1. In the Essays Pages project, add `parallaxis.indiolibanes.dev` under Custom domains and wait until it is active.
+2. In the portfolio Pages project, if `PUBLIC_ESSAYS_URL` is set, change it to `https://parallaxis.indiolibanes.dev/`.
+3. Merge, and check the home page, an article, the RSS feed and the sitemap on the new host.
+4. Add a Redirect Rule in the zone: when the hostname is `essays.indiolibanes.dev`, send a 301 to `https://parallaxis.indiolibanes.dev` keeping the path and query string. Keep the old custom domain attached.
+
+RSS item identifiers change with the address, so feed readers may show existing essays as new once.

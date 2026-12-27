@@ -83,7 +83,7 @@ test('production, review and draft builds have distinct publication boundaries',
     const map = await read('dist', 'sitemap.xml');
     for (const output of [index, article, feed, map]) assert.doesNotMatch(output, /private-draft|Hidden marker|demo-nota/);
     assert.match(article, /<html lang="en">/);
-    assert.match(article, /hrefLang="pt-BR" href="https:\/\/essays\.indiolibanes\.dev\/textos\/nota\/"/i);
+    assert.match(article, /hrefLang="pt-BR" href="https:\/\/parallaxis\.indiolibanes\.dev\/textos\/nota\/"/i);
     assert.match(article, /"@type":"BlogPosting"/);
     assert.match(feed, /Research &amp; notes/);
     assert.match(map, /textos\/research-notes\//);

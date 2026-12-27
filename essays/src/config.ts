@@ -8,7 +8,7 @@ export const site = {
   name: 'Parallaxis',
   author: 'Kauê Alencar',
   portfolio: 'https://indiolibanes.dev/studio/',
-  origin: 'https://essays.indiolibanes.dev',
+  origin: 'https://parallaxis.indiolibanes.dev',
   locale: 'pt-BR' as const,
 };
 

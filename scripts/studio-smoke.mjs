@@ -42,7 +42,7 @@ try {
   });
   // Studio's essay cover belongs to a separate deployment. Keep the browser
   // suite independent of that host's availability without masking other errors.
-  const essaysOrigin = process.env.PUBLIC_ESSAYS_URL || 'https://essays.indiolibanes.dev/';
+  const essaysOrigin = process.env.PUBLIC_ESSAYS_URL || 'https://parallaxis.indiolibanes.dev/';
   const essayCover = new URL('/media/wuthering-waves-3-6.webp', essaysOrigin).href;
   const coverFixture = await sharp({
     create: { width: 960, height: 600, channels: 3, background: '#362845' },
