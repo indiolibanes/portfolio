@@ -636,6 +636,11 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
   ::view-transition-new(root) { animation: 420ms var(--ease) 90ms both arrive; }
   @keyframes leave { to { opacity: 0; translate: -3rem 0; } }
   @keyframes arrive { from { opacity: 0; translate: 3rem 0; } }
+  /* A click or double click opens the next page from that point: spell.ts drives both layers. */
+  html[data-spell]::view-transition-old(root),
+  html[data-spell]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  html[data-spell]::view-transition-new(spell) { animation: none; }
+  .spell-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 20; view-transition-name: spell; }
 }
 @media print {
   :root { --paper: #fff; --paper-2: #fff; --ink: #000; --copy: #333; --accent: #000; --edge: #bbb; --strong: #555; }
