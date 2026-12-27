@@ -343,8 +343,8 @@ async function start() {
     for (const mesh of meshes) {
       const keys = mesh.morphTargetDictionary, values = mesh.morphTargetInfluences;
       if (!keys || !values) continue;
-      // Above about 0.2 the lid crushes the irises out of shape.
-      values[keys.Blink_Both] = 0.16;
+      // The model has a real lid now, so the sly look can be heavy without touching the irises.
+      values[keys.Blink_Both] = shown ? 0.34 : 0.28;
       values[keys.Smile] = shown ? 0.55 : 0.9;
       values[keys.BrowRaise] = 0.45;
       values[keys.Wind_Chest_6mm] = 0.4 + 0.3 * Math.sin(1.6 * t);
