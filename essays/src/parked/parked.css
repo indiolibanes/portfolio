@@ -13,3 +13,14 @@ footer { padding: 0 20px 18px; }
 a { display: inline-block; padding: 12px 20px; border-radius: 999px; background: #ffd15c; color: #10301c; font: 500 .85rem/1.4 "IBM Plex Mono", ui-monospace, monospace; text-decoration: none; }
 a:hover { background: #fff1b8; }
 a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* A double click summons the royal version. */
+body { user-select: none; touch-action: manipulation; transition: background-color .3s; }
+button { position: absolute; top: 14px; right: 14px; z-index: 1; min-width: 44px; min-height: 44px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: 500 .8rem "IBM Plex Mono", ui-monospace, monospace; cursor: pointer; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+header { padding-inline: 64px; }
+body.royal { color: #eef0ff; background: radial-gradient(ellipse at 50% 55%, #33418f 0%, #151c4c 45%, #070a1f 100%); }
+.royal h1 { background-image: linear-gradient(170deg, #ffffff 10%, #dfe4f5 45%, #9aa5cf 90%); color: #e8ecfb; }
+.royal p { color: #b9c3f0; }
+.royal a { background: #c8102e; color: #fff; }
+.royal a:hover { background: #e3263f; }
