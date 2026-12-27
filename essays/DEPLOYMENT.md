@@ -53,6 +53,6 @@ Do these in Cloudflare **before** merging the change of address, so no published
 1. In the Essays Pages project, add `parallaxis.indiolibanes.dev` under Custom domains and wait until it is active.
 2. In the portfolio Pages project, if `PUBLIC_ESSAYS_URL` is set, change it to `https://parallaxis.indiolibanes.dev/`.
 3. Merge, and check the home page, an article, the RSS feed and the sitemap on the new host.
-4. No zone rule is needed. Keep `essays.indiolibanes.dev` attached to the same Pages project: `functions/_middleware.js` shows a parked page on its home and sends every other path to the new host with a 301.
+4. No zone rule is needed. Keep `essays.indiolibanes.dev` attached to the same Pages project: `functions/_middleware.js` shows a parked page (`src/parked/`, built by `scripts/build-parked.mjs`) on its home and sends every other path to the new host with a 301.
 
 RSS item identifiers change with the address, so feed readers may show existing essays as new once.

@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "node --import tsx src/build.ts",
+    "build": "node --import tsx src/build.ts && node scripts/build-parked.mjs",
     "build:preview": "node --import tsx src/build.ts preview",
     "build:drafts": "node --import tsx src/build.ts drafts",
     "typecheck": "tsc --noEmit",
@@ -31,6 +31,7 @@
     "remark-math": "6.0.0",
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
+    "three": "^0.186.1",
     "unified": "11.0.5",
     "unist-util-visit": "5.2.0",
     "yaml": "2.9.1"
@@ -41,6 +42,7 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@types/three": "^0.186.0",
     "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "playwright": "1.66.0",
