@@ -1,0 +1,6 @@
+---
+// One string in both languages; the page's data-lang decides which one shows.
+interface Props { en: string; pt: string }
+const { en, pt } = Astro.props;
+---
+<span data-l="en" lang="en">{en}</span><span data-l="pt" lang="pt-BR">{pt}</span>
