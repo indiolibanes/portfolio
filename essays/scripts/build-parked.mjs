@@ -11,7 +11,7 @@ const output = path('dist/parked');
 await mkdir(output, { recursive: true });
 await build({
   absWorkingDir: root, entryPoints: ['src/parked/parked.ts', 'src/parked/parked.css'], outdir: output,
-  bundle: true, minify: true, format: 'esm', // One copy of Three.js, also for the files that live outside essays/.
+  bundle: true, minify: true, format: 'esm', loader: { '.woff2': 'file' }, // One copy of Three.js, also for the files that live outside essays/.
   plugins: [{
     name: 'one-three',
     setup(bundler) {

@@ -1,12 +1,15 @@
+@font-face { font-family: Fraunces; src: url("@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Inter; src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 100svh; overflow: hidden; text-align: center; color: #f7f0d8; font: 1rem/1.5 Georgia, serif; background: radial-gradient(ellipse at 50% 55%, #2f6b3f 0%, #10301c 45%, #040b06 100%); }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 100svh; overflow: hidden; text-align: center; color: #dff3df; font: 1rem/1.5 Inter, system-ui, sans-serif; background: radial-gradient(ellipse at 50% 55%, #2f6b3f 0%, #10301c 45%, #040b06 100%); }
 header { padding: 20px 20px 0; }
-h1 { margin: 0 auto; max-width: 30ch; font-size: clamp(1.25rem, 3.4vw, 2.1rem); line-height: 1.25; }
-p { margin: 6px auto 0; max-width: 60ch; font-size: .85rem; opacity: .72; }
+h1 { margin: 0 auto; max-width: 22ch; font-family: Fraunces, Georgia, serif; font-weight: 650; font-size: clamp(1.5rem, 4vw, 2.6rem); line-height: 1.18; letter-spacing: -.01em; text-wrap: balance; color: #ffd76a; background: linear-gradient(170deg, #fff1b8 10%, #ffd15c 45%, #c98a1c 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+p { margin: 8px auto 0; max-width: 46ch; font-size: .85rem; color: #a9d8b4; text-wrap: balance; }
 main { position: relative; min-height: 0; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 footer { padding: 0 20px 18px; }
-a { display: inline-block; padding: 10px 18px; border: 1px solid #e7c25c; border-radius: 999px; color: #ffe08a; text-decoration: none; }
-a:hover { background: #e7c25c; color: #0b2113; }
+a { display: inline-block; padding: 12px 20px; border-radius: 999px; background: #ffd15c; color: #10301c; font: 500 .85rem/1.4 "IBM Plex Mono", ui-monospace, monospace; text-decoration: none; }
+a:hover { background: #fff1b8; }
 a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

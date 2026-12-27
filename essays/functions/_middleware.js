@@ -1,7 +1,7 @@
 // The former address. Its home page is a small joke; every other path keeps working on Parallaxis.
 const parked = 'essays.indiolibanes.dev';
 const target = 'https://parallaxis.indiolibanes.dev';
-const policy = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const policy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export async function onRequest({ request, next, env }) {
   const url = new URL(request.url);
