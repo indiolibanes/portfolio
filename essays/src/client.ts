@@ -1,3 +1,5 @@
+import { cast, watchSpell } from './spell.js';
+
 const themeKey = 'essays-theme';
 const themes = ['system', 'light', 'dark'];
 
@@ -16,6 +18,8 @@ function applyTheme(theme: string) {
 }
 
 applyTheme(savedTheme());
+// Registered while the head is parsed, so it is listening before the first frame.
+watchSpell();
 
 document.addEventListener('DOMContentLoaded', () => {
   const theme = document.querySelector<HTMLSelectElement>('[data-theme-select]');
@@ -73,15 +77,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const link = document.querySelector<HTMLAnchorElement>('a[data-translation]');
   if (!link) return;
   let leaving = false;
-  const go = () => {
+  const go = (x: number, y: number) => {
     if (leaving) return;
     leaving = true;
     getSelection()?.removeAllRanges();
+    cast(new URL(link.href), x, y, 'translate');
     location.assign(link.href);
   };
 
   addEventListener('dblclick', event => {
-    if (!event.defaultPrevented && emptyGround(event.target)) go();
+    if (!event.defaultPrevented && emptyGround(event.target)) go(event.clientX, event.clientY);
   });
 
   let contact: { id: number; x: number; y: number; at: number } | undefined;
@@ -102,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     contact = undefined;
     if (tap && previous && at - previous.at < 350 && Math.hypot(x - previous.x, y - previous.y) < 38) {
       previous = undefined;
-      go();
+      go(x, y);
     } else {
       previous = tap ? { x, y, at } : undefined;
     }
