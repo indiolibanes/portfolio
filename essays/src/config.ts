@@ -30,7 +30,9 @@ export const copy = {
   'pt-BR': {
     description: 'Ensaios de Kauê Alencar sobre cultura pop e entretenimento, vistos de outro ângulo.',
     portfolio: 'Portfólio', skip: 'Ir para o conteúdo', theme: 'Tema', light: 'Claro', dark: 'Escuro',
-    system: 'Sistema', latest: 'Mais recente', archive: 'Índice', date: 'Data', entry: 'Publicação',
+    system: 'Sistema', latest: 'Em primeiro plano', archive: 'Índice', more: 'Outros ângulos',
+    subject: 'Cultura pop e entretenimento', term: 'paralaxe',
+    definition: 'o deslocamento aparente de um objeto quando muda o ponto de vista.', date: 'Data', entry: 'Publicação',
     filter: 'Categorias', all: 'Todas', empty: 'Nenhuma publicação por enquanto.',
     index: 'Índice de publicações', demo: 'Demonstração', demoNotice: 'Prévia editorial com publicações de demonstração.',
     draft: 'Rascunho', read: 'min de leitura', updated: 'Atualizado em', toc: 'Neste texto',
@@ -47,7 +49,9 @@ export const copy = {
   en: {
     description: 'Essays by Kauê Alencar on pop culture and entertainment, seen from another angle.',
     portfolio: 'Portfolio', skip: 'Skip to content', theme: 'Theme', light: 'Light', dark: 'Dark',
-    system: 'System', latest: 'Latest', archive: 'Index', date: 'Date', entry: 'Publication',
+    system: 'System', latest: 'In the foreground', archive: 'Index', more: 'Other angles',
+    subject: 'Pop culture and entertainment', term: 'parallax',
+    definition: 'the apparent shift of an object when the point of view changes.', date: 'Date', entry: 'Publication',
     filter: 'Categories', all: 'All', empty: 'No publications yet.',
     index: 'Publication index', demo: 'Demonstration', demoNotice: 'Editorial preview with demonstration publications.',
     draft: 'Draft', read: 'min read', updated: 'Updated on', toc: 'In this article',
