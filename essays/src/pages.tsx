@@ -189,7 +189,7 @@ export function IndexPage({ articles, mode, category }: { articles: Article[]; m
 
   return <main id="main" tabIndex={-1} className="index-page">
     <div className="index-heading">
-      {!category && <ParallaxMark className="parallax-hero" animated />}
+      {!category && <ParallaxMark className="parallax-hero" />}
       <p className="kicker"><span className="kicker-mark" aria-hidden="true"></span>{category ? labels.archive : labels.subject}</p>
       <h1 className={category ? undefined : 'wordmark'}>{category ? categoryLabels[locale][category] : site.name}</h1>
       {category ? <span data-category={category}><Sigil category={category} className="sigil-hero" /></span> : <>

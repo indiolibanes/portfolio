@@ -237,13 +237,18 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
 .parallax .view-dot.view-a { fill: var(--view-a); }
 .parallax .view-dot.view-b { fill: var(--view-b); }
 .parallax-object { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.parallax-walk line { stroke: var(--ink); stroke-width: .9; opacity: .45; }
-.parallax-walk circle { fill: var(--ink); }
+.parallax-walk line { stroke-width: 2.4; }
+.parallax-walk .walker-eye { stroke: none; }
+.parallax-walk .view-a .walker-eye { fill: var(--view-a); }
+.parallax-walk .view-b .walker-eye { fill: var(--view-b); }
+.parallax .parallax-ray { opacity: .5; }
+.parallax-core { fill: var(--ink); }
 .parallax-small { inline-size: 2.6rem; stroke-width: 11; }
-.parallax-small .parallax-field, .parallax-small .parallax-base, .parallax-small .view-dot, .parallax-small .view-ring { display: none; }
+.parallax-small .parallax-field, .parallax-small .parallax-base, .parallax-small .view-dot, .parallax-small .view-ring, .parallax-small .parallax-ripple, .parallax-small .walker-eye, .parallax-small .parallax-core { display: none; }
 .parallax-small .parallax-object { stroke-width: 10; }
+.parallax-small .parallax-walk line { stroke-width: 11; }
 .parallax-hero { inline-size: min(100%, 22rem); margin-block-end: 1.8rem; }
-@media (prefers-reduced-motion: reduce) { .parallax-walk { display: none; } }
+@media (prefers-reduced-motion: reduce) { .parallax-walk, .parallax-turn animateTransform { display: none; } .parallax .parallax-ray { opacity: 1; } }
 
 /* Index: one centred axis from the title down to the list. */
 .index-page { padding-block-start: clamp(2.2rem, 6vw, 4.5rem); }
@@ -572,6 +577,15 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
   a { transition: text-decoration-color 160ms ease, color 160ms ease; }
   .share button { transition: background-color 160ms ease, border-color 160ms ease; }
   .wordmark { animation: converge 1.6s var(--ease) both; }
+  /* The mark draws itself once: viewpoints, sight lines, the far marks, then the walker. */
+  .parallax-ray { stroke-dasharray: 1; animation: ray .9s var(--ease) .35s both; }
+  .view-dot, .view-ring { transform-box: fill-box; transform-origin: center; animation: pop .5s var(--ease) both; }
+  .view-ring { animation-delay: 1.1s; }
+  .parallax-turn { transform-box: view-box; transform-origin: 120px 62px; animation: pop .7s var(--ease) both; }
+  .parallax-walk { animation: fade .5s linear 1.1s both; }
+  @keyframes ray { from { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes pop { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.25); opacity: 1; } }
+  @keyframes fade { from { opacity: 0; } }
   @keyframes converge {
     from { text-shadow: -.11em 0 color-mix(in srgb, var(--view-a) 80%, transparent), .11em 0 color-mix(in srgb, var(--view-b) 80%, transparent); }
   }
