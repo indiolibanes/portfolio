@@ -17,7 +17,7 @@ qa-results/
 
 # Reproducible build output and local authoring state.
 /public/og-portfolio.jpg
-/.wrangler/
+.wrangler/
 /qa-out/
 /preview.log
 /local-private/
