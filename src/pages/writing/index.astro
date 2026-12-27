@@ -1,0 +1,357 @@
+---
+// Writing and editing service. Published but unlisted: noindex, not in the
+// sitemap and not linked, until the offer is validated.
+import Both from '../../components/Both.astro';
+import { PROFILE, SITE } from '../../config';
+
+const title = 'Writing and editing · Kauê Alencar';
+const description = 'Editing, proofreading and documentation, with before and after examples.';
+const mail = `mailto:${PROFILE.email}?subject=${encodeURIComponent('Writing quote / Orçamento de texto')}`;
+
+type Text = { en: string; pt: string };
+const offers: { mark: string; name: Text; text: Text }[] = [
+  { mark: '¶', name: { en: 'Proofreading', pt: 'Revisão textual' }, text: { en: 'Correction, clarity and flow, without replacing your voice.', pt: 'Correção, clareza e fluidez, sem trocar a sua voz.' } },
+  { mark: '⁁', name: { en: 'Content editing', pt: 'Edição de conteúdo' }, text: { en: 'Reordering ideas, cutting and shaping the argument.', pt: 'Reorganização de ideias, cortes e estrutura do argumento.' } },
+  { mark: '§', name: { en: 'Documentation', pt: 'Documentação' }, text: { en: 'Guides, instructions and pages that explain a service or product.', pt: 'Guias, instruções e páginas que explicam um serviço ou produto.' } },
+];
+
+// Each sample is a marked-up proof: [kept] strings, { out } removed, { in } added.
+type Part = string | { out: string } | { in: string };
+type Proof = { parts: Part[]; notes: string[] };
+const samples: { id: string; kind: Text; en: Proof; pt: Proof }[] = [
+  {
+    id: 'academic',
+    kind: { en: 'Academic work', pt: 'Trabalho acadêmico' },
+    en: {
+      parts: [{ out: 'The present paper has the objective of carrying out an analysis regarding the question of' }, { in: 'This paper analyses' }, ' how ', { out: 'the utilisation of' }, ' social media ', { out: 'by students may come to have an effect on their' }, { in: 'may affect students’' }, ' performance.'],
+      notes: ['one verb does the work of seven words', '“utilisation of” added nothing'],
+    },
+    pt: {
+      parts: [{ out: 'O presente' }, { in: 'Este' }, ' trabalho ', { out: 'tem como objetivo realizar uma análise acerca da questão da utilização das' }, { in: 'analisa como o uso de' }, ' redes sociais ', { out: 'por parte dos estudantes, sendo que isso pode vir a' }, { in: 'pode' }, ' afetar o rendimento dos ', { out: 'mesmos' }, { in: 'estudantes' }, '.'],
+      notes: ['um verbo diz o que três diziam', '“os mesmos” não substitui ninguém'],
+    },
+  },
+  {
+    id: 'business',
+    kind: { en: 'Business copy', pt: 'Texto institucional' },
+    en: {
+      parts: [{ out: 'We are a company committed to excellence and quality, always striving to offer the best solutions, with a highly skilled team ready to meet your needs.' }, ' ', { in: 'We repair computers and laptops. You get a quote before any work and a message at every step.' }],
+      notes: ['praise is not information', 'the trade and the service come from asking the client'],
+    },
+    pt: {
+      parts: [{ out: 'Somos uma empresa que preza pela excelência e qualidade, sempre buscando oferecer as melhores soluções para nossos clientes, com uma equipe altamente capacitada para atender suas necessidades.' }, ' ', { in: 'Consertamos computadores e notebooks. Você recebe o orçamento antes do serviço e acompanha cada etapa por mensagem.' }],
+      notes: ['elogio não informa', 'o ramo e o atendimento vêm de perguntas ao cliente'],
+    },
+  },
+  {
+    id: 'interface',
+    kind: { en: 'Interface text', pt: 'Texto de interface' },
+    en: {
+      parts: [{ out: 'Error 422: the operation could not be completed due to invalid parameters.' }, ' ', { in: 'The ZIP code needs 5 digits. Check it and try again.' }],
+      notes: ['what happened and how to fix it', 'the code belongs in the log, not on screen'],
+    },
+    pt: {
+      parts: [{ out: 'Erro 422: a operação não pôde ser concluída devido a parâmetros inválidos.' }, ' ', { in: 'O CEP precisa ter 8 números. Confira e tente de novo.' }],
+      notes: ['o que houve e como resolver', 'o código fica no log, não na tela'],
+    },
+  },
+];
+const views: [string, Text][] = [['marked', { en: 'Marked', pt: 'Marcado' }], ['before', { en: 'Before', pt: 'Antes' }], ['after', { en: 'After', pt: 'Depois' }]];
+const steps: [Text, Text][] = [
+  [{ en: 'Reading', pt: 'Leitura' }, { en: 'You send the text, the audience and the deadline.', pt: 'Você envia o texto, o público e o prazo.' }],
+  [{ en: 'Agreement', pt: 'Acordo' }, { en: 'We agree on price and scope before I start.', pt: 'Combinamos preço e escopo antes de começar.' }],
+  [{ en: 'Delivery', pt: 'Entrega' }, { en: 'You get the edited text, with the changes explained.', pt: 'Você recebe a versão revisada, com as alterações explicadas.' }],
+];
+---
+
+<!doctype html>
+<html lang="en" data-lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <canvas class="sky" aria-hidden="true"></canvas>
+    <div class="nebula" aria-hidden="true"></div>
+    <div class="progress" aria-hidden="true"></div>
+    <nav class="bar">
+      <b>✦ KA</b>
+      <div class="segmented lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-set="en" aria-pressed="true">EN</button>
+        <button type="button" data-set="pt" aria-pressed="false">PT</button>
+      </div>
+    </nav>
+    <main>
+      <header>
+        <div class="orbit" aria-hidden="true">
+          <i style="--a:0deg">¶</i><i style="--a:90deg">§</i><i style="--a:180deg">⁁</i><i style="--a:270deg">✦</i>
+        </div>
+        <p class="eyebrow">{PROFILE.name} · <Both en="Writing and documentation" pt="Escrita e documentação" /></p>
+        <h1>
+          <span data-l="en" lang="en">From <del>intention</del> <ins>idea</ins> to expression.</span>
+          <span data-l="pt" lang="pt-BR">Da <del>intenção</del> <ins>ideia</ins> à expressão.</span>
+        </h1>
+        <p class="lead"><Both en="Editing, proofreading and organising text. Clarity without erasing the writer." pt="Revisão, edição e organização de texto. Clareza sem apagar quem escreveu." /></p>
+        <p><a class="cta" href={mail}><Both en="Ask for a quote" pt="Pedir orçamento" /></a></p>
+      </header>
+
+      <section aria-labelledby="offer">
+        <h2 id="offer"><Both en="What I do" pt="O que faço" /></h2>
+        <ul class="offers">
+          {offers.map((offer) => (
+            <li>
+              <span class="mark" aria-hidden="true">{offer.mark}</span>
+              <h3><Both {...offer.name} /></h3>
+              <p><Both {...offer.text} /></p>
+            </li>
+          ))}
+        </ul>
+        <p class="hand"><Both en="on request: storytelling, copy and interface text (UX writing)" pt="sob consulta: narrativa, divulgação e textos de interface (UX writing)" /></p>
+        <p class="intro"><Both en="I work mainly in Portuguese. Ask me before sending English text." pt="Trabalho principalmente em português. Para textos em inglês, consulte antes." /></p>
+      </section>
+
+      <section aria-labelledby="samples">
+        <h2 id="samples"><Both en="On the editing desk" pt="Na mesa de revisão" /></h2>
+        <p class="intro"><Both en="Fictional examples that show the method, not client work." pt="Exemplos fictícios para mostrar o método, não trabalhos de clientes." /></p>
+        {samples.map((sample) => (
+          <article aria-labelledby={sample.id}>
+            <h3 id={sample.id}><Both {...sample.kind} /></h3>
+            <fieldset class="segmented">
+              <legend class="hidden"><Both en="Version shown" pt="Versão exibida" /></legend>
+              {views.map(([value, label]) => (
+                <label><input type="radio" name={`v-${sample.id}`} value={value} checked={value === 'marked'} /><span><Both {...label} /></span></label>
+              ))}
+            </fieldset>
+            {(['en', 'pt'] as const).map((l) => (
+              <div class="proof" data-l={l} lang={l === 'pt' ? 'pt-BR' : 'en'}>
+                <p class="text">{sample[l].parts.map((part) => typeof part === 'string' ? part : 'out' in part ? <Fragment><del>{part.out}</del> </Fragment> : <ins>{part.in}</ins>)}</p>
+                <ul class="hand notes">{sample[l].notes.map((note) => <li>{note}</li>)}</ul>
+              </div>
+            ))}
+          </article>
+        ))}
+      </section>
+
+      <section aria-labelledby="process">
+        <h2 id="process"><Both en="How it works" pt="Como funciona" /></h2>
+        <ol class="steps">
+          {steps.map(([name, text]) => <li><b><Both {...name} /></b><Both {...text} /></li>)}
+        </ol>
+        <p class="intro"><Both en="I use AI tools as support and say where. In academic work, I edit what you wrote; I do not write it for you." pt="Uso ferramentas de IA como apoio e digo onde. Em trabalho acadêmico, reviso o que você escreveu; não escrevo por você." /></p>
+        <p class="end"><a class="cta" href={mail}><Both en="Ask for a quote" pt="Pedir orçamento" /></a></p>
+      </section>
+
+      <footer><a href={SITE.url}>indiolibanes.dev</a></footer>
+    </main>
+    <script>
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.querySelector('canvas')!;
+      const ctx = canvas.getContext('2d')!;
+      let stars: { x: number; y: number; r: number; s: number; p: number }[] = [];
+      const resize = () => {
+        const d = Math.min(devicePixelRatio, 2);
+        canvas.width = innerWidth * d;
+        canvas.height = innerHeight * d;
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+        stars = Array.from({ length: Math.min(220, Math.round((innerWidth * innerHeight) / 6000)) }, () => ({
+          x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+          r: Math.random() * 1.4 + 0.3, s: Math.random() * 6 + 2, p: Math.random() * 6.3,
+        }));
+        draw(0);
+      };
+      // A shooting star crosses the sky every few seconds.
+      const draw = (ms: number) => {
+        const t = ms / 1000;
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        for (const star of stars) {
+          ctx.globalAlpha = 0.45 + 0.45 * Math.sin(t * 1.4 + star.p);
+          ctx.fillStyle = star.p > 5.6 ? '#ffc85c' : '#e8e4ff';
+          ctx.beginPath();
+          ctx.arc(star.x, (star.y + t * star.s) % innerHeight, star.r, 0, 6.3);
+          ctx.fill();
+        }
+        const k = (t % 7) / 1.1;
+        if (!still && k < 1) {
+          const n = Math.floor(t / 7);
+          const x = ((n * 0.37) % 1) * innerWidth + k * 320;
+          const y = ((n * 0.23) % 0.6) * innerHeight + k * 150;
+          const tail = ctx.createLinearGradient(x - 110, y - 52, x, y);
+          tail.addColorStop(0, 'transparent');
+          tail.addColorStop(1, '#fff');
+          ctx.globalAlpha = 1 - k;
+          ctx.strokeStyle = tail;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x - 110, y - 52);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      };
+      addEventListener('resize', resize);
+      resize();
+      if (!still) {
+        const loop = (ms: number) => { draw(ms); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+        // Sections rise into place; without script they are simply visible.
+        const seen = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
+        });
+        for (const el of document.querySelectorAll('h2, .offers li, article, .steps li')) {
+          el.classList.add('rise');
+          seen.observe(el);
+        }
+      }
+
+      // Language: the saved choice, else the browser's. Switching bursts into atoms.
+      const root = document.documentElement;
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set]');
+      const setLang = (lang: string) => {
+        root.dataset.lang = lang;
+        root.lang = lang === 'pt' ? 'pt-BR' : 'en';
+        document.title = lang === 'pt' ? 'Revisão e escrita · Kauê Alencar' : 'Writing and editing · Kauê Alencar';
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.set === lang));
+      };
+      const atoms = () => {
+        for (const el of document.querySelectorAll<HTMLElement>('h1, h2, .offers h3, .lead')) {
+          const box = el.getBoundingClientRect();
+          if (box.bottom < 0 || box.top > innerHeight) continue;
+          for (let i = 0; i < 18; i++) {
+            const dot = document.body.appendChild(document.createElement('span'));
+            dot.className = 'atom';
+            dot.style.left = box.left + Math.random() * box.width + 'px';
+            dot.style.top = box.top + Math.random() * box.height + 'px';
+            const move = `translate(${(Math.random() - 0.5) * 160}px, ${(Math.random() - 0.5) * 160}px) scale(0)`;
+            dot.animate([{ opacity: 1 }, { opacity: 0, transform: move }], { duration: 700, easing: 'ease-out' }).onfinish = () => dot.remove();
+          }
+        }
+      };
+      let saved: string | null = null;
+      try { saved = localStorage.getItem('writing-lang'); } catch {}
+      setLang(saved ?? (navigator.language.startsWith('pt') ? 'pt' : 'en'));
+      for (const b of buttons) b.addEventListener('click', () => {
+        if (b.dataset.set === root.dataset.lang) return;
+        if (!still) atoms();
+        setLang(b.dataset.set!);
+        try { localStorage.setItem('writing-lang', b.dataset.set!); } catch {}
+      });
+      // A soft light follows the pointer across each card.
+      for (const card of document.querySelectorAll<HTMLElement>('.offers li')) {
+        card.addEventListener('pointermove', (e) => {
+          const box = card.getBoundingClientRect();
+          card.style.setProperty('--x', e.clientX - box.left + 'px');
+          card.style.setProperty('--y', e.clientY - box.top + 'px');
+        });
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  @font-face { font-family: 'Svc Hand'; src: url('../../../assets/fonts/Caveat-Variable.woff') format('woff'); font-display: swap; }
+
+  :root { color-scheme: dark; --ink: #eeeaff; --red: #ff7f9c; --green: #62e6c4; --amber: #ffc85c; --violet: #b79bff; --paper: #0b0720; --glass: rgb(32 22 66 / 0.72); --line: rgb(183 155 255 / 0.28); }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.7 Georgia, 'Times New Roman', serif; }
+  main { position: relative; max-width: 52rem; margin: 0 auto; padding: 4rem clamp(1.25rem, 6vw, 4rem); overflow-x: clip; }
+  header, .end { text-align: center; }
+  h1, h2, h3 { font-family: 'Svc Book', Georgia, serif; font-weight: 400; }
+  h1 { font-size: clamp(2.4rem, 8vw, 4.2rem); line-height: 1.5; margin: 0.5rem 0; }
+  h1 del { position: relative; text-decoration: none; color: #9a92c4; font-size: 0.6em; }
+  h1 del::after { content: ''; position: absolute; left: -4%; right: -4%; top: 55%; height: 0.1em; background: var(--red); transform: rotate(-4deg); transform-origin: left; animation: strike 0.7s 0.5s ease-out both; }
+  h1 ins { text-decoration: none; font-family: 'Svc Hand', cursive; color: var(--red); margin-left: 0.3em; display: inline-block; border-bottom: 0.06em solid var(--amber); animation: write 0.9s 1.2s ease-out both; }
+  h2 { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 4rem 0 1.5rem; }
+  h2::before, h2::after { content: ''; flex: 1; border-top: 0.2rem double var(--violet); }
+  h3 { margin: 0; font-size: 1.15rem; }
+  .eyebrow { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--violet); }
+  .lead { font-size: 1.2rem; max-width: 30rem; margin-inline: auto; }
+  .offers { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); text-align: center; }
+  .offers li { --c: var(--red); border-top: 0.4rem solid var(--c); background: var(--glass); border: 1px solid var(--line); padding: 1rem; box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 0.35); transition: transform 0.2s; }
+  .offers li:nth-child(2) { --c: var(--green); }
+  .offers li:nth-child(3) { --c: var(--violet); }
+  .offers li:hover { transform: translateY(-0.3rem) rotate(-0.6deg); }
+  .offers p { margin: 0.3rem 0 0; font-size: 0.98rem; }
+  .mark { display: block; font-size: 2.4rem; color: var(--c); line-height: 1.3; }
+  .hand { font-family: 'Svc Hand', cursive; font-size: 1.35rem; color: var(--violet); text-align: center; line-height: 1.3; }
+  .intro { text-align: center; max-width: 34rem; margin-inline: auto; }
+  article { margin-top: 2.5rem; text-align: center; }
+  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  label input { position: absolute; opacity: 0; }
+  a:focus-visible, input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .proof { background: var(--glass); border-left: 0.2rem solid var(--red); box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 0.35); padding: 0 1.25rem 0.5rem; text-align: left; }
+  .proof .text { margin: 0; background: repeating-linear-gradient(transparent 0 2.3rem, rgb(183 155 255 / 0.18) 2.3rem calc(2.3rem + 1px)); line-height: calc(2.3rem + 1px); padding-top: 0.1rem; }
+  .proof del { color: var(--red); text-decoration-thickness: 0.12em; }
+  .proof ins { color: var(--green); background: rgb(98 230 196 / 0.14); text-decoration: none; margin-left: 0.25em; }
+  .notes { list-style: none; padding: 0; margin: 0.6rem 0; }
+  .notes li::before { content: '↳ '; color: var(--red); }
+  article:has(input[value='before']:checked) ins, article:has(input[value='after']:checked) del, article:has(input:not([value='marked']):checked) .notes { display: none; }
+  article:has(input[value='before']:checked) del { color: inherit; text-decoration: none; }
+  article:has(input[value='after']:checked) ins { color: inherit; background: none; margin: 0; }
+  .steps { list-style: none; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); counter-reset: s; text-align: center; }
+  .steps li { counter-increment: s; }
+  .steps li::before { content: counter(s); display: grid; place-content: center; width: 2.8rem; height: 2.8rem; margin: 0 auto 0.6rem; border-radius: 50%; background: var(--violet); color: var(--paper); box-shadow: 0 0 0 0.25rem var(--amber); }
+  .steps b { display: block; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; }
+  footer { margin-top: 3.5rem; text-align: center; font-size: 0.85rem; }
+  footer a { color: inherit; }
+  .sky, .nebula { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .nebula { background: radial-gradient(40rem 30rem at 15% 20%, rgb(120 60 220 / 0.35), transparent 70%), radial-gradient(36rem 28rem at 90% 55%, rgb(220 60 130 / 0.22), transparent 70%), radial-gradient(30rem 24rem at 30% 95%, rgb(20 150 170 / 0.22), transparent 70%); animation: drift 18s ease-in-out infinite alternate; }
+  header { position: relative; }
+  h1 { background: linear-gradient(100deg, #fff 30%, var(--amber), var(--red), var(--violet), #fff 75%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 9s linear infinite; position: relative; }
+  h1 ins { color: var(--red); text-shadow: 0 0 1.2rem rgb(255 127 156 / 0.7); }
+  .orbit { position: absolute; left: 50%; top: 7rem; width: min(40rem, 92%); aspect-ratio: 2.6; transform: translateX(-50%); pointer-events: none; border: 1px dashed var(--line); border-radius: 50%; }
+  .orbit i { position: absolute; font-style: normal; font-size: 1.5rem; color: var(--amber); text-shadow: 0 0 0.8rem var(--amber); offset-path: ellipse(50% 50% at 50% 50%); offset-rotate: 0deg; offset-distance: calc(var(--a) / 360deg * 100%); animation: orbit 24s linear infinite; }
+  .rise { opacity: 0; transform: translateY(2rem); transition: opacity 0.7s, transform 0.7s; }
+  .rise.in { opacity: 1; transform: none; }
+  @keyframes drift { to { transform: translate3d(3%, -3%, 0) scale(1.12); } }
+  @keyframes shine { to { background-position: -300% 0; } }
+  @keyframes orbit { to { offset-distance: calc(var(--a) / 360deg * 100% + 100%); } }
+  @keyframes pulse { 50% { box-shadow: 0 0 1.4rem rgb(255 200 92 / 0.55); } }
+  @keyframes strike { from { transform: rotate(-4deg) scaleX(0); } }
+  @keyframes write { from { clip-path: inset(0 100% 0 0); } }
+  /* Apple / Spectrum shapes: system type, pills and generous corners. */
+  body, h1, h2, h3, .eyebrow, .cta, .segmented, footer, .steps b { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Source Sans 3', 'Segoe UI', system-ui, sans-serif; }
+  h1 { font-weight: 750; letter-spacing: -0.025em; line-height: 1.25; }
+  h2, h3 { font-weight: 650; letter-spacing: -0.01em; }
+  h2 { font-size: 1.9rem; }
+  h2::before, h2::after { border-top: 1px solid var(--line); }
+  :global(html[data-lang='en'] [data-l='pt']), :global(html[data-lang='pt'] [data-l='en']) { display: none !important; }
+  .bar { position: sticky; top: 0.75rem; z-index: 2; display: flex; align-items: center; justify-content: space-between; width: min(48rem, calc(100% - 2rem)); margin: 0.75rem auto 0; padding: 0.45rem 0.45rem 0.45rem 1.2rem; border-radius: 2rem; border: 1px solid var(--line); background: rgb(20 12 46 / 0.65); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); }
+  .segmented { display: inline-flex; justify-content: center; gap: 0.2rem; margin: 0.6rem 0; padding: 0.25rem; border: 0; border-radius: 2rem; background: rgb(183 155 255 / 0.16); }
+  fieldset.segmented { display: flex; width: max-content; margin-inline: auto; }
+  .lang { margin: 0; }
+  .segmented button, .segmented label span { display: block; border: 0; border-radius: 2rem; padding: 0.45rem 1.1rem; background: transparent; color: var(--ink); font: 600 0.85rem/1.4 inherit; font-family: inherit; cursor: pointer; transition: background 0.3s, color 0.3s, transform 0.2s; }
+  .segmented [aria-pressed='true'], .segmented input:checked + span { background: var(--ink); color: var(--paper); box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.3); }
+  .segmented button:active, .segmented label:active span { transform: scale(0.94); }
+  button:focus-visible { outline: 3px solid var(--amber); }
+  .cta { display: inline-block; padding: 0.85rem 1.8rem; border-radius: 2rem; font-weight: 650; text-decoration: none; color: #1d1140; background: linear-gradient(100deg, var(--amber), var(--red), var(--violet), var(--amber)) 0 0 / 300% 100%; animation: shine 7s linear infinite; transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 0.25s; }
+  .cta:hover, .cta:focus-visible { transform: scale(1.06); box-shadow: 0 0 1.8rem rgb(255 127 156 / 0.6); }
+  .offers li { border-radius: 1.5rem; border-top-width: 1px; border-top-color: var(--line); padding: 1.5rem 1.1rem; background: radial-gradient(14rem circle at var(--x, 50%) var(--y, 0%), rgb(183 155 255 / 0.25), transparent 70%), var(--glass); }
+  .offers li:hover { transform: translateY(-0.4rem) scale(1.02); }
+  .mark { animation: float 4s ease-in-out infinite; }
+  li:nth-child(2) .mark { animation-delay: -1.3s; }
+  li:nth-child(3) .mark { animation-delay: -2.6s; }
+  .proof { border: 1px solid var(--line); border-radius: 1.5rem; padding: 0.25rem 1.5rem 0.5rem; animation: appear 0.5s ease-out; }
+  .proof ins { border-radius: 0.35rem; padding: 0 0.15rem; }
+  .in .proof del { animation: redden 1.2s ease-out both; }
+  .in .proof ins { animation: glow 1.6s 0.6s ease-out both; }
+  .steps li { border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.25rem 1rem; background: var(--glass); }
+  .steps li::before { animation: pulse 2.8s ease-in-out infinite; }
+  .progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 3; background: linear-gradient(90deg, var(--amber), var(--red), var(--violet)); transform-origin: left; transform: scaleX(0); animation: grow linear; animation-timeline: scroll(); }
+  :global(.atom) { position: fixed; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--violet); pointer-events: none; z-index: 4; }
+  header > * { animation: appear 0.8s ease-out both; }
+  header > .eyebrow { animation-delay: 0.1s; }
+  header > .lead { animation-delay: 0.35s; }
+  header > p:last-child { animation-delay: 0.5s; }
+  header > .orbit { animation: none; }
+  .rise { transform: translateY(2rem) scale(0.96); }
+  @keyframes float { 50% { transform: translateY(-0.35rem) rotate(6deg); } }
+  @keyframes appear { from { opacity: 0; transform: translateY(1rem); } }
+  @keyframes redden { from { color: var(--ink); text-decoration-color: transparent; } }
+  @keyframes glow { from { opacity: 0; } 50% { box-shadow: 0 0 1rem var(--green); } }
+  @keyframes grow { to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .progress { display: none; } }
+</style>
+
