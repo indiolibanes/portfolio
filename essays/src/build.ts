@@ -6,7 +6,7 @@ import { build as bundle } from 'esbuild';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { articlePath, categories, categoryLabels, copy, site } from './config.js';
+import { articlePath, categories, categoryLabels, copy, homePath, site } from './config.js';
 import { loadSources, mediaName } from './content.js';
 import type { Mode } from './content.js';
 import { renderMarkdown } from './markdown.js';
@@ -27,6 +27,8 @@ function canonical(article: Article) {
   return article.canonical || assetUrl(articlePath(article.slug));
 }
 
+const hasEnglish = (articles: Article[]) => articles.some(article => article.language === 'en');
+
 function sitemap(articles: Article[]) {
   const urls = articles
     .filter(article => canonical(article) === assetUrl(articlePath(article.slug)))
@@ -34,7 +36,7 @@ function sitemap(articles: Article[]) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>${assetUrl('/')}</loc></url>
-${urls.join('\n')}
+${hasEnglish(articles) ? `<url><loc>${assetUrl(homePath('en'))}</loc></url>\n` : ''}${urls.join('\n')}
 </urlset>
 `;
 }
@@ -115,8 +117,15 @@ async function generate(directory: string, mode: Mode) {
     await write(relative, '<!doctype html>' + renderToStaticMarkup(page));
   }
 
+  // The index is also written in English, so a double click has somewhere to go.
+  const english = hasEnglish(articles);
   await html('index.html', createElement(Page, {
-    mode, assets, canonical: assetUrl('/'), children: createElement(IndexPage, { mode, articles }),
+    mode, assets, canonical: assetUrl('/'), translation: english ? 'en' : undefined,
+    children: createElement(IndexPage, { mode, articles }),
+  }));
+  if (english) await html('en/index.html', createElement(Page, {
+    mode, assets, locale: 'en', canonical: assetUrl(homePath('en')), translation: site.locale,
+    children: createElement(IndexPage, { mode, articles, locale: 'en' }),
   }));
   await html('404.html', createElement(Page, {
     mode, assets, indexing: false, title: copy[site.locale].missing, children: createElement(MissingPage),

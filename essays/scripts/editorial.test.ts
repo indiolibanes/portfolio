@@ -87,6 +87,14 @@ test('production, review and draft builds have distinct publication boundaries',
     assert.match(article, /"@type":"BlogPosting"/);
     assert.match(feed, /Research &amp; notes/);
     assert.match(map, /textos\/research-notes\//);
+    // Both indexes exist, point at each other and lead with their own language.
+    assert.match(index, /data-translation="true" href="\/en\/"/);
+    const english = await read('dist', 'en/index.html');
+    assert.match(english, /<html lang="en">/);
+    assert.match(english, /data-translation="true" href="\/"/);
+    assert.match(english, /<h3><a href="\/textos\/research-notes\/">/);
+    assert.match(article, /class="masthead-name" href="\/en\/"/);
+    assert.match(map, /parallaxis\.indiolibanes\.dev\/en\/</);
     assert.doesNotMatch(map, /textos\/reference\//);
     assert.match(await read('dist', 'textos/reference/index.html'), /rel="canonical" href="https:\/\/example\.org\/original\/"/);
     assert.deepEqual((await readdir(join(temp, 'dist/textos'))).sort(), ['nota', 'reference', 'research-notes']);

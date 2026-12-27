@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { articlePath, categories, categoryLabels, copy, displayDate, languageNames, site } from './config.js';
+import { articlePath, categories, categoryLabels, copy, displayDate, homePath, languageNames, site } from './config.js';
 import type { Category, Locale } from './config.js';
 import type { Mode } from './content.js';
 import type { Article } from './markdown.js';
@@ -17,6 +17,8 @@ type PageProps = {
   article?: Article;
   alternate?: Article;
   indexing?: boolean;
+  // The same page in the other language, for pages that are not articles.
+  translation?: Locale;
   children: ReactNode;
 };
 
@@ -42,7 +44,7 @@ export function numbering(articles: Article[]) {
 
 export function Page({
   mode, assets, title, description, canonical, article, alternate, locale = site.locale,
-  indexing = true, children,
+  indexing = true, translation, children,
 }: PageProps) {
   const labels = copy[locale];
   const publicPage = mode === 'production' && indexing;
@@ -84,6 +86,8 @@ export function Page({
         {alternate && <link rel="alternate" hrefLang={alternate.language}
           href={alternate.canonical || new URL(articlePath(alternate.slug), site.origin).href} />}
         {alternate && <link rel="alternate" hrefLang={locale} href={canonical} />}
+        {translation && <link rel="alternate" hrefLang={translation} href={new URL(homePath(translation), site.origin).href} />}
+        {translation && <link rel="alternate" hrefLang={locale} href={canonical} />}
         <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
         <meta property="og:type" content={article ? 'article' : 'website'} />
         <meta property="og:site_name" content={site.name} />
@@ -112,8 +116,10 @@ export function Page({
       <a className="skip-link" href="#main">{labels.skip}</a>
       <div className="shell">
         <header className="masthead">
-          <a className="masthead-name" href="/"><ParallaxMark className="parallax-small" />{site.name}</a>
+          <a className="masthead-name" href={homePath(locale)}><ParallaxMark className="parallax-small" />{site.name}</a>
           <div className="masthead-utilities">
+            {translation && <a data-translation href={homePath(translation)} lang={translation} hrefLang={translation}
+              title={labels.switchHint}>{languageNames[translation]}</a>}
             <a href={site.portfolio}>{labels.portfolio} <span className="external-arrow" aria-hidden="true"></span></a>
             <label className="theme" data-theme-control hidden>
               <span>{labels.theme}</span>
@@ -153,13 +159,13 @@ function EntryLabel({ article, locale }: { article: Article; locale: Locale }) {
 }
 
 // A work is one essay in all its languages. The index lists works, so a translation never
-// appears as a second essay. The site's own language leads when it exists.
-function works(articles: Article[]) {
+// appears as a second essay. The language of the index leads when it exists.
+function works(articles: Article[], locale: Locale) {
   const seen = new Set<string>();
   return articles.flatMap(article => {
     if (seen.has(article.slug)) return [];
     const other = articles.find(candidate => candidate.slug === article.translation);
-    const [main, alternate] = other && other.language === site.locale ? [other, article] : [article, other];
+    const [main, alternate] = other && other.language === locale ? [other, article] : [article, other];
     seen.add(main.slug);
     if (alternate) seen.add(alternate.slug);
     return [{ main, alternate }];
@@ -174,13 +180,15 @@ function AlsoIn({ article }: { article?: Article }) {
   </p>;
 }
 
-export function IndexPage({ articles, mode, category }: { articles: Article[]; mode: Mode; category?: Category }) {
-  const locale = site.locale;
+export function IndexPage({ articles, mode, category, locale = site.locale }: {
+  articles: Article[]; mode: Mode; category?: Category; locale?: Locale;
+}) {
   const labels = copy[locale];
   const numbers = numbering(articles);
   const populated = categories.filter(key => articles.some(article => article.category === key));
-  const showFilters = articles.length >= 3 && populated.length >= 2;
-  const all = works(articles);
+  // Category pages exist in the site's own language only.
+  const showFilters = locale === site.locale && articles.length >= 3 && populated.length >= 2;
+  const all = works(articles, locale);
   const selected = category ? all.filter(work => work.main.category === category) : all;
   const featured = category ? undefined : selected[0];
   // The featured essay is not repeated below; with nothing else to list, the index steps aside.
@@ -213,7 +221,7 @@ export function IndexPage({ articles, mode, category }: { articles: Article[]; m
         <div className="featured-meta">
           <span aria-hidden="true">{number(featured.main)}</span>
           <EntryLabel article={featured.main} locale={locale} />
-          <PostDate date={featured.main.published} />
+          <PostDate date={featured.main.published} locale={locale} />
           <span>{featured.main.minutes} {labels.read}</span>
         </div>
         <div className="featured-entry" lang={featured.main.language}>
@@ -239,7 +247,7 @@ export function IndexPage({ articles, mode, category }: { articles: Article[]; m
               <span className="entry-number">{number(article)}</span>
               <Sigil category={article.category} className="sigil-entry" />
             </div>
-            <PostDate date={article.published} />
+            <PostDate date={article.published} locale={locale} />
             <EntryLabel article={article} locale={locale} />
             {article.language !== locale && <span className="lang-tag" lang={article.language}>{article.language.toUpperCase()}</span>}
           </div>
@@ -270,7 +278,7 @@ export function ArticlePage({ article, newer, older, alternate, mode, number }: 
 
   return <main id="main" tabIndex={-1} className="reading-page" data-category={article.category}>
     <article>
-      <nav className="crumb" aria-label={labels.back}><a href="/">{labels.archive}</a></nav>
+      <nav className="crumb" aria-label={labels.back}><a href={homePath(locale)}>{labels.archive}</a></nav>
       <header className="reading-header">
         <div className="ornament" aria-hidden="true">
           <span className="ornament-rule"></span>

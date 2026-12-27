@@ -67,6 +67,8 @@ export const copy = {
   },
 } satisfies Record<Locale, Record<string, string>>;
 
+export const homePath = (locale: Locale) => locale === 'en' ? '/en/' : '/';
+
 export function articlePath(slug: string) {
   if (slug === 'entre-a-sombra-e-a-formula-wuthering-waves-3-6') return '/3-6-review/';
   if (slug === 'review-3-6-en') return '/3-6-review-en/';
