@@ -21,7 +21,7 @@ test('the banner and the single Studio link use the Essays host and have English
   assert.match(banner, /import \{ essaysHref \} from '\.\.\/essays-link'/);
   assert.match(banner, /href=\{essaysHref\}/);
   assert.match(studio, /import \{ essaysHref \} from '\.\.\/essays-link'/);
-  assert.match(helper, /PUBLIC_ESSAYS_URL \|\| 'https:\/\/essays\.indiolibanes\.dev\/'/);
+  assert.match(helper, /PUBLIC_ESSAYS_URL \|\| 'https:\/\/parallaxis\.indiolibanes\.dev\/'/);
   assert.deepEqual(studio.match(/href=\{essaysHref\}/g), ['href={essaysHref}']);
   assert.doesNotMatch(studio, /https:\/\/horologiarius\.com/);
   const strings = banner.match(/data-locale-en="[^"]+"/g) ?? [];

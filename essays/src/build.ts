@@ -164,8 +164,8 @@ async function generate(directory: string, mode: Mode) {
     '@fontsource-variable/newsreader', '@fontsource-variable/inter', '@fontsource-variable/fraunces', '@fontsource/ibm-plex-mono',
   ].map(name => readFile(join(root, 'node_modules', name, 'LICENSE'), 'utf8')));
   await write('font-licenses.txt', fontLicenses.join('\n\n'));
-  // The wordmark's gold diamond, legible on light and dark browser chrome alike.
-  await write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 4 28 16 16 28 4 16Z" fill="none" stroke="#b57929" stroke-width="3.2" stroke-linejoin="round"/></svg>\n');
+  // The mark reduced to its crossing sight lines, legible on light and dark browser chrome alike.
+  await write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-linecap="round"><path d="M5 28 27 4" stroke="#1f8a74" stroke-width="3"/><path d="M27 28 5 4" stroke="#c98a2e" stroke-width="3"/><path d="M16 9 23 16 16 23 9 16Z" fill="#f7edda" stroke="#14261f" stroke-width="2" stroke-linejoin="round"/></svg>\n');
   await write('_headers', headers(mode));
   await write('_redirects', '/textos/entre-a-sombra-e-a-formula-wuthering-waves-3-6/ /3-6-review/ 301\n/review-3-6/ /3-6-review/ 301\n/review-3-6-en/ /3-6-review-en/ 301\n');
   if (mode === 'production') {

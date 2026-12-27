@@ -3,6 +3,7 @@ import { articlePath, categories, categoryLabels, copy, displayDate, languageNam
 import type { Category, Locale } from './config.js';
 import type { Mode } from './content.js';
 import type { Article } from './markdown.js';
+import { ParallaxMark } from './parallax.js';
 import { Sigil } from './sigils.js';
 
 export type Assets = { css: string; js: string };
@@ -71,8 +72,8 @@ export function Page({
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <meta name="color-scheme" content="light dark" />
-      <meta name="theme-color" content="#fbf6eb" media="(prefers-color-scheme: light)" />
-      <meta name="theme-color" content="#18121c" media="(prefers-color-scheme: dark)" />
+      <meta name="theme-color" content="#f7edda" media="(prefers-color-scheme: light)" />
+      <meta name="theme-color" content="#0d1a16" media="(prefers-color-scheme: dark)" />
       <title>{metaTitle}</title>
       <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       <meta name="description" content={metaDescription} />
@@ -111,7 +112,7 @@ export function Page({
       <a className="skip-link" href="#main">{labels.skip}</a>
       <div className="shell">
         <header className="masthead">
-          <a className="masthead-name" href="/"><span className="wordmark-glyph" aria-hidden="true"></span>{site.name}</a>
+          <a className="masthead-name" href="/"><ParallaxMark className="parallax-small" />{site.name}</a>
           <div className="masthead-utilities">
             <a href={site.portfolio}>{labels.portfolio} <span className="external-arrow" aria-hidden="true"></span></a>
             <label className="theme" data-theme-control hidden>
@@ -188,11 +189,13 @@ export function IndexPage({ articles, mode, category }: { articles: Article[]; m
 
   return <main id="main" tabIndex={-1} className="index-page">
     <div className="index-heading">
-      <p className="kicker"><span className="kicker-mark" aria-hidden="true"></span>{category ? labels.archive : site.author}</p>
-      <h1>{category ? categoryLabels[locale][category] : site.name}</h1>
+      {!category && <ParallaxMark className="parallax-hero" />}
+      <p className="kicker"><span className="kicker-mark" aria-hidden="true"></span>{category ? labels.archive : labels.subject}</p>
+      <h1 className={category ? undefined : 'wordmark'}>{category ? categoryLabels[locale][category] : site.name}</h1>
       {category ? <span data-category={category}><Sigil category={category} className="sigil-hero" /></span> : <>
         <p className="lede-main">{labels.lede}</p>
         <p className="lede-note">{labels.ledeNote}</p>
+        <p className="definition"><dfn>{labels.term}</dfn>{labels.definition}</p>
       </>}
     </div>
     {mode === 'preview' && <p className="preview-notice">{labels.demoNotice}</p>}
@@ -222,7 +225,7 @@ export function IndexPage({ articles, mode, category }: { articles: Article[]; m
     </section>}
     {(listed.length > 0 || showFilters || !featured) && <section className="archive" aria-labelledby="archive-title">
       <div className="section-rule">
-        <h2 id="archive-title">{labels.archive}</h2>
+        <h2 id="archive-title">{labels.more}</h2>
       </div>
       {showFilters && <nav className="filters" aria-label={labels.filter}>
         <a href={category ? '/' : '#archive-title'} aria-current={!category ? 'page' : undefined}>{labels.all}</a>
