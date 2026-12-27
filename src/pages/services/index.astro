@@ -8,34 +8,34 @@ const description = 'Revisão, edição de texto e documentação, com exemplos 
 const mail = `mailto:${PROFILE.email}?subject=${encodeURIComponent('Orçamento de texto')}`;
 
 const offers = [
-  ['Revisão textual', 'Correção, clareza e fluidez, sem trocar a sua voz.'],
-  ['Edição de conteúdo', 'Reorganização de ideias, cortes e estrutura do argumento.'],
-  ['Documentação', 'Guias, instruções e páginas que explicam um serviço ou produto.'],
+  { mark: '¶', name: 'Revisão textual', text: 'Correção, clareza e fluidez, sem trocar a sua voz.' },
+  { mark: '⁁', name: 'Edição de conteúdo', text: 'Reorganização de ideias, cortes e estrutura do argumento.' },
+  { mark: '§', name: 'Documentação', text: 'Guias, instruções e páginas que explicam um serviço ou produto.' },
 ];
 
-const samples = [
+// Each sample is a marked-up proof: [kept] strings, { out } removed, { in } added.
+type Part = string | { out: string } | { in: string };
+const samples: { id: string; kind: string; parts: Part[]; notes: string[] }[] = [
   {
     id: 'academico',
     kind: 'Trabalho acadêmico',
-    before: 'O presente trabalho tem como objetivo realizar uma análise acerca da questão da utilização das redes sociais por parte dos estudantes, sendo que isso pode vir a afetar o rendimento dos mesmos.',
-    after: 'Este trabalho analisa como o uso de redes sociais pode afetar o rendimento dos estudantes.',
-    notes: ['“Tem como objetivo realizar uma análise” virou “analisa”.', '“Acerca da questão da” e “por parte dos” saíram: não acrescentavam informação.', '“Os mesmos” deixou de substituir “estudantes”.'],
+    parts: [{ out: 'O presente' }, { in: 'Este' }, ' trabalho ', { out: 'tem como objetivo realizar uma análise acerca da questão da utilização das' }, { in: 'analisa como o uso de' }, ' redes sociais ', { out: 'por parte dos estudantes, sendo que isso pode vir a' }, { in: 'pode' }, ' afetar o rendimento dos ', { out: 'mesmos' }, { in: 'estudantes' }, '.'],
+    notes: ['um verbo diz o que três diziam', '“os mesmos” não substitui ninguém'],
   },
   {
     id: 'institucional',
     kind: 'Texto institucional',
-    before: 'Somos uma empresa que preza pela excelência e qualidade, sempre buscando oferecer as melhores soluções para nossos clientes, com uma equipe altamente capacitada para atender suas necessidades.',
-    after: 'Consertamos computadores e notebooks. Você recebe o orçamento antes do serviço e acompanha cada etapa por mensagem.',
-    notes: ['Elogios genéricos deram lugar ao que a empresa faz.', 'As promessas viraram duas práticas que o cliente pode conferir.', 'Os detalhes novos (ramo e atendimento) viriam de perguntas ao cliente.'],
+    parts: [{ out: 'Somos uma empresa que preza pela excelência e qualidade, sempre buscando oferecer as melhores soluções para nossos clientes, com uma equipe altamente capacitada para atender suas necessidades.' }, ' ', { in: 'Consertamos computadores e notebooks. Você recebe o orçamento antes do serviço e acompanha cada etapa por mensagem.' }],
+    notes: ['elogio não informa', 'o ramo e o atendimento vêm de perguntas ao cliente'],
   },
   {
     id: 'interface',
     kind: 'Texto de interface',
-    before: 'Erro 422: a operação não pôde ser concluída devido a parâmetros inválidos.',
-    after: 'O CEP precisa ter 8 números. Confira e tente de novo.',
-    notes: ['A mensagem diz o que está errado e como resolver.', 'O código técnico fica no registro do sistema, não na tela.'],
+    parts: [{ out: 'Erro 422: a operação não pôde ser concluída devido a parâmetros inválidos.' }, ' ', { in: 'O CEP precisa ter 8 números. Confira e tente de novo.' }],
+    notes: ['o que houve e como resolver', 'o código fica no log, não na tela'],
   },
 ];
+const views = [['marcado', 'Marcado'], ['antes', 'Antes'], ['depois', 'Depois']];
 ---
 
 <!doctype html>
@@ -52,45 +52,58 @@ const samples = [
     <main>
       <header>
         <p class="eyebrow">{PROFILE.name} · Escrita e documentação</p>
-        <h1>Da ideia à expressão.</h1>
+        <h1>
+          Da <del>intenção</del><ins>ideia</ins> à expressão.
+        </h1>
         <p class="lead">Revisão, edição e organização de texto. Clareza sem apagar quem escreveu.</p>
-        <p><a class="button" href={mail}>Pedir orçamento</a></p>
+        <p><a class="stamp" href={mail}>Pedir orçamento</a></p>
       </header>
 
       <section aria-labelledby="oferta">
-        <h2 id="oferta">O que faço</h2>
+        <h2 id="oferta"><span>01</span> O que faço</h2>
         <ul class="offers">
-          {offers.map(([name, text]) => (
-            <li><h3>{name}</h3><p>{text}</p></li>
+          {offers.map((offer) => (
+            <li>
+              <span class="mark" aria-hidden="true">{offer.mark}</span>
+              <h3>{offer.name}</h3>
+              <p>{offer.text}</p>
+            </li>
           ))}
         </ul>
-        <p class="aside">Sob consulta: narrativa, textos de divulgação e textos de interface (UX writing).</p>
+        <p class="hand">sob consulta: narrativa, divulgação e textos de interface (UX writing)</p>
       </section>
 
       <section aria-labelledby="amostras">
-        <h2 id="amostras">Antes e depois</h2>
-        <p>Exemplos fictícios, escritos para demonstrar o método. Não são trabalhos de clientes.</p>
+        <h2 id="amostras"><span>02</span> Na mesa de revisão</h2>
+        <p class="intro">Exemplos fictícios, escritos para demonstrar o método. Não são trabalhos de clientes. Toque em “Depois” para ver o texto limpo.</p>
         {samples.map((sample) => (
           <article aria-labelledby={sample.id}>
             <h3 id={sample.id}>{sample.kind}</h3>
-            <div class="pair">
-              <figure><figcaption>Antes</figcaption><blockquote>{sample.before}</blockquote></figure>
-              <figure class="after"><figcaption>Depois</figcaption><blockquote>{sample.after}</blockquote></figure>
+            <fieldset>
+              <legend class="hidden">Versão exibida de {sample.kind.toLowerCase()}</legend>
+              {views.map(([value, label]) => (
+                <label><input type="radio" name={`v-${sample.id}`} value={value} checked={value === 'marcado'} /><span>{label}</span></label>
+              ))}
+            </fieldset>
+            <div class="proof">
+              <p class="text">
+                {sample.parts.map((part) => typeof part === 'string' ? part : 'out' in part ? <del>{part.out}</del> : <ins>{part.in}</ins>)}
+              </p>
+              <ul class="hand notes">{sample.notes.map((note) => <li>{note}</li>)}</ul>
             </div>
-            <ul class="notes">{sample.notes.map((note) => <li>{note}</li>)}</ul>
           </article>
         ))}
       </section>
 
       <section aria-labelledby="processo">
-        <h2 id="processo">Como funciona</h2>
-        <ol>
-          <li>Você envia o texto, o público e o prazo.</li>
-          <li>Combinamos preço e escopo antes de começar.</li>
-          <li>Entrego a versão revisada com as alterações explicadas.</li>
+        <h2 id="processo"><span>03</span> Como funciona</h2>
+        <ol class="steps">
+          <li><b>Leitura</b>Você envia o texto, o público e o prazo.</li>
+          <li><b>Acordo</b>Combinamos preço e escopo antes de começar.</li>
+          <li><b>Entrega</b>Você recebe a versão revisada, com as alterações explicadas.</li>
         </ol>
-        <p>Uso ferramentas de IA como apoio e digo onde. Em trabalho acadêmico, reviso o que você escreveu; não escrevo por você.</p>
-        <p><a class="button" href={mail}>Pedir orçamento</a></p>
+        <p class="intro">Uso ferramentas de IA como apoio e digo onde. Em trabalho acadêmico, reviso o que você escreveu; não escrevo por você.</p>
+        <p class="end"><a class="stamp" href={mail}>Pedir orçamento</a></p>
       </section>
 
       <footer><a href={SITE.url}>indiolibanes.dev</a></footer>
@@ -99,25 +112,61 @@ const samples = [
 </html>
 
 <style>
-  :root { color-scheme: light; }
-  body { margin: 0; background: #f7f3ea; color: #25221d; font: 1.0625rem/1.7 Georgia, 'Times New Roman', serif; }
-  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem; }
-  h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: 1.1; margin: 0.4rem 0 1rem; font-weight: 400; }
-  h2 { font-weight: 400; border-top: 1px solid #d8d0bf; padding-top: 2rem; margin-top: 3rem; }
-  h3 { font-size: 1.1rem; margin: 0 0 0.3rem; }
-  .eyebrow, figcaption { font: 600 0.75rem/1.4 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #7a5a22; }
-  .lead { font-size: 1.25rem; }
-  .button { display: inline-block; background: #25221d; color: #f7f3ea; text-decoration: none; padding: 0.7rem 1.4rem; border-radius: 2rem; font-family: system-ui, sans-serif; }
-  a:focus-visible { outline: 3px solid #7a5a22; outline-offset: 3px; }
-  .offers { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
-  .offers p { margin: 0; }
-  .aside { font-style: italic; }
-  article { margin-top: 2rem; }
-  .pair { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-  figure { margin: 0; padding: 1rem 1.25rem; border: 1px solid #d8d0bf; border-radius: 0.625rem; }
-  figure.after { background: #fffdf8; border-color: #7a5a22; }
-  blockquote { margin: 0.5rem 0 0; }
-  .notes { font-size: 0.95rem; color: #575044; }
-  footer { margin-top: 4rem; }
+  @font-face { font-family: 'Svc Book'; src: url('../../../assets/fonts/Bookman Bold.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Svc Hand'; src: url('../../../assets/fonts/Caveat-Variable.woff') format('woff'); font-display: swap; }
+  @font-face { font-family: 'Svc Mono'; src: url('../../../assets/fonts/Latin-Modern-Mono-Regular.woff') format('woff'); font-display: swap; }
+
+  :root { color-scheme: light; --ink: #231b2e; --red: #c4311f; --green: #0c6b55; --amber: #e8a21a; --violet: #5b2a8c; --paper: #fffaf0; --desk: #2a1b3d; }
+  body { margin: 0; background: var(--desk); color: var(--ink); font: 1.0625rem/1.7 Georgia, 'Times New Roman', serif; }
+  main { max-width: 52rem; margin: 2rem auto; padding: 3.5rem clamp(1.25rem, 6vw, 4rem); background: var(--paper); box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.45), 0.6rem 0.6rem 0 var(--amber); }
+  header, .end { text-align: center; }
+  h1, h2, h3 { font-family: 'Svc Book', Georgia, serif; font-weight: 400; }
+  h1 { font-size: clamp(2.4rem, 8vw, 4.2rem); line-height: 1.5; margin: 0.5rem 0; }
+  h1 del { position: relative; text-decoration: none; color: #8d8496; font-size: 0.6em; }
+  h1 del::after { content: ''; position: absolute; left: -4%; right: -4%; top: 55%; height: 0.1em; background: var(--red); transform: rotate(-4deg); transform-origin: left; animation: strike 0.7s 0.5s ease-out both; }
+  h1 ins { text-decoration: none; font-family: 'Svc Hand', cursive; color: var(--red); margin-left: 0.3em; display: inline-block; border-bottom: 0.06em solid var(--amber); animation: write 0.9s 1.2s ease-out both; }
+  h2 { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 4rem 0 1.5rem; }
+  h2::before, h2::after { content: ''; flex: 1; border-top: 0.2rem double var(--violet); }
+  h2 span, .eyebrow, legend, fieldset, footer, .steps b { font-family: 'Svc Mono', ui-monospace, monospace; }
+  h2 span { font-size: 0.9rem; color: var(--red); }
+  h3 { margin: 0; font-size: 1.15rem; }
+  .eyebrow { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--violet); }
+  .lead { font-size: 1.2rem; max-width: 30rem; margin-inline: auto; }
+  .stamp { display: inline-block; font-family: 'Svc Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; text-decoration: none; color: var(--red); border: 0.2rem double var(--red); padding: 0.7rem 1.4rem; transform: rotate(-2deg); transition: transform 0.2s, background 0.2s, color 0.2s; }
+  .stamp:hover, .stamp:focus-visible { transform: rotate(0); background: var(--red); color: var(--paper); }
+  a:focus-visible, input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .offers { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); text-align: center; }
+  .offers li { --c: var(--red); border-top: 0.4rem solid var(--c); background: #fff; padding: 1rem; box-shadow: 0 0.2rem 0.8rem rgb(35 27 46 / 0.12); transition: transform 0.2s; }
+  .offers li:nth-child(2) { --c: var(--green); }
+  .offers li:nth-child(3) { --c: var(--violet); }
+  .offers li:hover { transform: translateY(-0.3rem) rotate(-0.6deg); }
+  .offers p { margin: 0.3rem 0 0; font-size: 0.98rem; }
+  .mark { display: block; font-size: 2.4rem; color: var(--c); line-height: 1.3; }
+  .hand { font-family: 'Svc Hand', cursive; font-size: 1.35rem; color: var(--violet); text-align: center; line-height: 1.3; }
+  .intro { text-align: center; max-width: 34rem; margin-inline: auto; }
+  article { margin-top: 2.5rem; text-align: center; }
+  fieldset { border: 0; padding: 0; margin: 0.6rem 0; display: flex; justify-content: center; }
+  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  label input { position: absolute; opacity: 0; }
+  label span { display: block; cursor: pointer; padding: 0.45rem 1rem; border: 1px solid var(--ink); font-size: 0.85rem; }
+  input:checked + span { background: var(--ink); color: var(--paper); }
+  .proof { background: #fff; border-left: 0.2rem solid var(--red); box-shadow: 0 0.2rem 0.8rem rgb(35 27 46 / 0.12); padding: 0 1.25rem 0.5rem; text-align: left; }
+  .proof .text { margin: 0; background: repeating-linear-gradient(transparent 0 2.3rem, #e4dcef 2.3rem calc(2.3rem + 1px)); line-height: calc(2.3rem + 1px); padding-top: 0.1rem; }
+  .proof del { color: var(--red); text-decoration-thickness: 0.12em; }
+  .proof ins { color: var(--green); background: #dff3e9; text-decoration: none; margin-left: 0.25em; }
+  .notes { list-style: none; padding: 0; margin: 0.6rem 0; }
+  .notes li::before { content: '↳ '; color: var(--red); }
+  article:has(input[value='antes']:checked) ins, article:has(input[value='depois']:checked) del, article:has(input:not([value='marcado']):checked) .notes { display: none; }
+  article:has(input[value='antes']:checked) del { color: inherit; text-decoration: none; }
+  article:has(input[value='depois']:checked) ins { color: inherit; background: none; margin: 0; }
+  .steps { list-style: none; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); counter-reset: s; text-align: center; }
+  .steps li { counter-increment: s; }
+  .steps li::before { content: counter(s); display: grid; place-content: center; width: 2.8rem; height: 2.8rem; margin: 0 auto 0.6rem; border-radius: 50%; background: var(--violet); color: var(--paper); box-shadow: 0 0 0 0.25rem var(--amber); }
+  .steps b { display: block; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; }
+  footer { margin-top: 3.5rem; text-align: center; font-size: 0.85rem; }
   footer a { color: inherit; }
+  @keyframes strike { from { transform: rotate(-4deg) scaleX(0); } }
+  @keyframes write { from { clip-path: inset(0 100% 0 0); } }
+  @media (max-width: 34rem) { main { margin: 0; box-shadow: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
 </style>
