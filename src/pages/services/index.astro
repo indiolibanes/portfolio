@@ -49,8 +49,13 @@ const views = [['marcado', 'Marcado'], ['antes', 'Antes'], ['depois', 'Depois']]
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
+    <canvas class="sky" aria-hidden="true"></canvas>
+    <div class="nebula" aria-hidden="true"></div>
     <main>
       <header>
+        <div class="orbit" aria-hidden="true">
+          <i style="--a:0deg">¶</i><i style="--a:90deg">§</i><i style="--a:180deg">⁁</i><i style="--a:270deg">✦</i>
+        </div>
         <p class="eyebrow">{PROFILE.name} · Escrita e documentação</p>
         <h1>
           Da <del>intenção</del><ins>ideia</ins> à expressão.
@@ -108,6 +113,67 @@ const views = [['marcado', 'Marcado'], ['antes', 'Antes'], ['depois', 'Depois']]
 
       <footer><a href={SITE.url}>indiolibanes.dev</a></footer>
     </main>
+
+    <script>
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.querySelector('canvas')!;
+      const ctx = canvas.getContext('2d')!;
+      let stars: { x: number; y: number; r: number; s: number; p: number }[] = [];
+      const resize = () => {
+        const d = Math.min(devicePixelRatio, 2);
+        canvas.width = innerWidth * d;
+        canvas.height = innerHeight * d;
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+        stars = Array.from({ length: Math.min(220, Math.round((innerWidth * innerHeight) / 6000)) }, () => ({
+          x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+          r: Math.random() * 1.4 + 0.3, s: Math.random() * 6 + 2, p: Math.random() * 6.3,
+        }));
+        draw(0);
+      };
+      // A shooting star crosses the sky every few seconds.
+      const draw = (ms: number) => {
+        const t = ms / 1000;
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        for (const star of stars) {
+          ctx.globalAlpha = 0.45 + 0.45 * Math.sin(t * 1.4 + star.p);
+          ctx.fillStyle = star.p > 5.6 ? '#ffc85c' : '#e8e4ff';
+          ctx.beginPath();
+          ctx.arc(star.x, (star.y + t * star.s) % innerHeight, star.r, 0, 6.3);
+          ctx.fill();
+        }
+        const k = (t % 7) / 1.1;
+        if (!still && k < 1) {
+          const n = Math.floor(t / 7);
+          const x = ((n * 0.37) % 1) * innerWidth + k * 320;
+          const y = ((n * 0.23) % 0.6) * innerHeight + k * 150;
+          const tail = ctx.createLinearGradient(x - 110, y - 52, x, y);
+          tail.addColorStop(0, 'transparent');
+          tail.addColorStop(1, '#fff');
+          ctx.globalAlpha = 1 - k;
+          ctx.strokeStyle = tail;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x - 110, y - 52);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      };
+      addEventListener('resize', resize);
+      resize();
+      if (!still) {
+        const loop = (ms: number) => { draw(ms); requestAnimationFrame(loop); };
+        requestAnimationFrame(loop);
+        // Sections rise into place; without script they are simply visible.
+        const seen = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
+        });
+        for (const el of document.querySelectorAll('h2, .offers li, article, .steps li')) {
+          el.classList.add('rise');
+          seen.observe(el);
+        }
+      }
+    </script>
   </body>
 </html>
 
@@ -116,13 +182,13 @@ const views = [['marcado', 'Marcado'], ['antes', 'Antes'], ['depois', 'Depois']]
   @font-face { font-family: 'Svc Hand'; src: url('../../../assets/fonts/Caveat-Variable.woff') format('woff'); font-display: swap; }
   @font-face { font-family: 'Svc Mono'; src: url('../../../assets/fonts/Latin-Modern-Mono-Regular.woff') format('woff'); font-display: swap; }
 
-  :root { color-scheme: light; --ink: #231b2e; --red: #c4311f; --green: #0c6b55; --amber: #e8a21a; --violet: #5b2a8c; --paper: #fffaf0; --desk: #2a1b3d; }
-  body { margin: 0; background: var(--desk); color: var(--ink); font: 1.0625rem/1.7 Georgia, 'Times New Roman', serif; }
-  main { max-width: 52rem; margin: 2rem auto; padding: 3.5rem clamp(1.25rem, 6vw, 4rem); background: var(--paper); box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.45), 0.6rem 0.6rem 0 var(--amber); }
+  :root { color-scheme: dark; --ink: #eeeaff; --red: #ff7f9c; --green: #62e6c4; --amber: #ffc85c; --violet: #b79bff; --paper: #0b0720; --glass: rgb(32 22 66 / 0.72); --line: rgb(183 155 255 / 0.28); }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.7 Georgia, 'Times New Roman', serif; }
+  main { position: relative; max-width: 52rem; margin: 0 auto; padding: 4rem clamp(1.25rem, 6vw, 4rem); overflow-x: clip; }
   header, .end { text-align: center; }
   h1, h2, h3 { font-family: 'Svc Book', Georgia, serif; font-weight: 400; }
   h1 { font-size: clamp(2.4rem, 8vw, 4.2rem); line-height: 1.5; margin: 0.5rem 0; }
-  h1 del { position: relative; text-decoration: none; color: #8d8496; font-size: 0.6em; }
+  h1 del { position: relative; text-decoration: none; color: #9a92c4; font-size: 0.6em; }
   h1 del::after { content: ''; position: absolute; left: -4%; right: -4%; top: 55%; height: 0.1em; background: var(--red); transform: rotate(-4deg); transform-origin: left; animation: strike 0.7s 0.5s ease-out both; }
   h1 ins { text-decoration: none; font-family: 'Svc Hand', cursive; color: var(--red); margin-left: 0.3em; display: inline-block; border-bottom: 0.06em solid var(--amber); animation: write 0.9s 1.2s ease-out both; }
   h2 { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 4rem 0 1.5rem; }
@@ -136,7 +202,7 @@ const views = [['marcado', 'Marcado'], ['antes', 'Antes'], ['depois', 'Depois']]
   .stamp:hover, .stamp:focus-visible { transform: rotate(0); background: var(--red); color: var(--paper); }
   a:focus-visible, input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 3px; }
   .offers { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); text-align: center; }
-  .offers li { --c: var(--red); border-top: 0.4rem solid var(--c); background: #fff; padding: 1rem; box-shadow: 0 0.2rem 0.8rem rgb(35 27 46 / 0.12); transition: transform 0.2s; }
+  .offers li { --c: var(--red); border-top: 0.4rem solid var(--c); background: var(--glass); border: 1px solid var(--line); padding: 1rem; box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 0.35); transition: transform 0.2s; }
   .offers li:nth-child(2) { --c: var(--green); }
   .offers li:nth-child(3) { --c: var(--violet); }
   .offers li:hover { transform: translateY(-0.3rem) rotate(-0.6deg); }
@@ -150,10 +216,10 @@ const views = [['marcado', 'Marcado'], ['antes', 'Antes'], ['depois', 'Depois']]
   label input { position: absolute; opacity: 0; }
   label span { display: block; cursor: pointer; padding: 0.45rem 1rem; border: 1px solid var(--ink); font-size: 0.85rem; }
   input:checked + span { background: var(--ink); color: var(--paper); }
-  .proof { background: #fff; border-left: 0.2rem solid var(--red); box-shadow: 0 0.2rem 0.8rem rgb(35 27 46 / 0.12); padding: 0 1.25rem 0.5rem; text-align: left; }
-  .proof .text { margin: 0; background: repeating-linear-gradient(transparent 0 2.3rem, #e4dcef 2.3rem calc(2.3rem + 1px)); line-height: calc(2.3rem + 1px); padding-top: 0.1rem; }
+  .proof { background: var(--glass); border-left: 0.2rem solid var(--red); box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 0.35); padding: 0 1.25rem 0.5rem; text-align: left; }
+  .proof .text { margin: 0; background: repeating-linear-gradient(transparent 0 2.3rem, rgb(183 155 255 / 0.18) 2.3rem calc(2.3rem + 1px)); line-height: calc(2.3rem + 1px); padding-top: 0.1rem; }
   .proof del { color: var(--red); text-decoration-thickness: 0.12em; }
-  .proof ins { color: var(--green); background: #dff3e9; text-decoration: none; margin-left: 0.25em; }
+  .proof ins { color: var(--green); background: rgb(98 230 196 / 0.14); text-decoration: none; margin-left: 0.25em; }
   .notes { list-style: none; padding: 0; margin: 0.6rem 0; }
   .notes li::before { content: '↳ '; color: var(--red); }
   article:has(input[value='antes']:checked) ins, article:has(input[value='depois']:checked) del, article:has(input:not([value='marcado']):checked) .notes { display: none; }
@@ -165,8 +231,22 @@ const views = [['marcado', 'Marcado'], ['antes', 'Antes'], ['depois', 'Depois']]
   .steps b { display: block; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; }
   footer { margin-top: 3.5rem; text-align: center; font-size: 0.85rem; }
   footer a { color: inherit; }
+  .sky, .nebula { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .nebula { background: radial-gradient(40rem 30rem at 15% 20%, rgb(120 60 220 / 0.35), transparent 70%), radial-gradient(36rem 28rem at 90% 55%, rgb(220 60 130 / 0.22), transparent 70%), radial-gradient(30rem 24rem at 30% 95%, rgb(20 150 170 / 0.22), transparent 70%); animation: drift 18s ease-in-out infinite alternate; }
+  header { position: relative; }
+  h1 { background: linear-gradient(100deg, #fff 30%, var(--amber), var(--red), var(--violet), #fff 75%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 9s linear infinite; position: relative; }
+  h1 ins { color: var(--red); text-shadow: 0 0 1.2rem rgb(255 127 156 / 0.7); }
+  .orbit { position: absolute; left: 50%; top: 7rem; width: min(40rem, 92%); aspect-ratio: 2.6; transform: translateX(-50%); pointer-events: none; border: 1px dashed var(--line); border-radius: 50%; }
+  .orbit i { position: absolute; font-style: normal; font-size: 1.5rem; color: var(--amber); text-shadow: 0 0 0.8rem var(--amber); offset-path: ellipse(50% 50% at 50% 50%); offset-rotate: 0deg; offset-distance: calc(var(--a) / 360deg * 100%); animation: orbit 24s linear infinite; }
+  .stamp { border-color: var(--amber); color: var(--amber); animation: pulse 2.8s ease-in-out infinite; }
+  .stamp:hover, .stamp:focus-visible { background: var(--amber); color: var(--paper); }
+  .rise { opacity: 0; transform: translateY(2rem); transition: opacity 0.7s, transform 0.7s; }
+  .rise.in { opacity: 1; transform: none; }
+  @keyframes drift { to { transform: translate3d(3%, -3%, 0) scale(1.12); } }
+  @keyframes shine { to { background-position: -300% 0; } }
+  @keyframes orbit { to { offset-distance: calc(var(--a) / 360deg * 100% + 100%); } }
+  @keyframes pulse { 50% { box-shadow: 0 0 1.4rem rgb(255 200 92 / 0.55); } }
   @keyframes strike { from { transform: rotate(-4deg) scaleX(0); } }
   @keyframes write { from { clip-path: inset(0 100% 0 0); } }
-  @media (max-width: 34rem) { main { margin: 0; box-shadow: none; } }
   @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
 </style>
