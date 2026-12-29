@@ -25,7 +25,7 @@ test('the banner and the single Studio link use the Essays host and have English
   assert.deepEqual(studio.match(/href=\{essaysHref\}/g), ['href={essaysHref}']);
   assert.doesNotMatch(studio, /https:\/\/horologiarius\.com/);
   const strings = banner.match(/data-locale-en="[^"]+"/g) ?? [];
-  assert.equal(strings.length, 4);
+  assert.equal(strings.length, 5);
 });
 
 test('banner is decorative-safe: no external requests, no scripts, sigils hidden from assistive tech', () => {

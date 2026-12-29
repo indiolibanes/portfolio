@@ -883,3 +883,6 @@ h3 {
     line-height: 1.03;
   }
 }
+
+footer a.footer-icon { display: inline-flex; align-items: center; justify-content: center; min-width: var(--target-min); min-height: var(--target-min); }
+.footer-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

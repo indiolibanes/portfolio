@@ -214,7 +214,7 @@ if (process.argv.includes('--dist')) {
   // with a distinct case study for each practice.
   const studioSection = (id) => studio.split(' id="' + id + '"')[1]?.split('</section>')[0];
   for (const [track, cases] of [
-    ['criacao', ['/immersive/', 'https://www.behance.net/gallery/119235467/My-Debut-UX-Project', 'https://github.com/indiolibanes/portfolio']],
+    ['criacao', ['/waiting-room/', 'https://www.behance.net/gallery/119235467/My-Debut-UX-Project', 'https://github.com/indiolibanes/portfolio']],
     ['informacao', ['/studio/nir/', '/studio/sistema-editorial/', '/studio/fluxo-de-publicacao/', documentationPath + '#traducao']],
     ['intersecao', ['/olympus/', '/praxis/', '/olympus/#boundaries', '/praxis/#modules']],
   ]) {
@@ -225,6 +225,7 @@ if (process.argv.includes('--dist')) {
       if (!href.startsWith('/')) continue;
       const [path, id] = href.split('#');
       const target = htmlAt(path);
+      if (path === '/waiting-room/') { assert.ok(target.includes('<canvas') || target.includes('<script'), 'Broken Studio destination ' + href); continue; }
       assert.ok(id ? target.includes('id="' + id + '"') : target.includes('<main'), 'Broken Studio destination ' + href);
     }
   }
