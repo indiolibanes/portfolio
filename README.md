@@ -136,12 +136,7 @@ A lua permanece fixa no mundo. Limites de renderização, pausa e movimento redu
 
 Sophia é a mascote/personagem autoral do portfólio.
 
-O site mantém dois modelos 3D porque possuem funções diferentes:
-
-- `public/experimental/sophia-alpha.glb` — protótipo rigado usado no retrato 3D progressivo da 404;
-- `public/experimental/sophia-7b-e1-latest.glb` — modelo usado no lounge 3D da 404.
-
-A 404 sempre possui fallback 2D. WebGL, redução de movimento, economia de dados ou falha de carregamento não impedem o acesso às ações de recuperação nem ao Tetris.
+A 404 usa apenas 2D. Redução de movimento, economia de dados ou falha de carregamento não impedem o acesso às ações de recuperação nem ao Tetris.
 
 O parecer textual da antiga fase 6H foi preservado de forma compacta em `docs/archive/sophia6h/`; screenshots, cópias de `dist/` e outros resultados gerados não permanecem mais na árvore principal.
 
@@ -294,7 +289,7 @@ O catálogo público mantém recursos visuais de cada personagem em `public/asse
 
 Os modelos e as bibliotecas privados da Shorekeeper ficam fora do Git e de `public/`. A rota tenta carregar o manifesto autenticado, verifica a integridade dos bytes e mantém importação local como alternativa. O publicador local atualiza o manifesto depois de verificar os uploads. A configuração e os objetos da conta de hospedagem exigem validação administrativa separada; não estão comprovados por um build local.
 
-As imagens Hsin e Sophia já existentes em diretórios de runtime (`public/assets/models/hsin`, `public/assets/animations/hsin`, `public/assets/scenes/hsin`, `public/experimental/`) permanecem em seus caminhos funcionais até auditoria de todos os consumidores. Em especial, o modelo Hsin atualmente servido por Pages é **público**, e não deve ser descrito como privado. A reorganização dos arquivos visuais não o transforma em privado. Uma futura migração de GLBs deve ocorrer em PR isolado, após análise de licenças, integridade, carga e URLs.
+As imagens Hsin e Sophia já existentes em diretórios de runtime (`public/assets/models/hsin`, `public/assets/animations/hsin`, `public/assets/scenes/hsin`) permanecem em seus caminhos funcionais até auditoria de todos os consumidores. Em especial, o modelo Hsin atualmente servido por Pages é **público**, e não deve ser descrito como privado. A reorganização dos arquivos visuais não o transforma em privado. Uma futura migração de GLBs deve ocorrer em PR isolado, após análise de licenças, integridade, carga e URLs.
 
 Ver `docs/asset-storage/README.md` para o catálogo e o contrato de armazenamento.
 
