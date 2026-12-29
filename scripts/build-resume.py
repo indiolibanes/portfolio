@@ -51,14 +51,14 @@ styles = {
     'section': ParagraphStyle('section', fontName='DejaVuBold', fontSize=10, leading=12.5, textColor=violet, spaceBefore=7, spaceAfter=3),
     'body': ParagraphStyle('body', fontName='DejaVu', fontSize=9.2, leading=13.2, textColor=ink, spaceAfter=3),
 }
-doc = SimpleDocTemplate(str(ROOT/'public'/'curriculo-kaue-alencar.pdf'), pagesize=A4, leftMargin=43, rightMargin=43, topMargin=34, bottomMargin=30, title='Kauê Alencar - Currículo', author='Kauê Alencar', subject='Creative Technologist, Information Architect, Essayist, escrita e experiências digitais')
+doc = SimpleDocTemplate(str(ROOT/'public'/'curriculo-kaue-alencar.pdf'), pagesize=A4, leftMargin=43, rightMargin=43, topMargin=34, bottomMargin=30, title='Kauê Alencar - Currículo', author='Kauê Alencar', subject='Creative Technologist, Information Architect, Scriptwriter, escrita e experiências digitais')
 story=[]
 def p(text, style='body'): story.append(Paragraph(text, styles[style]))
 def section(text): p(text, 'section')
 def link(text, url): return f'<link href="{url}" color="#514269">{text}</link>'
 
 p('Kauê Alencar', 'name')
-p('Creative Technologist | Information Architect | Essayist', 'role')
+p('Creative Technologist | Information Architect | Scriptwriter', 'role')
 def icon_link(icon, label, url):
     return link(f'<img src="{icons[icon]}" width="9" height="9" valign="-1"/> {label}', url)
 p('Três Lagoas, MS | '+link('contact@indiolibanes.dev','mailto:contact@indiolibanes.dev')+' | '+icon_link('whatsapp', '(55) 99138-9390', 'https://wa.me/5555991389390')+'<br/>'+icon_link('web','indiolibanes.dev','https://indiolibanes.dev')+' | '+icon_link('linkedin','linkedin.com/in/alencarkaue','https://www.linkedin.com/in/alencarkaue/')+' | '+icon_link('github','github.com/indiolibanes','https://github.com/indiolibanes'), 'contact')
@@ -66,7 +66,7 @@ story.append(HRFlowable(width='100%', thickness=.8, color=violet, spaceAfter=3))
 section('Perfil profissional')
 p('Crio narrativas e experiências digitais na interseção entre tecnologia, linguagem e estética. Minha atuação reúne pesquisa, escrita, arquitetura da informação e concepção de interfaces. Desenvolvo projetos autorais com inteligência artificial como apoio à prototipagem, à implementação e ao refinamento, com direção, revisão e validação humanas.')
 section('Competências')
-p('<b>Criação e conteúdo:</b> narrativa interativa, escrita para interfaces, pesquisa, curadoria, revisão editorial e UX design.<br/><b>Tecnologia e método:</b> prototipagem assistida por IA, requisitos, leitura e revisão de código, Git/GitHub, Markdown, Astro, Cloudflare Pages, acessibilidade e documentação técnica.')
+p('<b>Criação e conteúdo:</b> narrativa interativa, escrita para interfaces, pesquisa, curadoria, revisão editorial e UX design.<br/><b>Tecnologia e método:</b> prototipagem assistida por IA, requisitos, leitura e revisão de código, Git/GitHub, Markdown, Astro, Cloudflare Pages, Three.js com assistência de IA, acessibilidade e documentação técnica.')
 section('Projetos selecionados')
 p('<b>Sophia - Voo Prismático</b> | <link href="https://indiolibanes.dev/immersive/" color="#514269">indiolibanes.dev/immersive/</link><br/>Experiência interativa 3D que articula narrativa, direção de cena, tempo e câmera em uma jornada com a personagem Sophia.')
 p('<b>Olympus</b> | <link href="https://indiolibanes.dev/olympus/" color="#514269">indiolibanes.dev/olympus/</link><br/>Espaço de trabalho auto-hospedado para bibliotecas digitais, armazenamento em nuvem e assistentes de IA, nascido da RHEA. Atuação em escrita de interface, organização da informação e experiência de uso.')

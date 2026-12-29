@@ -3,12 +3,12 @@ import { CREATIVE_HOME, DOCUMENTATION_PATH, creativePageForPath } from './creati
 export const STUDIO_PATH = '/studio/';
 
 export const SITE = {
-  title: 'Kauê Alencar | Creative Technologist & Information Architect',
+  title: 'Kauê Alencar | Creative Technologist, Information Architect & Scriptwriter',
   description:
     'Portfólio de Kauê Alencar: desenvolvimento criativo, QA, interfaces e narrativa interativa, ao lado de documentação e gestão da informação.',
   url: 'https://indiolibanes.dev',
-  ogImage: '/og-portfolio.jpg?v=20261211-technologist',
-  ogImageAlt: 'Cartão cósmico de Kauê Alencar com a Sophia tridimensional escrevendo e os textos Creative Technologist & Information Architect, Technology · Language · Aesthetics.',
+  ogImage: '/og-portfolio.jpg?v=20261229-scriptwriter',
+  ogImageAlt: 'Cartão cósmico de Kauê Alencar com a Sophia tridimensional escrevendo e os textos Creative Technologist, Information Architect & Scriptwriter, Technology · Language · Aesthetics.',
 };
 
 export const RSS = {
@@ -89,7 +89,7 @@ export const PROFILE_TRACKS = [
     eyebrow: 'γ · Perfil criativo',
     title: 'Desenvolvimento criativo & QA',
     solves: 'Para vagas de front-end criativo, motion, design de interação e QA: construo interfaces narrativas e as testo até que se comportem como prometem.',
-    skills: ['Interfaces e motion', 'QA e testes automatizados', 'Acessibilidade e performance', 'Narrativa interativa'],
+    skills: ['Interfaces e motion', 'QA e testes automatizados', 'Acessibilidade e performance', 'Narrativa interativa', 'Three.js com IA'],
     cta: 'Ver o perfil criativo',
     path: '/creative/about/',
   },
