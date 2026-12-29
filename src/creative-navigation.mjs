@@ -16,7 +16,7 @@ export const CREATIVE_HOME = {
   id: 'inicio',
   label: 'Início',
   path: '/creative/',
-  description: 'Kauê Alencar, Creative Technologist, Information Architect & Scriptwriter: interfaces, motion, narrativa interativa e QA, com documentação e gestão da informação.',
+  description: 'Kauê Alencar, Creative Technologist, Scriptwriter & Information Architect: interfaces, motion, narrativa interativa e QA, com documentação e gestão da informação.',
   scenes: false,
 };
 export const DOCUMENTATION_PATH = '/documentation/';
