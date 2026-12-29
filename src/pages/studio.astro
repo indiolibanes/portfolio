@@ -52,7 +52,7 @@ const doc = PUBLIC_PAGES.documentation.path;
 type Copy = readonly [string, string];
 // Pictures of the pages themselves (captured from this site) and of the flight.
 const shots: Record<string, string | undefined> = {
-  rocket: '/assets/immersive-banner/sophia-rocket-still.webp',
+  rocket: '/assets/waiting-room/sophia-drift-poster.webp',
   commits: '/studio-works/portfolio.webp',
   nir: '/assets/spectrumlab-mark.svg',
   // The essay's own cover, served by the essays site.
@@ -92,10 +92,10 @@ const tracks = [
     href: creativeAnchorHref('lab'),
     projects: [
       {
-        name: 'Voo Prismático',
-        tag: ['Direção de cena', 'Scene direction'] as Copy,
-        text: ['Ritmo e câmera levam a Sophia da contagem regressiva a Saturno.', 'Rhythm and framing take Sophia from the countdown to Saturn.'] as Copy,
-        href: '/immersive/',
+        name: 'The Waiting Room',
+        tag: ['Narrativa interativa · Three.js', 'Interactive narrative · Three.js'] as Copy,
+        text: ['Um jogo curto: a Sophia acorda, salta e decola.', 'A short game: Sophia wakes up, jumps and lifts off.'] as Copy,
+        href: '/waiting-room/',
         art: 'rocket',
       },
       {

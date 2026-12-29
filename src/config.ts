@@ -106,7 +106,7 @@ export const PORTFOLIO_PROJECTS = [
   { id: 'documentacao', track: 'documentation', index: '04', label: 'Documentação' },
   { id: 'praxis-fluxo', track: 'documentation', index: '05', label: 'Praxis' },
   { id: 'rhea-acervo', track: 'documentation', index: '06', label: 'Olympus' },
-  { id: 'voo-prismatico', track: 'creative', index: '✦', label: 'Voo Prismático' },
+  { id: 'voo-prismatico', track: 'creative', index: '✦', label: 'The Waiting Room' },
   { id: 'rhea', track: 'creative', index: '01', label: 'Olympus' },
   { id: 'praxis', track: 'creative', index: '02', label: 'Praxis' },
   { id: 'reflexao', track: 'creative', index: '03', label: 'Reflexão' },
