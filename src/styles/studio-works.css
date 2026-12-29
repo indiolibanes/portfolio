@@ -152,3 +152,16 @@
     display: flex;
   }
 }
+
+/* Essay cover: the picture and its title drift in opposite directions, like a parallax. */
+.works .plate-parallax { position: relative; overflow: hidden; }
+.works .plate-parallax .shot { animation: parallax-cover 8s ease-in-out infinite alternate; }
+.parallax-word {
+  position: absolute; left: 50%; bottom: 8%; translate: -50% 0; pointer-events: none;
+  font-family: var(--font-display, Georgia, serif); font-size: clamp(1.4rem, 5vw, 2.6rem); letter-spacing: .08em;
+  color: #fff; text-shadow: 0 2px 14px #000c, -3px 0 0 #92223e88;
+  animation: parallax-word 8s ease-in-out infinite alternate;
+}
+@keyframes parallax-cover { from { transform: scale(1.1) translateX(-2.5%); } to { transform: scale(1.1) translateX(2.5%); } }
+@keyframes parallax-word { from { transform: translateX(12px); } to { transform: translateX(-12px); } }
+@media (prefers-reduced-motion: reduce) { .works .plate-parallax .shot, .parallax-word { animation: none; } }

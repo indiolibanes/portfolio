@@ -162,8 +162,8 @@ check('brand: looping avatar video replaces the K, keeps a still poster, honours
 const gavetas = read('src/styles/gavetas.css');
 check('drawers: header, menu drawer, legend and footer are translucent glass with a drifting tint',
   gavetas.includes('--drawer-tint') && gavetas.includes('backdrop-filter') && footer.includes("'--drawer-tint'") && read('src/layouts/BaseLayout.astro').includes('gavetas.css'));
-check('footer: sections and resume removed; mathematics canvas pauses off screen and respects reduced motion',
-  !footer.includes('footer-nav') && !footer.includes('resumePdf') && footer.includes('data-footer-math') && footer.includes('IntersectionObserver') && footer.includes('prefers-reduced-motion'));
+check('footer: sections removed, resume linked; mathematics canvas pauses off screen and respects reduced motion',
+  !footer.includes('footer-nav') && footer.includes('resumePdf') && footer.includes('data-footer-math') && footer.includes('IntersectionObserver') && footer.includes('prefers-reduced-motion'));
 check('modes: transition uses Web Animations (flat modes zero CSS animation) and honours reduced motion',
   modes.includes('.animate(') && modes.includes("matchMedia('(prefers-reduced-motion: reduce)')") && modes.includes('reducedMotion.matches'));
 check('modes: pointer locked while the comet runs, and announced to screen readers',
