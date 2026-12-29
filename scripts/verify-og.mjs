@@ -23,7 +23,7 @@ assert.equal(new URL(site).protocol, 'https:');
 assert.match(imagePath, /^\/og-portfolio\.jpg\?v=[\w-]+$/);
 assert.match(alt, /Sophia/i);
 assert.doesNotMatch(alt, /não ironicamente/i);
-assert.match(alt, /Creative Technologist & Information Architect/i);
+assert.match(alt, /Creative Technologist, Information Architect & Scriptwriter/i);
 assert.match(alt, /Information Architect/i);
 assert.match(head, /property="og:site_name"/);
 assert.match(head, /property="og:image:alt"[\s\S]*?content=\{SITE\.ogImageAlt\}/);
