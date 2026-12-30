@@ -1,16 +1,19 @@
-// While the telescope scene loads, particles gather into atoms, the atoms into
-// molecules, and the molecules into the poster's composition. Canvas 2D only.
+// Loading stand-in for the telescope scene, independent of Three.js: plain canvas 2D,
+// ready at once. It only appears when the scene is still not ready as it comes into
+// view (slow network or device). Particles gather into atoms, atoms into molecules,
+// and molecules into the poster's composition.
 export function assembleObservatory(host: HTMLElement) {
   const image = host.querySelector<HTMLImageElement>('.observatory-poster img');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!image || motion.matches || !window.IntersectionObserver) return;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  // No 3D download is coming in these cases, so there is nothing to wait for.
+  if (!image || motion.matches || connection?.saveData || !window.WebGL2RenderingContext || !window.IntersectionObserver) return;
+  const settled = () => 'ready' in host.dataset || 'static' in host.dataset;
   const canvas = document.createElement('canvas');
   canvas.className = 'assembly';
   canvas.setAttribute('aria-hidden', 'true');
   const context = canvas.getContext('2d');
   if (!context) return;
-  host.append(canvas);
-  host.dataset.assembly = 'forming';
 
   const finish = () => {
     observer.disconnect();
@@ -20,9 +23,14 @@ export function assembleObservatory(host: HTMLElement) {
   const observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
+    if (settled()) return;
+    host.append(canvas);
+    host.dataset.assembly = 'forming';
     image.loading = 'eager';
-    image.decode().then(run).catch(finish);
-  }, { threshold: 0.3 });
+    // A short grace period: a scene that arrives within it never shows the particles.
+    const grace = new Promise((resolve) => setTimeout(resolve, 350));
+    Promise.all([image.decode(), grace]).then(() => (settled() ? finish() : run())).catch(finish);
+  }, { threshold: 0.05 });
   observer.observe(host);
 
   function run() {
@@ -74,7 +82,6 @@ export function assembleObservatory(host: HTMLElement) {
 
     const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
     const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-    const settled = () => 'ready' in host.dataset || 'static' in host.dataset;
     let time = 0, last = performance.now(), landed = 0;
     const began = last;
 
