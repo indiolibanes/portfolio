@@ -5,7 +5,7 @@ import Both from '../../components/Both.astro';
 import { PROFILE, SITE } from '../../config';
 
 const title = 'Writing and editing · Kauê Alencar';
-const description = 'Editing, proofreading and documentation, with before and after examples.';
+const description = 'Editing, proofreading, documentation and practical website reviews, with service packages and before and after examples.';
 const mail = `mailto:${PROFILE.email}?subject=${encodeURIComponent('Writing quote / Orçamento de texto')}`;
 
 type Text = { en: string; pt: string };
@@ -14,6 +14,18 @@ const offers: { mark: string; name: Text; text: Text }[] = [
   { mark: '⁁', name: { en: 'Content editing', pt: 'Edição de conteúdo' }, text: { en: 'Reordering ideas, cutting and shaping the argument.', pt: 'Reorganização de ideias, cortes e estrutura do argumento.' } },
   { mark: '§', name: { en: 'Documentation', pt: 'Documentação' }, text: { en: 'Guides, instructions and pages that explain a service or product.', pt: 'Guias, instruções e páginas que explicam um serviço ou produto.' } },
 ];
+
+// Independent starting prices for each market; never a live FX conversion.
+const packages: { name: Text; scope: Text; brl: number; usd: number }[] = [
+  { name: { en: 'Proofreading', pt: 'Revisão textual' }, scope: { en: 'Up to 500 words: spelling, grammar and clarity, with tracked or explained changes.', pt: 'Até 500 palavras: ortografia, gramática e clareza, com alterações marcadas ou explicadas.' }, brl: 80, usd: 20 },
+  { name: { en: 'Content editing', pt: 'Edição de conteúdo' }, scope: { en: 'One short page or article (up to 700 words): structure, tone and readability.', pt: 'Uma página ou artigo curto (até 700 palavras): estrutura, tom e legibilidade.' }, brl: 120, usd: 30 },
+  { name: { en: 'Document formatting', pt: 'Formatação de documentos' }, scope: { en: 'Up to five simple pages: headings, styles and consistent layout; editable file and PDF.', pt: 'Até cinco páginas simples: títulos, estilos e layout consistente; arquivo editável e PDF.' }, brl: 100, usd: 25 },
+  { name: { en: 'Documentation', pt: 'Documentação' }, scope: { en: 'One guide, README or checklist of up to three pages, based on the material you supply.', pt: 'Um guia, README ou checklist de até três páginas, com base no material fornecido.' }, brl: 150, usd: 40 },
+  { name: { en: 'Website and interface review', pt: 'Revisão de site e interface' }, scope: { en: 'Up to five public pages, or one agreed user journey: mobile and desktop checks, text suggestions and a prioritised issue report with screenshots.', pt: 'Até cinco páginas públicas ou um fluxo combinado: testes no celular e desktop, sugestões de texto e relatório priorizado com capturas de tela.' }, brl: 150, usd: 40 },
+  { name: { en: 'Short script', pt: 'Roteiro curto' }, scope: { en: 'One video script of up to two minutes, based on your brief and references.', pt: 'Um roteiro para vídeo de até dois minutos, a partir do briefing e das referências.' }, brl: 120, usd: 30 },
+];
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 0 });
 
 // Each sample is a marked-up proof: [kept] strings, { out } removed, { in } added.
 type Part = string | { out: string } | { in: string };
@@ -58,9 +70,9 @@ const samples: { id: string; kind: Text; en: Proof; pt: Proof }[] = [
 ];
 const views: [string, Text][] = [['marked', { en: 'Marked', pt: 'Marcado' }], ['before', { en: 'Before', pt: 'Antes' }], ['after', { en: 'After', pt: 'Depois' }]];
 const steps: [Text, Text][] = [
-  [{ en: 'Reading', pt: 'Leitura' }, { en: 'You send the text, its length, audience, goal and deadline.', pt: 'Você envia o texto, o tamanho, o público, o objetivo e o prazo.' }],
+  [{ en: 'Reading', pt: 'Leitura' }, { en: 'You send the material or website, its scope, audience, goal and deadline.', pt: 'Você envia o material ou site, o escopo, o público, o objetivo e o prazo.' }],
   [{ en: 'Agreement', pt: 'Acordo' }, { en: 'I quote a fixed price for a defined delivery before starting.', pt: 'Antes de começar, passo um valor fechado para uma entrega definida.' }],
-  [{ en: 'Delivery', pt: 'Entrega' }, { en: 'You get the edited text, with the changes explained.', pt: 'Você recebe a versão revisada, com as alterações explicadas.' }],
+  [{ en: 'Delivery', pt: 'Entrega' }, { en: 'You get the agreed deliverable, with the changes or findings explained.', pt: 'Você recebe a entrega combinada, com as alterações ou os resultados explicados.' }],
 ];
 ---
 
@@ -96,7 +108,7 @@ const steps: [Text, Text][] = [
           <span data-l="pt" lang="pt-BR">Da <del>intenção</del> <ins>ideia</ins> à expressão.</span>
         </h1>
         <p class="lead"><Both en="I help writers and small businesses make their texts clearer and better structured, keeping their intention and voice." pt="Ajudo autores e pequenos negócios a tornar textos mais claros e bem estruturados, preservando a intenção e a voz de quem escreveu." /></p>
-        <p><a class="cta" href={mail}><Both en="Ask for a quote" pt="Pedir orçamento" /></a></p>
+        <p class="header-actions"><a class="cta" href={mail}><Both en="Ask for a quote" pt="Pedir orçamento" /></a><a class="prices-link" href="#pricing"><Both en="See packages and prices" pt="Ver pacotes e preços" /></a></p>
       </header>
 
       <section aria-labelledby="offer">
@@ -114,12 +126,32 @@ const steps: [Text, Text][] = [
         <p class="intro"><Both en="I work mainly in Portuguese. Ask me before sending English text." pt="Trabalho principalmente em português. Para textos em inglês, consulte antes." /></p>
       </section>
 
+      <section aria-labelledby="pricing">
+        <h2 id="pricing"><Both en="Packages and prices" pt="Pacotes e preços" /></h2>
+        <p class="intro"><Both en="Small, well-defined assignments for individuals and businesses. Each package includes one round of adjustments to the agreed scope." pt="Trabalhos pequenos e bem definidos para profissionais e empresas. Cada pacote inclui uma rodada de ajustes dentro do escopo combinado." /></p>
+        <table class="pricing-table" aria-labelledby="pricing">
+          <thead>
+            <tr><th scope="col"><Both en="Service and deliverable" pt="Serviço e entrega" /></th><th scope="col"><Both en="From" pt="A partir de" /></th></tr>
+          </thead>
+          <tbody>
+            {packages.map((item) => (
+              <tr>
+                <th scope="row"><strong><Both {...item.name} /></strong><span class="package-scope"><Both {...item.scope} /></span></th>
+                <td><Both en={usd.format(item.usd)} pt={brl.format(item.brl)} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="intro"><Both en="These are starting prices in US dollars (USD). I confirm the fixed quote and delivery date after seeing the material or website. Larger assignments and implementation work are quoted separately." pt="Valores iniciais em reais (BRL). Confirmo o orçamento fechado e o prazo após analisar o material ou site. Trabalhos maiores e implementação são orçados à parte." /></p>
+        <p class="end"><a class="cta" href={mail}><Both en="Request a package quote" pt="Solicitar orçamento" /></a></p>
+      </section>
+
       <section aria-labelledby="scope">
         <h2 id="scope"><Both en="Scope" pt="Escopo" /></h2>
         <ul class="steps scope">
-          <li><b><Both en="Good fit" pt="Indicado para" /></b><Both en="Short articles, about pages, portfolio texts and professional introductions." pt="Artigos curtos, páginas de apresentação, textos de portfólio e apresentações profissionais." /></li>
-          <li><b><Both en="Included" pt="Incluído" /></b><Both en="Language corrections, suggestions on clarity and structure, notes on style and one round of adjustments." pt="Correções de português, sugestões de clareza e organização, comentários de estilo e uma rodada de ajustes." /></li>
-          <li><b><Both en="Not offered" pt="Não faço" /></b><Both en="Whole books, specialised academic review or technical validation. In health texts, clinical accuracy stays with a qualified professional." pt="Livros inteiros, revisão acadêmica especializada ou validação técnica. Em textos de saúde, a precisão clínica fica com um profissional qualificado." /></li>
+          <li><b><Both en="Good fit" pt="Indicado para" /></b><Both en="Short articles, about pages, portfolio texts, simple documents, interface text and short scripts." pt="Artigos curtos, páginas de apresentação, textos de portfólio, documentos simples, textos de interface e roteiros curtos." /></li>
+          <li><b><Both en="Included" pt="Incluído" /></b><Both en="The deliverable described in the chosen package and one round of adjustments to the agreed scope." pt="A entrega descrita no pacote escolhido e uma rodada de ajustes dentro do escopo combinado." /></li>
+          <li><b><Both en="Not offered" pt="Não faço" /></b><Both en="Whole books, specialised academic review, legal or clinical validation and security certification. Website reviews report observed issues; fixes are quoted separately." pt="Livros inteiros, revisão acadêmica especializada, validação jurídica ou clínica e certificação de segurança. A revisão de sites identifica problemas observados; correções são orçadas à parte." /></li>
         </ul>
       </section>
 
@@ -281,6 +313,17 @@ const steps: [Text, Text][] = [
   .lead { font-size: 1.2rem; max-width: 30rem; margin-inline: auto; }
   .offers { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); text-align: center; }
   .offers li { --c: var(--red); border-top: 0.4rem solid var(--c); background: var(--glass); border: 1px solid var(--line); padding: 1rem; box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 0.35); transition: transform 0.2s; }
+  .header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.75rem 1.2rem; }
+  .prices-link { color: var(--ink); text-underline-offset: 0.25em; }
+  #pricing { scroll-margin-top: 5rem; }
+  .pricing-table { width: 100%; border: 1px solid var(--line); border-radius: 1.25rem; border-spacing: 0; background: var(--glass); text-align: left; }
+  .pricing-table th, .pricing-table td { padding: 0.9rem clamp(0.65rem, 2.8vw, 1.2rem); vertical-align: top; }
+  .pricing-table thead th { color: var(--violet); font-size: 0.85rem; }
+  .pricing-table tbody th, .pricing-table tbody td { border-top: 1px solid var(--line); }
+  .pricing-table tbody th { font-weight: 400; overflow-wrap: anywhere; }
+  .pricing-table td, .pricing-table thead th:last-child { text-align: right; white-space: nowrap; }
+  .pricing-table td { color: var(--amber); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .package-scope { display: block; margin-top: 0.25rem; font-size: 0.94rem; line-height: 1.5; }
   .offers li:nth-child(2) { --c: var(--green); }
   .offers li:nth-child(3) { --c: var(--violet); }
   .offers li:hover { transform: translateY(-0.3rem) rotate(-0.6deg); }
