@@ -90,7 +90,8 @@ try {
       const normalize = value => value.replace(/\s+/g, ' ').trim();
       const prefix = pt ? 'R$ ' : 'USD ';
       assert.equal(normalize(await writing.locator('[data-starting-price]').innerText()), prefix + (pt ? 80 : 20));
-      assert.equal(await writing.locator('a[data-quote]:visible').count(), 12);
+      assert.equal(await writing.locator('a[data-quote]:visible').count(), 13);
+      assert.ok((await writing.locator('a[data-quote="closing"]:visible').innerText()).includes(pt ? 'Descrever meu projeto' : 'Describe my project'));
       assert.equal(await writing.locator('[data-l="' + (pt ? 'en' : 'pt') + '"]:visible').count(), 0);
       assert.equal(await writing.locator('[data-package="formatting"]').count(), 0);
       const ctaNames = new Set();
