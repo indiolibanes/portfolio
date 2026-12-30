@@ -1,20 +1,20 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, AmbientLight, BoxGeometry, CanvasTexture, Color,
   CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  OrthographicCamera, PlaneGeometry, PointLight, Scene, Shape, ShapeGeometry, SphereGeometry,
-  Sprite, SpriteMaterial, SRGBColorSpace, Vector3, Quaternion, WebGLRenderer, PCFSoftShadowMap,
+  PerspectiveCamera, PlaneGeometry, PointLight, Scene, Shape, ShapeGeometry, SphereGeometry,
+  Sprite, SpriteMaterial, SRGBColorSpace, Vector3, Quaternion, WebGLRenderer, PCFShadowMap,
 } from 'three';
 import { fetchStudioModel, parseStudioModel } from '../../scenes/studio-model.mjs';
 import { createRig } from './studio-rig';
 import { rotateWorld } from '../../scenes/reach.mjs';
 import { standing } from './studio-choreography';
 import { dressSophia } from './studio-wardrobe';
-import { scribeFrame, scatter, random, FLOOR_SHEETS, LINES } from '../../scenes/writing-scribe/timeline.mjs';
+import { scribeFrame, scatter, random, ease, FLOOR_SHEETS, LINES } from '../../scenes/writing-scribe/timeline.mjs';
 
 const modelUrl = '/assets/characters/sophia/studio/sophia-v14.glb.gz';
-const pageWidth = .122, pageLength = .157;
-const deskY = .365, sheetY = deskY+.004;
-const pageX = -.215, pageZ = .31;
+const pageWidth = .13, pageLength = .165;
+const deskY = .325, sheetY = deskY+.004;
+const pageX = -.205, pageZ = .345;
 const axis = new Vector3(0,1,0);
 const vector = (x:number,y:number,z:number) => new Vector3(x,y,z);
 
@@ -127,118 +127,108 @@ export function mountWritingScribe() {
     let renderer:WebGLRenderer|undefined;
     try {
       renderer=new WebGLRenderer({canvas:canvas!,antialias:true,alpha:false,powerPreference:'low-power'});
-      renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
-      renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFSoftShadowMap;
-      const scene=new Scene();scene.background=new Color(0x100b08);
-      // Approximate the candle’s indirect warm bounce in the enclosed room; no second lamp.
-      scene.add(new AmbientLight(0xab876d,.62));
-      const camera=new OrthographicCamera(-.6,.6,.6,-.6,.01,6);
-      camera.position.set(-.52,.83,1.60);camera.lookAt(-.048,.34,.20);
+      renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+      renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFShadowMap;
+      const scene=new Scene();scene.background=new Color(0x0b0705);
+      // Barely any bounce light: everything that reads is lit by the one candle.
+      scene.add(new AmbientLight(0xa3836c,.62));
+      const camera=new PerspectiveCamera(27,1,.05,9);
       const mat=(color:number,roughness=.9)=>new MeshStandardMaterial({color,roughness});
-      const wood=new MeshStandardMaterial({color:0x9f8063,map:woodTexture(),roughness:.92});
-      const darkWood=mat(0x523523), floorMat=mat(0x685448);
+      const wood=new MeshStandardMaterial({color:0x8d6a4b,map:woodTexture(),roughness:.9});
+      const darkWood=mat(0x3d281a), floorMat=mat(0x4d3c33);
       const brass=new MeshStandardMaterial({color:0x9a6a35,roughness:.39,metalness:.65});
       function add(geo:any,material:any,x:number,y:number,z:number,parent:Group|Scene=scene){
         const mesh=new Mesh(geo,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
       }
       const box=(w:number,h:number,d:number,m:any,x:number,y:number,z:number,parent:Group|Scene=scene)=>add(new BoxGeometry(w,h,d),m,x,y,z,parent);
       const cylinder=(rt:number,rb:number,h:number,m:any,x:number,y:number,z:number,parent:Group|Scene=scene)=>add(new CylinderGeometry(rt,rb,h,20),m,x,y,z,parent);
-      // Dark, enclosed scriptorium: stone rear wall and floor, no windows or secondary lights.
-      box(4,.045,3,floorMat,0,-.024,.3);
-      const rand=random(73);const stoneMats=Array.from({length:7},(_,i)=>mat(0x564a41+i*0x030303));
-      for(let row=0;row<7;row++)for(let col=-4;col<5;col++){
-        const block=box(.28,.139,.085,stoneMats[Math.floor(rand()*7)],col*.285+(row%2)*.14,row*.145+.065,-.68);
+      // A bare stone room: floor and rear wall, no window and no other lamp.
+      box(5,.045,4,floorMat,-.17,-.024,.3);
+      const rand=random(73);const stoneMats=Array.from({length:7},(_,i)=>mat(0x4a3e37+i*0x030303));
+      for(let row=0;row<12;row++)for(let col=-8;col<8;col++){
+        const block=box(.28,.139,.085,stoneMats[Math.floor(rand()*7)],col*.285+(row%2)*.14,row*.145+.065,-.66);
         block.rotation.z=(rand()-.5)*.012;
       }
-      box(.075,1.15,.095,darkWood,-.68,.57,-.64);
-      box(.075,1.15,.095,darkWood,.66,.57,-.64);
-      box(1.45,.07,.10,darkWood,-.02,.96,-.64);
-      // Old plank desk, front edge and braces; seat behind it.
+      // The writing desk, its board and legs; a low stool under the habit.
       const desk=new Group();scene.add(desk);
-      for(let i=0;i<4;i++)box(.61,.025,.074,wood,-.205,deskY-.0125,.175+i*.076,desk);
-      for(const x of [-.47,.06])for(const z of [.19,.405])box(.04,.342,.04,wood,x,.171,z,desk);
-      box(.55,.039,.034,darkWood,-.205,.32,.423,desk);
-      box(.035,.045,.24,darkWood,-.47,.125,.30,desk);
-      box(.035,.045,.24,darkWood,.06,.125,.30,desk);
-      box(.25,.027,.23,wood,-.177,.155,.08);
-      for(const x of [-.27,-.083])for(const z of [-.005,.163])box(.028,.14,.028,darkWood,x,.07,z);
-      for(const x of [-.275,-.08])box(.025,.37,.025,wood,x,.215,-.02);
-      box(.25,.075,.024,wood,-.177,.372,-.02);
-      // One candle only. Its point light drives all lighting and shadows.
-      cylinder(.046,.038,.012,brass,-.427,deskY+.009,.405);
-      cylinder(.017,.026,.022,brass,-.427,deskY+.025,.405);
+      for(let i=0;i<3;i++)box(.55,.022,.075,wood,-.215,deskY-.011,.278+i*.076,desk);
+      for(const x of [-.465,.035])for(const z of [.27,.445])box(.034,.303,.034,darkWood,x,.151,z,desk);
+      box(.52,.03,.02,darkWood,-.215,deskY-.037,.458,desk);
+      cylinder(.095,.09,.028,wood,-.175,.158,.08);
+      for(const x of [-.235,-.115])for(const z of [.025,.135])box(.026,.148,.026,darkWood,x,.074,z);
+      // One candle only. Its point light drives the lighting and the shadows.
+      const cx=-.41, cz=.36;
+      cylinder(.044,.036,.012,brass,cx,deskY+.006,cz);
       const wax=mat(0xe8d6ad,.72);
-      cylinder(.018,.019,.115,wax,-.427,deskY+.087,.405);
+      cylinder(.017,.018,.105,wax,cx,deskY+.064,cz);
       for(let i=0;i<5;i++){
-        const a=rand()*Math.PI*2;const drop=add(new SphereGeometry(.005,8,8),wax,-.427+Math.cos(a)*.017,deskY+.101+rand()*.033,.405+Math.sin(a)*.017);
+        const a=rand()*Math.PI*2;const drop=add(new SphereGeometry(.0048,8,8),wax,cx+Math.cos(a)*.016,deskY+.075+rand()*.033,cz+Math.sin(a)*.016);
         drop.scale.y=2.9;
       }
-      cylinder(.0015,.0025,.016,mat(0x25150a),-.427,deskY+.151,.405);
-      const flamePos=vector(-.427,deskY+.17,.405);
-      const flame=add(new SphereGeometry(.010,16,16),new MeshBasicMaterial({color:0xffc369}),flamePos.x,flamePos.y,flamePos.z);
+      cylinder(.0014,.0022,.016,mat(0x25150a),cx,deskY+.124,cz);
+      const flamePos=vector(cx,deskY+.146,cz);
+      const flame=add(new SphereGeometry(.011,16,16),new MeshBasicMaterial({color:0xffc369}),flamePos.x,flamePos.y,flamePos.z);
       flame.scale.set(.68,2.05,.68);flame.castShadow=false;
-      const core=add(new SphereGeometry(.0055,12,12),new MeshBasicMaterial({color:0xfff4cd}),flamePos.x,flamePos.y-.004,flamePos.z);
+      const core=add(new SphereGeometry(.006,12,12),new MeshBasicMaterial({color:0xfff4cd}),flamePos.x,flamePos.y-.004,flamePos.z);
       core.scale.y=2;core.castShadow=false;
-      const candle=new PointLight(0xffbf83,.34,2.7,2);candle.position.copy(flamePos).add(vector(.008,.008,.004));candle.castShadow=true;
-      candle.shadow.mapSize.set(512,512);candle.shadow.camera.near=.035;candle.shadow.camera.far=2.7;candle.shadow.bias=-.002;candle.shadow.normalBias=.006;candle.shadow.radius=3;scene.add(candle);
-      // Optical glow belongs to the flame; it is not another light source.
-      const haloMap=texture(128,128,g=>{const grad=g.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'rgba(255,210,139,.72)');grad.addColorStop(.15,'rgba(255,155,59,.32)');grad.addColorStop(1,'rgba(255,137,32,0)');g.fillStyle=grad;g.fillRect(0,0,128,128);}).map;
-      const halo=new Sprite(new SpriteMaterial({map:haloMap,transparent:true,blending:AdditiveBlending,depthWrite:false}));halo.position.copy(flamePos);halo.scale.set(.19,.19,1);scene.add(halo);
-      // Ink bottle and an open exemplar. All manuscript textures are original procedural marks.
-      cylinder(.021,.025,.039,mat(0x28201d,.32),-.32,deskY+.022,.198);
-      cylinder(.012,.012,.013,mat(0x362a22,.5),-.32,deskY+.047,.198);
-      const referenceTex=parchment(42);drawInk(referenceTex.g,LINES,24);referenceTex.map.needsUpdate=true;
-      const refMat=new MeshStandardMaterial({map:referenceTex.map,side:DoubleSide,roughness:.98});
-      box(.169,.010,.118,mat(0x573126),-.08,deskY+.008,.255);
-      for(const x of [-.119,-.041]){
-        const leaf=add(new PlaneGeometry(.075,.107),refMat,x,deskY+.016,.255);leaf.rotation.x=-Math.PI/2;leaf.rotation.z=(x<-.1?.035:-.035);
-      }
+      const candle=new PointLight(0xffbd74,.58,2.8,1.35);candle.position.copy(flamePos).add(vector(.012,.035,.012));candle.castShadow=true;
+      candle.shadow.mapSize.set(1024,1024);candle.shadow.camera.near=.035;candle.shadow.camera.far=2.6;candle.shadow.bias=-.002;candle.shadow.normalBias=.006;candle.shadow.radius=4;scene.add(candle);
+      // The glow belongs to the flame; it is not another light source.
+      const haloMap=texture(128,128,g=>{const grad=g.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'rgba(255,210,139,.72)');grad.addColorStop(.15,'rgba(255,155,59,.3)');grad.addColorStop(1,'rgba(255,137,32,0)');g.fillStyle=grad;g.fillRect(0,0,128,128);}).map;
+      const halo=new Sprite(new SpriteMaterial({map:haloMap,transparent:true,blending:AdditiveBlending,depthWrite:false}));halo.position.copy(flamePos);halo.scale.set(.24,.24,1);scene.add(halo);
+      // The ink pot, beside the candle.
+      cylinder(.021,.025,.039,mat(0x1d1715,.3),-.345,deskY+.02,.285);
+      cylinder(.011,.011,.012,mat(0x362a22,.5),-.345,deskY+.045,.285);
       const blank=parchment(81);const written=parchment(81);const original=blank.g.getImageData(0,0,256,320);
       const pageMat=new MeshStandardMaterial({map:written.map,roughness:.96,side:DoubleSide});
       const pageGeo=new PlaneGeometry(pageWidth,pageLength,8,8);
       const sheet=add(pageGeo,pageMat,pageX,sheetY,pageZ);sheet.rotation.x=-Math.PI/2;
       const stackMat=new MeshStandardMaterial({map:blank.map,roughness:.96,side:DoubleSide});
       for(let i=0;i<5;i++){
-        const p=add(new PlaneGeometry(pageWidth,pageLength),stackMat,-.055,deskY+.005+i*.001,.379);
-        p.rotation.set(-Math.PI/2,0,(i-2)*.021);
+        const p=add(new PlaneGeometry(pageWidth,pageLength),stackMat,-.04,deskY+.002+i*.0007,.35);
+        p.rotation.set(-Math.PI/2,0,(i-2)*.03);
       }
-      const floorTex=parchment(109);drawInk(floorTex.g,LINES,55);floorTex.map.needsUpdate=true;
-      const paperMat=new MeshStandardMaterial({map:floorTex.map,roughness:.95,side:DoubleSide});
+      const paperMats=[55,91,140].map(seed=>{const tex=parchment(seed+54);drawInk(tex.g,seed===91?LINES-2:LINES,seed);tex.map.needsUpdate=true;return new MeshStandardMaterial({map:tex.map,roughness:.95,side:DoubleSide});});
       const scraps=Array.from({length:FLOOR_SHEETS},(_,index)=>{
         const geom=new PlaneGeometry(pageWidth,pageLength,5,5);
         const pos=geom.attributes.position;
         for(let i=0;i<pos.count;i++)pos.setZ(i,.005*Math.sin(pos.getX(i)*48+index)*Math.cos(pos.getY(i)*29));
         geom.computeVertexNormals();
-        const mesh=add(geom,paperMat,0,0,0);mesh.castShadow=false;
+        const mesh=add(geom,paperMats[index%3],0,0,0);mesh.castShadow=false;
         const s=scatter(index);mesh.position.set(s.x,s.y,s.z);mesh.rotation.set(-Math.PI/2+s.pitch,s.roll,s.yaw);
         return mesh;
       });
       // The feather is independently modelled, with a nib, rachis and broad tapering vane.
-      const quill=new Group();scene.add(quill);
+      const quill=new Group();scene.add(quill);quill.scale.setScalar(1.45);
       cylinder(.0022,.0006,.11,mat(0xc7a26a),0,.055,0,quill);
       const vane=new Shape();vane.moveTo(0,.066);vane.quadraticCurveTo(-.035,.094,-.018,.158);vane.quadraticCurveTo(.025,.14,0,.066);
-      const feather=add(new ShapeGeometry(vane,16),new MeshStandardMaterial({color:0xd4bea0,roughness:.9,side:DoubleSide}),0,0,0,quill);feather.rotation.y=.3;
+      const feather=add(new ShapeGeometry(vane,16),new MeshStandardMaterial({color:0xf1e2c4,emissive:0x2a2115,roughness:.9,side:DoubleSide}),0,0,0,quill);feather.rotation.y=.3;
       cylinder(.0013,.0013,.09,mat(0x6e4c31),0,.112,0,quill);
       // Tailor the original character rig in its rest pose before sitting it at the desk.
       const bytes=await fetchStudioModel(modelUrl,abort.signal);
-      const {scene:fox}=await parseStudioModel(bytes);
+      // The fur and face textures sit beside the model, so it needs the folder to resolve them.
+      const {scene:fox}=await parseStudioModel(bytes,modelUrl.slice(0,modelUrl.lastIndexOf('/')+1));
       if(disposed){renderer.dispose();return;}
       const wardrobe=dressSophia(fox,'scribe');
       scene.add(fox);
-      fox.traverse((node:any)=>{if(node.isMesh){ node.frustumCulled=false;node.castShadow=true;node.receiveShadow=false; if(node.material?.emissiveIntensity!==undefined)node.material.emissiveIntensity=0; }});
+      fox.traverse((node:any)=>{if(node.isMesh){ node.frustumCulled=false;node.castShadow=true;node.receiveShadow=false; }});
       const rig=createRig(fox);
       const tailBase=fox.getObjectByName('POC_TailBase')!;
       const tuckTail=new Quaternion().setFromAxisAngle(axis,1.18);
       let lastInk=-1,lastLanded=0;
-      const pose={...standing,hipY:-.108,hipZ:-.026,lz:.082,rz:.082,lx:.014,rx:-.014,lk:.13,rk:.13,chestPitch:.22,headPitch:.31,smile:.08,tail:.12};
+      const meshes:any[]=[];fox.traverse((node:any)=>{if(node.morphTargetDictionary)meshes.push(node);});
+      const pose={...standing,hipY:-.1,hipZ:-.02,lz:.085,rz:.085,lx:.016,rx:-.016,lk:.2,rk:.2,chestPitch:.16,headPitch:.1,smile:.35,tail:.5};
       const rightGrip=vector(0,0,0),leftGrip=vector(0,0,0);
       let lastSize='';
       const resize=()=>{
         const w=host!.clientWidth,h=host!.clientHeight;if(!w||!h)return;
         const key=w+'x'+h;if(key===lastSize)return;lastSize=key;
-        renderer!.setPixelRatio(Math.min(devicePixelRatio||1,1.5,1000/Math.max(w,h)));
+        renderer!.setPixelRatio(Math.min(devicePixelRatio||1,2,1100/Math.max(w,h)));
         renderer!.setSize(w,h,false);
-        const halfY=.57,halfX=halfY*w/h;camera.left=-halfX;camera.right=halfX;camera.top=halfY;camera.bottom=-halfY;camera.updateProjectionMatrix();
+        // A three-quarter view, pulled back far enough for her ears and the pages around her.
+        const aspect=w/h, distance=2.3*Math.max(1,.95/aspect), target=vector(-.14,.37,.17);
+        camera.position.set(.36,.34,.86).normalize().multiplyScalar(distance).add(target);
+        camera.lookAt(target);camera.aspect=aspect;camera.updateProjectionMatrix();
       };
       draw=(seconds:number)=>{
         const f=scribeFrame(seconds);
@@ -250,29 +240,38 @@ export function mountWritingScribe() {
         }
         const x=pageX-pageWidth*.406+f.stroke*pageWidth*.81;
         const z=pageZ-pageLength*.38+f.row*pageLength*.106;
-        const nib=vector(x,sheetY+.002+f.lift+.002*Math.sin(seconds*58),z);
-        if(!copy)nib.set(pageX+.045,sheetY+.027,pageZ+.035);
-        const penDirection=vector(-.016,.085,-.044).normalize();
-        rightGrip.copy(nib).addScaledVector(penDirection,.056);
-        if(active)rightGrip.lerp(vector(-.32,deskY+.096,.255),sweep?f.sweep:1);
-        const baseLeft=vector(pageX+.07,sheetY+.027,pageZ-.035);
-        const releasePoint=vector(.035,deskY+.096,.31);
+        const nib=vector(x,sheetY+.002+f.lift+.003*Math.abs(Math.sin(seconds*31)),z);
+        if(!copy)nib.set(pageX-.07,sheetY+.05,pageZ-.01);
+        const penDirection=vector(-.055,.085,.012).normalize();
+        rightGrip.copy(nib).addScaledVector(penDirection,.05);
+        // The other hand holds the page down, then snatches it up and flings it to the side.
+        const baseLeft=vector(pageX+.085,sheetY+.02,pageZ-.035);
+        const releasePoint=vector(.02,deskY+.17,.33);
         leftGrip.copy(baseLeft);
         if(sweep)leftGrip.lerp(releasePoint,f.sweep);
-        if(throwing)leftGrip.copy(releasePoint).lerp(vector(-.052,deskY+.05,.36),f.flight);
-        if(f.phase==='replace')leftGrip.set(-.052,deskY+.05,.37).lerp(baseLeft,f.replace);
-        rig.apply({...pose,headPitch:.31+(copy?.035*Math.sin(seconds*8):-.08*f.sweep),headYaw:active? .27*f.sweep: -.045,headRoll:copy?.018*Math.sin(seconds*10):-.08*f.sweep,chestYaw:.13*f.sweep*(active?1:0),chestPitch:.22-.055*f.sweep*(active?1:0)}, {ear:.06*Math.sin(seconds*3),tailLag:0,tailLift:0,time:seconds});
-        rotateWorld(tailBase,tuckTail);
-        rig.arms[0].solve(leftGrip,vector(.9,-.65,-.2));
-        rig.arms[1].solve(rightGrip,vector(-.9,-.7,-.1));
+        if(throwing)leftGrip.copy(releasePoint).lerp(baseLeft,ease(Math.max(0,f.flight*1.8-.8)));
+        const toss=sweep?f.sweep:throwing?1-ease(f.flight):0;
+        rig.apply({...pose,
+          headPitch:.1+(copy?.025*Math.sin(seconds*9):-.08*toss),
+          headYaw:-.1*(copy?1-.6*f.stroke:0)+.32*toss, headRoll:copy?.02*Math.sin(seconds*4.5):-.06*toss,
+          chestYaw:.16*toss, chestPitch:.16-.05*toss,
+        }, {ear:.05*Math.sin(seconds*3),tailLag:0,tailLift:0,time:seconds});
+        rig.arms[0].solve(leftGrip,vector(.9,-.55,-.2));
+        rig.arms[1].solve(rightGrip,vector(-.9,-.55,-.1));
         fox.updateMatrixWorld(true);
         const actualRight=rig.arms[1].joints[2].getWorldPosition(new Vector3());
-        quill.position.copy(actualRight).addScaledVector(penDirection,-.056);
+        quill.position.copy(actualRight).addScaledVector(penDirection,-.05);
         quill.quaternion.setFromUnitVectors(axis,penDirection);
+        // Eyes lowered to the page while copying, with an occasional blink.
+        const blink=Math.max(copy?.24:.05, Math.exp(-((((seconds%3.3)-3.1)/.07)**2)));
+        for(const mesh of meshes){
+          const keys=mesh.morphTargetDictionary,values=mesh.morphTargetInfluences;
+          values[keys.Blink_Both]=blink;values[keys.Smile]=.3+.4*toss;values[keys.BrowRaise]=.25*toss;
+        }
         // The sheet follows the non-writing hand through the sweep, flutters and lands.
         const landIndex=f.loop%FLOOR_SHEETS, target=scatter(landIndex,f.loop+1);
-        const releaseCenter=releasePoint.clone().add(vector(.04,-.025,.02));
-        sheet.rotation.set(-Math.PI/2,0,0);sheet.position.set(pageX,sheetY,pageZ);
+        const releaseCenter=releasePoint.clone().add(vector(.045,-.02,.03));
+        sheet.rotation.set(-Math.PI/2,0,0);sheet.position.set(pageX,sheetY,pageZ);sheet.scale.setScalar(1);
         const verts=pageGeo.attributes.position;
         for(let i=0;i<verts.count;i++)verts.setZ(i,throwing ? .011*Math.sin(verts.getX(i)*36+f.flight*11)*Math.sin(Math.PI*f.flight) : 0);
         verts.needsUpdate=true;pageGeo.computeVertexNormals();
@@ -280,10 +279,12 @@ export function mountWritingScribe() {
           sheet.position.lerp(releaseCenter,f.sweep);sheet.rotation.set(-Math.PI/2+.75*f.sweep,.3*f.sweep,-.38*f.sweep);
         } else if(throwing){
           sheet.position.copy(releaseCenter).lerp(vector(target.x,target.y,target.z),f.flight);
-          sheet.position.y+=.12*Math.sin(Math.PI*f.flight);
-          sheet.rotation.set(-Math.PI/2+.8*Math.sin(f.flight*Math.PI*2),.55*Math.sin(f.flight*9),-0.38+f.flight*(target.yaw+.38));
+          sheet.position.y+=.24*Math.sin(Math.PI*f.flight);
+          const air=Math.sin(Math.PI*f.flight);
+          sheet.rotation.set(-Math.PI/2+1.25*air,.5*Math.sin(f.flight*7)*air,-.38+f.flight*(target.yaw+.38));
+          sheet.scale.setScalar(1+.2*air);
         } else if(f.phase==='replace'){
-          sheet.position.set(-.055, sheetY+.008,.379);
+          sheet.position.set(-.04, sheetY+.006,.35);
           sheet.position.lerp(vector(pageX,sheetY,pageZ),f.replace);
           sheet.rotation.z=.09*(1-f.replace);
         }
@@ -293,7 +294,7 @@ export function mountWritingScribe() {
             p.position.set(s.x,s.y,s.z);p.rotation.set(-Math.PI/2+s.pitch,s.roll,s.yaw);
           }lastLanded=f.landed;
         }
-        candle.intensity=.34*(1+.06*Math.sin(seconds*13)+.035*Math.sin(seconds*29));
+        candle.intensity=.58*(1+.06*Math.sin(seconds*13)+.035*Math.sin(seconds*29));
         flame.scale.set(.68,2.05+.12*Math.sin(seconds*17),.68);flame.rotation.z=.12*Math.sin(seconds*7);
         halo.material.opacity=.82+.12*Math.sin(seconds*13);
         resize();

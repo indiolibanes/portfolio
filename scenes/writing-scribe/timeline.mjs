@@ -1,5 +1,5 @@
 // A bounded, deterministic loop: copy, sweep, release, then replace.
-export const COPY = 4.8, RELEASE = 5.18, LAND = 5.88, CYCLE = 6.55;
+export const COPY = 4.2, RELEASE = 4.5, LAND = 5.25, CYCLE = 5.7;
 export const LINES = 8, FLOOR_SHEETS = 42;
 export const clamp = x => Math.max(0, Math.min(1, x));
 export const ease = x => { x = clamp(x); return x*x*(3-2*x); };
@@ -25,8 +25,12 @@ export function random(seed) {
   let v = seed >>> 0;
   return () => { v = (Math.imul(v,1664525)+1013904223)>>>0; return v/4294967296; };
 }
+// A disorderly ring of pages round the desk, thicker on the side she throws towards (+x).
 export function scatter(index, generation=0) {
   const rand=random(129+index*317+generation*9137);
-  return {x:.125+rand()*.40, z:.02+rand()*.54, y:.005+(index%8)*.0017,
-    yaw:rand()*Math.PI*2, pitch:(rand()-.5)*.075, roll:(rand()-.5)*.075};
+  const thrown=rand()<.55;
+  return {x:thrown ? .02+rand()*.42 : -.72+rand()*1.14,
+    z:thrown ? .08+rand()*.62 : -.3+rand()*1.02,
+    y:.004+(index%14)*.0011,
+    yaw:rand()*Math.PI*2, pitch:(rand()-.5)*.16, roll:(rand()-.5)*.16};
 }
