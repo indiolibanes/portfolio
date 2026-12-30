@@ -125,16 +125,16 @@ export function mountWritingScribe() {
     let renderer:WebGLRenderer|undefined;
     try {
       renderer=new WebGLRenderer({canvas:canvas!,antialias:true,alpha:false,powerPreference:'low-power'});
-      renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=.85;
+      renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
       renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFSoftShadowMap;
       const scene=new Scene();scene.background=new Color(0x100b08);
       // Approximate the candle’s indirect warm bounce in the enclosed room; no second lamp.
-      scene.add(new AmbientLight(0xb58b65,.28));
+      scene.add(new AmbientLight(0xab876d,.62));
       const camera=new OrthographicCamera(-.6,.6,.6,-.6,.01,6);
-      camera.position.set(-.73,.89,1.60);camera.lookAt(-.048,.30,.20);
+      camera.position.set(-.52,.83,1.60);camera.lookAt(-.048,.34,.20);
       const mat=(color:number,roughness=.9)=>new MeshStandardMaterial({color,roughness});
       const wood=new MeshStandardMaterial({color:0x9f8063,map:woodTexture(),roughness:.92});
-      const darkWood=mat(0x3b2417), floorMat=mat(0x54433a);
+      const darkWood=mat(0x523523), floorMat=mat(0x685448);
       const brass=new MeshStandardMaterial({color:0x9a6a35,roughness:.39,metalness:.65});
       function add(geo:any,material:any,x:number,y:number,z:number,parent:Group|Scene=scene){
         const mesh=new Mesh(geo,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -143,7 +143,7 @@ export function mountWritingScribe() {
       const cylinder=(rt:number,rb:number,h:number,m:any,x:number,y:number,z:number,parent:Group|Scene=scene)=>add(new CylinderGeometry(rt,rb,h,20),m,x,y,z,parent);
       // Dark, enclosed scriptorium: stone rear wall and floor, no windows or secondary lights.
       box(4,.045,3,floorMat,0,-.024,.3);
-      const rand=random(73);const stoneMats=Array.from({length:7},(_,i)=>mat(0x302822+i*0x030303));
+      const rand=random(73);const stoneMats=Array.from({length:7},(_,i)=>mat(0x564a41+i*0x030303));
       for(let row=0;row<7;row++)for(let col=-4;col<5;col++){
         const block=box(.28,.139,.085,stoneMats[Math.floor(rand()*7)],col*.285+(row%2)*.14,row*.145+.065,-.68);
         block.rotation.z=(rand()-.5)*.012;
@@ -163,21 +163,21 @@ export function mountWritingScribe() {
       for(const x of [-.275,-.08])box(.025,.37,.025,wood,x,.215,-.02);
       box(.25,.075,.024,wood,-.177,.372,-.02);
       // One candle only. Its point light drives all lighting and shadows.
-      cylinder(.046,.038,.012,brass, .035,deskY+.009,.405);
-      cylinder(.017,.026,.022,brass, .035,deskY+.025,.405);
+      cylinder(.046,.038,.012,brass,-.427,deskY+.009,.405);
+      cylinder(.017,.026,.022,brass,-.427,deskY+.025,.405);
       const wax=mat(0xe8d6ad,.72);
-      cylinder(.018,.019,.115,wax, .035,deskY+.087,.405);
+      cylinder(.018,.019,.115,wax,-.427,deskY+.087,.405);
       for(let i=0;i<5;i++){
-        const a=rand()*Math.PI*2;const drop=add(new SphereGeometry(.005,8,8),wax, .035+Math.cos(a)*.017,deskY+.101+rand()*.033,.405+Math.sin(a)*.017);
+        const a=rand()*Math.PI*2;const drop=add(new SphereGeometry(.005,8,8),wax,-.427+Math.cos(a)*.017,deskY+.101+rand()*.033,.405+Math.sin(a)*.017);
         drop.scale.y=2.9;
       }
-      cylinder(.0015,.0025,.016,mat(0x25150a), .035,deskY+.151,.405);
-      const flamePos=vector( .035,deskY+.17,.405);
+      cylinder(.0015,.0025,.016,mat(0x25150a),-.427,deskY+.151,.405);
+      const flamePos=vector(-.427,deskY+.17,.405);
       const flame=add(new SphereGeometry(.010,16,16),new MeshBasicMaterial({color:0xffc369}),flamePos.x,flamePos.y,flamePos.z);
       flame.scale.set(.68,2.05,.68);flame.castShadow=false;
       const core=add(new SphereGeometry(.0055,12,12),new MeshBasicMaterial({color:0xfff4cd}),flamePos.x,flamePos.y-.004,flamePos.z);
       core.scale.y=2;core.castShadow=false;
-      const candle=new PointLight(0xffb867,.42,2.7,2);candle.position.copy(flamePos).add(vector(.008,.008,.004));candle.castShadow=true;
+      const candle=new PointLight(0xffbf83,.34,2.7,2);candle.position.copy(flamePos).add(vector(.008,.008,.004));candle.castShadow=true;
       candle.shadow.mapSize.set(512,512);candle.shadow.camera.near=.035;candle.shadow.camera.far=2.7;candle.shadow.bias=-.002;candle.shadow.normalBias=.006;candle.shadow.radius=3;scene.add(candle);
       // Optical glow belongs to the flame; it is not another light source.
       const haloMap=texture(128,128,g=>{const grad=g.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'rgba(255,210,139,.72)');grad.addColorStop(.15,'rgba(255,155,59,.32)');grad.addColorStop(1,'rgba(255,137,32,0)');g.fillStyle=grad;g.fillRect(0,0,128,128);}).map;
@@ -226,7 +226,7 @@ export function mountWritingScribe() {
       fox.traverse((node:any)=>{if(node.isMesh){ node.frustumCulled=false;node.castShadow=true;node.receiveShadow=false; if(node.material?.emissiveIntensity!==undefined)node.material.emissiveIntensity=0; }});
       const rig=createRig(fox);
       const tailBase=fox.getObjectByName('POC_TailBase')!;
-      const tuckTail=new Quaternion().setFromAxisAngle(axis,.95);
+      const tuckTail=new Quaternion().setFromAxisAngle(axis,1.18);
       let lastInk=-1,lastLanded=0;
       const pose={...standing,hipY:-.108,hipZ:-.026,lz:.082,rz:.082,lx:.014,rx:-.014,lk:.13,rk:.13,chestPitch:.22,headPitch:.31,smile:.08,tail:.12};
       const rightGrip=vector(0,0,0),leftGrip=vector(0,0,0);
@@ -236,7 +236,7 @@ export function mountWritingScribe() {
         const key=w+'x'+h;if(key===lastSize)return;lastSize=key;
         renderer!.setPixelRatio(Math.min(devicePixelRatio||1,1.5,1000/Math.max(w,h)));
         renderer!.setSize(w,h,false);
-        const halfY=.49,halfX=halfY*w/h;camera.left=-halfX;camera.right=halfX;camera.top=halfY;camera.bottom=-halfY;camera.updateProjectionMatrix();
+        const halfY=.57,halfX=halfY*w/h;camera.left=-halfX;camera.right=halfX;camera.top=halfY;camera.bottom=-halfY;camera.updateProjectionMatrix();
       };
       draw=(seconds:number)=>{
         const f=scribeFrame(seconds);
@@ -291,7 +291,7 @@ export function mountWritingScribe() {
             p.position.set(s.x,s.y,s.z);p.rotation.set(-Math.PI/2+s.pitch,s.roll,s.yaw);
           }lastLanded=f.landed;
         }
-        candle.intensity=.42*(1+.06*Math.sin(seconds*13)+.035*Math.sin(seconds*29));
+        candle.intensity=.34*(1+.06*Math.sin(seconds*13)+.035*Math.sin(seconds*29));
         flame.scale.set(.68,2.05+.12*Math.sin(seconds*17),.68);flame.rotation.z=.12*Math.sin(seconds*7);
         halo.material.opacity=.82+.12*Math.sin(seconds*13);
         resize();
