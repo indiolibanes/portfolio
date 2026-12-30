@@ -53,6 +53,99 @@ try {
       route.fulfill({body:coverFixture, contentType:'image/webp'}));
     return page;
   }
+  // The Writing landing is independently shareable, including the currency and
+  // the quote link of each package. Test the real built page at narrow widths.
+  const writingPackages = [
+    ['proofreading', 80, 20, 'Revisão textual', 'Proofreading'],
+    ['editing', 120, 30, 'Edição de conteúdo', 'Content editing'],
+    ['formatting', 100, 25, 'Formatação de documentos', 'Document formatting'],
+    ['documentation', 150, 40, 'Documentação técnica', 'Documentation'],
+    ['website-review', 150, 40, 'Revisão de site e interface', 'Website and interface review'],
+    ['script', 120, 30, 'Roteiro curto', 'Short script'],
+  ];
+  for (const width of [320, 390, 1280]) {
+    const writing = await browser.newPage({ viewport:{width,height:844}, locale:'pt-BR', reducedMotion:'reduce' });
+    const failures = [];
+    writing.on('pageerror', error => failures.push(error.message));
+    const outbound = [];
+    await writing.route('**/*', async route => {
+      if (new URL(route.request().url()).origin === origin) return route.continue();
+      outbound.push(route.request().url());
+      return route.abort();
+    });
+    assert.equal((await writing.goto(origin + '/writing/')).status(), 200);
+    await writing.locator('html[lang="pt-BR"]').waitFor();
+    assert.match(await writing.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
+    assert.equal(await writing.locator('.package-card').count(), 6);
+    assert.equal(await writing.locator('.sample-card').count(), 3);
+    const validateLanguage = async (lang) => {
+      const pt = lang === 'pt';
+      await writing.locator('html[data-lang="' + lang + '"]').waitFor();
+      const normalize = value => value.replace(/\s+/g, ' ').trim();
+      const prefix = pt ? 'R$ ' : 'USD ';
+      assert.equal(normalize(await writing.locator('[data-starting-price]').innerText()), prefix + (pt ? 80 : 20));
+      assert.equal(await writing.locator('a[data-quote]:visible').count(), 7);
+      assert.equal(await writing.locator('[data-l="' + (pt ? 'en' : 'pt') + '"]:visible').count(), 0);
+      for (const [id, brl, usd, ptName, enName] of writingPackages) {
+        const card = writing.locator('[data-package="' + id + '"]');
+        const title = pt ? ptName : enName;
+        assert.equal(normalize(await card.getByRole('heading').innerText()), title);
+        assert.equal(normalize(await card.locator('[data-price]').innerText()), prefix + (pt ? brl : usd));
+        const link = card.locator('a[data-quote]:visible');
+        assert.equal(await link.getAttribute('aria-label'), (pt ? 'Solicitar orçamento — ' : 'Request a quote — ') + title);
+        const href = new URL(await link.getAttribute('href'));
+        assert.equal(href.protocol, 'mailto:');
+        assert.equal(href.searchParams.get('subject'), (pt ? 'Orçamento — ' : 'Quote request — ') + title);
+        assert.ok(href.searchParams.get('body').includes(title));
+        assert.ok(href.searchParams.get('body').includes(pt ? 'Prazo desejado:' : 'Preferred deadline:'));
+        assert.ok(await link.evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width));
+      }
+      assert.ok(await writing.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Writing fits ' + width + 'px in ' + lang);
+    };
+    await validateLanguage('pt');
+    await writing.getByRole('link', {name:'Ver serviços e preços'}).click();
+    assert.equal(new URL(writing.url()).hash, '#pricing');
+    await writing.getByRole('button', {name:'English',exact:true}).click();
+    await validateLanguage('en');
+    assert.equal(new URL(writing.url()).searchParams.get('lang'), 'en');
+    assert.equal(new URL(writing.url()).hash, '#pricing');
+    await writing.reload();
+    await validateLanguage('en');
+    await writing.goto(origin + '/writing/?lang=pt');
+    await validateLanguage('pt');
+    const proof = writing.locator('.hero-sample');
+    await proof.getByText('Antes', {exact:true}).click();
+    assert.equal(await proof.locator('.proof:visible del').isVisible(), true);
+    assert.equal(await proof.locator('.proof:visible ins').isVisible(), false);
+    await proof.getByText('Depois', {exact:true}).click();
+    assert.equal(await proof.locator('.proof:visible del').isVisible(), false);
+    assert.equal(await proof.locator('.proof:visible ins').isVisible(), true);
+    await proof.getByText('Marcado', {exact:true}).click();
+    assert.equal(await proof.locator('.proof:visible del').isVisible(), true);
+    assert.equal(await proof.locator('.proof:visible ins').isVisible(), true);
+    assert.equal(await proof.locator('.proof:visible .notes').isVisible(), true);
+    await writing.getByText('Em quais idiomas você trabalha?', {exact:true}).click();
+    assert.equal(await writing.locator('.faq details[open]').count(), 1);
+    assert.equal(await writing.locator('.email-address').getAttribute('href'), 'mailto:' + (await writing.locator('.email-address').innerText()).trim());
+    assert.deepEqual(outbound, [], 'Writing makes no external requests on load or language change');
+    assert.deepEqual(failures, []);
+    if (evidence) await writing.screenshot({path:resolve(evidence,'writing-' + width + '.png'),fullPage:true});
+    await writing.close();
+  }
+  const englishWriting = await browser.newPage({viewport:{width:390,height:844}, locale:'en-US'});
+  await englishWriting.goto(origin + '/writing/');
+  await englishWriting.locator('html[lang="en"]').waitFor();
+  assert.match(await englishWriting.locator('[data-starting-price]').innerText(), /USD\s+20/);
+  await englishWriting.close();
+  const staticWriting = await browser.newPage({viewport:{width:320,height:844},javaScriptEnabled:false});
+  await staticWriting.goto(origin + '/writing/');
+  assert.equal(await staticWriting.locator('html').getAttribute('lang'), 'pt-BR');
+  assert.equal(await staticWriting.locator('.package-card:visible').count(),6);
+  assert.equal(await staticWriting.locator('a[data-quote]:visible').count(),7);
+  assert.ok(await staticWriting.locator('[data-package="proofreading"] a:visible').getAttribute('href'));
+  await staticWriting.close();
+  console.log('Writing Chromium: six scoped packages, two currencies, locale links, quote drafts, editing samples, responsive layout and no external requests.');
+
   const privateHost = 'https://private.horologiarius.com';
   const olympusHost = 'https://olympus.indiolibanes.dev';
   const scriniumUrl = olympusHost + '/rhea/scrinium/';

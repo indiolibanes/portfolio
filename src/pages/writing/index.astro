@@ -1,19 +1,38 @@
 ---
-// Writing and editing service. Published but unlisted: noindex, not in the
-// sitemap and not linked, until the offer is validated.
+// Commercial landing page, intentionally unlisted while the offer is being validated.
 import Both from '../../components/Both.astro';
 import { PROFILE, SITE } from '../../config';
 
-const title = 'Writing and editing · Kauê Alencar';
-const description = 'Editing, proofreading and documentation, with before and after examples.';
-const mail = `mailto:${PROFILE.email}?subject=${encodeURIComponent('Writing quote / Orçamento de texto')}`;
+const title = 'Escrita, documentação e revisão de sites · Kauê Alencar';
+const description = 'Revisão textual, edição, formatação, documentação, UX e roteiros. Pacotes com escopo definido e orçamento antes de começar.';
 
 type Text = { en: string; pt: string };
-const offers: { mark: string; name: Text; text: Text }[] = [
-  { mark: '¶', name: { en: 'Proofreading', pt: 'Revisão textual' }, text: { en: 'Correction, clarity and flow, without replacing your voice.', pt: 'Correção, clareza e fluidez, sem trocar a sua voz.' } },
-  { mark: '⁁', name: { en: 'Content editing', pt: 'Edição de conteúdo' }, text: { en: 'Reordering ideas, cutting and shaping the argument.', pt: 'Reorganização de ideias, cortes e estrutura do argumento.' } },
-  { mark: '§', name: { en: 'Documentation', pt: 'Documentação' }, text: { en: 'Guides, instructions and pages that explain a service or product.', pt: 'Guias, instruções e páginas que explicam um serviço ou produto.' } },
+type Language = keyof Text;
+type Package = { id: string; name: Text; scope: Text; brl: number; usd: number };
+
+// Independent starting prices for each market; never a live FX conversion.
+const packages: Package[] = [
+  { id: 'proofreading', name: { en: 'Proofreading', pt: 'Revisão textual' }, scope: { en: 'Make up to 500 words clear, correct and natural. Receive the revised text with changes marked or explained.', pt: 'Deixe até 500 palavras mais claras, corretas e naturais. Receba o texto revisado com alterações marcadas ou explicadas.' }, brl: 80, usd: 20 },
+  { id: 'editing', name: { en: 'Content editing', pt: 'Edição de conteúdo' }, scope: { en: 'Give your page or article a clearer structure, tone and flow. Up to 700 words, preserving the original meaning.', pt: 'Melhore a estrutura, o tom e a fluidez de uma página ou artigo. Até 700 palavras, preservando o sentido original.' }, brl: 120, usd: 30 },
+  { id: 'formatting', name: { en: 'Document formatting', pt: 'Formatação de documentos' }, scope: { en: 'Organise headings, styles and layout in up to five simple pages. Receive an editable document and a PDF. Academic style guides are not included.', pt: 'Organize títulos, estilos e apresentação de até cinco páginas simples. Receba o arquivo editável e o PDF. Não inclui normas como ABNT ou APA.' }, brl: 100, usd: 25 },
+  { id: 'documentation', name: { en: 'Documentation', pt: 'Documentação técnica' }, scope: { en: 'Turn supplied information into a practical guide, README or checklist of up to three pages.', pt: 'Transforme as informações que você fornece em um guia, README ou checklist prático de até três páginas.' }, brl: 150, usd: 40 },
+  { id: 'website-review', name: { en: 'Website and interface review', pt: 'Revisão de site e interface' }, scope: { en: 'Review up to five public pages or one agreed user journey on desktop and mobile. Receive a prioritised report with screenshots and text suggestions.', pt: 'Avalie até cinco páginas públicas ou um fluxo combinado no celular e no computador. Receba um relatório priorizado com capturas de tela e sugestões de texto.' }, brl: 150, usd: 40 },
+  { id: 'script', name: { en: 'Short script', pt: 'Roteiro curto' }, scope: { en: 'Turn a brief and references into a structured script for a video of up to two minutes.', pt: 'Transforme seu briefing e referências em um roteiro estruturado para vídeo de até dois minutos.' }, brl: 120, usd: 30 },
 ];
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 0 });
+const languages = ['pt', 'en'] as const;
+const quoteLabels: Text = { pt: 'Solicitar orçamento', en: 'Request a quote' };
+const genericQuote: Text = { pt: 'Projeto sob medida', en: 'Custom project' };
+const locale = (lang: Language) => lang === 'pt' ? 'pt-BR' : 'en';
+function quoteHref(lang: Language, item?: Package) {
+  const service = item?.name[lang] ?? genericQuote[lang];
+  const subject = lang === 'pt' ? 'Orçamento — ' + service : 'Quote request — ' + service;
+  const inquiry = lang === 'pt'
+    ? ['Olá, Kauê!', '', 'Gostaria de solicitar um orçamento para ' + service + '.', '', 'O que preciso:', 'Material, link ou volume:', 'Prazo desejado:', '', 'Obrigado!']
+    : ['Hi Kauê!', '', 'I would like a quote for ' + service + '.', '', 'Project goal:', 'Material, link or volume:', 'Preferred deadline:', '', 'Thank you!'];
+  return 'mailto:' + PROFILE.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(inquiry.join('\n'));
+}
 
 // Each sample is a marked-up proof: [kept] strings, { out } removed, { in } added.
 type Part = string | { out: string } | { in: string };
@@ -56,16 +75,16 @@ const samples: { id: string; kind: Text; en: Proof; pt: Proof }[] = [
     },
   },
 ];
-const views: [string, Text][] = [['marked', { en: 'Marked', pt: 'Marcado' }], ['before', { en: 'Before', pt: 'Antes' }], ['after', { en: 'After', pt: 'Depois' }]];
+const views: [string, Text][] = [['before', { en: 'Before', pt: 'Antes' }], ['after', { en: 'After', pt: 'Depois' }], ['marked', { en: 'Marked', pt: 'Marcado' }]];
 const steps: [Text, Text][] = [
-  [{ en: 'Reading', pt: 'Leitura' }, { en: 'You send the text, its length, audience, goal and deadline.', pt: 'Você envia o texto, o tamanho, o público, o objetivo e o prazo.' }],
-  [{ en: 'Agreement', pt: 'Acordo' }, { en: 'I quote a fixed price for a defined delivery before starting.', pt: 'Antes de começar, passo um valor fechado para uma entrega definida.' }],
-  [{ en: 'Delivery', pt: 'Entrega' }, { en: 'You get the edited text, with the changes explained.', pt: 'Você recebe a versão revisada, com as alterações explicadas.' }],
+  [{ en: 'Tell me what you need', pt: 'Conte o que precisa' }, { en: 'Send the material or website, the intended audience and your deadline.', pt: 'Envie o material ou site, o público e o prazo desejado.' }],
+  [{ en: 'Approve the quote', pt: 'Aprove o orçamento' }, { en: 'We agree on the scope, fixed price and deadline before I start.', pt: 'Combinamos escopo, valor fechado e prazo antes do início.' }],
+  [{ en: 'Receive the result', pt: 'Receba a entrega' }, { en: 'You get the agreed deliverable, with changes or findings explained and one round of adjustments.', pt: 'Você recebe a entrega combinada, com alterações ou resultados explicados e uma rodada de ajustes.' }],
 ];
 ---
 
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang="pt-BR" data-lang="pt">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -75,187 +94,204 @@ const steps: [Text, Text][] = [
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
-    <canvas class="sky" aria-hidden="true"></canvas>
-    <div class="nebula" aria-hidden="true"></div>
-    <div class="progress" aria-hidden="true"></div>
-    <nav class="bar">
-      <b>✦ KA</b>
-      <div class="segmented lang" role="group" aria-label="Language / Idioma">
-        <button type="button" data-set="en" aria-pressed="true">EN</button>
-        <button type="button" data-set="pt" aria-pressed="false">PT</button>
+    <a class="skip" href="#main"><Both pt="Ir para o conteúdo" en="Skip to content" /></a>
+    <nav class="bar" aria-label="Writing / Escrita">
+      <a class="brand" href={SITE.url}>
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-name">{PROFILE.name}</span>
+      </a>
+      <div class="nav-links">
+        <a href="#pricing"><Both pt="Serviços" en="Services" /></a>
+        <a href="#samples"><Both pt="Exemplos" en="Examples" /></a>
+        <a href="#contact"><Both pt="Contato" en="Contact" /></a>
+      </div>
+      <div class="segmented lang" role="group" aria-label="Idioma / Language">
+        <button type="button" data-set="pt" lang="pt-BR" aria-label="Português (Brasil)" aria-pressed="true">PT</button>
+        <button type="button" data-set="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
       </div>
     </nav>
-    <main>
-      <header>
-        <div class="orbit" aria-hidden="true">
-          <i style="--a:0deg">¶</i><i style="--a:90deg">§</i><i style="--a:180deg">⁁</i><i style="--a:270deg">✦</i>
+    <main id="main">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><Both pt="Escrita · Documentação · UX" en="Writing · Documentation · UX" /></p>
+          <h1><Both pt="Textos claros." en="Clear writing." /><span class="hero-accent"><Both pt="Informações bem organizadas." en="Well-organised information." /></span></h1>
+          <p class="lead"><Both pt="Ajudo profissionais e pequenas empresas a revisar textos, organizar documentos e melhorar a comunicação de seus produtos digitais." en="I help professionals and small businesses refine their writing, organise documents and improve communication across digital products." /></p>
+          <p class="hero-price"><Both pt="Pacotes a partir de" en="Packages starting at" /> <strong data-starting-price><Both pt={brl.format(Math.min(...packages.map((item) => item.brl)))} en={usd.format(Math.min(...packages.map((item) => item.usd)))} /></strong></p>
+          <div class="header-actions">
+            <a class="cta primary" href="#pricing"><Both pt="Ver serviços e preços" en="Explore services and prices" /><span aria-hidden="true">↓</span></a>
+            <a class="cta secondary" href="#contact"><Both pt="Solicitar orçamento" en="Request a quote" /></a>
+          </div>
+          <p class="assurance"><Both pt="Escopo e valor definidos antes de começar. Uma rodada de ajustes incluída." en="Scope and price agreed before work begins. One round of adjustments included." /></p>
         </div>
-        <p class="eyebrow">{PROFILE.name} · <Both en="Writing and documentation" pt="Escrita e documentação" /></p>
-        <h1>
-          <span data-l="en" lang="en">From <del>intention</del> <ins>idea</ins> to expression.</span>
-          <span data-l="pt" lang="pt-BR">Da <del>intenção</del> <ins>ideia</ins> à expressão.</span>
-        </h1>
-        <p class="lead"><Both en="I help writers and small businesses make their texts clearer and better structured, keeping their intention and voice." pt="Ajudo autores e pequenos negócios a tornar textos mais claros e bem estruturados, preservando a intenção e a voz de quem escreveu." /></p>
-        <p><a class="cta" href={mail}><Both en="Ask for a quote" pt="Pedir orçamento" /></a></p>
+        {samples.filter((sample) => sample.id === 'interface').map((sample) => (
+          <article class="sample-card hero-sample" aria-labelledby={sample.id}>
+            <p class="eyebrow"><Both pt="Uma amostra do método" en="A sample of the method" /></p>
+            <h2 id={sample.id}><Both {...sample.kind} /></h2>
+            <fieldset class="segmented sample-toggle">
+              <legend class="hidden"><Both pt="Versão exibida" en="Version shown" /></legend>
+              {views.map(([value, label]) => (
+                <label><input type="radio" name={'v-' + sample.id} value={value} checked={value === 'after'} /><span><Both {...label} /></span></label>
+              ))}
+            </fieldset>
+            {languages.map((lang) => (
+              <div class="proof" data-l={lang} lang={locale(lang)}>
+                <p class="proof-text">{sample[lang].parts.map((part) => typeof part === 'string' ? part : 'out' in part ? <Fragment><del>{part.out}</del> </Fragment> : <ins>{part.in}</ins>)}</p>
+                <ul class="notes">{sample[lang].notes.map((note) => <li>{note}</li>)}</ul>
+              </div>
+            ))}
+            <p class="sample-caption"><Both pt="Exemplo fictício." en="Fictional example." /> <a href="#samples"><Both pt="Veja outras revisões" en="See more edits" /></a></p>
+          </article>
+        ))}
       </header>
 
-      <section aria-labelledby="offer">
-        <h2 id="offer"><Both en="What I do" pt="O que faço" /></h2>
-        <ul class="offers">
-          {offers.map((offer) => (
-            <li>
-              <span class="mark" aria-hidden="true">{offer.mark}</span>
-              <h3><Both {...offer.name} /></h3>
-              <p><Both {...offer.text} /></p>
+      <section class="section" aria-labelledby="pricing">
+        <div class="section-head">
+          <h2 id="pricing"><Both pt="Escolha seu serviço" en="Choose your service" /></h2>
+          <p><Both pt="Pacotes para demandas pontuais, com entregas práticas e valores iniciais transparentes." en="Packages for focused assignments, with practical deliverables and transparent starting prices." /></p>
+        </div>
+        <ul class="packages">
+          {packages.map((item) => (
+            <li class="package-card" data-package={item.id} aria-labelledby={'package-' + item.id}>
+              <h3 id={'package-' + item.id}><Both {...item.name} /></h3>
+              <p class="package-scope"><Both {...item.scope} /></p>
+              <div class="package-bottom">
+                <p class="price"><span class="price-label"><Both pt="A partir de" en="Starting at" /></span><strong data-price><Both pt={brl.format(item.brl)} en={usd.format(item.usd)} /></strong></p>
+                {languages.map((lang) => (
+                  <a class="cta package-cta" data-quote={item.id} data-l={lang} lang={locale(lang)} href={quoteHref(lang, item)} aria-label={quoteLabels[lang] + ' — ' + item.name[lang]}>{quoteLabels[lang]}<span aria-hidden="true">↗</span></a>
+                ))}
+              </div>
             </li>
           ))}
         </ul>
-        <p class="hand"><Both en="on request: storytelling, copy and interface text (UX writing)" pt="sob consulta: narrativa, divulgação e textos de interface (UX writing)" /></p>
-        <p class="intro"><Both en="I work mainly in Portuguese. Ask me before sending English text." pt="Trabalho principalmente em português. Para textos em inglês, consulte antes." /></p>
+        <p class="pricing-note"><Both pt="Valores iniciais em reais (BRL). O orçamento fechado e o prazo dependem do material e do escopo. Projetos maiores ou implementação de alterações em sites são orçados à parte." en="I work primarily in Brazilian Portuguese: for English-language material, check with me first. Starting prices in US dollars (USD). The final fixed quote and deadline depend on the material and scope. Larger assignments or website implementation are quoted separately." /></p>
       </section>
 
-      <section aria-labelledby="scope">
-        <h2 id="scope"><Both en="Scope" pt="Escopo" /></h2>
-        <ul class="steps scope">
-          <li><b><Both en="Good fit" pt="Indicado para" /></b><Both en="Short articles, about pages, portfolio texts and professional introductions." pt="Artigos curtos, páginas de apresentação, textos de portfólio e apresentações profissionais." /></li>
-          <li><b><Both en="Included" pt="Incluído" /></b><Both en="Language corrections, suggestions on clarity and structure, notes on style and one round of adjustments." pt="Correções de português, sugestões de clareza e organização, comentários de estilo e uma rodada de ajustes." /></li>
-          <li><b><Both en="Not offered" pt="Não faço" /></b><Both en="Whole books, specialised academic review or technical validation. In health texts, clinical accuracy stays with a qualified professional." pt="Livros inteiros, revisão acadêmica especializada ou validação técnica. Em textos de saúde, a precisão clínica fica com um profissional qualificado." /></li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="samples">
-        <h2 id="samples"><Both en="On the editing desk" pt="Na mesa de revisão" /></h2>
-        <p class="intro"><Both en="Fictional examples that show the method, not client work." pt="Exemplos fictícios para mostrar o método, não trabalhos de clientes." /></p>
-        {samples.map((sample) => (
-          <article aria-labelledby={sample.id}>
-            <h3 id={sample.id}><Both {...sample.kind} /></h3>
-            <fieldset class="segmented">
-              <legend class="hidden"><Both en="Version shown" pt="Versão exibida" /></legend>
-              {views.map(([value, label]) => (
-                <label><input type="radio" name={`v-${sample.id}`} value={value} checked={value === 'marked'} /><span><Both {...label} /></span></label>
-              ))}
-            </fieldset>
-            {(['en', 'pt'] as const).map((l) => (
-              <div class="proof" data-l={l} lang={l === 'pt' ? 'pt-BR' : 'en'}>
-                <p class="text">{sample[l].parts.map((part) => typeof part === 'string' ? part : 'out' in part ? <Fragment><del>{part.out}</del> </Fragment> : <ins>{part.in}</ins>)}</p>
-                <ul class="hand notes">{sample[l].notes.map((note) => <li>{note}</li>)}</ul>
-              </div>
-            ))}
-          </article>
-        ))}
-      </section>
-
-      <section aria-labelledby="process">
-        <h2 id="process"><Both en="How it works" pt="Como funciona" /></h2>
+      <section class="section" aria-labelledby="process">
+        <div class="section-head">
+          <h2 id="process"><Both pt="Como funciona" en="How it works" /></h2>
+        </div>
         <ol class="steps">
-          {steps.map(([name, text]) => <li><b><Both {...name} /></b><Both {...text} /></li>)}
+          {steps.map(([name, detail]) => (
+            <li><h3><Both {...name} /></h3><p><Both {...detail} /></p></li>
+          ))}
         </ol>
-        <p class="intro"><Both en="I use AI tools as support and say where. In academic work, I edit what you wrote; I do not write it for you." pt="Uso ferramentas de IA como apoio e digo onde. Em trabalho acadêmico, reviso o que você escreveu; não escrevo por você." /></p>
-        <p class="intro"><Both en="You can ask for a free sample of one paragraph before deciding." pt="Antes de decidir, você pode pedir uma amostra grátis de um parágrafo." /></p>
-        <p class="intro"><Both en="I am an Industrial Automation technician and I develop my own projects combining research, language and information organisation." pt="Sou técnico em Automação Industrial e desenvolvo projetos autorais que unem pesquisa, linguagem e organização da informação." /></p>
-        <p class="end"><a class="cta" href={mail}><Both en="Ask for a quote" pt="Pedir orçamento" /></a></p>
       </section>
 
+      <section class="section" aria-labelledby="samples">
+        <div class="section-head">
+          <h2 id="samples"><Both pt="Na mesa de revisão" en="On the editing desk" /></h2>
+          <p><Both pt="Compare o antes, o depois e as alterações marcadas. São exemplos fictícios que demonstram meu método." en="Compare before, after and marked changes. These fictional examples demonstrate my method." /></p>
+        </div>
+        <div class="samples">
+          {samples.filter((sample) => sample.id !== 'interface').map((sample) => (
+            <article class="sample-card" aria-labelledby={sample.id}>
+              <h3 id={sample.id}><Both {...sample.kind} /></h3>
+              <fieldset class="segmented sample-toggle">
+                <legend class="hidden"><Both pt="Versão exibida" en="Version shown" /></legend>
+                {views.map(([value, label]) => (
+                  <label><input type="radio" name={'v-' + sample.id} value={value} checked={value === 'marked'} /><span><Both {...label} /></span></label>
+                ))}
+              </fieldset>
+              {languages.map((lang) => (
+                <div class="proof" data-l={lang} lang={locale(lang)}>
+                  <p class="proof-text">{sample[lang].parts.map((part) => typeof part === 'string' ? part : 'out' in part ? <Fragment><del>{part.out}</del> </Fragment> : <ins>{part.in}</ins>)}</p>
+                  <ul class="notes">{sample[lang].notes.map((note) => <li>{note}</li>)}</ul>
+                </div>
+              ))}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="scope">
+        <div class="section-head">
+          <h2 id="scope"><Both pt="Antes de começar" en="Before we begin" /></h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary><Both pt="Em quais idiomas você trabalha?" en="Which languages do you work in?" /></summary>
+            <p><Both pt="Trabalho principalmente em português brasileiro. Para textos em inglês, consulte-me antes de contratar para confirmar o escopo e a adequação ao material." en="I work primarily in Brazilian Portuguese. For English-language material, contact me before booking to confirm the scope and suitability." /></p>
+          </details>
+          <details>
+            <summary><Both pt="Como funcionam as revisões e os limites dos pacotes?" en="How do revisions and package limits work?" /></summary>
+            <p><Both pt="Cada pacote inclui uma rodada de ajustes no escopo combinado. Se o volume ou a complexidade ultrapassar os limites apresentados, faço uma proposta própria. Para revisão textual, você pode pedir uma amostra gratuita de até um parágrafo." en="Each package includes one round of adjustments within the agreed scope. If volume or complexity exceeds the listed limits, I provide a custom quote. For proofreading, you can request a free sample of up to one paragraph." /></p>
+          </details>
+          <details>
+            <summary><Both pt="Você usa IA ou revisa trabalhos acadêmicos?" en="Do you use AI or edit academic work?" /></summary>
+            <p><Both pt="Quando uso ferramentas de IA como apoio, informo isso e respeito as condições acordadas. Em trabalhos acadêmicos, reviso o que você escreveu; não produzo o trabalho em seu lugar. Não faço revisão acadêmica especializada, validação jurídica ou clínica, livros inteiros ou certificação de segurança." en="When I use AI tools for support, I disclose it and respect the agreed conditions. For academic work, I edit what you wrote; I do not write it on your behalf. I do not offer specialised academic review, legal or clinical validation, whole-book editing or security certification." /></p>
+          </details>
+        </div>
+      </section>
+
+      <section class="contact-panel" id="contact" aria-labelledby="contact-title">
+        <div>
+          <h2 id="contact-title"><Both pt="Vamos conversar sobre seu projeto?" en="Let's talk about your project." /></h2>
+          <p><Both pt="Envie o que precisa, o material disponível e seu prazo. Retorno com uma proposta de escopo e orçamento." en="Tell me what you need, share the available material and your deadline. I will reply with a proposed scope and quote." /></p>
+          <div class="contact-actions">
+            {languages.map((lang) => (
+              <a class="cta primary" data-l={lang} lang={locale(lang)} data-quote="custom" href={quoteHref(lang)}>{quoteLabels[lang]}<span aria-hidden="true">↗</span></a>
+            ))}
+          </div>
+          <p class="email-hint"><Both pt="O botão abre seu aplicativo de e-mail. Você também pode usar:" en="The button opens your email app. You can also use:" /></p>
+          <div class="email-row">
+            <a class="email-address" href={'mailto:' + PROFILE.email}>{PROFILE.email}</a>
+            <button class="copy-email" type="button" hidden><Both pt="Copiar" en="Copy" /></button>
+          </div>
+          <p class="copy-status" role="status" aria-live="polite"></p>
+        </div>
+        <aside class="about">
+          <p class="eyebrow">{PROFILE.name}</p>
+          <p><Both pt="Técnico em Automação Industrial e autor de projetos que unem pesquisa, linguagem e organização da informação." en="An Industrial Automation technician and creator of projects that combine research, language and information organisation." /></p>
+          <a href={SITE.url}><Both pt="Conheça meu portfólio" en="Explore my portfolio" /> <span aria-hidden="true">↗</span></a>
+        </aside>
+      </section>
       <footer><a href={SITE.url}>indiolibanes.dev</a></footer>
     </main>
     <script>
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const canvas = document.querySelector('canvas')!;
-      const ctx = canvas.getContext('2d')!;
-      let stars: { x: number; y: number; r: number; s: number; p: number }[] = [];
-      const resize = () => {
-        const d = Math.min(devicePixelRatio, 2);
-        canvas.width = innerWidth * d;
-        canvas.height = innerHeight * d;
-        ctx.setTransform(d, 0, 0, d, 0, 0);
-        stars = Array.from({ length: Math.min(220, Math.round((innerWidth * innerHeight) / 6000)) }, () => ({
-          x: Math.random() * innerWidth, y: Math.random() * innerHeight,
-          r: Math.random() * 1.4 + 0.3, s: Math.random() * 6 + 2, p: Math.random() * 6.3,
-        }));
-        draw(0);
-      };
-      // A shooting star crosses the sky every few seconds.
-      const draw = (ms: number) => {
-        const t = ms / 1000;
-        ctx.clearRect(0, 0, innerWidth, innerHeight);
-        for (const star of stars) {
-          ctx.globalAlpha = 0.45 + 0.45 * Math.sin(t * 1.4 + star.p);
-          ctx.fillStyle = star.p > 5.6 ? '#ffc85c' : '#e8e4ff';
-          ctx.beginPath();
-          ctx.arc(star.x, (star.y + t * star.s) % innerHeight, star.r, 0, 6.3);
-          ctx.fill();
-        }
-        const k = (t % 7) / 1.1;
-        if (!still && k < 1) {
-          const n = Math.floor(t / 7);
-          const x = ((n * 0.37) % 1) * innerWidth + k * 320;
-          const y = ((n * 0.23) % 0.6) * innerHeight + k * 150;
-          const tail = ctx.createLinearGradient(x - 110, y - 52, x, y);
-          tail.addColorStop(0, 'transparent');
-          tail.addColorStop(1, '#fff');
-          ctx.globalAlpha = 1 - k;
-          ctx.strokeStyle = tail;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(x - 110, y - 52);
-          ctx.lineTo(x, y);
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      };
-      addEventListener('resize', resize);
-      resize();
-      if (!still) {
-        const loop = (ms: number) => { draw(ms); requestAnimationFrame(loop); };
-        requestAnimationFrame(loop);
-        // Sections rise into place; without script they are simply visible.
-        const seen = new IntersectionObserver((entries) => {
-          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
-        });
-        for (const el of document.querySelectorAll('h2, .offers li, article, .steps li')) {
-          el.classList.add('rise');
-          seen.observe(el);
-        }
-      }
-
-      // Language: the saved choice, else the browser's. Switching bursts into atoms.
       const root = document.documentElement;
       const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set]');
-      const setLang = (lang: string) => {
+      const status = document.querySelector<HTMLElement>('.copy-status');
+      const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+      function normalise(value: string | null): 'pt' | 'en' | null {
+        const lang = value?.toLowerCase();
+        if (lang === 'pt' || lang === 'pt-br') return 'pt';
+        if (lang === 'en' || lang === 'en-us' || lang === 'en-gb') return 'en';
+        return null;
+      }
+      function setLang(lang: 'pt' | 'en') {
         root.dataset.lang = lang;
         root.lang = lang === 'pt' ? 'pt-BR' : 'en';
-        document.title = lang === 'pt' ? 'Revisão e escrita · Kauê Alencar' : 'Writing and editing · Kauê Alencar';
-        for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.set === lang));
-      };
-      const atoms = () => {
-        for (const el of document.querySelectorAll<HTMLElement>('h1, h2, .offers h3, .lead')) {
-          const box = el.getBoundingClientRect();
-          if (box.bottom < 0 || box.top > innerHeight) continue;
-          for (let i = 0; i < 18; i++) {
-            const dot = document.body.appendChild(document.createElement('span'));
-            dot.className = 'atom';
-            dot.style.left = box.left + Math.random() * box.width + 'px';
-            dot.style.top = box.top + Math.random() * box.height + 'px';
-            const move = `translate(${(Math.random() - 0.5) * 160}px, ${(Math.random() - 0.5) * 160}px) scale(0)`;
-            dot.animate([{ opacity: 1 }, { opacity: 0, transform: move }], { duration: 700, easing: 'ease-out' }).onfinish = () => dot.remove();
-          }
-        }
-      };
+        document.title = lang === 'pt' ? 'Escrita, documentação e revisão de sites · Kauê Alencar' : 'Writing, documentation and website reviews · Kauê Alencar';
+        if (description) description.content = lang === 'pt'
+          ? 'Revisão textual, edição, formatação, documentação, UX e roteiros. Pacotes com escopo definido e orçamento antes de começar.'
+          : 'Proofreading, editing, document formatting, documentation, UX and scripts. Clear packages and a fixed quote before work begins.';
+        for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.set === lang));
+        if (status) status.textContent = '';
+      }
       let saved: string | null = null;
       try { saved = localStorage.getItem('writing-lang'); } catch {}
-      setLang(saved ?? (navigator.language.startsWith('pt') ? 'pt' : 'en'));
-      for (const b of buttons) b.addEventListener('click', () => {
-        if (b.dataset.set === root.dataset.lang) return;
-        if (!still) atoms();
-        setLang(b.dataset.set!);
-        try { localStorage.setItem('writing-lang', b.dataset.set!); } catch {}
+      const explicit = normalise(new URL(location.href).searchParams.get('lang'));
+      setLang(explicit ?? normalise(saved) ?? (navigator.language.toLowerCase().startsWith('pt') ? 'pt' : 'en'));
+      for (const button of buttons) button.addEventListener('click', () => {
+        const lang = normalise(button.dataset.set ?? null);
+        if (!lang) return;
+        setLang(lang);
+        try { localStorage.setItem('writing-lang', lang); } catch {}
+        const url = new URL(location.href);
+        url.searchParams.set('lang', lang);
+        try { history.replaceState(history.state, '', url); } catch {}
       });
-      // A soft light follows the pointer across each card.
-      for (const card of document.querySelectorAll<HTMLElement>('.offers li')) {
-        card.addEventListener('pointermove', (e) => {
-          const box = card.getBoundingClientRect();
-          card.style.setProperty('--x', e.clientX - box.left + 'px');
-          card.style.setProperty('--y', e.clientY - box.top + 'px');
+      const copy = document.querySelector<HTMLButtonElement>('.copy-email');
+      const email = document.querySelector<HTMLAnchorElement>('.email-address');
+      if (copy && email && status && navigator.clipboard?.writeText) {
+        copy.hidden = false;
+        copy.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(email.textContent?.trim() ?? '');
+            status.textContent = root.dataset.lang === 'pt' ? 'E-mail copiado.' : 'Email copied.';
+          } catch {
+            status.textContent = root.dataset.lang === 'pt' ? 'Não foi possível copiar. Selecione o endereço de e-mail.' : 'Could not copy. Select the email address instead.';
+          }
         });
       }
     </script>
@@ -263,107 +299,163 @@ const steps: [Text, Text][] = [
 </html>
 
 <style>
-  @font-face { font-family: 'Svc Hand'; src: url('../../../assets/fonts/Caveat-Variable.woff') format('woff'); font-display: swap; }
-
-  :root { color-scheme: dark; --ink: #eeeaff; --red: #ff7f9c; --green: #62e6c4; --amber: #ffc85c; --violet: #b79bff; --paper: #0b0720; --glass: rgb(32 22 66 / 0.72); --line: rgb(183 155 255 / 0.28); }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.7 Georgia, 'Times New Roman', serif; }
-  main { position: relative; max-width: 52rem; margin: 0 auto; padding: 4rem clamp(1.25rem, 6vw, 4rem); overflow-x: clip; }
-  header, .end { text-align: center; }
-  h1, h2, h3 { font-family: 'Svc Book', Georgia, serif; font-weight: 400; }
-  h1 { font-size: clamp(2.4rem, 8vw, 4.2rem); line-height: 1.5; margin: 0.5rem 0; }
-  h1 del { position: relative; text-decoration: none; color: #9a92c4; font-size: 0.6em; }
-  h1 del::after { content: ''; position: absolute; left: -4%; right: -4%; top: 55%; height: 0.1em; background: var(--red); transform: rotate(-4deg); transform-origin: left; animation: strike 0.7s 0.5s ease-out both; }
-  h1 ins { text-decoration: none; font-family: 'Svc Hand', cursive; color: var(--red); margin-left: 0.3em; display: inline-block; border-bottom: 0.06em solid var(--amber); animation: write 0.9s 1.2s ease-out both; }
-  h2 { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 4rem 0 1.5rem; }
-  h2::before, h2::after { content: ''; flex: 1; border-top: 0.2rem double var(--violet); }
-  h3 { margin: 0; font-size: 1.15rem; }
-  .eyebrow { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--violet); }
-  .lead { font-size: 1.2rem; max-width: 30rem; margin-inline: auto; }
-  .offers { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); text-align: center; }
-  .offers li { --c: var(--red); border-top: 0.4rem solid var(--c); background: var(--glass); border: 1px solid var(--line); padding: 1rem; box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 0.35); transition: transform 0.2s; }
-  .offers li:nth-child(2) { --c: var(--green); }
-  .offers li:nth-child(3) { --c: var(--violet); }
-  .offers li:hover { transform: translateY(-0.3rem) rotate(-0.6deg); }
-  .offers p { margin: 0.3rem 0 0; font-size: 0.98rem; }
-  .mark { display: block; font-size: 2.4rem; color: var(--c); line-height: 1.3; }
-  .hand { font-family: 'Svc Hand', cursive; font-size: 1.35rem; color: var(--violet); text-align: center; line-height: 1.3; }
-  .intro { text-align: center; max-width: 34rem; margin-inline: auto; }
-  article { margin-top: 2.5rem; text-align: center; }
-  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  label input { position: absolute; opacity: 0; }
-  a:focus-visible, input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 3px; }
-  .proof { background: var(--glass); border-left: 0.2rem solid var(--red); box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 0.35); padding: 0 1.25rem 0.5rem; text-align: left; }
-  .proof .text { margin: 0; background: repeating-linear-gradient(transparent 0 2.3rem, rgb(183 155 255 / 0.18) 2.3rem calc(2.3rem + 1px)); line-height: calc(2.3rem + 1px); padding-top: 0.1rem; }
-  .proof del { color: var(--red); text-decoration-thickness: 0.12em; }
-  .proof ins { color: var(--green); background: rgb(98 230 196 / 0.14); text-decoration: none; margin-left: 0.25em; }
-  .notes { list-style: none; padding: 0; margin: 0.6rem 0; }
-  .notes li::before { content: '↳ '; color: var(--red); }
-  article:has(input[value='before']:checked) ins, article:has(input[value='after']:checked) del, article:has(input:not([value='marked']):checked) .notes { display: none; }
-  article:has(input[value='before']:checked) del { color: inherit; text-decoration: none; }
-  article:has(input[value='after']:checked) ins { color: inherit; background: none; margin: 0; }
-  .steps { list-style: none; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); counter-reset: s; text-align: center; }
-  .steps li { counter-increment: s; }
-  .steps li::before { content: counter(s); display: grid; place-content: center; width: 2.8rem; height: 2.8rem; margin: 0 auto 0.6rem; border-radius: 50%; background: var(--violet); color: var(--paper); box-shadow: 0 0 0 0.25rem var(--amber); }
-  .steps b { display: block; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; }
-  footer { margin-top: 3.5rem; text-align: center; font-size: 0.85rem; }
-  footer a { color: inherit; }
-  .sky, .nebula { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .nebula { background: radial-gradient(40rem 30rem at 15% 20%, rgb(120 60 220 / 0.35), transparent 70%), radial-gradient(36rem 28rem at 90% 55%, rgb(220 60 130 / 0.22), transparent 70%), radial-gradient(30rem 24rem at 30% 95%, rgb(20 150 170 / 0.22), transparent 70%); animation: drift 18s ease-in-out infinite alternate; }
-  header { position: relative; }
-  h1 { background: linear-gradient(100deg, #fff 30%, var(--amber), var(--red), var(--violet), #fff 75%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 9s linear infinite; position: relative; }
-  h1 ins { color: var(--red); text-shadow: 0 0 1.2rem rgb(255 127 156 / 0.7); }
-  .orbit { position: absolute; left: 50%; top: 7rem; width: min(40rem, 92%); aspect-ratio: 2.6; transform: translateX(-50%); pointer-events: none; border: 1px dashed var(--line); border-radius: 50%; }
-  .orbit i { position: absolute; font-style: normal; font-size: 1.5rem; color: var(--amber); text-shadow: 0 0 0.8rem var(--amber); offset-path: ellipse(50% 50% at 50% 50%); offset-rotate: 0deg; offset-distance: calc(var(--a) / 360deg * 100%); animation: orbit 24s linear infinite; }
-  .rise { opacity: 0; transform: translateY(2rem); transition: opacity 0.7s, transform 0.7s; }
-  .rise.in { opacity: 1; transform: none; }
-  @keyframes drift { to { transform: translate3d(3%, -3%, 0) scale(1.12); } }
-  @keyframes shine { to { background-position: -300% 0; } }
-  @keyframes orbit { to { offset-distance: calc(var(--a) / 360deg * 100% + 100%); } }
-  @keyframes pulse { 50% { box-shadow: 0 0 1.4rem rgb(255 200 92 / 0.55); } }
-  @keyframes strike { from { transform: rotate(-4deg) scaleX(0); } }
-  @keyframes write { from { clip-path: inset(0 100% 0 0); } }
-  /* Apple / Spectrum shapes: system type, pills and generous corners. */
-  body, h1, h2, h3, .eyebrow, .cta, .segmented, footer, .steps b { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Source Sans 3', 'Segoe UI', system-ui, sans-serif; }
-  h1 { font-weight: 750; letter-spacing: -0.025em; line-height: 1.25; }
-  h2, h3 { font-weight: 650; letter-spacing: -0.01em; }
-  h2 { font-size: 1.9rem; }
-  h2::before, h2::after { border-top: 1px solid var(--line); }
+  :root {
+    color-scheme: dark;
+    --paper: #100c24;
+    --surface: #1b1632;
+    --surface-strong: #221b3a;
+    --ink: #f5f0ff;
+    --muted: #c4badb;
+    --line: #443858;
+    --violet: #c4adff;
+    --amber: #ffda91;
+    --red: #ff9daf;
+    --green: #83edc9;
+  }
+  :global(html) { scroll-padding-top: 6rem; }
   :global(html[data-lang='en'] [data-l='pt']), :global(html[data-lang='pt'] [data-l='en']) { display: none !important; }
-  .bar { position: sticky; top: 0.75rem; z-index: 2; display: flex; align-items: center; justify-content: space-between; width: min(48rem, calc(100% - 2rem)); margin: 0.75rem auto 0; padding: 0.45rem 0.45rem 0.45rem 1.2rem; border-radius: 2rem; border: 1px solid var(--line); background: rgb(20 12 46 / 0.65); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); }
-  .segmented { display: inline-flex; justify-content: center; gap: 0.2rem; margin: 0.6rem 0; padding: 0.25rem; border: 0; border-radius: 2rem; background: rgb(183 155 255 / 0.16); }
-  fieldset.segmented { display: flex; width: max-content; margin-inline: auto; }
-  .lang { margin: 0; }
-  .segmented button, .segmented label span { display: block; border: 0; border-radius: 2rem; padding: 0.45rem 1.1rem; background: transparent; color: var(--ink); font: 600 0.85rem/1.4 inherit; font-family: inherit; cursor: pointer; transition: background 0.3s, color 0.3s, transform 0.2s; }
-  .segmented [aria-pressed='true'], .segmented input:checked + span { background: var(--ink); color: var(--paper); box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 0.3); }
-  .segmented button:active, .segmented label:active span { transform: scale(0.94); }
-  button:focus-visible { outline: 3px solid var(--amber); }
-  .cta { display: inline-block; padding: 0.85rem 1.8rem; border-radius: 2rem; font-weight: 650; text-decoration: none; color: #1d1140; background: linear-gradient(100deg, var(--amber), var(--red), var(--violet), var(--amber)) 0 0 / 300% 100%; animation: shine 7s linear infinite; transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 0.25s; }
-  .cta:hover, .cta:focus-visible { transform: scale(1.06); box-shadow: 0 0 1.8rem rgb(255 127 156 / 0.6); }
-  .offers li { border-radius: 1.5rem; border-top-width: 1px; border-top-color: var(--line); padding: 1.5rem 1.1rem; background: radial-gradient(14rem circle at var(--x, 50%) var(--y, 0%), rgb(183 155 255 / 0.25), transparent 70%), var(--glass); }
-  .offers li:hover { transform: translateY(-0.4rem) scale(1.02); }
-  .mark { animation: float 4s ease-in-out infinite; }
-  li:nth-child(2) .mark { animation-delay: -1.3s; }
-  li:nth-child(3) .mark { animation-delay: -2.6s; }
-  .proof { border: 1px solid var(--line); border-radius: 1.5rem; padding: 0.25rem 1.5rem 0.5rem; animation: appear 0.5s ease-out; }
-  .proof ins { border-radius: 0.35rem; padding: 0 0.15rem; }
-  .in .proof del { animation: redden 1.2s ease-out both; }
-  .in .proof ins { animation: glow 1.6s 0.6s ease-out both; }
-  .steps li { border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.25rem 1rem; background: var(--glass); }
-  .scope li::before { display: none; }
-  .steps li::before { animation: pulse 2.8s ease-in-out infinite; }
-  .progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 3; background: linear-gradient(90deg, var(--amber), var(--red), var(--violet)); transform-origin: left; transform: scaleX(0); animation: grow linear; animation-timeline: scroll(); }
-  :global(.atom) { position: fixed; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--violet); pointer-events: none; z-index: 4; }
-  header > * { animation: appear 0.8s ease-out both; }
-  header > .eyebrow { animation-delay: 0.1s; }
-  header > .lead { animation-delay: 0.35s; }
-  header > p:last-child { animation-delay: 0.5s; }
-  header > .orbit { animation: none; }
-  .rise { transform: translateY(2rem) scale(0.96); }
-  @keyframes float { 50% { transform: translateY(-0.35rem) rotate(6deg); } }
-  @keyframes appear { from { opacity: 0; transform: translateY(1rem); } }
-  @keyframes redden { from { color: var(--ink); text-decoration-color: transparent; } }
-  @keyframes glow { from { opacity: 0; } 50% { box-shadow: 0 0 1rem var(--green); } }
-  @keyframes grow { to { transform: scaleX(1); } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .progress { display: none; } }
+  :global(*) { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 15% 0%, #35205b 0, transparent 38rem),
+                radial-gradient(ellipse at 95% 24%, #251b43 0, transparent 32rem), var(--paper);
+    font: 1rem/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    overflow-wrap: break-word;
+  }
+  main, .bar { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+  main { padding-bottom: 2rem; }
+  a { color: var(--violet); text-underline-offset: .22em; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible + span {
+    outline: 3px solid var(--amber); outline-offset: 4px;
+  }
+  .skip { position: absolute; top: .5rem; left: 1rem; z-index: 5; transform: translateY(-200%); padding: .6rem 1rem; background: var(--surface); }
+  .skip:focus { transform: none; }
+  .bar {
+    position: sticky; top: .65rem; z-index: 3; margin-top: .65rem;
+    display: flex; align-items: center; gap: 1.25rem; min-height: 3.5rem;
+    padding: .45rem .65rem .45rem 1rem; border: 1px solid var(--line);
+    border-radius: 1.1rem; background: rgb(24 18 43 / .96); box-shadow: 0 8px 24px #0b071c50;
+  }
+  .brand { color: var(--ink); text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: .6rem; }
+  .brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .65rem; background: var(--surface-strong); color: var(--amber); font-size: 1.35rem; }
+  .nav-links { display: flex; margin-left: auto; gap: 1.3rem; align-items: center; }
+  .nav-links a { color: var(--muted); font-weight: 600; font-size: .9rem; text-decoration: none; }
+  .nav-links a:hover { color: var(--ink); text-decoration: underline; }
+  .segmented { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; border: 1px solid var(--line); background: var(--paper); border-radius: .8rem; padding: .2rem; min-width: 0; }
+  .segmented button, .segmented label > span {
+    border: 0; border-radius: .6rem; background: transparent; color: var(--muted);
+    font: inherit; font-size: .84rem; font-weight: 650; display: block; padding: .45rem .7rem;
+    cursor: pointer; line-height: 1.5;
+  }
+  .segmented [aria-pressed='true'], .segmented input:checked + span { background: var(--violet); color: var(--paper); }
+  .lang { flex-shrink: 0; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(1.25rem, 5vw, 4rem); align-items: center; padding: clamp(2.8rem, 8vw, 5.5rem) 0 clamp(2.75rem, 6vw, 4.5rem); }
+  .hero-copy { min-width: 0; }
+  .eyebrow { margin: 0 0 .8rem; color: var(--violet); font-size: .78rem; font-weight: 700; letter-spacing: .105em; text-transform: uppercase; }
+  h1, h2, h3 { margin: 0; line-height: 1.18; letter-spacing: -.035em; }
+  h1 { font-size: clamp(2.55rem, 5.5vw, 4.7rem); font-weight: 750; max-width: 13em; }
+  .hero-accent { display: block; color: var(--amber); }
+  .lead { max-width: 38rem; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.2rem); margin: 1.4rem 0 1.65rem; line-height: 1.6; }
+  .hero-price { margin: 0 0 .85rem; color: var(--muted); font-size: .95rem; }
+  .hero-price strong { color: var(--amber); font-size: 1.16rem; font-weight: 720; }
+  .header-actions, .contact-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: .7rem;
+    min-height: 2.9rem; padding: .7rem 1.05rem; border: 1px solid transparent; border-radius: .8rem;
+    text-align: center; text-decoration: none; font-weight: 700; line-height: 1.35;
+    transition: background-color .18s, border-color .18s;
+  }
+  .primary { background: var(--amber); color: #21162a; }
+  .primary:hover { background: #ffe7b5; }
+  .secondary { color: var(--ink); border-color: var(--line); background: var(--surface); }
+  .secondary:hover { border-color: var(--violet); background: var(--surface-strong); }
+  .assurance { color: var(--muted); font-size: .85rem; margin: .9rem 0 0; }
+  .section { margin-block: 0 4rem; }
+  .section-head { margin-bottom: 1.4rem; }
+  .section-head h2, .contact-panel h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 720; }
+  .section-head p { margin: .55rem 0 0; max-width: 48rem; color: var(--muted); }
+  .packages, .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+  .package-card {
+    display: flex; flex-direction: column; min-width: 0; padding: clamp(1rem, 2vw, 1.5rem);
+    border-radius: 1.1rem; border: 1px solid var(--line); background: var(--surface);
+    transition: border-color .18s, background-color .18s;
+  }
+  .package-card:hover, .package-card:focus-within { border-color: var(--violet); background: var(--surface-strong); }
+  .package-card h3 { font-size: 1.22rem; font-weight: 700; letter-spacing: -.02em; }
+  .package-scope { color: var(--muted); margin: .7rem 0 1.5rem; font-size: .96rem; line-height: 1.6; }
+  .package-bottom { margin-top: auto; }
+  .price { margin: 0 0 .8rem; }
+  .price-label { display: block; font-size: .8rem; color: var(--muted); font-weight: 550; }
+  .price strong { display: block; font-size: 2rem; color: var(--amber); line-height: 1.15; font-weight: 740; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .package-cta { display: flex; width: 100%; color: var(--ink); justify-content: space-between; background: #2c2345; border-color: #63507d; padding-inline: .9rem; font-size: .93rem; }
+  .package-cta:hover { background: var(--violet); border-color: var(--violet); color: var(--paper); }
+  .pricing-note { margin: 1rem 0 0; max-width: 60rem; color: var(--muted); font-size: .87rem; }
+  .steps { counter-reset: step; }
+  .steps li { counter-increment: step; padding: 1.1rem 0 0; border-top: 1px solid var(--line); }
+  .steps li::before { content: counter(step); display: grid; place-items: center; color: var(--amber); background: var(--surface); border: 1px solid var(--line); border-radius: .65rem; font-size: .95rem; font-weight: 750; width: 2rem; height: 2rem; margin: 0 0 .7rem; }
+  .steps h3 { font-size: 1.08rem; letter-spacing: -.015em; }
+  .steps p { margin: .4rem 0 0; color: var(--muted); font-size: .94rem; }
+  .samples { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+  .sample-card { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 1.1rem; padding: clamp(1rem, 3vw, 1.6rem); }
+  .hero-sample { background: linear-gradient(150deg,#2d2248,var(--surface)); }
+  .sample-card h2, .sample-card h3 { font-size: 1.25rem; letter-spacing: -.015em; }
+  .sample-toggle { margin: 1rem 0; width: max-content; max-width: 100%; }
+  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sample-toggle label { position: relative; }
+  .sample-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .proof { border: 1px solid #4e3f66; border-radius: .8rem; background: var(--paper); padding: 1rem; min-height: 8rem; }
+  .proof-text { font-family: Georgia,'Times New Roman',serif; line-height: 1.8; font-size: 1.03rem; margin: 0; }
+  .proof del { color: var(--red); text-decoration-thickness: .1em; }
+  .proof ins { color: var(--green); text-decoration-thickness: .08em; text-underline-offset: .2em; }
+  .notes { list-style: none; padding: .7rem 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .83rem; margin: .8rem 0 0; }
+  .notes li + li { margin-top: .3rem; }
+  .notes li::before { content: '↳ '; color: var(--amber); }
+  .sample-card:has(input[value='before']:checked) ins,
+  .sample-card:has(input[value='after']:checked) del,
+  .sample-card:has(input:not([value='marked']):checked) .notes { display: none; }
+  .sample-card:has(input[value='before']:checked) del,
+  .sample-card:has(input[value='after']:checked) ins { color: inherit; text-decoration: none; }
+  .sample-caption, .sample-caption a { color: var(--muted); font-size: .82rem; }
+  .sample-caption { margin: .85rem 0 0; }
+  .faq { border-block: 1px solid var(--line); }
+  details + details { border-top: 1px solid var(--line); }
+  summary { padding: .95rem .1rem; cursor: pointer; font-weight: 650; }
+  details p { margin: 0 0 1rem; color: var(--muted); max-width: 58rem; }
+  .contact-panel { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 2rem; padding: clamp(1.25rem,4vw,2.5rem); border: 1px solid #665175; border-radius: 1.3rem; background: linear-gradient(135deg,#332343,#201a37); }
+  .contact-panel p { color: var(--muted); margin: .7rem 0 1.1rem; max-width: 38rem; }
+  .contact-panel .email-hint { margin: 1.1rem 0 .35rem; font-size: .86rem; }
+  .email-row { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; min-width: 0; }
+  .email-address { color: var(--ink); overflow-wrap: anywhere; }
+  .copy-email { color: var(--ink); border: 1px solid var(--line); background: var(--surface); padding: .5rem .8rem; border-radius: .55rem; font: inherit; cursor: pointer; font-size: .85rem; min-height: 2.6rem; }
+  .copy-email:hover { border-color: var(--violet); }
+  .contact-panel .copy-status { font-size: .84rem; margin: .3rem 0 0; color: var(--green); }
+  .copy-status:empty { display: none; }
+  .about { align-self: center; border-left: 1px solid #67517f; padding-left: 1.5rem; min-width: 0; }
+  .about .eyebrow { color: var(--violet); }
+  footer { margin-top: 2rem; text-align: center; font-size: .85rem; }
+  footer a { color: var(--muted); }
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: minmax(0,1fr); gap: 1.6rem; }
+    .hero-sample { max-width: 40rem; }
+    .packages { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width: 580px) {
+    :global(html) { scroll-padding-top: 4.5rem; }
+    main, .bar { width: calc(100% - 1.5rem); }
+    .bar { padding: .3rem .4rem .3rem .65rem; gap: .5rem; top: .4rem; margin-top: .4rem; min-height: 3.2rem; justify-content: space-between; }
+    .nav-links { display: none; }
+    .brand-mark { width: 1.65rem; height: 1.65rem; }
+    .brand-name { font-size: .92rem; }
+    .lang button { padding: .45rem .65rem; }
+    .header-actions { display: grid; grid-template-columns: 1fr; }
+    .header-actions .cta { justify-content: center; }
+    .hero { padding-top: 2.3rem; padding-bottom: 2.5rem; }
+    .hero-sample { padding: 1rem; }
+    .packages, .samples, .steps, .contact-panel { grid-template-columns: minmax(0,1fr); }
+    .section { margin-bottom: 3rem; }
+    .contact-panel { gap: 1rem; }
+    .about { border-left: 0; border-top: 1px solid #67517f; padding: 1rem 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
-
