@@ -56,12 +56,12 @@ try {
   // The Writing landing is independently shareable, including the currency and
   // the quote link of each package. Test the real built page at narrow widths.
   const writingPackages = [
-    ['proofreading', 80, 20, 'Revisão textual', 'Proofreading'],
-    ['editing', 120, 30, 'Edição de conteúdo', 'Content editing'],
-    ['formatting', 100, 25, 'Formatação de documentos', 'Document formatting'],
-    ['documentation', 150, 40, 'Documentação técnica', 'Documentation'],
-    ['website-review', 250, 65, 'Revisão de site e interface', 'Website and interface review'],
-    ['script', 120, 30, 'Roteiro curto', 'Short script'],
+    ['proofreading', 80, 20, 'Revisão textual e acadêmica', 'Text and academic editing', 'Revisar meu texto', 'Review my text', 'Número aproximado de palavras:', 'Approximate word count:'],
+    ['editing', 120, 30, 'Redação e edição de conteúdo', 'Content writing and editing', 'Desenvolver meu conteúdo', 'Develop my content', 'Briefing ou texto atual:', 'Brief or existing text:'],
+    ['creative-writing', 150, 40, 'Escrita criativa', 'Creative writing', 'Dar vida à minha ideia', 'Bring my idea to life', 'Gênero e formato:', 'Genre and format:'],
+    ['documentation', 150, 40, 'Documentação técnica', 'Technical documentation', 'Documentar meu projeto', 'Document my project', 'Produto ou processo:', 'Product or process:'],
+    ['website-review', 250, 65, 'UX Writing e revisão de sites', 'UX writing and website review', 'Avaliar meu site', 'Review my website', 'Endereço do site:', 'Website URL:'],
+    ['script', 120, 30, 'Roteiros', 'Short scripts', 'Criar meu roteiro', 'Develop my script', 'Plataforma e duração:', 'Platform and duration:'],
   ];
   for (const width of [320, 390, 1280]) {
     const writing = await browser.newPage({ viewport:{width,height:844}, locale:'pt-BR', reducedMotion:'reduce' });
@@ -86,20 +86,29 @@ try {
       assert.equal(normalize(await writing.locator('[data-starting-price]').innerText()), prefix + (pt ? 80 : 20));
       assert.equal(await writing.locator('a[data-quote]:visible').count(), 7);
       assert.equal(await writing.locator('[data-l="' + (pt ? 'en' : 'pt') + '"]:visible').count(), 0);
-      for (const [id, brl, usd, ptName, enName] of writingPackages) {
+      assert.equal(await writing.locator('[data-package="formatting"]').count(), 0);
+      const ctaNames = new Set();
+      for (const [id, brl, usd, ptName, enName, ptCta, enCta, ptBrief, enBrief] of writingPackages) {
         const card = writing.locator('[data-package="' + id + '"]');
         const title = pt ? ptName : enName;
         assert.equal(normalize(await card.getByRole('heading').innerText()), title);
         assert.equal(normalize(await card.locator('[data-price]').innerText()), prefix + (pt ? brl : usd));
         const link = card.locator('a[data-quote]:visible');
-        assert.equal(await link.getAttribute('aria-label'), (pt ? 'Solicitar orçamento — ' : 'Request a quote — ') + title);
+        const cta = pt ? ptCta : enCta;
+        assert.equal(await link.getAttribute('aria-label'), cta);
+        assert.ok((await link.innerText()).includes(cta));
+        ctaNames.add(cta);
         const href = new URL(await link.getAttribute('href'));
         assert.equal(href.protocol, 'mailto:');
         assert.equal(href.searchParams.get('subject'), (pt ? 'Orçamento — ' : 'Quote request — ') + title);
         assert.ok(href.searchParams.get('body').includes(title));
         assert.ok(href.searchParams.get('body').includes(pt ? 'Prazo desejado:' : 'Preferred deadline:'));
+        assert.ok(href.searchParams.get('body').includes(pt ? ptBrief : enBrief));
         assert.ok(await link.evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width));
       }
+      assert.equal(ctaNames.size, 6);
+      const custom = writing.locator('a[data-quote="custom"]:visible');
+      assert.ok((await custom.innerText()).includes(pt ? 'Solicitar orçamento por e-mail' : 'Request a quote by email'));
       assert.ok(await writing.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Writing fits ' + width + 'px in ' + lang);
     };
     await validateLanguage('pt');
@@ -126,16 +135,25 @@ try {
     assert.equal(await proof.locator('.proof:visible .notes').isVisible(), true);
     await writing.getByText('Em quais idiomas você trabalha?', {exact:true}).click();
     assert.equal(await writing.locator('.faq details[open]').count(), 1);
+    await writing.getByText('Você trabalha com textos acadêmicos?', {exact:true}).click();
+    const academicScope = writing.locator('.faq details').filter({hasText:'Você trabalha com textos acadêmicos?'});
+    assert.match(await academicScope.innerText(), /Não elaboro trabalhos acadêmicos em nome de terceiros/);
+    assert.match(await academicScope.innerText(), /nem ofereço formatação de documentos/);
     assert.equal(await writing.locator('.email-address').getAttribute('href'), 'mailto:' + (await writing.locator('.email-address').innerText()).trim());
     assert.deepEqual(outbound, [], 'Writing makes no external requests on load or language change');
     assert.deepEqual(failures, []);
     if (evidence) await writing.screenshot({path:resolve(evidence,'writing-' + width + '.png'),fullPage:true});
     await writing.close();
   }
-  const englishWriting = await browser.newPage({viewport:{width:390,height:844}, locale:'en-US'});
+  const englishWriting = await browser.newPage({viewport:{width:390,height:844}, locale:'en-US', reducedMotion:'no-preference'});
   await englishWriting.goto(origin + '/writing/');
   await englishWriting.locator('html[lang="en"]').waitFor();
   assert.match(await englishWriting.locator('[data-starting-price]').innerText(), /USD\s+20/);
+  const creativeCard = englishWriting.locator('[data-package="creative-writing"]');
+  assert.match(await creativeCard.locator('[data-price]').innerText(), /USD\s+40/);
+  await creativeCard.scrollIntoViewIfNeeded();
+  await creativeCard.locator('a[data-quote]:visible').focus();
+  assert.match(await creativeCard.locator('[data-price]').innerText(), /USD\s+40/, 'displayed quote must never count up from zero');
   await englishWriting.close();
   const staticWriting = await browser.newPage({viewport:{width:320,height:844},javaScriptEnabled:false});
   await staticWriting.goto(origin + '/writing/');

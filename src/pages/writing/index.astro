@@ -3,34 +3,82 @@
 import Both from '../../components/Both.astro';
 import { PROFILE, SITE } from '../../config';
 
-const title = 'Escrita, documentação e revisão de sites · Kauê Alencar';
-const description = 'Revisão textual, edição, formatação, documentação, UX e roteiros. Pacotes com escopo definido e orçamento antes de começar.';
+const title = 'Escrita criativa, revisão e conteúdo · Kauê Alencar';
+const description = 'Escrita criativa, roteiros, revisão textual e acadêmica, conteúdo, documentação técnica e UX. Serviços freelance com preços iniciais e orçamento personalizado.';
 
 type Text = { en: string; pt: string };
 type Language = keyof Text;
-type Package = { id: string; name: Text; scope: Text; brl: number; usd: number };
+type Package = { id: string; name: Text; scope: Text; cta: Text; brief: Text[]; brl: number; usd: number };
 
 // Independent starting prices for each market; never a live FX conversion.
 const packages: Package[] = [
-  { id: 'proofreading', name: { en: 'Proofreading', pt: 'Revisão textual' }, scope: { en: 'Make up to 500 words clear, correct and natural. Receive the revised text with changes marked or explained.', pt: 'Deixe até 500 palavras mais claras, corretas e naturais. Receba o texto revisado com alterações marcadas ou explicadas.' }, brl: 80, usd: 20 },
-  { id: 'editing', name: { en: 'Content editing', pt: 'Edição de conteúdo' }, scope: { en: 'Give your page or article a clearer structure, tone and flow. Up to 700 words, preserving the original meaning.', pt: 'Melhore a estrutura, o tom e a fluidez de uma página ou artigo. Até 700 palavras, preservando o sentido original.' }, brl: 120, usd: 30 },
-  { id: 'formatting', name: { en: 'Document formatting', pt: 'Formatação de documentos' }, scope: { en: 'Organise headings, styles and layout in up to five simple pages. Receive an editable document and a PDF. Academic style guides are not included.', pt: 'Organize títulos, estilos e apresentação de até cinco páginas simples. Receba o arquivo editável e o PDF. Não inclui normas como ABNT ou APA.' }, brl: 100, usd: 25 },
-  { id: 'documentation', name: { en: 'Documentation', pt: 'Documentação técnica' }, scope: { en: 'Turn supplied information into a practical guide, README or checklist of up to three pages.', pt: 'Transforme as informações que você fornece em um guia, README ou checklist prático de até três páginas.' }, brl: 150, usd: 40 },
-  { id: 'website-review', name: { en: 'Website and interface review', pt: 'Revisão de site e interface' }, scope: { en: 'Review up to five public pages or one agreed user journey on desktop and mobile. Receive a prioritised report with screenshots and text suggestions.', pt: 'Avalie até cinco páginas públicas ou um fluxo combinado no celular e no computador. Receba um relatório priorizado com capturas de tela e sugestões de texto.' }, brl: 250, usd: 65 },
-  { id: 'script', name: { en: 'Short script', pt: 'Roteiro curto' }, scope: { en: 'Turn a brief and references into a structured script for a video of up to two minutes.', pt: 'Transforme seu briefing e referências em um roteiro estruturado para vídeo de até dois minutos.' }, brl: 120, usd: 30 },
+  {
+    id: 'proofreading',
+    name: { en: 'Text and academic editing', pt: 'Revisão textual e acadêmica' },
+    scope: { en: 'Polish grammar, clarity and coherence in up to 500 words of an existing article, essay, academic text or professional document. Receive the revised text with changes marked or explained.', pt: 'Aprimoro gramática, clareza e coerência de artigos, ensaios, textos acadêmicos e profissionais já escritos. Até 500 palavras, com alterações marcadas ou explicadas.' },
+    cta: { en: 'Review my text', pt: 'Revisar meu texto' },
+    brief: [{ en: 'Text type and audience:', pt: 'Tipo de texto e público:' }, { en: 'Approximate word count:', pt: 'Número aproximado de palavras:' }, { en: 'What needs improvement:', pt: 'O que deseja melhorar:' }],
+    brl: 80, usd: 20,
+  },
+  {
+    id: 'editing',
+    name: { en: 'Content writing and editing', pt: 'Redação e edição de conteúdo' },
+    scope: { en: 'Clear, purposeful content for websites, portfolios and institutional communication. An original text of up to 500 words from your brief, or editing of up to 700 existing words.', pt: 'Conteúdo claro e com propósito para sites, portfólios e comunicação institucional. Redação de até 500 palavras a partir do briefing ou edição de até 700 palavras existentes.' },
+    cta: { en: 'Develop my content', pt: 'Desenvolver meu conteúdo' },
+    brief: [{ en: 'Purpose and audience:', pt: 'Objetivo e público:' }, { en: 'Brief or existing text:', pt: 'Briefing ou texto atual:' }, { en: 'Desired tone and length:', pt: 'Tom e extensão desejados:' }],
+    brl: 120, usd: 30,
+  },
+  {
+    id: 'creative-writing',
+    name: { en: 'Creative writing', pt: 'Escrita criativa' },
+    scope: { en: 'Original short fiction, chronicles, essays, scenes or dialogue shaped around your idea and voice. One creative piece of up to 500 words, developed from a brief.', pt: 'Contos, crônicas, ensaios, cenas ou diálogos concebidos a partir da sua ideia e do tom desejado. Um texto criativo original de até 500 palavras, a partir de um briefing.' },
+    cta: { en: 'Bring my idea to life', pt: 'Dar vida à minha ideia' },
+    brief: [{ en: 'Genre and format:', pt: 'Gênero e formato:' }, { en: 'Idea, characters or theme:', pt: 'Ideia, personagens ou tema:' }, { en: 'Tone, references and length:', pt: 'Tom, referências e extensão:' }],
+    brl: 150, usd: 40,
+  },
+  {
+    id: 'documentation',
+    name: { en: 'Technical documentation', pt: 'Documentação técnica' },
+    scope: { en: 'Make your product or process easier to understand. One practical guide, README or checklist of up to three pages, based on the information you provide.', pt: 'Torne seu produto ou processo mais fácil de compreender. Elaboro um guia, README ou checklist de até três páginas a partir das informações fornecidas.' },
+    cta: { en: 'Document my project', pt: 'Documentar meu projeto' },
+    brief: [{ en: 'Product or process:', pt: 'Produto ou processo:' }, { en: 'Intended readers:', pt: 'Público da documentação:' }, { en: 'Available sources and desired format:', pt: 'Material disponível e formato desejado:' }],
+    brl: 150, usd: 40,
+  },
+  {
+    id: 'website-review',
+    name: { en: 'UX writing and website review', pt: 'UX Writing e revisão de sites' },
+    scope: { en: 'Find confusing messages, usability issues and navigation problems across up to five public pages or one agreed user journey on desktop and mobile. Receive a prioritised report with screenshots and text suggestions.', pt: 'Identifico textos confusos e problemas de usabilidade e navegação em até cinco páginas públicas ou um fluxo combinado, no celular e no computador. Entrego relatório priorizado com capturas de tela e sugestões de texto.' },
+    cta: { en: 'Review my website', pt: 'Avaliar meu site' },
+    brief: [{ en: 'Website URL:', pt: 'Endereço do site:' }, { en: 'Pages or journey to review:', pt: 'Páginas ou fluxo a avaliar:' }, { en: 'Known issues and audience:', pt: 'Problemas conhecidos e público:' }],
+    brl: 250, usd: 65,
+  },
+  {
+    id: 'script',
+    name: { en: 'Short scripts', pt: 'Roteiros' },
+    scope: { en: 'Give your short video an engaging beginning, a coherent narrative and a clear ending. One script of up to two minutes, based on your goal, audience and references.', pt: 'Dê ao seu vídeo um início envolvente, uma narrativa coerente e um desfecho claro. Elaboro um roteiro de até dois minutos a partir do objetivo, público e referências.' },
+    cta: { en: 'Develop my script', pt: 'Criar meu roteiro' },
+    brief: [{ en: 'Video topic and goal:', pt: 'Tema e objetivo do vídeo:' }, { en: 'Platform and duration:', pt: 'Plataforma e duração:' }, { en: 'Audience, tone and references:', pt: 'Público, tom e referências:' }],
+    brl: 120, usd: 30,
+  },
 ];
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 0 });
 const languages = ['pt', 'en'] as const;
-const quoteLabels: Text = { pt: 'Solicitar orçamento', en: 'Request a quote' };
+const quoteLabels: Text = { pt: 'Solicitar orçamento por e-mail', en: 'Request a quote by email' };
 const genericQuote: Text = { pt: 'Projeto sob medida', en: 'Custom project' };
+const genericBrief: Text[] = [
+  { pt: 'Contexto e objetivo:', en: 'Context and goal:' },
+  { pt: 'Material ou referências disponíveis:', en: 'Available material or references:' },
+  { pt: 'Entrega que imagino:', en: 'Expected deliverable:' },
+];
 const locale = (lang: Language) => lang === 'pt' ? 'pt-BR' : 'en';
 function quoteHref(lang: Language, item?: Package) {
   const service = item?.name[lang] ?? genericQuote[lang];
   const subject = lang === 'pt' ? 'Orçamento — ' + service : 'Quote request — ' + service;
+  const brief = (item?.brief ?? genericBrief).map((field) => field[lang]);
   const inquiry = lang === 'pt'
-    ? ['Olá, Kauê!', '', 'Gostaria de solicitar um orçamento para ' + service + '.', '', 'O que preciso:', 'Material, link ou volume:', 'Prazo desejado:', '', 'Obrigado!']
-    : ['Hi Kauê!', '', 'I would like a quote for ' + service + '.', '', 'Project goal:', 'Material, link or volume:', 'Preferred deadline:', '', 'Thank you!'];
+    ? ['Olá, Kauê!', '', 'Gostaria de conversar sobre um projeto.', 'Serviço de interesse: ' + service, '', ...brief, 'Prazo desejado:', '', 'Obrigado!']
+    : ['Hi Kauê!', '', 'I would like to discuss a project.', 'Service of interest: ' + service, '', ...brief, 'Preferred deadline:', '', 'Thank you!'];
   return 'mailto:' + PROFILE.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(inquiry.join('\n'));
 }
 
@@ -76,13 +124,13 @@ const samples: { id: string; kind: Text; en: Proof; pt: Proof }[] = [
   },
 ];
 const human: [Text, Text][] = [
-  [{ en: 'Check what is true', pt: 'Conferir o que é verdade' }, { en: 'A text can sound right and still claim something that never happened. Someone has to check names, numbers and promises before it goes out.', pt: 'Um texto pode soar certo e afirmar algo que nunca aconteceu. Alguém precisa conferir nomes, números e promessas antes de publicar.' }],
-  [{ en: 'Choose what stays', pt: 'Escolher o que fica' }, { en: 'Curating means cutting what does not help, even when it is well written, and asking what the reader actually needs to know.', pt: 'Curadoria é cortar o que não ajuda, mesmo quando está bem escrito, e perguntar o que o leitor realmente precisa saber.' }],
-  [{ en: 'Create from context', pt: 'Criar a partir do contexto' }, { en: 'References, humour, tone and your own way of speaking come from conversation and experience. Creative thinking suggests the route the brief did not spell out.', pt: 'Referências, humor, tom e o seu jeito de falar vêm de conversa e repertório. O pensamento criativo propõe o caminho que o pedido não descreveu.' }],
+  [{ en: 'Accuracy and context', pt: 'Precisão e contexto' }, { en: 'I check information against the material provided and flag claims that need confirmation before publication.', pt: 'Confiro as informações com base no material fornecido e sinalizo o que precisa de confirmação antes da publicação.' }],
+  [{ en: 'Editorial judgement', pt: 'Curadoria editorial' }, { en: 'I organise ideas, cut unnecessary passages and choose the most useful way to express them for the intended reader.', pt: 'Organizo ideias, elimino excessos e escolho a melhor forma de expressá-las para o leitor a quem se destinam.' }],
+  [{ en: 'Voice and creative direction', pt: 'Voz e direção criativa' }, { en: 'I work with your references, intended tone and brief to develop a distinctive voice for the project.', pt: 'Trabalho com suas referências, o tom desejado e o briefing para desenvolver uma voz própria para o projeto.' }],
 ];
 const views: [string, Text][] = [['before', { en: 'Before', pt: 'Antes' }], ['after', { en: 'After', pt: 'Depois' }], ['marked', { en: 'Marked', pt: 'Marcado' }]];
 const steps: [Text, Text][] = [
-  [{ en: 'Tell me what you need', pt: 'Conte o que precisa' }, { en: 'Send the material or website, the intended audience and your deadline.', pt: 'Envie o material ou site, o público e o prazo desejado.' }],
+  [{ en: 'Tell me what you need', pt: 'Conte o que precisa' }, { en: 'Share your idea, existing material or website, your audience and your preferred deadline.', pt: 'Envie sua ideia, material ou site, o público e o prazo desejado.' }],
   [{ en: 'Approve the quote', pt: 'Aprove o orçamento' }, { en: 'We agree on the scope, fixed price and deadline before I start.', pt: 'Combinamos escopo, valor fechado e prazo antes do início.' }],
   [{ en: 'Receive the result', pt: 'Receba a entrega' }, { en: 'You get the agreed deliverable, with changes or findings explained and one round of adjustments.', pt: 'Você recebe a entrega combinada, com alterações ou resultados explicados e uma rodada de ajustes.' }],
 ];
@@ -118,15 +166,15 @@ const steps: [Text, Text][] = [
     <main id="main">
       <header class="hero">
         <div class="hero-copy">
-          <p class="eyebrow"><Both pt="Escrita · Documentação · UX" en="Writing · Documentation · UX" /></p>
-          <h1><Both pt="Textos claros." en="Clear writing." /><span class="hero-accent"><Both pt="Informações bem organizadas." en="Well-organised information." /></span></h1>
-          <p class="lead"><Both pt="Ajudo profissionais e pequenas empresas a revisar textos, organizar documentos e melhorar a comunicação de seus produtos digitais." en="I help professionals and small businesses refine their writing, organise documents and improve communication across digital products." /></p>
+          <p class="eyebrow"><Both pt="Escrita · Narrativa · Experiência digital" en="Writing · Storytelling · Digital experience" /></p>
+          <h1><Both pt="Textos que comunicam." en="Words that connect." /><span class="hero-accent"><Both pt="Histórias que ficam." en="Stories that stay with you." /></span></h1>
+          <p class="lead"><Both pt="Escrevo histórias, roteiros e conteúdos para o digital. Reviso textos acadêmicos, institucionais e técnicos para que sua mensagem chegue ao leitor com clareza." en="I write stories, scripts and digital content, and edit academic, institutional and technical texts so your message reaches its reader clearly." /></p>
           <p class="hero-price"><Both pt="Pacotes a partir de" en="Packages starting at" /> <strong data-starting-price><Both pt={brl.format(Math.min(...packages.map((item) => item.brl)))} en={usd.format(Math.min(...packages.map((item) => item.usd)))} /></strong></p>
           <div class="header-actions">
             <a class="cta primary" href="#pricing"><Both pt="Ver serviços e preços" en="Explore services and prices" /><span aria-hidden="true">↓</span></a>
-            <a class="cta secondary" href="#contact"><Both pt="Solicitar orçamento" en="Request a quote" /></a>
+            <a class="cta secondary" href="#contact"><Both pt="Conversar sobre meu projeto" en="Discuss my project" /></a>
           </div>
-          <p class="assurance"><Both pt="Escopo e valor definidos antes de começar. Uma rodada de ajustes incluída." en="Scope and price agreed before work begins. One round of adjustments included." /></p>
+          <p class="assurance"><Both pt="Orçamento sem compromisso. Escopo, prazo e valor combinados antes de começar." en="A no-obligation quote. Scope, deadline and price agreed before work begins." /></p>
         </div>
         {samples.filter((sample) => sample.id === 'interface').map((sample) => (
           <article class="sample-card hero-sample" aria-labelledby={sample.id}>
@@ -151,8 +199,8 @@ const steps: [Text, Text][] = [
 
       <section class="section" aria-labelledby="pricing">
         <div class="section-head">
-          <h2 id="pricing"><Both pt="Escolha seu serviço" en="Choose your service" /></h2>
-          <p><Both pt="Pacotes para demandas pontuais, com entregas práticas e valores iniciais transparentes." en="Packages for focused assignments, with practical deliverables and transparent starting prices." /></p>
+          <h2 id="pricing"><Both pt="O que posso escrever ou revisar para você?" en="What can I write or edit for you?" /></h2>
+          <p><Both pt="Escolha a entrega que melhor atende ao seu projeto. Todos os pacotes incluem uma rodada de ajustes dentro do escopo combinado." en="Choose the deliverable that best fits your project. Every package includes one round of adjustments within the agreed scope." /></p>
         </div>
         <ul class="packages">
           {packages.map((item) => (
@@ -162,26 +210,26 @@ const steps: [Text, Text][] = [
               <div class="package-bottom">
                 <p class="price"><span class="price-label"><Both pt="A partir de" en="Starting at" /></span><strong data-price><Both pt={brl.format(item.brl)} en={usd.format(item.usd)} /></strong></p>
                 {languages.map((lang) => (
-                  <a class="cta package-cta" data-quote={item.id} data-l={lang} lang={locale(lang)} href={quoteHref(lang, item)} aria-label={quoteLabels[lang] + ' — ' + item.name[lang]}>{quoteLabels[lang]}<span aria-hidden="true">↗</span></a>
+                  <a class="cta package-cta" data-quote={item.id} data-l={lang} lang={locale(lang)} href={quoteHref(lang, item)} aria-label={item.cta[lang]}>{item.cta[lang]}<span aria-hidden="true">↗</span></a>
                 ))}
               </div>
             </li>
           ))}
         </ul>
-        <p class="pricing-note"><Both pt="Valores iniciais em reais (BRL). O orçamento fechado e o prazo dependem do material e do escopo. Projetos maiores ou implementação de alterações em sites são orçados à parte." en="I work primarily in Brazilian Portuguese: for English-language material, check with me first. Starting prices in US dollars (USD). The final fixed quote and deadline depend on the material and scope. Larger assignments or website implementation are quoted separately." /></p>
+        <p class="pricing-note"><Both pt="Valores iniciais em reais (BRL). O preço final e o prazo dependem do escopo e do material. Projetos maiores e implementação de alterações em sites recebem orçamento próprio." en="Starting prices in US dollars (USD). I work primarily in Brazilian Portuguese; please enquire about English-language work. The final price and deadline depend on scope and material. Larger projects and website implementation are quoted separately." /></p>
       </section>
 
       <section class="section" aria-labelledby="human">
         <div class="section-head">
-          <h2 id="human"><Both pt="O que a IA (ainda) não faz sozinha" en="What AI (still) can’t do on its own" /></h2>
-          <p><Both pt="Ela ajuda a rascunhar, comparar versões e apontar erros. Responder pelo resultado continua sendo trabalho de uma pessoa." en="It helps to draft, compare versions and point out mistakes. Answering for the result is still a person’s job." /></p>
+          <h2 id="human"><Both pt="O trabalho por trás de cada texto" en="The work behind every text" /></h2>
+          <p><Both pt="Uma boa entrega exige leitura atenta, decisões editoriais e entendimento do contexto. Ferramentas de IA podem apoiar o processo, conforme o combinado com cada cliente." en="Good work requires careful reading, editorial decisions and an understanding of context. AI tools may support the process as agreed with each client." /></p>
         </div>
         <ul class="human">
           {human.map(([name, detail]) => (
             <li><h3><Both {...name} /></h3><p><Both {...detail} /></p></li>
           ))}
         </ul>
-        <p class="human-note"><Both pt="Um bom prompt adianta o trabalho. A curadoria decide o que merece ser publicado." en="A good prompt gets the work moving. Curation decides what deserves to be published." /></p>
+        <p class="human-note"><Both pt="Cada palavra precisa ter uma razão para estar ali." en="Every word should have a reason to be there." /></p>
       </section>
 
       <section class="section" aria-labelledby="process">
@@ -197,8 +245,8 @@ const steps: [Text, Text][] = [
 
       <section class="section" aria-labelledby="samples">
         <div class="section-head">
-          <h2 id="samples"><Both pt="Na mesa de revisão" en="On the editing desk" /></h2>
-          <p><Both pt="Compare o antes, o depois e as alterações marcadas. São exemplos fictícios que demonstram meu método." en="Compare before, after and marked changes. These fictional examples demonstrate my method." /></p>
+          <h2 id="samples"><Both pt="A diferença que uma revisão faz" en="The difference editing makes" /></h2>
+          <p><Both pt="Compare as versões original, revisada e comentada. Os exemplos são fictícios e demonstram como trabalho a linguagem." en="Compare the original, revised and marked-up versions. These fictional examples demonstrate how I work with language." /></p>
         </div>
         <div class="samples">
           {samples.filter((sample) => sample.id !== 'interface').map((sample) => (
@@ -235,22 +283,26 @@ const steps: [Text, Text][] = [
             <p><Both pt="Cada pacote inclui uma rodada de ajustes no escopo combinado. Se o volume ou a complexidade ultrapassar os limites apresentados, faço uma proposta própria. Para revisão textual, você pode pedir uma amostra gratuita de até um parágrafo." en="Each package includes one round of adjustments within the agreed scope. If volume or complexity exceeds the listed limits, I provide a custom quote. For proofreading, you can request a free sample of up to one paragraph." /></p>
           </details>
           <details>
-            <summary><Both pt="Você usa IA ou revisa trabalhos acadêmicos?" en="Do you use AI or edit academic work?" /></summary>
-            <p><Both pt="Quando uso ferramentas de IA como apoio, informo isso e respeito as condições acordadas. Em trabalhos acadêmicos, reviso o que você escreveu; não produzo o trabalho em seu lugar. Não faço revisão acadêmica especializada, validação jurídica ou clínica, livros inteiros ou certificação de segurança." en="When I use AI tools for support, I disclose it and respect the agreed conditions. For academic work, I edit what you wrote; I do not write it on your behalf. I do not offer specialised academic review, legal or clinical validation, whole-book editing or security certification." /></p>
+            <summary><Both pt="Você trabalha com textos acadêmicos?" en="Do you edit academic texts?" /></summary>
+            <p><Both pt="Sim, faço revisão linguística e editorial de textos já escritos, como artigos, resumos, ensaios e trechos de trabalhos acadêmicos. A autoria, pesquisa e conteúdo técnico permanecem sob responsabilidade do autor. Não elaboro trabalhos acadêmicos em nome de terceiros, nem ofereço formatação de documentos, normalização ABNT ou APA, revisão científica especializada ou validação jurídica ou clínica." en="Yes. I provide language and editorial review of existing articles, abstracts, essays and excerpts of academic work. Authorship, research and technical content remain the author's responsibility. I do not write assessed academic work on someone else's behalf, or provide document formatting, citation-style formatting, specialised scientific review, legal or clinical validation." /></p>
+          </details>
+          <details>
+            <summary><Both pt="Você utiliza inteligência artificial?" en="Do you use artificial intelligence?" /></summary>
+            <p><Both pt="Quando utilizo IA como apoio, informo o cliente e respeito as condições combinadas. Livros inteiros e certificação de segurança não fazem parte dos pacotes apresentados." en="When I use AI for support, I disclose it and follow the agreed conditions. Whole-book editing and security certification are outside the listed packages." /></p>
           </details>
         </div>
       </section>
 
       <section class="contact-panel" id="contact" aria-labelledby="contact-title">
         <div>
-          <h2 id="contact-title"><Both pt="Vamos conversar sobre seu projeto?" en="Let's talk about your project." /></h2>
-          <p><Both pt="Envie o que precisa, o material disponível e seu prazo. Retorno com uma proposta de escopo e orçamento." en="Tell me what you need, share the available material and your deadline. I will reply with a proposed scope and quote." /></p>
+          <h2 id="contact-title"><Both pt="Qual é a sua próxima ideia?" en="What's your next idea?" /></h2>
+          <p><Both pt="Conte o que deseja escrever, revisar ou comunicar. Se ainda não tiver tudo definido, comece pela ideia. Envio uma proposta com escopo, prazo e valor." en="Tell me what you want to write, edit or communicate. If the details are not settled yet, start with the idea. I will send a proposal with scope, deadline and price." /></p>
           <div class="contact-actions">
             {languages.map((lang) => (
               <a class="cta primary" data-l={lang} lang={locale(lang)} data-quote="custom" href={quoteHref(lang)}>{quoteLabels[lang]}<span aria-hidden="true">↗</span></a>
             ))}
           </div>
-          <p class="email-hint"><Both pt="O botão abre seu aplicativo de e-mail. Você também pode usar:" en="The button opens your email app. You can also use:" /></p>
+          <p class="email-hint"><Both pt="O botão abre um rascunho de e-mail. Prefere escrever diretamente?" en="The button opens an email draft. Prefer to write directly?" /></p>
           <div class="email-row">
             <a class="email-address" href={'mailto:' + PROFILE.email}>{PROFILE.email}</a>
             <button class="copy-email" type="button" hidden><Both pt="Copiar" en="Copy" /></button>
@@ -259,7 +311,7 @@ const steps: [Text, Text][] = [
         </div>
         <aside class="about">
           <p class="eyebrow">{PROFILE.name}</p>
-          <p><Both pt="Autor de projetos que unem pesquisa, linguagem e organização da informação. Formação técnica em Automação Industrial." en="Creator of projects that combine research, language and information organisation. Trained as an Industrial Automation technician." /></p>
+          <p><Both pt="Escritor, roteirista e tecnólogo criativo. Desenvolvo projetos autorais na intersecção entre linguagem, tecnologia e arquitetura da informação." en="Writer, scriptwriter and creative technologist. I develop original projects at the intersection of language, technology and information architecture." /></p>
           <a href={SITE.url}><Both pt="Conheça meu portfólio" en="Explore my portfolio" /> <span aria-hidden="true">↗</span></a>
         </aside>
       </section>
@@ -279,10 +331,10 @@ const steps: [Text, Text][] = [
       function setLang(lang: 'pt' | 'en') {
         root.dataset.lang = lang;
         root.lang = lang === 'pt' ? 'pt-BR' : 'en';
-        document.title = lang === 'pt' ? 'Escrita, documentação e revisão de sites · Kauê Alencar' : 'Writing, documentation and website reviews · Kauê Alencar';
+        document.title = lang === 'pt' ? 'Escrita criativa, revisão e conteúdo · Kauê Alencar' : 'Creative writing, editing and content · Kauê Alencar';
         if (description) description.content = lang === 'pt'
-          ? 'Revisão textual, edição, formatação, documentação, UX e roteiros. Pacotes com escopo definido e orçamento antes de começar.'
-          : 'Proofreading, editing, document formatting, documentation, UX and scripts. Clear packages and a fixed quote before work begins.';
+          ? 'Escrita criativa, roteiros, revisão textual e acadêmica, conteúdo, documentação técnica e UX. Serviços freelance com preços iniciais e orçamento personalizado.'
+          : 'Creative writing, scripts, text and academic editing, content, technical documentation and UX. Freelance services with starting prices and custom quotes.';
         for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.set === lang));
         if (status) status.textContent = '';
       }
@@ -303,29 +355,10 @@ const steps: [Text, Text][] = [
       // Nothing is hidden without JavaScript or when the reader asks for reduced motion.
       if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const blocks = document.querySelectorAll<HTMLElement>('.hero-sample, .section-head, .package-card, .steps li, .human li, .samples .sample-card, .faq, .contact-panel');
-        // Each card price counts up to its value the first time the card appears.
-        const count = (price: Element, delay: number) => {
-          for (const node of price.querySelectorAll('[data-l]')) {
-            const final = node.textContent ?? '';
-            const value = Number(final.match(/\d+/)?.[0]);
-            if (!value) continue;
-            const show = (n: number) => { node.textContent = final.replace(/\d+/, String(n)); };
-            const start = performance.now() + delay;
-            const frame = (now: number) => {
-              const done = Math.min(1, Math.max(0, (now - start) / 1200));
-              show(Math.round(value * (1 - (1 - done) ** 3)));
-              if (done < 1) requestAnimationFrame(frame);
-            };
-            show(0);
-            requestAnimationFrame(frame);
-          }
-        };
         const seen = new IntersectionObserver((entries) => {
           for (const entry of entries) {
             if (!entry.isIntersecting) continue;
             entry.target.classList.add('seen');
-            const price = entry.target.querySelector('[data-price]');
-            if (price) count(price, parseInt((entry.target as HTMLElement).style.getPropertyValue('--delay') || '0', 10) + 150);
             seen.unobserve(entry.target);
           }
         }, { rootMargin: '0px 0px -8% 0px' });
