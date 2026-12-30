@@ -78,34 +78,6 @@
   display: block;
   filter: drop-shadow(0 12px 12px #4a0c1c33);
 }
-.orbits {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: var(--lens-code);
-}
-.orbits g + g {
-  stroke: var(--lens-info);
-}
-.orbits ellipse {
-  stroke-width: 1.6;
-  opacity: 0.65;
-}
-.orbits .comet {
-  stroke-linecap: round;
-  stroke-width: 12;
-  opacity: 1;
-  stroke-dasharray: 0.001 0.999;
-}
-.orbits g + g .comet {
-  stroke-dashoffset: 0.5;
-}
-.intersection:has([value='info']:checked) .orbits {
-  transform: rotateY(180deg);
-}
 .intersection:has([value='info']:checked) .lab-companion {
   background: radial-gradient(closest-side, #52bfb854, transparent);
 }
@@ -113,35 +85,6 @@
   color: var(--lens-info);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .orbits {
-    transition: transform 1s var(--ease-emphasized);
-  }
-  .intersection-head[data-shown] ellipse:not(.comet) {
-    animation: ink-line 1.4s ease-out backwards;
-    stroke-dasharray: 1;
-  }
-  .intersection-head[data-shown] .comet {
-    animation: orbit-lens 4s ease-in-out backwards;
-  }
-  .intersection-head[data-shown] g + g .comet {
-    animation-name: orbit-back;
-  }
-  @keyframes orbit-lens {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes orbit-back {
-    from {
-      stroke-dashoffset: -0.5;
-    }
-    to {
-      stroke-dashoffset: 0.5;
-    }
-  }
   .case.is-in header img {
     animation: seal 1.2s var(--ease-emphasized) backwards;
   }
@@ -605,7 +548,17 @@ fieldset.lens label {
   background: radial-gradient(circle closest-side, transparent 76%, #03021977 87%,
     #ffdb9a 87.5%, #171530 88%, #040518 91%);
 }
+.observatory canvas.assembly {
+  display: block;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.observatory[data-assembly='forming'] .observatory-poster,
+.observatory[data-assembly='forming'] canvas:not(.assembly) { opacity: 0; }
+.observatory[data-assembly='revealing'] canvas.assembly { opacity: 0; }
 .observatory-poster {
+  transition: opacity 400ms ease;
   position: relative;
   width: 100%;
   overflow: hidden;
