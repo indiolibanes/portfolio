@@ -38,10 +38,21 @@ jobs:
         run: npm run build
 
       - name: Studio browser regression checks
+        env:
+          WRITING_EVIDENCE_DIR: writing-evidence
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium
           node scripts/studio-smoke.mjs
+
+      - name: Upload Writing visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: writing-scribe-visuals
+          path: writing-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Verify built Hsin scenery
         run: |
