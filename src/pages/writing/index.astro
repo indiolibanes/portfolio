@@ -14,7 +14,7 @@ type Package = { id: string; name: Text; scope: Text; brl: number; usd: number }
 const packages: Package[] = [
   { id: 'proofreading', name: { en: 'Proofreading', pt: 'Revisão textual' }, scope: { en: 'Make up to 500 words clear, correct and natural. Receive the revised text with changes marked or explained.', pt: 'Deixe até 500 palavras mais claras, corretas e naturais. Receba o texto revisado com alterações marcadas ou explicadas.' }, brl: 80, usd: 20 },
   { id: 'editing', name: { en: 'Content editing', pt: 'Edição de conteúdo' }, scope: { en: 'Give your page or article a clearer structure, tone and flow. Up to 700 words, preserving the original meaning.', pt: 'Melhore a estrutura, o tom e a fluidez de uma página ou artigo. Até 700 palavras, preservando o sentido original.' }, brl: 120, usd: 30 },
-  { id: 'formatting', name: { en: 'Document formatting', pt: 'Formatação de documentos' }, scope: { en: 'Organise headings, styles and layout in up to five simple pages. Receive an editable document and a PDF.', pt: 'Organize títulos, estilos e apresentação de até cinco páginas simples. Receba o arquivo editável e o PDF.' }, brl: 100, usd: 25 },
+  { id: 'formatting', name: { en: 'Document formatting', pt: 'Formatação de documentos' }, scope: { en: 'Organise headings, styles and layout in up to five simple pages. Receive an editable document and a PDF. Academic style guides are not included.', pt: 'Organize títulos, estilos e apresentação de até cinco páginas simples. Receba o arquivo editável e o PDF. Não inclui normas como ABNT ou APA.' }, brl: 100, usd: 25 },
   { id: 'documentation', name: { en: 'Documentation', pt: 'Documentação técnica' }, scope: { en: 'Turn supplied information into a practical guide, README or checklist of up to three pages.', pt: 'Transforme as informações que você fornece em um guia, README ou checklist prático de até três páginas.' }, brl: 150, usd: 40 },
   { id: 'website-review', name: { en: 'Website and interface review', pt: 'Revisão de site e interface' }, scope: { en: 'Review up to five public pages or one agreed user journey on desktop and mobile. Receive a prioritised report with screenshots and text suggestions.', pt: 'Avalie até cinco páginas públicas ou um fluxo combinado no celular e no computador. Receba um relatório priorizado com capturas de tela e sugestões de texto.' }, brl: 150, usd: 40 },
   { id: 'script', name: { en: 'Short script', pt: 'Roteiro curto' }, scope: { en: 'Turn a brief and references into a structured script for a video of up to two minutes.', pt: 'Transforme seu briefing e referências em um roteiro estruturado para vídeo de até dois minutos.' }, brl: 120, usd: 30 },
@@ -119,7 +119,7 @@ const steps: [Text, Text][] = [
           <p class="hero-price"><Both pt="Pacotes a partir de" en="Packages starting at" /> <strong data-starting-price><Both pt={brl.format(Math.min(...packages.map((item) => item.brl)))} en={usd.format(Math.min(...packages.map((item) => item.usd)))} /></strong></p>
           <div class="header-actions">
             <a class="cta primary" href="#pricing"><Both pt="Ver serviços e preços" en="Explore services and prices" /><span aria-hidden="true">↓</span></a>
-            <a class="cta secondary" href="#contact"><Both pt="Pedir orçamento" en="Request a quote" /></a>
+            <a class="cta secondary" href="#contact"><Both pt="Solicitar orçamento" en="Request a quote" /></a>
           </div>
           <p class="assurance"><Both pt="Escopo e valor definidos antes de começar. Uma rodada de ajustes incluída." en="Scope and price agreed before work begins. One round of adjustments included." /></p>
         </div>
@@ -163,12 +163,12 @@ const steps: [Text, Text][] = [
             </li>
           ))}
         </ul>
-        <p class="pricing-note"><Both pt="Valores iniciais em reais (BRL). O orçamento fechado e o prazo dependem do material e do escopo. Projetos maiores ou implementação de alterações em sites são orçados à parte." en="Starting prices in US dollars (USD). The final fixed quote and deadline depend on the material and scope. Larger assignments or website implementation are quoted separately." /></p>
+        <p class="pricing-note"><Both pt="Valores iniciais em reais (BRL). O orçamento fechado e o prazo dependem do material e do escopo. Projetos maiores ou implementação de alterações em sites são orçados à parte." en="I work primarily in Brazilian Portuguese: for English-language material, check with me first. Starting prices in US dollars (USD). The final fixed quote and deadline depend on the material and scope. Larger assignments or website implementation are quoted separately." /></p>
       </section>
 
       <section class="section" aria-labelledby="process">
         <div class="section-head">
-          <h2 id="process"><Both pt="Como trabalharemos" en="How we will work" /></h2>
+          <h2 id="process"><Both pt="Como funciona" en="How it works" /></h2>
         </div>
         <ol class="steps">
           {steps.map(([name, detail]) => (
