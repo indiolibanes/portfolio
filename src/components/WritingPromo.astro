@@ -67,5 +67,22 @@ const copy = {
   .writing-promo.documentation a { background: #25221d !important; color: #fffaf0 !important; border-radius: 2rem !important; }
   .writing-promo.creative { --eyebrow: #ffc85c; }
   @keyframes bob { 50% { transform: translateY(-0.35rem) rotate(8deg); } }
-  @media (prefers-reduced-motion: reduce) { .glyphs i { animation: none; } .writing-promo a { transition: none; } }
+  /* Motion that fits each mode: a red-pen underline, a twinkling sky, a flowing gradient. */
+  .writing-promo { position: relative; overflow: hidden; }
+  .writing-promo > * { position: relative; }
+  .writing-promo .promo-title { width: fit-content; margin-inline: auto; }
+  .documentation .promo-title { background: linear-gradient(#c4311f, #c4311f) 0 100% / 0 3px no-repeat; animation: pen 5s ease-in-out infinite; }
+  .creative::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 80px, #ffc85c, transparent), radial-gradient(1.5px 1.5px at 150px 20px, #b79bff, transparent); background-size: 180px 110px; animation: sky 14s linear infinite, twinkle 2.6s ease-in-out infinite alternate; }
+  .writing-promo.studio { background-size: 220% 100%; animation: flow 7s ease-in-out infinite alternate; }
+  .writing-promo a::after { content: '→'; margin-left: 0.5rem; animation: nudge 1.6s ease-in-out infinite; }
+  @supports (animation-timeline: view()) {
+    .writing-promo div, .writing-promo > a { animation: rise linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+  }
+  @keyframes pen { 0% { background-size: 0 3px; } 35%, 85% { background-size: 100% 3px; } 100% { background-size: 0 3px; background-position: 100% 100%; } }
+  @keyframes sky { to { background-position: 180px 110px; } }
+  @keyframes twinkle { from { opacity: 0.35; } }
+  @keyframes flow { to { background-position: 100% 0; } }
+  @keyframes nudge { 50% { transform: translateX(0.3rem); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
+  @media (prefers-reduced-motion: reduce) { .writing-promo, .writing-promo *, .writing-promo::before, .writing-promo a::after { animation: none !important; transition: none !important; } .documentation .promo-title { background-size: 100% 3px; } }
 </style>
