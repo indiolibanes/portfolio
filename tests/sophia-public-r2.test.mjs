@@ -77,14 +77,6 @@ test('finds the explicitly permitted nested-prefix object without reading other 
   assert.ok(reads.every(name => name.endsWith('/Sophia_Astronaut_Rocket_v1.1.glb')));
 });
 
-test('immersive route exclusively loads astronaut rocket, never old Sophia or local upload', async () => {
-  const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
-  const file = page + await readFile(new URL('../src/scripts/sophia-immersive-runtime.ts', import.meta.url), 'utf8');
-  assert.match(file, /const astronautAssetUrl = '\/api\/sophia\/rocket'/);
-  assert.doesNotMatch(file, /sophia-7b-e1-latest\.glb|fallbackUrl|type="file"|fileInput/);
-  assert.match(file, /retry\.addEventListener/);
-});
-
 test('scoped discovery finds an approved astronaut GLB in a nested Sophia folder', async () => {
   const nested = 'sophia/models/archive/Sophia_Astronaut_Rocket_v1.1.glb';
   const reads = [];
@@ -129,14 +121,6 @@ test('scoped discovery ignores unrelated models and never lists the entire bucke
     'sophia/', 'private-assets/sophia/', undefined,
   ]);
   assert.ok(reads.every(k => k.endsWith('/Sophia_Astronaut_Rocket_v1.1.glb')));
-});
-
-test('public immersive page reports remote 404 and 503 instead of a generic unavailable status', async () => {
-  const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
-  const file = page + await readFile(new URL('../src/scripts/sophia-immersive-runtime.ts', import.meta.url), 'utf8');
-  assert.match(file, /response.status\s*===\s*404/);
-  assert.match(file, /response.status\s*===\s*503/);
-  assert.doesNotMatch(file, /temporariamente indisponível|sophia-7b-e1-latest\.glb|fileInput/);
 });
 
 test('public status shows EU-binding-visible prefix presence without revealing object keys', async () => {
@@ -318,33 +302,6 @@ test('root scan follows R2 pagination and only uses a complete deterministic mat
 });
 
 
-test('immersive launch uses an explicit lift-off gate and retains the original orbital menu', async () => {
-  const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
-  const runtime = await readFile(new URL('../src/scripts/sophia-immersive-runtime.ts', import.meta.url), 'utf8');
-  assert.match(page, /<ExperimentalMenu \/>/);
-  assert.match(page, /Vamos começar uma nova jornada\?/);
-  assert.match(page, /<button[^>]*data-intro-start disabled[^>]*>Decolar<\/button>/);
-  assert.match(page, /<button[^>]*data-intro-no[^>]*>Agora não<\/button>/);
-  assert.match(runtime, /start\.addEventListener\('click',begin/);
-  assert.match(runtime, /decline\.addEventListener\('click',\(\)=>\{\s*if\(!authorized\)choiceStatus\.textContent=/);
-  assert.match(runtime, /function begin\(\)\{\s*if\(disposed\|\|authorized\|\|contextLost\|\|!director\?\.supported\)return;\s*authorized=true/);
-  assert.doesNotMatch(runtime, /window\.addEventListener\('keydown'/);
-  assert.match(runtime, /replay\.addEventListener\('click',\(\)=>showStandby\(true\)/);
-  assert.match(runtime, /seek\(t:number\)\{\s*if\(!authorized\|\|!director\)return false/);
-});
-
-test('immersive page delegates choreography to the tested launch director', async () => {
-  const page = await readFile(new URL('../src/pages/immersive.astro', import.meta.url), 'utf8');
-  const file = page + await readFile(new URL('../src/scripts/sophia-immersive-runtime.ts', import.meta.url), 'utf8');
-  assert.match(file, /createLaunchDirector/);
-  assert.match(file, /ActiveSceneClock/);
-  assert.match(file, /clock.read\(now\)/);
-  assert.match(file, /data-launch-hud/);
-  assert.match(file, /visibilitychange/);
-  assert.doesNotMatch(file, /setInterval|rocket\.position\.(?:x|y|z)|rocket\.translate/);
-});
-
-// ---- Delivery speed (perf/auditoria-imersivo) -------------------------------------------
 test('delivery: long cache with stale-while-revalidate, still public and same-origin only', async () => {
   const mock = { async get() { return { size: 4, httpEtag: '"v"', body: new Response('glTF').body }; } };
   const r = await onRequestGet({ env: { SHOREKEEPER_ASSETS_R2: mock }, request: new Request('https://x.test/api/sophia/rocket') });

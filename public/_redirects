@@ -47,3 +47,6 @@
 # The RHEA project page is now Olympus.
 /rhea /olympus/ 301
 /rhea/ /olympus/ 301
+# The Waiting Room moved to the immersive address.
+/waiting-room /immersive/ 301
+/waiting-room/* /immersive/ 301

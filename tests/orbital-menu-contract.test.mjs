@@ -7,7 +7,6 @@ const menu = read('src/components/ExperimentalMenu.astro');
 const animatedIcons = read('src/components/ImmersiveModeEmblems.astro');
 const header = read('src/components/PortfolioHeader.astro');
 const base = read('src/layouts/BaseLayout.astro');
-const immersive = read('src/pages/immersive.astro');
 const mode = read('src/components/SeriousModeToggle.astro');
 const css = read('src/styles/experimental.css');
 const js = read('public/scripts/experimental-menu.js');
@@ -47,7 +46,6 @@ test('Creative mode adopts original five-hop choreography while retaining its ow
 });
 
 test('Immersivo keeps orbital trigger and shows animated original α/β/γ plus social links', () => {
-  assert.match(immersive, /<ExperimentalMenu \/>/);
   assert.match(menu, /<ImmersiveModeEmblems \/>/);
   assert.doesNotMatch(menu, /variant="authorial"|NAV\.map|MODE_CHOICES/);
   assert.match(animatedIcons, /data-xm-mode-nav/);

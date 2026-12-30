@@ -26,7 +26,6 @@ const STANDALONE = new Set([
   'src/styles/rhea-kinetic.css',
   'src/pages/praxis/index.astro',
   'src/styles/praxis-page.css',
-  'src/pages/immersive.astro',
   'src/pages/experiments/combat/index.astro',
   'src/layouts/HsinStageLayout.astro',
   'src/styles/hsin-stage.css',

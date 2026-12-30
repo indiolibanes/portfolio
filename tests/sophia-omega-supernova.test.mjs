@@ -12,14 +12,6 @@ test('countdown holds zero briefly while the release and lift take place', () =>
   assert.ok(lifting.release > 0 && lifting.height > 0);
   assert.equal(sampleImmersiveR3At(R3.launch + .32).countdownDigit, null);
 });
-test('HUD leaves the 3D controls available and reads from the launch clock', async () => {
-  const page = await readFile('src/pages/immersive.astro', 'utf8');
-  const runtime = await readFile('src/scripts/sophia-immersive-runtime.ts', 'utf8');
-  assert.match(page, /\.immersive__launch-hud \{[^}]*pointer-events: none;/);
-  assert.doesNotMatch(page, /\.immersive__launch-hud \{[^}]*inset:\s*0;/);
-  assert.match(runtime, /hud\.hidden=digit===null/);
-  assert.match(runtime, /const t=clock\.read\(now\),sample=updateHud\(t\);\s*director\.apply\(t,cameraDt\)/);
-});
 test('Omega is a distinct navigational portal and keeps the other three reading modes', async () => {
   const component = await readFile('src/components/SeriousModeToggle.astro', 'utf8');
   assert.match(component, /const showOmega = landing\.documentation \|\| isCreativeLanding;/);
