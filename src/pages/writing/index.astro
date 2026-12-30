@@ -75,6 +75,11 @@ const samples: { id: string; kind: Text; en: Proof; pt: Proof }[] = [
     },
   },
 ];
+const human: [Text, Text][] = [
+  [{ en: 'Check what is true', pt: 'Conferir o que é verdade' }, { en: 'A text can sound right and still claim something that never happened. Someone has to check names, numbers and promises before it goes out.', pt: 'Um texto pode soar certo e afirmar algo que nunca aconteceu. Alguém precisa conferir nomes, números e promessas antes de publicar.' }],
+  [{ en: 'Choose what stays', pt: 'Escolher o que fica' }, { en: 'Curating means cutting what does not help, even when it is well written, and asking what the reader actually needs to know.', pt: 'Curadoria é cortar o que não ajuda, mesmo quando está bem escrito, e perguntar o que o leitor realmente precisa saber.' }],
+  [{ en: 'Create from context', pt: 'Criar a partir do contexto' }, { en: 'References, humour, tone and your own way of speaking come from conversation and experience. Creative thinking suggests the route the brief did not spell out.', pt: 'Referências, humor, tom e o seu jeito de falar vêm de conversa e repertório. O pensamento criativo propõe o caminho que o pedido não descreveu.' }],
+];
 const views: [string, Text][] = [['before', { en: 'Before', pt: 'Antes' }], ['after', { en: 'After', pt: 'Depois' }], ['marked', { en: 'Marked', pt: 'Marcado' }]];
 const steps: [Text, Text][] = [
   [{ en: 'Tell me what you need', pt: 'Conte o que precisa' }, { en: 'Send the material or website, the intended audience and your deadline.', pt: 'Envie o material ou site, o público e o prazo desejado.' }],
@@ -164,6 +169,19 @@ const steps: [Text, Text][] = [
           ))}
         </ul>
         <p class="pricing-note"><Both pt="Valores iniciais em reais (BRL). O orçamento fechado e o prazo dependem do material e do escopo. Projetos maiores ou implementação de alterações em sites são orçados à parte." en="I work primarily in Brazilian Portuguese: for English-language material, check with me first. Starting prices in US dollars (USD). The final fixed quote and deadline depend on the material and scope. Larger assignments or website implementation are quoted separately." /></p>
+      </section>
+
+      <section class="section" aria-labelledby="human">
+        <div class="section-head">
+          <h2 id="human"><Both pt="O que a IA (ainda) não faz sozinha" en="What AI (still) can’t do on its own" /></h2>
+          <p><Both pt="Ela ajuda a rascunhar, comparar versões e apontar erros. Responder pelo resultado continua sendo trabalho de uma pessoa." en="It helps to draft, compare versions and point out mistakes. Answering for the result is still a person’s job." /></p>
+        </div>
+        <ul class="human">
+          {human.map(([name, detail]) => (
+            <li><h3><Both {...name} /></h3><p><Both {...detail} /></p></li>
+          ))}
+        </ul>
+        <p class="human-note"><Both pt="Um bom prompt adianta o trabalho. A curadoria decide o que merece ser publicado." en="A good prompt gets the work moving. Curation decides what deserves to be published." /></p>
       </section>
 
       <section class="section" aria-labelledby="process">
@@ -284,7 +302,7 @@ const steps: [Text, Text][] = [
       // Blocks rise as they scroll into view, and each proof is marked up in front of the reader.
       // Nothing is hidden without JavaScript or when the reader asks for reduced motion.
       if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const blocks = document.querySelectorAll<HTMLElement>('.hero-sample, .section-head, .package-card, .steps li, .samples .sample-card, .faq, .contact-panel');
+        const blocks = document.querySelectorAll<HTMLElement>('.hero-sample, .section-head, .package-card, .steps li, .human li, .samples .sample-card, .faq, .contact-panel');
         // Each card price counts up to its value the first time the card appears.
         const count = (price: Element, delay: number) => {
           for (const node of price.querySelectorAll('[data-l]')) {
@@ -422,7 +440,7 @@ const steps: [Text, Text][] = [
   .section-head h2, .contact-panel h2 { font-size: clamp(2.1rem, 4.4vw, 3.25rem); line-height: 1.1; }
   .section-head h2::after { content: ''; display: block; width: 4.5rem; height: .25rem; margin-top: .8rem; border-radius: 1rem; background: linear-gradient(90deg, var(--amber), var(--violet)); }
   .section-head p { margin: .9rem 0 0; max-width: 48rem; color: var(--muted); }
-  .packages, .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+  .packages, .steps, .human { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
   .package-card {
     display: flex; flex-direction: column; min-width: 0; padding: clamp(1rem, 2vw, 1.5rem);
     border-radius: 1.1rem; border: 1px solid var(--line); background: var(--surface);
@@ -439,6 +457,10 @@ const steps: [Text, Text][] = [
   .package-cta { display: flex; width: 100%; color: var(--ink); justify-content: space-between; background: #2c2345; border-color: #63507d; padding-inline: .9rem; font-size: .93rem; }
   .package-cta:hover { background: var(--violet); border-color: var(--violet); color: var(--paper); }
   .pricing-note { margin: 1rem 0 0; max-width: 60rem; color: var(--muted); font-size: .87rem; }
+  .human li { padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--line); border-radius: 1.1rem; background: linear-gradient(160deg, #2d2248, var(--surface)); }
+  .human h3 { font-size: 1.25rem; }
+  .human p { margin: .7rem 0 0; color: var(--muted); font-size: .98rem; }
+  .human-note { margin: 1.6rem 0 0; max-width: 40rem; color: var(--amber); font: 700 clamp(1.2rem, 2.4vw, 1.6rem)/1.4 var(--title); }
   .steps { counter-reset: step; }
   .steps li { counter-increment: step; padding: 1.1rem 0 0; border-top: 1px solid var(--line); }
   .steps li::before { content: counter(step); display: grid; place-items: center; color: var(--amber); background: var(--surface); border: 1px solid var(--line); border-radius: .65rem; font-size: .95rem; font-weight: 750; width: 2rem; height: 2rem; margin: 0 0 .7rem; }
@@ -500,7 +522,7 @@ const steps: [Text, Text][] = [
     .header-actions .cta { justify-content: center; }
     .hero { padding-top: 2.3rem; padding-bottom: 2.5rem; }
     .hero-sample { padding: 1rem; }
-    .packages, .samples, .steps, .contact-panel { grid-template-columns: minmax(0,1fr); }
+    .packages, .samples, .steps, .human, .contact-panel { grid-template-columns: minmax(0,1fr); }
     .section { margin-bottom: 3rem; }
     .contact-panel { gap: 1rem; }
     .about { border-left: 0; border-top: 1px solid #67517f; padding: 1rem 0 0; }
@@ -515,10 +537,10 @@ const steps: [Text, Text][] = [
     .hero-accent { animation: enter .9s cubic-bezier(.2, .8, .2, 1) .35s backwards; }
     .brand-mark { animation: turn 9s ease-in-out infinite; }
     .hero-price strong { display: inline-block; animation: roll 1.1s cubic-bezier(.2, 1.4, .4, 1) .7s backwards; }
-    :global(html.motion) :is(.hero-sample, .section-head, .package-card, .steps li, .samples .sample-card, .faq, .contact-panel) {
+    :global(html.motion) :is(.hero-sample, .section-head, .package-card, .steps li, .human li, .samples .sample-card, .faq, .contact-panel) {
       transition: opacity .7s ease var(--delay, 0ms), translate .7s cubic-bezier(.2, .8, .2, 1) var(--delay, 0ms), background-color .18s, border-color .18s;
     }
-    :global(html.motion) :is(.hero-sample, .section-head, .package-card, .steps li, .samples .sample-card, .faq, .contact-panel):not(:global(.seen), :focus-within) { opacity: 0; translate: 0 1.75rem; }
+    :global(html.motion) :is(.hero-sample, .section-head, .package-card, .steps li, .human li, .samples .sample-card, .faq, .contact-panel):not(:global(.seen), :focus-within) { opacity: 0; translate: 0 1.75rem; }
     /* The marked version draws itself: strike out first, then the replacement. */
     :global(html.motion) .sample-card:has(input[value='marked']:checked) :is(del, ins) {
       text-decoration: none; background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 100% .09em;
