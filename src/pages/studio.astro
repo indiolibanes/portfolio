@@ -453,14 +453,6 @@ const shared = [
             <p class="summary" data-reveal data-locale-en={question[1]}>{question[0]}</p>
           </div>
           <div class="lab-companion">
-            <svg class="orbits" viewBox="0 0 500 340" aria-hidden="true">
-              {[1,-1].map(sign => (
-                <g transform={'rotate(' + (sign*27) + ' 250 170)'}>
-                  <ellipse cx="250" cy="170" rx="214" ry="88" pathLength="1" />
-                  <ellipse class="comet" cx="250" cy="170" rx="214" ry="88" pathLength="1" />
-                </g>
-              ))}
-            </svg>
             <div class="observatory scene" data-observatory data-reveal="iris">
               <div class="observatory-poster">
                 <img src="/observatory/poster.webp" width="1080" height="800" loading="lazy" alt="Sophia observa a Lua em seu telescópio" />
@@ -721,6 +713,7 @@ const shared = [
     </script>
     <script>
       import { observeStudioScene } from '../scripts/studio-scenes';
+      import { assembleObservatory } from '../scripts/studio-assembly';
       import lunarModel from '../../scenes/observatory/sophia.glb.gz?url';
 
       // Ask for each model while its scene's script is still arriving.
@@ -740,6 +733,7 @@ const shared = [
         await mount(passage, paused, context, download);
       });
       const observatory = document.querySelector<HTMLElement>('[data-observatory]')!;
+      assembleObservatory(observatory);
       observeStudioScene(observatory, async (paused, context) => {
         const download = request(lunarModel);
         const { mount } = await import('../scripts/studio-observatory');
