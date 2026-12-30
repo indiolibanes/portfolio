@@ -1,11 +1,12 @@
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, CanvasTexture, Color,
+  ACESFilmicToneMapping, AdditiveBlending, AmbientLight, BoxGeometry, CanvasTexture, Color,
   CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   OrthographicCamera, PlaneGeometry, PointLight, Scene, Shape, ShapeGeometry, SphereGeometry,
-  Sprite, SpriteMaterial, SRGBColorSpace, Vector3, WebGLRenderer, PCFSoftShadowMap,
+  Sprite, SpriteMaterial, SRGBColorSpace, Vector3, Quaternion, WebGLRenderer, PCFSoftShadowMap,
 } from 'three';
 import { fetchStudioModel, parseStudioModel } from '../../scenes/studio-model.mjs';
 import { createRig } from './studio-rig';
+import { rotateWorld } from '../../scenes/reach.mjs';
 import { standing } from './studio-choreography';
 import { dressSophia } from './studio-wardrobe';
 import { scribeFrame, scatter, random, FLOOR_SHEETS, LINES } from '../../scenes/writing-scribe/timeline.mjs';
@@ -96,7 +97,7 @@ export function mountWritingScribe() {
   function tick(now:number){
     raf=0;
     if(!visible||paused||document.hidden||disposed)return;
-    elapsed+=last?Math.min(.09,(now-last)/1000):0;
+    elapsed+=last?Math.min(.25,(now-last)/1000):0;
     last=now;draw(elapsed);raf=requestAnimationFrame(tick);
   }
   function playback(){
@@ -124,11 +125,13 @@ export function mountWritingScribe() {
     let renderer:WebGLRenderer|undefined;
     try {
       renderer=new WebGLRenderer({canvas:canvas!,antialias:true,alpha:false,powerPreference:'low-power'});
-      renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
+      renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=.85;
       renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFSoftShadowMap;
-      const scene=new Scene();scene.background=new Color(0x080605);
+      const scene=new Scene();scene.background=new Color(0x100b08);
+      // Approximate the candle’s indirect warm bounce in the enclosed room; no second lamp.
+      scene.add(new AmbientLight(0xb58b65,.28));
       const camera=new OrthographicCamera(-.6,.6,.6,-.6,.01,6);
-      camera.position.set(.82,.78,1.52);camera.lookAt(-.09,.30,.20);
+      camera.position.set(-.73,.89,1.60);camera.lookAt(-.048,.30,.20);
       const mat=(color:number,roughness=.9)=>new MeshStandardMaterial({color,roughness});
       const wood=new MeshStandardMaterial({color:0x9f8063,map:woodTexture(),roughness:.92});
       const darkWood=mat(0x3b2417), floorMat=mat(0x54433a);
@@ -142,12 +145,12 @@ export function mountWritingScribe() {
       box(4,.045,3,floorMat,0,-.024,.3);
       const rand=random(73);const stoneMats=Array.from({length:7},(_,i)=>mat(0x302822+i*0x030303));
       for(let row=0;row<7;row++)for(let col=-4;col<5;col++){
-        const block=box(.28,.139,.085,stoneMats[Math.floor(rand()*7)],col*.285+(row%2)*.14,row*.145+.065,-.43);
+        const block=box(.28,.139,.085,stoneMats[Math.floor(rand()*7)],col*.285+(row%2)*.14,row*.145+.065,-.68);
         block.rotation.z=(rand()-.5)*.012;
       }
-      box(.075,1.15,.095,darkWood,-.68,.57,-.39);
-      box(.075,1.15,.095,darkWood,.66,.57,-.39);
-      box(1.45,.07,.10,darkWood,-.02,.96,-.39);
+      box(.075,1.15,.095,darkWood,-.68,.57,-.64);
+      box(.075,1.15,.095,darkWood,.66,.57,-.64);
+      box(1.45,.07,.10,darkWood,-.02,.96,-.64);
       // Old plank desk, front edge and braces; seat behind it.
       const desk=new Group();scene.add(desk);
       for(let i=0;i<4;i++)box(.61,.025,.074,wood,-.205,deskY-.0125,.175+i*.076,desk);
@@ -174,8 +177,8 @@ export function mountWritingScribe() {
       flame.scale.set(.68,2.05,.68);flame.castShadow=false;
       const core=add(new SphereGeometry(.0055,12,12),new MeshBasicMaterial({color:0xfff4cd}),flamePos.x,flamePos.y-.004,flamePos.z);
       core.scale.y=2;core.castShadow=false;
-      const candle=new PointLight(0xffb867,2.3,2.7,2);candle.position.copy(flamePos).add(vector(.008,.008,.004));candle.castShadow=true;
-      candle.shadow.mapSize.set(512,512);candle.shadow.camera.near=.035;candle.shadow.camera.far=2.7;candle.shadow.bias=-.001;scene.add(candle);
+      const candle=new PointLight(0xffb867,.42,2.7,2);candle.position.copy(flamePos).add(vector(.008,.008,.004));candle.castShadow=true;
+      candle.shadow.mapSize.set(512,512);candle.shadow.camera.near=.035;candle.shadow.camera.far=2.7;candle.shadow.bias=-.002;candle.shadow.normalBias=.006;candle.shadow.radius=3;scene.add(candle);
       // Optical glow belongs to the flame; it is not another light source.
       const haloMap=texture(128,128,g=>{const grad=g.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'rgba(255,210,139,.72)');grad.addColorStop(.15,'rgba(255,155,59,.32)');grad.addColorStop(1,'rgba(255,137,32,0)');g.fillStyle=grad;g.fillRect(0,0,128,128);}).map;
       const halo=new Sprite(new SpriteMaterial({map:haloMap,transparent:true,blending:AdditiveBlending,depthWrite:false}));halo.position.copy(flamePos);halo.scale.set(.19,.19,1);scene.add(halo);
@@ -220,10 +223,12 @@ export function mountWritingScribe() {
       if(disposed){renderer.dispose();return;}
       const wardrobe=dressSophia(fox,'scribe');
       scene.add(fox);
-      fox.traverse((node:any)=>{if(node.isMesh){ node.castShadow=true;node.receiveShadow=true; if(node.material?.emissiveIntensity!==undefined)node.material.emissiveIntensity=0; }});
+      fox.traverse((node:any)=>{if(node.isMesh){ node.frustumCulled=false;node.castShadow=true;node.receiveShadow=false; if(node.material?.emissiveIntensity!==undefined)node.material.emissiveIntensity=0; }});
       const rig=createRig(fox);
+      const tailBase=fox.getObjectByName('POC_TailBase')!;
+      const tuckTail=new Quaternion().setFromAxisAngle(axis,.95);
       let lastInk=-1,lastLanded=0;
-      const pose={...standing,hipY:-.108,hipZ:-.026,lz:.082,rz:.082,lx:.014,rx:-.014,lk:.13,rk:.13,chestPitch:.22,headPitch:.31,smile:.08,tail:-.35};
+      const pose={...standing,hipY:-.108,hipZ:-.026,lz:.082,rz:.082,lx:.014,rx:-.014,lk:.13,rk:.13,chestPitch:.22,headPitch:.31,smile:.08,tail:.12};
       const rightGrip=vector(0,0,0),leftGrip=vector(0,0,0);
       let lastSize='';
       const resize=()=>{
@@ -255,6 +260,7 @@ export function mountWritingScribe() {
         if(throwing)leftGrip.copy(releasePoint).lerp(vector(-.052,deskY+.05,.36),f.flight);
         if(f.phase==='replace')leftGrip.set(-.052,deskY+.05,.37).lerp(baseLeft,f.replace);
         rig.apply({...pose,headPitch:.31+(copy?.035*Math.sin(seconds*8):-.08*f.sweep),headYaw:active? .27*f.sweep: -.045,headRoll:copy?.018*Math.sin(seconds*10):-.08*f.sweep,chestYaw:.13*f.sweep*(active?1:0),chestPitch:.22-.055*f.sweep*(active?1:0)}, {ear:.06*Math.sin(seconds*3),tailLag:0,tailLift:0,time:seconds});
+        rotateWorld(tailBase,tuckTail);
         rig.arms[0].solve(leftGrip,vector(.9,-.65,-.2));
         rig.arms[1].solve(rightGrip,vector(-.9,-.7,-.1));
         fox.updateMatrixWorld(true);
@@ -285,7 +291,7 @@ export function mountWritingScribe() {
             p.position.set(s.x,s.y,s.z);p.rotation.set(-Math.PI/2+s.pitch,s.roll,s.yaw);
           }lastLanded=f.landed;
         }
-        candle.intensity=2.3*(1+.06*Math.sin(seconds*13)+.035*Math.sin(seconds*29));
+        candle.intensity=.42*(1+.06*Math.sin(seconds*13)+.035*Math.sin(seconds*29));
         flame.scale.set(.68,2.05+.12*Math.sin(seconds*17),.68);flame.rotation.z=.12*Math.sin(seconds*7);
         halo.material.opacity=.82+.12*Math.sin(seconds*13);
         resize();
