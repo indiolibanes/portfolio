@@ -13,7 +13,7 @@ function assertScopedWasmCsp(headers) {
   if(/^\S/.test(line))route=line.trim();
   // Only the exact WebAssembly keyword in script-src on this specific route is permitted.
   let checked=line;
-  if(route==='/waiting-room/*'&&/^\s+Content-Security-Policy:/i.test(line)){
+  if(route==='/immersive*'&&/^\s+Content-Security-Policy:/i.test(line)){
    checked=line.replace(/(^\s+Content-Security-Policy:\s*|;\s*)script-src\s+[^;]*/gi,
     directive=>directive.replace(/(?<=\s)'wasm-unsafe-eval'(?=\s|$)/g,''));
   }
@@ -22,16 +22,16 @@ function assertScopedWasmCsp(headers) {
 }
 assertScopedWasmCsp(await readFile('public/_headers','utf8'));
 const cspFixture=(route,directive)=>`${route}\n  Content-Security-Policy: default-src 'self'; ${directive}\n`;
-assert.doesNotThrow(()=>assertScopedWasmCsp(cspFixture('/waiting-room/*',"script-src 'self' 'wasm-unsafe-eval'")));
+assert.doesNotThrow(()=>assertScopedWasmCsp(cspFixture('/immersive*',"script-src 'self' 'wasm-unsafe-eval'")));
 for(const [route,directive] of [
  ['/*',"script-src 'self' 'wasm-unsafe-eval'"],
- ['/waiting-room*',"script-src 'self' 'wasm-unsafe-eval'"],
- ['/waiting-room/*',"script-src 'self' 'unsafe-eval'"],
- ['/waiting-room/*',"script-src 'wasm-unsafe-eval' 'unsafe-eval'"],
- ['/waiting-room/*',"style-src 'wasm-unsafe-eval'"],
- ['/waiting-room/*',"script-src-elem 'wasm-unsafe-eval'"],
+ ['/immersive-lab*',"script-src 'self' 'wasm-unsafe-eval'"],
+ ['/immersive*',"script-src 'self' 'unsafe-eval'"],
+ ['/immersive*',"script-src 'wasm-unsafe-eval' 'unsafe-eval'"],
+ ['/immersive*',"style-src 'wasm-unsafe-eval'"],
+ ['/immersive*',"script-src-elem 'wasm-unsafe-eval'"],
 ])assert.throws(()=>assertScopedWasmCsp(cspFixture(route,directive)));
-assert.throws(()=>assertScopedWasmCsp(cspFixture('/waiting-room/*',"script-src 'wasm-unsafe-eval'")+cspFixture('/other/*',"script-src 'wasm-unsafe-eval'")));
+assert.throws(()=>assertScopedWasmCsp(cspFixture('/immersive*',"script-src 'wasm-unsafe-eval'")+cspFixture('/other/*',"script-src 'wasm-unsafe-eval'")));
 
 assert.match(style,/max-height:calc\(100dvh - 24px\)/,'short viewport options scroll instead of moving/replacing the iframe');
 const overlap=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));

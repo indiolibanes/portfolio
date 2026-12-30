@@ -23,7 +23,7 @@ test('banner is a featured creative work mounted once before the project cards',
 });
 
 test('banner links to the game and to the process, with no external requests', () => {
-  assert.match(banner, /href="\/waiting-room\/"/);
+  assert.match(banner, /href="\/immersive\/"/);
   assert.match(banner, /href="\/immersive\/"/);
   assert.match(banner, /href="\/curiosities\/#creative-process-title"/);
   assert.doesNotMatch(banner, /(?:src|srcset)="https?:\/\//);
@@ -39,9 +39,9 @@ test('The Waiting Room art is a decorative, lazy WebP with a static fallback', (
 test('the art and the game exist, stay within budget and are same-origin', async () => {
   const art = await readFile(new URL('../public/assets/waiting-room/sophia-drift.webp', import.meta.url));
   assert.ok(art.length < 1_400_000 && art.includes(Buffer.from('ANIM')));
-  const game = await stat(new URL('../public/waiting-room/index.html', import.meta.url));
+  const game = await stat(new URL('../public/immersive/index.html', import.meta.url));
   assert.ok(game.size < 10 * 1024 * 1024);
-  assert.match(headers, /\/waiting-room\/\*/);
+  assert.match(headers, /\/immersive\*/);
 });
 
 test('serious/mono modes get the still image, no moving star field and no gradient text effects', () => {
