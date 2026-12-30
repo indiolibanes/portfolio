@@ -14,9 +14,9 @@ const model = '/assets/characters/sophia/studio/sophia-v14.glb.gz';
 const formulas = [
   'e^{iπ} + 1 = 0',
   '∫ e^{−x²} dx = √π',
-  '∇·E = ρ/ε₀',
+  '∇·E = ρ/ε_{0}',
   'iℏ ∂ψ/∂t = Ĥψ',
-  'H = −Σ pᵢ log₂ pᵢ',
+  'H = −Σ p_{i} log_{2} p_{i}',
   'P(A|B) = P(B|A) P(A) / P(B)',
 ];
 const perLine = 3.2;
@@ -28,13 +28,34 @@ function board() {
   const pen = canvas.getContext('2d')!;
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  // "e^{iπ}" raises the braced part.
+  const font = (size: number) => `${size}px Mynerve, "Cambria Math", "STIX Two Math", cursive`;
+  const stroke = (...points: [number, number][]) => {
+    pen.beginPath();
+    points.forEach(([px, py], i) => (i ? pen.lineTo(px, py) : pen.moveTo(px, py)));
+    pen.stroke();
+  };
+  // "^{…}" raises the braced part and "_{…}" lowers it. The handwriting font has no ∇ or ℏ,
+  // so those two are drawn by hand.
   const write = (text: string, x: number, y: number) => {
-    for (const [i, part] of text.split(/\^\{([^}]*)\}/).entries()) {
-      const raised = i % 2 === 1;
-      pen.font = `${raised ? 50 : 76}px "Cambria Math", "STIX Two Math", Georgia, serif`;
-      pen.fillText(part, x, raised ? y - 34 : y);
-      x += pen.measureText(part).width;
+    for (const piece of text.split(/([\^_]\{[^}]*\}|[∇ℏ])/)) {
+      pen.strokeStyle = pen.fillStyle;
+      pen.lineWidth = 4;
+      pen.lineCap = pen.lineJoin = 'round';
+      if (piece === '∇') {
+        stroke([x + 4, y - 50], [x + 48, y - 52], [x + 25, y], [x + 4, y - 50]);
+        x += 56;
+      } else if (piece === 'ℏ') {
+        pen.font = font(72);
+        pen.fillText('h', x, y);
+        stroke([x + 1, y - 37], [x + 30, y - 48]);
+        x += pen.measureText('h').width;
+      } else if (piece) {
+        const shift = /^[\^_]\{/.test(piece) ? (piece[0] === '^' ? -30 : 14) : 0;
+        const part = shift ? piece.slice(2, -1) : piece;
+        pen.font = font(shift ? 46 : 72);
+        pen.fillText(part, x, y + shift);
+        x += pen.measureText(part).width;
+      }
     }
   };
   const draw = (written: number) => {
@@ -71,6 +92,8 @@ export async function mountLecture(host: HTMLElement, startPaused: boolean, cont
   key.position.set(-1, 4, 3);
   scene.add(fox, new HemisphereLight(0xffffff, 0xd9d0ff, 1.7), key);
 
+  // The canvas cannot use the web font until it has loaded.
+  await document.fonts.load('72px Mynerve', formulas.join('')).catch(() => {});
   const chalk = board();
   const wall = new Mesh(new PlaneGeometry(1.05, 0.8), new MeshBasicMaterial({ map: chalk.texture }));
   wall.position.set(centreX - 0.85, 0.62, -0.45);

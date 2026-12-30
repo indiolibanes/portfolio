@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PortfolioLanguage from '../components/PortfolioLanguage.astro';
+import '@fontsource/mynerve/400.css';
 import { PUBLIC_PAGES } from '../config';
 
 const page = PUBLIC_PAGES.sophia;
@@ -26,19 +26,22 @@ const places = [
 <BaseLayout title={page.title} description={page.description}>
   <main id="conteudo" class="sophia-profile">
     <section class="intro" aria-labelledby="sophia-title">
-      <div>
+      <div data-reveal>
         <h1 id="sophia-title">Sophia</h1>
         <p class="lead" data-locale-en="An original character: a fox who leads the interactive stories in this portfolio.">Personagem autoral: uma raposa que conduz as narrativas interativas deste portfólio.</p>
         <p data-locale-en="Her name comes from σοφία, wisdom, although she seems far more interested in questions than in answers.">Seu nome vem de σοφία, sabedoria, embora ela pareça muito mais interessada em perguntas do que em respostas.</p>
       </div>
-      <img src="/images/sophia/lab-single-tail.webp" width="640" height="640" alt="Sophia, raposa branca de orelhas e cauda azul-escuras, anotando em um caderno" fetchpriority="high" />
+      <div class="portrait" data-reveal="iris">
+        <span class="float"><img src="/images/sophia/lab-single-tail.webp" width="640" height="640" alt="Sophia, raposa branca de orelhas e cauda azul-escuras, anotando em um caderno" fetchpriority="high" /></span>
+        <i aria-hidden="true">✦</i><i aria-hidden="true">✧</i><i aria-hidden="true">✦</i>
+      </div>
     </section>
 
     <section aria-labelledby="places-title">
-      <h2 id="places-title" data-locale-en="Where to meet her">Onde encontrá-la</h2>
+      <h2 data-reveal id="places-title" data-locale-en="Where to meet her">Onde encontrá-la</h2>
       <ul>
         {places.map((place) => (
-          <li>
+          <li data-reveal>
             <img src={place.image} alt="" loading="lazy" />
             <h3 data-locale-en={place.title[1]}>{place.title[0]}</h3>
             <p data-locale-en={place.text[1]}>{place.text[0]}</p>
@@ -49,7 +52,7 @@ const places = [
     </section>
 
     <section class="making" aria-labelledby="making-title">
-      <h2 id="making-title" data-locale-en="How she is made">Como ela é feita</h2>
+      <h2 data-reveal id="making-title" data-locale-en="How she is made">Como ela é feita</h2>
       <p data-locale-en="Concept, script, art, scene and camera direction and testing are mine. The construction and implementation in Three.js are AI-assisted.">A concepção, o roteiro, a direção de arte, de cena e de câmera e os testes são meus. A construção e a implementação em Three.js têm assistência de IA.</p>
       <div class="lecture" data-lecture>
         <img src="/images/sophia/lab-single-tail.webp" width="640" height="640" alt="" loading="lazy" />
@@ -59,7 +62,6 @@ const places = [
 
     <p class="back"><a href="/studio/" data-locale-en="Back to the portfolio">Voltar ao portfólio</a></p>
   </main>
-  <PortfolioLanguage />
 </BaseLayout>
 
 <script>
@@ -78,6 +80,23 @@ const places = [
   .lecture canvas { opacity: 0; }
   .lecture[data-ready] canvas { opacity: 1; }
   .lecture[data-ready] img { visibility: hidden; }
+  h2 { position: relative; padding-bottom: .5rem; }
+  h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 7rem; height: .3rem; border-radius: 1rem; background: linear-gradient(90deg, #d99a2b, #8a63d2); transform-origin: left; transform: rotate(-.6deg); transition: width .9s cubic-bezier(.2, .8, .2, 1) .3s; }
+  :global(html.reveal-on:not([data-serious-mode='true'])) h2:not(:global(.is-in))::after { width: 0; }
+  .portrait { position: relative; }
+  .float { display: block; }
+  .portrait i { position: absolute; font-style: normal; color: #d99a2b; pointer-events: none; opacity: .8; }
+  .portrait i:nth-of-type(1) { left: 4%; top: 16%; font-size: 1.4rem; }
+  .portrait i:nth-of-type(2) { right: 3%; top: 8%; font-size: 1rem; animation-delay: -1.1s; }
+  .portrait i:nth-of-type(3) { right: 0; bottom: 14%; font-size: 1.7rem; animation-delay: -2.3s; }
+  li img { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-serious-mode='true'])) .float { animation: hover 6s ease-in-out infinite; }
+    :global(html:not([data-serious-mode='true'])) .portrait i { animation-name: twinkle; animation-duration: 3.4s; animation-iteration-count: infinite; }
+    li:hover img, li:focus-within img { transform: scale(1.04) rotate(-.6deg); }
+  }
+  @keyframes hover { 50% { transform: translateY(-.8rem) rotate(.6deg); } }
+  @keyframes twinkle { 50% { opacity: .15; transform: scale(.5) rotate(45deg); } }
   .sophia-profile { width: min(62rem, calc(100% - 2rem)); margin: 0 auto; padding: clamp(2rem, 6vw, 5rem) 0; }
   .intro { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; }
   h1 { font-size: clamp(3rem, 10vw, 6rem); margin: 0 0 1rem; line-height: 1; }

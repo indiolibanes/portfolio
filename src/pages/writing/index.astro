@@ -130,7 +130,7 @@ const steps: [Text, Text][] = [
             <fieldset class="segmented sample-toggle">
               <legend class="hidden"><Both pt="Versão exibida" en="Version shown" /></legend>
               {views.map(([value, label]) => (
-                <label><input type="radio" name={'v-' + sample.id} value={value} checked={value === 'after'} /><span><Both {...label} /></span></label>
+                <label><input type="radio" name={'v-' + sample.id} value={value} checked={value === 'marked'} /><span><Both {...label} /></span></label>
               ))}
             </fieldset>
             {languages.map((lang) => (
@@ -281,6 +281,24 @@ const steps: [Text, Text][] = [
         url.searchParams.set('lang', lang);
         try { history.replaceState(history.state, '', url); } catch {}
       });
+      // Blocks rise as they scroll into view, and each proof is marked up in front of the reader.
+      // Nothing is hidden without JavaScript or when the reader asks for reduced motion.
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const blocks = document.querySelectorAll<HTMLElement>('.hero-sample, .section-head, .package-card, .steps li, .samples .sample-card, .faq, .contact-panel');
+        const seen = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('seen');
+            seen.unobserve(entry.target);
+          }
+        }, { rootMargin: '0px 0px -8% 0px' });
+        for (const block of blocks) {
+          const position = Array.prototype.indexOf.call(block.parentElement?.children ?? [], block);
+          if (block.matches('li')) block.style.setProperty('--delay', `${(position % 3) * 110}ms`);
+          seen.observe(block);
+        }
+        root.classList.add('motion');
+      }
       const copy = document.querySelector<HTMLButtonElement>('.copy-email');
       const email = document.querySelector<HTMLAnchorElement>('.email-address');
       if (copy && email && status && navigator.clipboard?.writeText) {
@@ -457,5 +475,31 @@ const steps: [Text, Text][] = [
     .contact-panel { gap: 1rem; }
     .about { border-left: 0; border-top: 1px solid #67517f; padding: 1rem 0 0; }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > * { animation: enter .8s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .hero-copy > :nth-child(2) { animation-delay: .1s; }
+    .hero-copy > :nth-child(3) { animation-delay: .22s; }
+    .hero-copy > :nth-child(4) { animation-delay: .32s; }
+    .hero-copy > :nth-child(5) { animation-delay: .4s; }
+    .hero-copy > :nth-child(6) { animation-delay: .48s; }
+    .hero-accent { animation: enter .9s cubic-bezier(.2, .8, .2, 1) .35s backwards; }
+    .brand-mark { animation: turn 9s ease-in-out infinite; }
+    :global(html.motion) :is(.hero-sample, .section-head, .package-card, .steps li, .samples .sample-card, .faq, .contact-panel) {
+      transition: opacity .7s ease var(--delay, 0ms), translate .7s cubic-bezier(.2, .8, .2, 1) var(--delay, 0ms), background-color .18s, border-color .18s;
+    }
+    :global(html.motion) :is(.hero-sample, .section-head, .package-card, .steps li, .samples .sample-card, .faq, .contact-panel):not(:global(.seen), :focus-within) { opacity: 0; translate: 0 1.75rem; }
+    /* The marked version draws itself: strike out first, then the replacement. */
+    :global(html.motion) .sample-card:has(input[value='marked']:checked) :is(del, ins) {
+      text-decoration: none; background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 100% .09em;
+      animation: draw 1.1s ease .5s backwards;
+    }
+    :global(html.motion) .sample-card:has(input[value='marked']:checked) ins { background-position: 0 96%; animation-delay: 1.5s; animation-name: draw, appear; }
+    :global(html.motion) .sample-card:not(:global(.seen)):has(input[value='marked']:checked) :is(del, ins) { animation-play-state: paused; }
+    .proof { animation: enter .45s ease backwards; }
+  }
+  @keyframes enter { from { opacity: 0; translate: 0 1rem; } }
+  @keyframes turn { 50% { rotate: 180deg; } }
+  @keyframes draw { from { background-size: 0 .09em; } }
+  @keyframes appear { from { color: transparent; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
