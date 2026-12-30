@@ -190,6 +190,8 @@ try {
   await staticWriting.goto(origin + '/writing/');
   assert.equal(await staticWriting.locator('html').getAttribute('lang'), 'pt-BR');
   assert.equal(await staticWriting.locator('.package-card:visible').count(),11);
+  await staticWriting.waitForFunction(() => document.querySelector('[data-scribe-poster]').naturalWidth > 0);
+  assert.equal(await staticWriting.locator('[data-scribe-canvas]').getAttribute('aria-hidden'),'true');
   assert.equal(await staticWriting.locator('a[data-quote]:visible').count(),12);
   assert.ok(await staticWriting.locator('[data-package="proofreading"] a:visible').getAttribute('href'));
   await staticWriting.close();
