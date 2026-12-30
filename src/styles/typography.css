@@ -84,23 +84,6 @@ html:not([data-documentation-mode='true']):not([data-serious-mode='true']) {
 }
 
 /* Titles are the display tier. Avoid affecting live music-track metadata. */
-html:not([data-documentation-mode='true']):not([data-serious-mode='true'])
-:is(.hero-statement :is(h1, h2),
-    .lab-heading :is(h1, h2),
-    .method-intro :is(h1, h2),
-    .github-heading :is(h1, h2),
-    .background-title :is(h1, h2),
-    .music-heading-copy > h2,
-    .closing-copy > :is(h1, h2),
-    .sophia-hero h1,
-    .sophia-hero h2) {
-  font-family: var(--font-chapter);
-  font-weight: 700;
-  letter-spacing: var(--type-display-tracking);
-  line-height: 1.14;
-  text-wrap: balance;
-  font-kerning: normal;
-}
 
 /* Curiosidades (home band and /curiosities/): the chapter title in Benguiat,
    item titles in Bookman, the lead in the reading family instead of Georgia.

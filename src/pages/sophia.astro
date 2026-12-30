@@ -1,137 +1,79 @@
 ---
-import { creativeAnchorHref } from '../creative-navigation.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PortfolioLanguage from '../components/PortfolioLanguage.astro';
 import { PUBLIC_PAGES } from '../config';
-import SophiaSigil from '../components/SophiaSigil.astro';
 
 const page = PUBLIC_PAGES.sophia;
-const fragments = [
-  'Observada no Laboratório, entre traduções e esquemas.',
-  'Avistada no Cofre, onde o silêncio é mais denso.',
-  'Associada a livros, rastros de luz e perguntas sem resolução imediata.',
-  'Algumas presenças não explicam o arquivo; apenas o tornam habitável.',
+// Portuguese on the page, English through data-locale-en.
+const places = [
+  {
+    href: '/immersive/',
+    image: '/assets/immersive-banner/sophia-rocket-still.webp',
+    title: ['Voo Prismático', 'Prismatic Flight'],
+    text: ['Uma jornada narrativa em 3D conduzida por ela.', 'A 3D narrative journey that she leads.'],
+    action: ['Embarcar', 'Board'],
+  },
+  {
+    href: '/studio/',
+    image: '/observatory/poster.webp',
+    title: ['O observatório', 'The observatory'],
+    text: ['No estúdio, ela observa a Lua pelo telescópio.', 'In the studio, she watches the Moon through her telescope.'],
+    action: ['Visitar o estúdio', 'Visit the studio'],
+  },
 ];
 ---
 
 <BaseLayout title={page.title} description={page.description}>
-  <main id="conteudo" class="sophia-page">
-    <section class="sophia-hero" aria-labelledby="sophia-title">
-      <div class="sophia-hero__copy">
-        <p class="eyebrow">Sapientia</p>
+  <main id="conteudo" class="sophia-profile">
+    <section class="intro" aria-labelledby="sophia-title">
+      <div>
         <h1 id="sophia-title">Sophia</h1>
-        <p class="sophia-hero__lead">Uma presença que habita o arquivo.</p>
+        <p class="lead" data-locale-en="An original character: a fox who leads the interactive stories in this portfolio.">Personagem autoral: uma raposa que conduz as narrativas interativas deste portfólio.</p>
+        <p data-locale-en="Her name comes from σοφία, wisdom, although she seems far more interested in questions than in answers.">Seu nome vem de σοφία, sabedoria, embora ela pareça muito mais interessada em perguntas do que em respostas.</p>
       </div>
-
-      <div class="sophia-orbit-shell">
-        <button
-          class="sophia-orbit"
-          type="button"
-          data-sophia-orbit
-          aria-label="Pedir outro fragmento sobre Sophia"
-          aria-controls="sophia-fragment-output"
-          aria-describedby="sophia-orbit-help"
-        >
-          <SophiaSigil className="sophia-orbit__sigil" labelled={true} title="Sigilo de Sophia" />
-          <span aria-hidden="true">✦</span>
-        </button>
-
-        <p id="sophia-orbit-help" class="sophia-orbit-help">
-          Clique no sigilo para alternar o registro.
-        </p>
-      </div>
+      <img src="/images/sophia/lab-single-tail.webp" width="640" height="640" alt="Sophia, raposa branca de orelhas e cauda azul-escuras, anotando em um caderno" fetchpriority="high" />
     </section>
 
-    <section class="sophia-biography" aria-labelledby="sophia-bio-title">
-      <p class="eyebrow">registro</p>
-      <h2 id="sophia-bio-title">Quem é Sophia?</h2>
-
-      <div class="sophia-prose">
-        <p>Ninguém sabe exatamente quando ela apareceu.</p>
-
-        <p>Talvez estivesse aqui antes mesmo deste lugar ter um nome.</p>
-
-        <p>
-          Sophia é uma pequena raposa de procedência incerta, encontrada com frequência entre livros,
-          diagramas, estrelas e projetos ainda incompletos. Tem o hábito inconveniente de permanecer
-          justamente onde há alguma coisa que ainda não compreendemos.
-        </p>
-
-        <p>
-          Seu nome vem de <i>σοφία</i> — sabedoria — embora ela própria pareça muito mais interessada
-          em perguntas do que em respostas.
-        </p>
-
-        <p>Não trabalha aqui.</p>
-
-        <p><strong>Também nunca foi embora.</strong></p>
-      </div>
-    </section>
-
-    <section class="sophia-fragments" aria-labelledby="sophia-fragments-title">
-      <div class="sophia-fragments__heading">
-        <div>
-          <p class="eyebrow">fragmentos</p>
-          <h2 id="sophia-fragments-title">Avistamentos</h2>
-        </div>
-        <p>Quatro registros recuperados do arquivo.</p>
-      </div>
-
-      <blockquote
-        id="sophia-fragment-output"
-        class="sophia-fragment"
-        data-sophia-fragment
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {fragments[0]}
-      </blockquote>
-
-      <div class="sophia-fragment-index" aria-label="Fragmentos registrados">
-        {fragments.map((fragment, index) => (
-          <button
-            type="button"
-            data-fragment-index={index}
-            class:list={['sophia-fragment-dot', { 'is-active': index === 0 }]}
-            aria-label={`Exibir fragmento ${String(index + 1).padStart(2, '0')}`}
-            aria-controls="sophia-fragment-output"
-            aria-pressed={index === 0 ? 'true' : 'false'}
-            title={fragment}
-          >
-            {String(index + 1).padStart(2, '0')}
-          </button>
+    <section aria-labelledby="places-title">
+      <h2 id="places-title" data-locale-en="Where to meet her">Onde encontrá-la</h2>
+      <ul>
+        {places.map((place) => (
+          <li>
+            <img src={place.image} alt="" loading="lazy" />
+            <h3 data-locale-en={place.title[1]}>{place.title[0]}</h3>
+            <p data-locale-en={place.text[1]}>{place.text[0]}</p>
+            <a href={place.href} data-locale-en={place.action[1]}>{place.action[0]}</a>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
 
-    <nav class="sophia-return" aria-label="Atalhos">
-      <a href={creativeAnchorHref('lab')}>Voltar ao Laboratório</a>
-      <a href="/studio/">Voltar ao portfólio</a>
-    </nav>
+    <section class="making" aria-labelledby="making-title">
+      <h2 id="making-title" data-locale-en="How she is made">Como ela é feita</h2>
+      <p data-locale-en="Concept, script, art, scene and camera direction and testing are mine. The 3D is built in Three.js with AI assistance.">A concepção, o roteiro, a direção de arte, de cena e de câmera e os testes são meus. A construção em Three.js tem assistência de IA.</p>
+    </section>
+
+    <p class="back"><a href="/studio/" data-locale-en="Back to the portfolio">Voltar ao portfólio</a></p>
   </main>
-
-  <script define:vars={{ fragments }}>
-    const output = document.querySelector('[data-sophia-fragment]');
-    const orbit = document.querySelector('[data-sophia-orbit]');
-    const dots = [...document.querySelectorAll('[data-fragment-index]')];
-    let current = 0;
-
-    const show = (index) => {
-      current = Number(index) % fragments.length;
-      if (output) output.textContent = fragments[current];
-      dots.forEach((dot) => {
-        const active = Number(dot.dataset.fragmentIndex) === current;
-        dot.classList.toggle('is-active', active);
-        dot.setAttribute('aria-pressed', String(active));
-      });
-
-      orbit?.setAttribute(
-        'aria-label',
-        `Pedir outro fragmento sobre Sophia. Atual: ${current + 1} de ${fragments.length}`,
-      );
-    };
-
-    orbit?.addEventListener('click', () => show(current + 1));
-    dots.forEach((dot) => dot.addEventListener('click', () => show(dot.dataset.fragmentIndex)));
-  </script>
+  <PortfolioLanguage />
 </BaseLayout>
+
+<style>
+  .sophia-profile { width: min(62rem, calc(100% - 2rem)); margin: 0 auto; padding: clamp(2rem, 6vw, 5rem) 0; }
+  .intro { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; }
+  h1 { font-size: clamp(3rem, 10vw, 6rem); margin: 0 0 1rem; line-height: 1; }
+  .lead { font-size: 1.3rem; }
+  img { display: block; width: 100%; height: auto; }
+  section + section { margin-top: clamp(2.5rem, 6vw, 4rem); }
+  ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  li { display: flex; flex-direction: column; padding: 1rem; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 1.25rem; }
+  li img { aspect-ratio: 16 / 10; object-fit: cover; border-radius: .75rem; background: radial-gradient(circle at 70% 30%, #35246b, #100c2a 70%); }
+  h3 { margin: 1rem 0 0; }
+  li a { margin-top: auto; }
+  a { display: inline-block; padding: .5rem 0; }
+  .back { margin-top: 3rem; }
+  @media (max-width: 640px) {
+    .intro, ul { grid-template-columns: minmax(0, 1fr); }
+    .intro img { max-width: 20rem; margin: 0 auto; }
+  }
+</style>
