@@ -59,6 +59,13 @@ const copy = {
   .studio { color: #fff; border-color: transparent; background: linear-gradient(120deg, #5b2a8c, #a3306f 55%, #c4511f); }
   .studio a { background: #fff; color: #3b1760; }
 
+  /* The page modes restyle paragraphs, boxes and links; the card keeps its own. */
+  .writing-promo p { color: inherit !important; }
+  .writing-promo .promo-eyebrow, .writing-promo.documentation .glyphs { color: var(--eyebrow, inherit) !important; }
+  .writing-promo { border-radius: 1.75rem !important; }
+  .writing-promo.documentation { --eyebrow: #a32a1b; background: #fffaf0 !important; color: #25221d !important; border: 1px solid #d8d0bf !important; box-shadow: 0.5rem 0.5rem 0 #e8a21a !important; }
+  .writing-promo.documentation a { background: #25221d !important; color: #fffaf0 !important; border-radius: 2rem !important; }
+  .writing-promo.creative { --eyebrow: #ffc85c; }
   @keyframes bob { 50% { transform: translateY(-0.35rem) rotate(8deg); } }
   @media (prefers-reduced-motion: reduce) { .glyphs i { animation: none; } .writing-promo a { transition: none; } }
 </style>
