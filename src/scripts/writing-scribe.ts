@@ -77,7 +77,8 @@ export function mountWritingScribe() {
   const host=document.querySelector<HTMLElement>('[data-scribe]');
   const canvas=host?.querySelector<HTMLCanvasElement>('[data-scribe-canvas]');
   const toggle=host?.querySelector<HTMLButtonElement>('[data-scribe-toggle]');
-  if(!host || !canvas || !toggle) return;
+  const poster=host?.querySelector<HTMLImageElement>('[data-scribe-poster]');
+  if(!host || !canvas || !toggle || !poster) return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let visible=false,started=false,disposed=false,paused=reduced.matches,raf=0,elapsed=1.8,last=0;
   let draw:(time:number)=>void=()=>{};
@@ -90,6 +91,7 @@ export function mountWritingScribe() {
     toggle!.setAttribute('aria-pressed', String(paused));
     toggle!.querySelector('[data-scribe-label]')!.textContent=text;
     toggle!.querySelector('[data-scribe-icon]')!.textContent=paused?'▶':'Ⅱ';
+    poster!.alt = en ? 'Sophia, a medieval scribe, seated at a desk by candlelight, with manuscript pages on the floor.' : 'Sophia, escriba medieval, sentada à mesa com uma vela e manuscritos ao chão.';
     canvas!.setAttribute('aria-label', en?'Sophia, a medieval scribe, copying manuscripts by candlelight and tossing the completed pages onto the floor.':'Sophia, escriba medieval, copiando manuscritos à luz de uma vela e jogando as folhas prontas no chão.');
   }
   const langWatch=new MutationObserver(label);
@@ -301,8 +303,8 @@ export function mountWritingScribe() {
       };
       const resizer=new ResizeObserver(()=>{resize();if(paused||!visible)draw(elapsed);});resizer.observe(host!);
       release=()=>{resizer.disconnect();wardrobe.dispose();const geometries=new Set<any>(),materials=new Set<any>(),textures=new Set<any>();scene.traverse((node:any)=>{if(node.geometry)geometries.add(node.geometry);if(node.material)for(const material of Array.isArray(node.material)?node.material:[node.material])materials.add(material);});for(const m of materials)for(const value of Object.values(m))if((value as any)?.isTexture)textures.add(value);for(const t of textures)t.dispose();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();renderer!.dispose();};
-      canvas!.addEventListener('webglcontextlost',event=>{event.preventDefault();paused=true;playback();host!.removeAttribute('data-ready');toggle!.hidden=true;});
-      draw(elapsed);host!.setAttribute('data-ready','');toggle!.hidden=false;playback();
+      canvas!.addEventListener('webglcontextlost',event=>{event.preventDefault();paused=true;playback();host!.removeAttribute('data-ready');canvas!.setAttribute('aria-hidden','true');poster!.removeAttribute('aria-hidden');toggle!.hidden=true;});
+      draw(elapsed);host!.setAttribute('data-ready','');canvas!.removeAttribute('aria-hidden');poster!.setAttribute('aria-hidden','true');toggle!.hidden=false;playback();
     } catch(error) {
       renderer?.dispose();host!.dataset.unavailable='true';
       // Quiet fallback: the commercial page remains completely usable.
