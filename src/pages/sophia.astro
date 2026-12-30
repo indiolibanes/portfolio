@@ -9,9 +9,9 @@ const places = [
   {
     href: '/immersive/',
     image: '/assets/immersive-banner/sophia-rocket-still.webp',
-    title: ['Voo Prismático', 'Prismatic Flight'],
-    text: ['Uma jornada narrativa em 3D conduzida por ela.', 'A 3D narrative journey that she leads.'],
-    action: ['Embarcar', 'Board'],
+    title: ['The Waiting Room', 'The Waiting Room'],
+    text: ['Protótipo de jogo narrativo em Three.js com ela.', 'A narrative game prototype in Three.js, featuring her.'],
+    action: ['Experimentar', 'Try it'],
   },
   {
     href: '/studio/',
@@ -50,7 +50,11 @@ const places = [
 
     <section class="making" aria-labelledby="making-title">
       <h2 id="making-title" data-locale-en="How she is made">Como ela é feita</h2>
-      <p data-locale-en="Concept, script, art, scene and camera direction and testing are mine. The 3D is built in Three.js with AI assistance.">A concepção, o roteiro, a direção de arte, de cena e de câmera e os testes são meus. A construção em Three.js tem assistência de IA.</p>
+      <p data-locale-en="Concept, script, art, scene and camera direction and testing are mine. The construction and implementation in Three.js are AI-assisted.">A concepção, o roteiro, a direção de arte, de cena e de câmera e os testes são meus. A construção e a implementação em Three.js têm assistência de IA.</p>
+      <div class="lecture" data-lecture>
+        <img src="/images/sophia/lab-single-tail.webp" width="640" height="640" alt="" loading="lazy" />
+        <canvas role="img" aria-label="Sophia de jaleco aponta fórmulas matemáticas num quadro branco"></canvas>
+      </div>
     </section>
 
     <p class="back"><a href="/studio/" data-locale-en="Back to the portfolio">Voltar ao portfólio</a></p>
@@ -58,7 +62,22 @@ const places = [
   <PortfolioLanguage />
 </BaseLayout>
 
+<script>
+  import { observeStudioScene } from '../scripts/studio-scenes';
+
+  const host = document.querySelector<HTMLElement>('[data-lecture]');
+  if (host) observeStudioScene(host, async (paused, context) => {
+    const { mountLecture } = await import('../scripts/sophia-lecture');
+    await mountLecture(host, paused, context);
+  });
+</script>
+
 <style>
+  .lecture { position: relative; max-width: 56rem; margin: 1.5rem auto 0; aspect-ratio: 16 / 10; }
+  .lecture img, .lecture canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .lecture canvas { opacity: 0; }
+  .lecture[data-ready] canvas { opacity: 1; }
+  .lecture[data-ready] img { visibility: hidden; }
   .sophia-profile { width: min(62rem, calc(100% - 2rem)); margin: 0 auto; padding: clamp(2rem, 6vw, 5rem) 0; }
   .intro { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; }
   h1 { font-size: clamp(3rem, 10vw, 6rem); margin: 0 0 1rem; line-height: 1; }

@@ -500,7 +500,43 @@ function starJewel(front: (x: number, y: number) => number) {
   return mark;
 }
 
-export function dressSophia(fox: Object3D) {
+// The scientist's long lab coat with her red ribbon, for the lecture on the Sophia page.
+function scientist(at: (name: string) => Vector3): Piece[] {
+  const arm = (p: Vector3, w: Weights, q: Vector3) => {
+    if (w.arm + w.fore < 0.5) return;
+    const side = p.x > centreX ? 'Left' : 'Right';
+    if (w.arm > w.fore) sleeve(q, at('mixamorig' + side + 'Arm'), at('mixamorig' + side + 'ForeArm'), (t) => 0.042 - 0.004 * t);
+    else sleeve(q, at('mixamorig' + side + 'ForeArm'), at('mixamorig' + side + 'Hand'), (t) => 0.038 - 0.003 * t);
+  };
+  return [
+    {
+      lift: 0.013,
+      // Buttoned at the chest and open below the waist, so the coat does not read as overalls.
+      cut: (p, w) => {
+        const opening = p.z > 0.1 && p.y < 0.36 ? Math.abs(p.x - centreX) - 0.006 - (0.36 - p.y) * 0.5 : 1;
+        return Math.min(opening, p.y - 0.17, 0.556 - p.y, weighted(w.hand, 0.5), weighted(w.foot, 0.4), noTail(w), weighted(w.head, 0.65));
+      },
+      shape: arm,
+      hides: true,
+      fabric: {
+        name: 'labcoat', color: 0xfbf7ef, roughness: 0.7, metalness: 0.02,
+        paint: `
+ float open=(p.y-0.405)*0.4; float body=step(abs(x),0.085);
+ if(front*body>0.5){
+   if(p.y>0.405 && abs(x)<open){ diffuseColor.rgb=vec3(0.86,0.82,0.76);
+     if(abs(x)<0.007+max(0.0,0.47-p.y)*0.12 && p.y<0.51){ diffuseColor.rgb=vec3(0.55,0.015,0.03); } }
+   if(p.y>0.4 && abs(abs(x)-(open+0.012))<0.004){ diffuseColor.rgb=${gold}; gShine=1.0; }
+   if(length(vec2(x-0.014,p.y-0.37))<0.007 || length(vec2(x-0.014,p.y-0.395))<0.007){ diffuseColor.rgb=${gold}; gShine=1.0; }
+   if(abs(x)<0.05 && abs(p.y-0.508)<abs(x)*0.42+0.005) diffuseColor.rgb=vec3(0.55,0.015,0.03);
+   if(length(vec2(x,p.y-0.508))<0.011){ diffuseColor.rgb=${gold}; gShine=1.0; }
+ }
+ ${trim(0.006)}`,
+      },
+    },
+  ];
+}
+
+export function dressSophia(fox: Object3D, look: 'show' | 'scientist' = 'show') {
   fox.updateMatrixWorld(true);
   let body: SkinnedMesh | undefined;
   fox.traverse((node) => {
@@ -590,11 +626,11 @@ export function dressSophia(fox: Object3D) {
     return mesh;
   }
 
-  const wardrobe: Record<Act, Piece[]> = {
-    ballet: ballet(at),
-    jazz: jazz(at),
-    moonwalk: moonwalk(shape, at),
-  };
+  // The scientist takes the first costume slot; she wears no stage jewellery.
+  const lab = look === 'scientist';
+  const wardrobe: Record<Act, Piece[]> = lab
+    ? { ballet: scientist(at), jazz: [], moonwalk: [] }
+    : { ballet: ballet(at), jazz: jazz(at), moonwalk: moonwalk(shape, at) };
   const names = Object.keys(wardrobe) as Act[];
   const outfits = {} as Record<Act, Object3D[]>;
   for (const name of names) outfits[name] = wardrobe[name].map(tailor);
@@ -615,9 +651,11 @@ export function dressSophia(fox: Object3D) {
     return piece;
   }
   const front = headFront(shape);
-  outfits.ballet.push(wear(tiara(front), head));
-  outfits.moonwalk.push(wear(fedora(), head));
-  outfits.jazz.push(wear(feather(front), head));
+  if (!lab) {
+    outfits.ballet.push(wear(tiara(front), head));
+    outfits.moonwalk.push(wear(fedora(), head));
+    outfits.jazz.push(wear(feather(front), head));
+  }
   const forehead = wear(starJewel(front), head);
 
   // Hide the fur an outfit covers, a little inside each edge.
