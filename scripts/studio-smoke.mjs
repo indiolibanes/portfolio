@@ -60,7 +60,7 @@ try {
     ['editing', 120, 30, 'Edição de conteúdo', 'Content editing'],
     ['formatting', 100, 25, 'Formatação de documentos', 'Document formatting'],
     ['documentation', 150, 40, 'Documentação técnica', 'Documentation'],
-    ['website-review', 150, 40, 'Revisão de site e interface', 'Website and interface review'],
+    ['website-review', 250, 65, 'Revisão de site e interface', 'Website and interface review'],
     ['script', 120, 30, 'Roteiro curto', 'Short script'],
   ];
   for (const width of [320, 390, 1280]) {
