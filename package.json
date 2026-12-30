@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
+    "@fontsource/mynerve": "^6.0.2",
     "@types/three": "^0.186.0",
     "astro": "^7.3.1",
     "sharp": "^0.35.4",
