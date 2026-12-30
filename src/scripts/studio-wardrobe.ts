@@ -536,7 +536,37 @@ function scientist(at: (name: string) => Vector3): Piece[] {
   ];
 }
 
-export function dressSophia(fox: Object3D, look: 'show' | 'scientist' = 'show') {
+// A coarse wool habit over a linen collar, cut from Sophia's own rig. No stage accessories.
+function scribe(at: (name: string) => Vector3): Piece[] {
+  return [{
+    lift: 0.018,
+    cut: (p, w) => Math.min(0.552-p.y, p.y-0.13, weighted(w.hand, 0.48), weighted(w.foot, 0.32), noTail(w), weighted(w.head, 0.55)),
+    hides: true,
+    shape: (p, w, q) => {
+      if(w.arm+w.fore < 0.48) return;
+      const side = p.x > centreX ? 'Left' : 'Right';
+      const upper = w.arm > w.fore;
+      sleeve(q, at('mixamorig'+side+(upper?'Arm':'ForeArm')), at('mixamorig'+side+(upper?'ForeArm':'Hand')), t => upper ? 0.052-0.009*t : 0.045+0.004*t);
+    },
+    fabric: {
+      name: 'scribe-habit', color: 0x6f4339, roughness: 0.95, metalness: 0,
+      paint: `
+        float thread = sin(p.y*1250.0)*sin(x*950.0);
+        diffuseColor.rgb *= 0.91 + 0.09*thread + 0.13*sin(x*95.0+p.y*19.0);
+        if(abs(p.y-0.344)<0.011) {
+          diffuseColor.rgb=vec3(0.19,0.096,0.042)*(0.86+0.14*sin(x*840.0+p.z*600.0));
+        }
+        if(front>0.2 && p.y>0.476 && abs(x)<(0.552-p.y)*1.03+0.014) {
+          diffuseColor.rgb=vec3(0.36,0.29,0.19);
+          if(abs(abs(x)-(0.552-p.y)*1.03)<0.005) diffuseColor.rgb=vec3(0.19,0.125,0.076);
+        }
+        if(vCut<0.006) diffuseColor.rgb=vec3(0.22,0.135,0.08);
+      `,
+    }
+  }];
+}
+
+export function dressSophia(fox: Object3D, look: 'show' | 'scientist' | 'scribe' = 'show') {
   fox.updateMatrixWorld(true);
   let body: SkinnedMesh | undefined;
   fox.traverse((node) => {
@@ -627,9 +657,9 @@ export function dressSophia(fox: Object3D, look: 'show' | 'scientist' = 'show') 
   }
 
   // The scientist takes the first costume slot; she wears no stage jewellery.
-  const lab = look === 'scientist';
+  const lab = look !== 'show';
   const wardrobe: Record<Act, Piece[]> = lab
-    ? { ballet: scientist(at), jazz: [], moonwalk: [] }
+    ? { ballet: look === 'scribe' ? scribe(at) : scientist(at), jazz: [], moonwalk: [] }
     : { ballet: ballet(at), jazz: jazz(at), moonwalk: moonwalk(shape, at) };
   const names = Object.keys(wardrobe) as Act[];
   const outfits = {} as Record<Act, Object3D[]>;
@@ -657,6 +687,9 @@ export function dressSophia(fox: Object3D, look: 'show' | 'scientist' = 'show') 
     outfits.jazz.push(wear(feather(front), head));
   }
   const forehead = wear(starJewel(front), head);
+  if (look === 'scribe') forehead.traverse(node => {
+    if (node instanceof Mesh && node.material instanceof MeshStandardMaterial) node.material.emissiveIntensity = 0;
+  });
 
   // Hide the fur an outfit covers, a little inside each edge.
   const hide = new Float32Array(shape.rest.length * 3);
@@ -697,3 +730,4 @@ export function dressSophia(fox: Object3D, look: 'show' | 'scientist' = 'show') 
     },
   };
 }
+
