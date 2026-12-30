@@ -1,4 +1,5 @@
 ---
+import WritingPromo from '../components/WritingPromo.astro';
 import PortfolioLanguage from '../components/PortfolioLanguage.astro';
 import StudioSophia from '../components/StudioSophia.astro';
 import StudioSceneHelp from '../components/StudioSceneHelp.astro';
@@ -578,6 +579,7 @@ const shared = [
           </div>
           <StudioSceneHelp id="flight-help" />
         </div>
+        <WritingPromo mode="studio" />
         <h2 id="contact-title" data-reveal data-locale-en="Have a project in mind?">Tem um projeto em mente?</h2>
         <div class="actions" data-reveal="studio-rise">
           <a class="primary contact-link" href={'mailto:' + PROFILE.email}>
