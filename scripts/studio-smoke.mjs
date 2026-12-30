@@ -7,6 +7,8 @@ import sharp from 'sharp';
 
 const root = resolve('dist');
 const evidence = process.env.STUDIO_EVIDENCE_DIR;
+const writingEvidence = process.env.WRITING_EVIDENCE_DIR;
+if(writingEvidence) await mkdir(writingEvidence,{recursive:true});
 if (evidence) await mkdir(evidence, {recursive:true});
 const csp = (await readFile('public/_headers', 'utf8'))
   .match(/^  Content-Security-Policy: (.+)$/m)?.[1];
@@ -67,6 +69,7 @@ try {
     const writing = await browser.newPage({ viewport:{width,height:844}, locale:'pt-BR', reducedMotion:'reduce' });
     const failures = [];
     writing.on('pageerror', error => failures.push(error.message));
+    writing.on('console', msg => {if(msg.type()==='error' && /THREE\.WebGLProgram|shader error|VALIDATE_STATUS/.test(msg.text())) failures.push(msg.text());});
     const outbound = [];
     await writing.route('**/*', async route => {
       if (new URL(route.request().url()).origin === origin) return route.continue();
@@ -78,10 +81,9 @@ try {
     assert.match(await writing.locator('meta[name="robots"]').getAttribute('content'), /noindex/);
     assert.equal(await writing.locator('.package-card').count(), 11);
     assert.equal(await writing.locator('.chapter').count(), 3);
-    assert.equal(await writing.locator('.work').count(), 4);
-    await writing.locator('.book-art img').waitFor();
-    await writing.waitForFunction(() => document.querySelector('.book-art img').naturalWidth > 0);
-    assert.equal(await writing.locator('.sample-card').count(), 3);
+    assert.equal(await writing.locator('.work, .sample-card, #projetos, #metodo, #contact, .faq').count(), 0);
+    assert.equal(await writing.locator('[data-scribe] canvas').count(), 1);
+    assert.equal(await writing.locator('.book-art img').count(), 0);
     const validateLanguage = async (lang) => {
       const pt = lang === 'pt';
       await writing.locator('html[data-lang="' + lang + '"]').waitFor();
@@ -137,26 +139,40 @@ try {
     await validateLanguage('en');
     await writing.goto(origin + '/writing/?lang=pt');
     await validateLanguage('pt');
-    const proof = writing.locator('.hero-sample');
-    await proof.getByText('Antes', {exact:true}).click();
-    assert.equal(await proof.locator('.proof:visible del').isVisible(), true);
-    assert.equal(await proof.locator('.proof:visible ins').isVisible(), false);
-    await proof.getByText('Depois', {exact:true}).click();
-    assert.equal(await proof.locator('.proof:visible del').isVisible(), false);
-    assert.equal(await proof.locator('.proof:visible ins').isVisible(), true);
-    await proof.getByText('Marcado', {exact:true}).click();
-    assert.equal(await proof.locator('.proof:visible del').isVisible(), true);
-    assert.equal(await proof.locator('.proof:visible ins').isVisible(), true);
-    assert.equal(await proof.locator('.proof:visible .notes').isVisible(), true);
-    await writing.getByText('Em quais idiomas você trabalha?', {exact:true}).click();
-    assert.equal(await writing.locator('.faq details[open]').count(), 1);
-    await writing.getByText('Você trabalha com textos acadêmicos?', {exact:true}).click();
-    const academicScope = writing.locator('.faq details').filter({hasText:'Você trabalha com textos acadêmicos?'});
-    assert.match(await academicScope.innerText(), /Não elaboro trabalhos acadêmicos em nome de terceiros/);
-    assert.match(await academicScope.innerText(), /nem ofereço formatação de documentos/);
-    assert.equal(await writing.locator('.email-address').getAttribute('href'), 'mailto:' + (await writing.locator('.email-address').innerText()).trim());
+    assert.match(await writing.locator('.scope-note').innerText(), /sem substituir a autoria/);
+    if (width === 1280) {
+      await writing.locator('[data-scribe]').scrollIntoViewIfNeeded();
+      await writing.locator('[data-scribe][data-ready]').waitFor({timeout:60000});
+      assert.equal(await writing.locator('[data-scribe]').getAttribute('data-floor-sheets'), '42');
+      assert.equal(await writing.locator('[data-scribe-toggle]').getAttribute('aria-pressed'), 'true');
+      const ink = await writing.locator('[data-scribe]').getAttribute('data-ink');
+      await writing.waitForTimeout(300);
+      assert.equal(await writing.locator('[data-scribe]').getAttribute('data-ink'), ink, 'reduced motion is static');
+      const scribeImage = await writing.locator('[data-scribe]').screenshot({...(writingEvidence?{path:resolve(writingEvidence,'writing-scribe.png')}:{} )});
+      const {data:scribePixels,info:scribeInfo}=await sharp(scribeImage).removeAlpha().raw().toBuffer({resolveWithObject:true});
+      let nearBlack=0,nearWhite=0;
+      for(let i=0;i<scribePixels.length;i+=scribeInfo.channels){
+        const luminance=.2126*scribePixels[i]+.7152*scribePixels[i+1]+.0722*scribePixels[i+2];
+        if(luminance<12)nearBlack++;
+        if(luminance>247)nearWhite++;
+      }
+      const pixelCount=scribeInfo.width*scribeInfo.height;
+      assert.ok(nearBlack/pixelCount<.91,'The candlelit composition has visible tonal detail');
+      assert.ok(nearWhite/pixelCount<.085,'The candlelit composition is not washed out');
+      await writing.locator('[data-scribe-toggle]').click();
+      await writing.waitForFunction(() => document.querySelector('[data-scribe]').dataset.phase === 'throw', undefined, {timeout:60000});
+      if(writingEvidence) {
+        await writing.locator('[data-scribe-toggle]').click();
+        await writing.locator('[data-scribe]').screenshot({path:resolve(writingEvidence,'writing-scribe-throw.png')});
+        await writing.locator('[data-scribe-toggle]').click();
+      }
+      await writing.waitForFunction(() => Number(document.querySelector('[data-scribe]').dataset.landed) >= 1, undefined, {timeout:60000});
+      await writing.locator('[data-scribe-toggle]').click();
+      assert.equal(await writing.locator('[data-scribe-toggle]').getAttribute('aria-pressed'), 'true');
+    }
     assert.deepEqual(outbound, [], 'Writing makes no external requests on load or language change');
     assert.deepEqual(failures, []);
+    if (writingEvidence) await writing.screenshot({path:resolve(writingEvidence,'writing-' + width + '.png'),fullPage:true});
     if (evidence) await writing.screenshot({path:resolve(evidence,'writing-' + width + '.png'),fullPage:true});
     await writing.close();
   }
@@ -177,7 +193,7 @@ try {
   assert.equal(await staticWriting.locator('a[data-quote]:visible').count(),12);
   assert.ok(await staticWriting.locator('[data-package="proofreading"] a:visible').getAttribute('href'));
   await staticWriting.close();
-  console.log('Writing Chromium: six priced packages, five custom quotes, three practices, two currencies, locale links, quote drafts, editing samples, responsive layout and no external requests.');
+  console.log('Writing Chromium: six priced packages, five custom quotes, three practices, two currencies, locale links, quote drafts, original candlelit scribe loop, reduced motion, responsive layout and no external requests.');
 
   const privateHost = 'https://private.horologiarius.com';
   const olympusHost = 'https://olympus.indiolibanes.dev';
@@ -612,3 +628,4 @@ try {
   await browser?.close();
   await new Promise(done => server.close(done));
 }
+
