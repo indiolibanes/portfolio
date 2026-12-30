@@ -69,6 +69,7 @@ try {
     const writing = await browser.newPage({ viewport:{width,height:844}, locale:'pt-BR', reducedMotion:'reduce' });
     const failures = [];
     writing.on('pageerror', error => failures.push(error.message));
+    writing.on('console', msg => {if(msg.type()==='error' && /THREE\.WebGLProgram|shader error|VALIDATE_STATUS/.test(msg.text())) failures.push(msg.text());});
     const outbound = [];
     await writing.route('**/*', async route => {
       if (new URL(route.request().url()).origin === origin) return route.continue();
@@ -147,8 +148,24 @@ try {
       const ink = await writing.locator('[data-scribe]').getAttribute('data-ink');
       await writing.waitForTimeout(300);
       assert.equal(await writing.locator('[data-scribe]').getAttribute('data-ink'), ink, 'reduced motion is static');
-      if (writingEvidence) await writing.locator('[data-scribe]').screenshot({path:resolve(writingEvidence,'writing-scribe.png')});
+      const scribeImage = await writing.locator('[data-scribe]').screenshot({...(writingEvidence?{path:resolve(writingEvidence,'writing-scribe.png')}:{} )});
+      const {data:scribePixels,info:scribeInfo}=await sharp(scribeImage).removeAlpha().raw().toBuffer({resolveWithObject:true});
+      let nearBlack=0,nearWhite=0;
+      for(let i=0;i<scribePixels.length;i+=scribeInfo.channels){
+        const luminance=.2126*scribePixels[i]+.7152*scribePixels[i+1]+.0722*scribePixels[i+2];
+        if(luminance<12)nearBlack++;
+        if(luminance>247)nearWhite++;
+      }
+      const pixelCount=scribeInfo.width*scribeInfo.height;
+      assert.ok(nearBlack/pixelCount<.91,'The candlelit composition has visible tonal detail');
+      assert.ok(nearWhite/pixelCount<.085,'The candlelit composition is not washed out');
       await writing.locator('[data-scribe-toggle]').click();
+      await writing.waitForFunction(() => document.querySelector('[data-scribe]').dataset.phase === 'throw', undefined, {timeout:60000});
+      if(writingEvidence) {
+        await writing.locator('[data-scribe-toggle]').click();
+        await writing.locator('[data-scribe]').screenshot({path:resolve(writingEvidence,'writing-scribe-throw.png')});
+        await writing.locator('[data-scribe-toggle]').click();
+      }
       await writing.waitForFunction(() => Number(document.querySelector('[data-scribe]').dataset.landed) >= 1, undefined, {timeout:60000});
       await writing.locator('[data-scribe-toggle]').click();
       assert.equal(await writing.locator('[data-scribe-toggle]').getAttribute('aria-pressed'), 'true');
