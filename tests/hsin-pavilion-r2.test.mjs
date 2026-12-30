@@ -4,7 +4,35 @@ import {performance} from 'node:perf_hooks';
 import {choosePavilionAnchor,createPavilionMotion} from '../src/scripts/hsin-pavilion-layout.mjs';
 import {towerViewport} from '../src/scripts/hsin-music-tower.mjs';
 const source=await readFile('src/scripts/hsin-music-tower.mjs','utf8'),component=await readFile('src/components/HsinSoundtrack.astro','utf8'),style=await readFile('src/styles/hsin-soundtrack.css','utf8');
-assert.doesNotMatch(source,/wheel|spoke|Wheel/i,'no wheel assembly remains');assert.match(source,/hydrogenL/);assert.match(component,/Dança experimental: disponível com reprodução confirmada pelo YouTube/);assert.doesNotMatch(await readFile('public/_headers','utf8'),/unsafe-eval/);
+assert.doesNotMatch(source,/wheel|spoke|Wheel/i,'no wheel assembly remains');assert.match(source,/hydrogenL/);assert.match(component,/Dança experimental: disponível com reprodução confirmada pelo YouTube/);
+// Cloudflare Pages _headers rules are scoped by their unindented route line.
+function assertScopedWasmCsp(headers) {
+ let route='';
+ for(const line of headers.split(/\r?\n/)){
+  if(!line.trim()||line.trimStart().startsWith('#'))continue;
+  if(/^\S/.test(line))route=line.trim();
+  // Only the exact WebAssembly keyword in script-src on this specific route is permitted.
+  let checked=line;
+  if(route==='/waiting-room/*'&&/^\s+Content-Security-Policy:/i.test(line)){
+   checked=line.replace(/(^\s+Content-Security-Policy:\s*|;\s*)script-src\s+[^;]*/gi,
+    directive=>directive.replace(/(?<=\s)'wasm-unsafe-eval'(?=\s|$)/g,''));
+  }
+  assert.doesNotMatch(checked,/unsafe-eval/i,`unsafe evaluation is forbidden in ${route}`);
+ }
+}
+assertScopedWasmCsp(await readFile('public/_headers','utf8'));
+const cspFixture=(route,directive)=>`${route}\n  Content-Security-Policy: default-src 'self'; ${directive}\n`;
+assert.doesNotThrow(()=>assertScopedWasmCsp(cspFixture('/waiting-room/*',"script-src 'self' 'wasm-unsafe-eval'")));
+for(const [route,directive] of [
+ ['/*',"script-src 'self' 'wasm-unsafe-eval'"],
+ ['/waiting-room*',"script-src 'self' 'wasm-unsafe-eval'"],
+ ['/waiting-room/*',"script-src 'self' 'unsafe-eval'"],
+ ['/waiting-room/*',"script-src 'wasm-unsafe-eval' 'unsafe-eval'"],
+ ['/waiting-room/*',"style-src 'wasm-unsafe-eval'"],
+ ['/waiting-room/*',"script-src-elem 'wasm-unsafe-eval'"],
+])assert.throws(()=>assertScopedWasmCsp(cspFixture(route,directive)));
+assert.throws(()=>assertScopedWasmCsp(cspFixture('/waiting-room/*',"script-src 'wasm-unsafe-eval'")+cspFixture('/other/*',"script-src 'wasm-unsafe-eval'")));
+
 assert.match(style,/max-height:calc\(100dvh - 24px\)/,'short viewport options scroll instead of moving/replacing the iframe');
 const overlap=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
 const viewports=[];
