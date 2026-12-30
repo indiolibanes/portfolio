@@ -9,6 +9,7 @@ import PortfolioHero from '../components/PortfolioHero.astro';
 import PortfolioLab from '../components/PortfolioLab.astro';
 import PortfolioMasthead from '../components/PortfolioMasthead.astro';
 import PortfolioMethod from '../components/PortfolioMethod.astro';
+import WritingPromo from '../components/WritingPromo.astro';
 import { PUBLIC_PAGES } from '../config';
 
 const { title, description } = PUBLIC_PAGES.documentation;
@@ -22,6 +23,7 @@ const { title, description } = PUBLIC_PAGES.documentation;
     <PortfolioLab />
     <PortfolioBackground />
     <PortfolioMethod />
+    <WritingPromo mode="documentation" />
     <PortfolioBackstage />
     <MusicShelf />
     <PortfolioContact />

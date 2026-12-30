@@ -1,0 +1,64 @@
+---
+// Invitation to the writing service, dressed for each portfolio mode.
+interface Props { mode: 'documentation' | 'creative' | 'studio' }
+const { mode } = Astro.props;
+const copy = {
+  documentation: {
+    eyebrow: ['Serviços', 'Services'],
+    title: ['Seu texto, mais claro', 'Your text, made clearer'],
+    text: ['Revisão, edição e documentação, com as alterações explicadas.', 'Proofreading, editing and documentation, with every change explained.'],
+    action: ['Conhecer o serviço', 'See the service'],
+  },
+  creative: {
+    eyebrow: ['Ofício', 'Craft'],
+    title: ['Sua ideia precisa de palavras?', 'Does your idea need words?'],
+    text: ['Ajudo a encontrar a forma sem apagar a sua voz.', 'I help it find its shape without erasing your voice.'],
+    action: ['Ver como escrevo', 'See how I write'],
+  },
+  studio: {
+    eyebrow: ['Escrita', 'Writing'],
+    title: ['Precisa de ajuda com um texto?', 'Need help with a text?'],
+    text: ['Revisão e edição, com um exemplo grátis de um parágrafo.', 'Proofreading and editing, with a free one-paragraph sample.'],
+    action: ['Conhecer o serviço', 'See the service'],
+  },
+}[mode];
+---
+
+<aside class:list={['writing-promo', mode]}>
+  <span class="glyphs" aria-hidden="true"><i>¶</i><i>⁁</i><i>§</i></span>
+  <div>
+    <p class="promo-eyebrow" data-locale-en={copy.eyebrow[1]}>{copy.eyebrow[0]}</p>
+    <p class="promo-title" data-locale-en={copy.title[1]}>{copy.title[0]}</p>
+    <p data-locale-en={copy.text[1]}>{copy.text[0]}</p>
+  </div>
+  <a href="/writing/" data-locale-en={copy.action[1]}>{copy.action[0]}</a>
+</aside>
+
+<style>
+  .writing-promo { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem 2rem; width: min(62rem, calc(100% - 2rem)); margin: 3rem auto; padding: 2rem 1.5rem; border-radius: 1.75rem; border: 1px solid; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Source Sans 3', system-ui, sans-serif; }
+  .writing-promo div { flex: 1 1 18rem; }
+  .writing-promo p { margin: 0.2rem 0; }
+  .writing-promo .promo-eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .writing-promo .promo-title { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; line-height: 1.2; }
+  .writing-promo a { display: inline-flex; align-items: center; min-height: var(--target-min, 44px); padding: 0 1.5rem; border-radius: 2rem; font-weight: 700; text-decoration: none; transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .writing-promo a:hover { transform: scale(1.05); }
+  .writing-promo a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .glyphs { display: flex; gap: 0.6rem; font-size: 2rem; }
+  .glyphs i { font-style: normal; animation: bob 3.6s ease-in-out infinite; }
+  .glyphs i:nth-child(2) { animation-delay: -1.2s; }
+  .glyphs i:nth-child(3) { animation-delay: -2.4s; }
+
+  .documentation { background: #fffaf0; color: #25221d; border-color: #d8d0bf; box-shadow: 0.5rem 0.5rem 0 #e8a21a; }
+  .documentation .glyphs, .documentation .promo-eyebrow { color: #a32a1b; }
+  .documentation a { background: #25221d; color: #fffaf0; }
+
+  .creative { color: #eeeaff; border-color: rgb(183 155 255 / 0.4); background: radial-gradient(24rem 16rem at 10% 0, rgb(120 60 220 / 0.55), transparent 70%), radial-gradient(22rem 14rem at 95% 100%, rgb(220 60 130 / 0.4), transparent 70%), #0b0720; box-shadow: 0 1rem 3rem rgb(80 40 180 / 0.35); }
+  .creative .glyphs, .creative .promo-eyebrow { color: #ffc85c; text-shadow: 0 0 0.8rem rgb(255 200 92 / 0.7); }
+  .creative a { color: #1d1140; background: linear-gradient(100deg, #ffc85c, #ff7f9c, #b79bff); }
+
+  .studio { color: #fff; border-color: transparent; background: linear-gradient(120deg, #5b2a8c, #a3306f 55%, #c4511f); }
+  .studio a { background: #fff; color: #3b1760; }
+
+  @keyframes bob { 50% { transform: translateY(-0.35rem) rotate(8deg); } }
+  @media (prefers-reduced-motion: reduce) { .glyphs i { animation: none; } .writing-promo a { transition: none; } }
+</style>
