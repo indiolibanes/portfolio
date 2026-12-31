@@ -5,6 +5,8 @@ import '@fontsource-variable/instrument-sans/wght.css';
 import '@fontsource-variable/instrument-sans/wght-italic.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import Both from '../../components/Both.astro';
+import LiberalArts from '../../components/LiberalArts.astro';
+import LiberalSky from '../../components/LiberalSky.astro';
 import WritingThumb from '../../components/WritingThumb.astro';
 import { PROFILE, SITE } from '../../config';
 import { scribePoster } from '../../scripts/writing-scribe-poster';
@@ -145,7 +147,11 @@ const chapters: { numeral: string; name: Text; intro: Text; index: Text; cta: Te
   },
 ];
 
-const terms = [tag('API'), tag('MVP'), tag('metadados', 'metadata'), tag('iterações', 'iterations'), tag('integrações', 'integrations'), tag('recursividade', 'recursion'), tag('deep learning'), tag('normalização', 'normalisation'), tag('taxonomia', 'taxonomy'), tag('UX writing')];
+// Two ribbons: craft skills, then the vocabulary of information architecture.
+const ribbons = [
+  [tag('storytelling'), tag('Three.js'), tag('motion design'), tag('UX writing'), tag('QA'), tag('copywriting'), tag('roteiro', 'scriptwriting'), tag('wireframes'), tag('MVP'), tag('API'), tag('deep learning'), tag('Git'), tag('Astro')],
+  [tag('taxonomia', 'taxonomy'), tag('ontologia', 'ontology'), tag('metadados', 'metadata'), tag('vocabulário controlado', 'controlled vocabulary'), tag('rotulagem', 'labelling'), tag('navegação', 'navigation'), tag('encontrabilidade', 'findability'), tag('card sorting'), tag('modelagem de conteúdo', 'content modelling'), tag('indexação', 'indexing'), tag('normalização', 'normalisation'), tag('recursividade', 'recursion'), tag('integrações', 'integrations'), tag('iterações', 'iterations')],
+];
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 0 });
 const languages = ['pt', 'en'] as const;
@@ -174,6 +180,7 @@ const genericMail = (lang: Language, about?: string) => mail(lang,
 ---
 <!doctype html><html lang="pt-BR" data-lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><title>{title}</title><meta name="description" content={description}><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><a class="skip" href="#main"><Both pt="Ir para o conteúdo" en="Skip to content" /></a>
 <div class="cover">
+<LiberalSky />
 <nav class="masthead wrap" aria-label="Writing / Escrita">
   <a class="identity" href={SITE.url}><span class="star" aria-hidden="true">✦</span> Kauê Alencar</a>
   <div class="nav"><a href="#pricing"><Both pt="Serviços" en="Services" /></a><a href="/studio/"><Both pt="Estúdio" en="Studio" /></a>{languages.map(lang => (<a class="nav-cta" data-l={lang} lang={locale(lang)} data-cta="masthead" href={genericMail(lang)}>{lang === 'pt' ? 'Orçamento' : 'Get a quote'} <span aria-hidden="true">↗</span></a>))}</div>
@@ -181,18 +188,18 @@ const genericMail = (lang: Language, about?: string) => mail(lang,
 </nav>
 <header class="hero wrap"><div class="hero-copy">
   <p class="eyebrow"><Both pt="Writing · Escrita e criação" en="Writing · Creative practice" /></p>
-  <h1><span class="line"><Both pt="Ideias merecem" en="Ideas deserve" /></span><span class="line accent"><Both pt="forma." en="form." /></span></h1>
+  <h1><span class="line"><Both pt="Ideias que" en="Ideas that" /></span><span class="line accent"><Both pt="saem do papel." en="leave the page." /></span></h1>
   <p class="hero-subtitle"><Both pt="Escrita, arquitetura da informação e tecnologia criativa. Do primeiro caractere ao último bit, concebo projetos que combinam sentido, estrutura e identidade." en="Writing, information architecture and creative technology. From the first character to the last bit, I design projects that combine meaning, structure and identity." /></p>
   <p class="hero-price"><Both pt="Pacotes a partir de" en="Packages starting at" /> <strong data-starting-price><Both pt={brl.format(80)} en={usd.format(20)} /></strong></p>
   <div class="hero-actions"><a class="button" href="#pricing"><Both pt="Ver serviços e preços" en="Explore services and prices" /> <span aria-hidden="true">↓</span></a>{languages.map(lang => (<a class="textlink" data-l={lang} lang={locale(lang)} data-quote="custom" href={genericMail(lang)}>{lang === 'pt' ? 'Solicitar orçamento por e-mail' : 'Request a quote by email'} <span aria-hidden="true">↗</span></a>))}</div>
-</div><figure class="scribe-stage" data-scribe>
+</div><LiberalArts><figure class="scribe-stage" data-scribe>
   <img class="scribe-poster" data-scribe-poster src={scribePoster} width="515" height="557" alt="Sophia, escriba medieval, sentada à mesa com uma vela e manuscritos ao chão." fetchpriority="high">
   <canvas data-scribe-canvas aria-hidden="true" role="img" aria-label="Sophia, escriba medieval, copiando manuscritos à luz de uma vela."></canvas>
   <button type="button" data-scribe-toggle class="scribe-toggle" hidden><span aria-hidden="true" data-scribe-icon>Ⅱ</span><span class="scribe-toggle-label" data-scribe-label>Pausar animação</span></button>
   <figcaption><Both pt="Sophia · O scriptorium" en="Sophia · The scriptorium" /></figcaption>
-</figure></header></div>
+</figure></LiberalArts></header></div>
 <main id="main">
-<div class="ticker" aria-hidden="true"><div class="ticker-track">{[0, 1].map(() => (<ul>{terms.map(term => (<li><Both {...term} /></li>))}</ul>))}</div></div>
+<div class="ticker" aria-hidden="true">{ribbons.map((ribbon, row) => (<div class={'ticker-track' + (row ? ' reverse' : '')}>{[0, 1].map(() => (<ul>{ribbon.map(term => (<li><Both {...term} /></li>))}</ul>))}</div>))}</div>
 <section class="paper" id="pricing"><div class="wrap">
 <header class="intro" data-rise><div><p class="eyebrow"><Both pt="O que faço" en="What I do" /></p><h2><Both pt="Três áreas, uma intenção." en="Three areas, one intent." /></h2></div><p><Both pt="Um projeto pode ter seu início com uma palavra-chave, uma estrutura desorganizada ou um esboço de interface. Um bom resultado depende de um contexto específico." en="A project can start with a keyword, a disorganised structure or an interface sketch. A good result depends on a specific context." /></p></header>
 <nav class="index" aria-label="Áreas">{chapters.map((chapter, i) => (<a href={'#chapter-' + (i + 1)}><Both {...chapter.index} /> ↘</a>))}</nav>
@@ -298,6 +305,19 @@ const genericMail = (lang: Language, about?: string) => mail(lang,
           observer.observe(el);
         });
       }
+      // Cards lean towards the pointer and carry a soft light with it.
+      if (!still.matches && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        for (const card of document.querySelectorAll<HTMLElement>('.service')) {
+          card.addEventListener('pointermove', event => {
+            const box = card.getBoundingClientRect();
+            const x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
+            card.style.setProperty('--mx', `${x * 100}%`);
+            card.style.setProperty('--my', `${y * 100}%`);
+            card.style.setProperty('--rx', `${(0.5 - y) * 4}deg`);
+            card.style.setProperty('--ry', `${(x - 0.5) * 4}deg`);
+          });
+        }
+      }
       // Locale and commercial links work independently of the optional WebGL scene.
       void import('../../scripts/writing-scribe.ts').then(({ mountWritingScribe }) => mountWritingScribe()).catch(error => {
         console.warn('Writing scene module unavailable; showing the rendered poster', error);
@@ -366,5 +386,37 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}h1,h2,h3,h4{font-family:v
 @media(max-width:680px){.wrap{width:calc(100% - 2.25rem)}.masthead{gap:.75rem;padding:.8rem 0}.nav a:not(.nav-cta){display:none}.identity{font-size:1rem;gap:.4rem}.hero{grid-template-columns:1fr;padding:2.4rem 0 2.2rem;gap:0}.hero h1{font-size:clamp(2.9rem,13vw,4.6rem);margin:1.1rem 0 1.3rem}.hero-subtitle{font-size:1.02rem}.intro{grid-template-columns:1fr;gap:1.2rem;margin-bottom:1.5rem}.service{grid-template-columns:4.5rem minmax(0,1fr);gap:.9rem;padding:1rem}.thumb{width:4.5rem;height:3.4rem}.service-end{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;border-top:1px dashed var(--paper-line);padding-top:.7rem}.footer{flex-wrap:wrap}}
 @media(max-width:400px){.nav .nav-cta{display:none}.service{grid-template-columns:1fr}.thumb{width:100%;height:5rem;background:#0e2238;border-radius:10px}}
 @media(max-width:680px){.scribe-stage{margin:2rem auto 0;width:100%;max-width:460px;aspect-ratio:1/1.04}.scribe-stage figcaption{font-size:.68rem}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ticker-track{flex-wrap:wrap;width:auto}.ticker ul{flex-wrap:wrap;justify-content:center}.ticker ul+ul{display:none}}
+
+.cover{position:relative;background:linear-gradient(150deg,#0b0a1f 0,#0c1b33 48%,#08222b 100%)}.cover>:not(.sky){position:relative;z-index:1}
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}.sky svg{fill:none;position:absolute}
+.aurora{position:absolute;inset:-30%;background:radial-gradient(circle at 28% 32%,#4a2a8a80 0,transparent 30%),radial-gradient(circle at 72% 42%,#1466a080 0,transparent 32%),radial-gradient(circle at 50% 76%,#b8482f4d 0,transparent 28%);animation:aurora 18s ease-in-out infinite alternate}
+.astrolabe{width:min(1150px,130vw);aspect-ratio:1;left:-28%;top:-22%;stroke:#93c4ff;stroke-width:1.2;opacity:.17}
+.waves{left:0;bottom:0;width:200%;height:150px;animation:wave 20s linear infinite}.waves path{stroke-width:1.5;vector-effect:non-scaling-stroke}.waves .w1{stroke:#93c4ff55}.waves .w2{stroke:#ff806150}.waves .w3{stroke:#e8c77a40}
+.sign{position:absolute;color:#cfe2ff;font:italic 500 var(--s)/1 var(--serif);opacity:0;animation:drift var(--d) ease-in-out var(--delay) infinite}
+.turn{transform-origin:0 0;animation:spin 90s linear infinite}.turn.slow{animation-duration:140s}.turn.back{animation-duration:110s;animation-direction:reverse}.turn.orbit-a{animation-duration:24s}.turn.orbit-b{animation-duration:15s;animation-direction:reverse}.turn.orbit-c{animation-duration:9s}
+.ticks{stroke-width:12;stroke-dasharray:2 22;vector-effect:none}.dash{stroke-dasharray:4 10}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero h1{font-size:clamp(3.4rem,6.4vw,6.2rem)}
+.orrery{position:relative;width:100%;max-width:600px;aspect-ratio:1;justify-self:center}
+.wheel{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#93c4ff70;stroke-width:1.6;overflow:visible}.wheel .heptagram{stroke:#e8c77a66}.wheel .tri{stroke:#ff8061aa;stroke-width:2.5}.wheel .quad{stroke:#93c4ffaa;stroke-width:2.5}.wheel .planet{fill:var(--sky);stroke:none}.wheel .planet.coral{fill:var(--coral)}.wheel .planet.gold{fill:#e8c77a}
+.orrery .scribe-stage{position:absolute;left:50%;top:50%;translate:-50% -50%;width:60%;margin:0;border-radius:999px 999px 18px 18px;overflow:hidden}.orrery .scribe-stage figcaption{left:0;right:0;text-align:center}.orrery .scribe-stage button{right:.6rem;bottom:1.7rem}
+.arts{position:absolute;inset:0;pointer-events:none}
+.art{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:.25rem;animation:bob 6s ease-in-out calc(var(--i)*-.86s) infinite}
+.glyph{display:grid;place-items:center;width:3.3rem;height:3.3rem;border-radius:50%;border:1.5px solid var(--sky);background:#0b1a2eee;font:italic 500 1.35rem/1 var(--serif);white-space:nowrap;animation:kindle 7s ease-in-out calc(var(--i)*1s) infinite}.art.tri .glyph{border-color:var(--coral);color:#ffd2c6}
+.art-name{font:600 .72rem/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;background:#0b1424cc;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.ticker{font-size:.85rem}.ticker-track.reverse{animation-direction:reverse;animation-duration:52s;background:#0e2238;color:var(--sky)}.ticker-track{animation-duration:44s}.ticker-track:not(.reverse){background:var(--lapis)}.ticker{background:#0e2238}.ticker-track{min-width:max-content;width:max-content}
+.paper{overflow:clip}
+.service{position:relative;overflow:hidden;isolation:isolate}
+.service:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(18rem circle at var(--mx,50%) var(--my,50%),#2343c31c,transparent 65%);opacity:0;transition:opacity .3s}.service:hover:before{opacity:1}
+.service:after{content:"";position:absolute;top:0;left:0;width:40%;height:3px;background:linear-gradient(90deg,transparent,var(--lapis),var(--coral),transparent);translate:-110% 0;animation:glide 4.5s ease-in-out infinite}.service:nth-child(2n):after{animation-delay:1.1s}.service:nth-child(3n):after{animation-delay:2.3s}
+.service .thumb{animation:hover 4s ease-in-out infinite;transition:scale .3s,rotate .3s}.service:nth-child(2n) .thumb{animation-delay:-2s}.service:hover .thumb{scale:1.1;rotate:-3deg}
+.service.risen:hover,.service:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));translate:0 -5px}
+.service-quote span{display:inline-block;animation:point 1.8s ease-in-out infinite}
+.service.waiting{transform:translateX(60px) scale(.95)}.service.waiting:nth-child(2n){transform:translateX(-60px) scale(.95)}.service.waiting.risen{transform:none}
+.service.waiting.risen:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.service.waiting .tags li{opacity:0}.service.risen .tags li{animation:enter .5s ease backwards .35s}.service.risen .tags li:nth-child(2){animation-delay:.47s}.service.risen .tags li:nth-child(3){animation-delay:.59s}.service.risen .tags li{opacity:1}
+@keyframes aurora{to{transform:translate(6%,-5%) rotate(8deg)}}@keyframes wave{to{translate:-50% 0}}@keyframes drift{0%,100%{opacity:0;translate:0 20px}50%{opacity:.34;translate:0 -24px;rotate:8deg}}
+@keyframes bob{50%{translate:-50% calc(-50% - 7px)}}@keyframes kindle{0%,24%,100%{box-shadow:0 0 0 0 transparent}10%{box-shadow:0 0 0 6px #93c4ff2e,0 0 28px #93c4ffaa;scale:1.12}}
+@keyframes glide{60%,100%{translate:260% 0}}@keyframes hover{50%{translate:0 -5px}}@keyframes point{50%{translate:3px -3px}}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.orrery{aspect-ratio:auto;max-width:515px;display:flex;flex-direction:column;gap:1.2rem;margin-top:1.5rem}.orrery .scribe-stage{position:relative;left:auto;top:auto;translate:none;width:100%;order:0}.wheel{inset:-12% -12% auto;width:124%;height:auto;aspect-ratio:1;opacity:.7}.arts{position:relative;order:1;display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem .5rem}.art{position:static;translate:none;width:4.6rem;animation:none}.arts:before{content:"";order:2;flex-basis:100%;margin-top:-.8rem}.art{order:1}.art.quad{order:3}.art-name{font-size:.62rem;letter-spacing:.03em}.glyph{width:3rem;height:3rem}.sign:nth-of-type(2n){display:none}@media(max-width:400px){.arts{column-gap:.25rem}.art{width:4.1rem}.art-name{font-size:.55rem;letter-spacing:0;padding-inline:.3rem}}.astrolabe{left:-45%;top:-8%}}
+@media(prefers-reduced-motion:reduce){.sign{opacity:.16}.ticker-track{flex-wrap:wrap;min-width:0}.service:after{display:none}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ticker-track{flex-wrap:wrap;width:auto}.ticker ul{flex-wrap:wrap;justify-content:center}.ticker ul+ul{display:none}}
 </style>

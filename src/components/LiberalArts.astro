@@ -1,0 +1,39 @@
+---
+// The seven liberal arts around the scribe: trivium (language) and quadrivium (number). Decorative.
+import Both from './Both.astro';
+
+const arts = [
+  { pt: 'Gramática', en: 'Grammar', group: 'tri', glyph: 'Aa' },
+  { pt: 'Lógica', en: 'Logic', group: 'tri', glyph: '∴' },
+  { pt: 'Retórica', en: 'Rhetoric', group: 'tri', glyph: '“ ”' },
+  { pt: 'Aritmética', en: 'Arithmetic', group: 'quad', glyph: '∑' },
+  { pt: 'Geometria', en: 'Geometry', group: 'quad', glyph: '△' },
+  { pt: 'Música', en: 'Music', group: 'quad', glyph: '♫' },
+  { pt: 'Astronomia', en: 'Astronomy', group: 'quad', glyph: '☉' },
+];
+// Evenly spaced on a circle, starting at the top.
+const at = (i: number) => {
+  const angle = (i / arts.length) * Math.PI * 2;
+  return `--x:${(50 + Math.sin(angle) * 44).toFixed(2)}%;--y:${(50 - Math.cos(angle) * 44).toFixed(2)}%;--i:${i}`;
+};
+const ring = (r: number, n: number, offset = 0) => Array.from({ length: n }, (_, i) => {
+  const a = ((i + offset) / n) * Math.PI * 2;
+  return `${(Math.sin(a) * r).toFixed(1)},${(-Math.cos(a) * r).toFixed(1)}`;
+});
+const star = ring(440, 7);
+const heptagram = [0, 3, 6, 2, 5, 1, 4].map(i => star[i]).join(' ');
+---
+<div class="orrery">
+  <svg class="wheel" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false">
+    <g class="turn slow"><circle r="470" /><circle class="ticks" r="485" /><polygon class="heptagram" points={heptagram} /></g>
+    <g class="turn back"><circle r="385" /><polygon class="tri" points={ring(385, 3).join(' ')} /></g>
+    <g class="turn"><circle class="dash" r="335" /><polygon class="quad" points={ring(335, 4, .5).join(' ')} /></g>
+    <g class="turn orbit-a"><circle class="planet coral" cy="-470" r="12" /></g>
+    <g class="turn orbit-b"><circle class="planet" cy="-385" r="8" /></g>
+    <g class="turn orbit-c"><circle class="planet gold" cy="-335" r="6" /></g>
+  </svg>
+  <slot />
+  <ul class="arts" aria-hidden="true">
+    {arts.map((art, i) => (<li class={'art ' + art.group} style={at(i)}><span class="glyph">{art.glyph}</span><span class="art-name"><Both pt={art.pt} en={art.en} /></span></li>))}
+  </ul>
+</div>
