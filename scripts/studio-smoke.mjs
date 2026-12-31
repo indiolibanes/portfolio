@@ -193,7 +193,7 @@ try {
   assert.equal(await staticWriting.locator('.package-card:visible').count(),11);
   await staticWriting.waitForFunction(() => document.querySelector('[data-scribe-poster]').naturalWidth > 0);
   assert.equal(await staticWriting.locator('[data-scribe-canvas]').getAttribute('aria-hidden'),'true');
-  assert.equal(await staticWriting.locator('a[data-quote]:visible').count(),12);
+  assert.equal(await staticWriting.locator('a[data-quote]:visible').count(),13);
   assert.ok(await staticWriting.locator('[data-package="proofreading"] a:visible').getAttribute('href'));
   await staticWriting.close();
   console.log('Writing Chromium: six priced packages, five custom quotes, three practices, two currencies, locale links, quote drafts, original candlelit scribe loop, reduced motion, responsive layout and no external requests.');
