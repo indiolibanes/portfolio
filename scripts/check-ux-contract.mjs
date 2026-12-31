@@ -156,8 +156,8 @@ check('modes: language change glitches, and the dot colour follows the language'
 check('modes: gamma jets are diagonal, beta keeps its twin-beam artwork, and alpha is asymmetric',
   modes.includes('rotate(32 32 32)') && modes.includes('serious-beams__spin') && modes.includes('serious-beams2__spin')
   && modes.includes('serious-ray') && modes.includes('serious-flare2'));
-check('brand: looping avatar video replaces the K, keeps a still poster, honours reduced motion and Documentação',
-  header.includes('data-brand-mark') && header.includes('brand-video') && header.includes('/brand/avatar-poster.jpg') && header.includes('/brand/avatar.webm') && header.includes('prefers-reduced-motion') && header.includes("data-documentation-mode='true'] .brand-mark .brand-video"));
+check('brand: Sophia hypercube logo replaces the avatar, with a still variant for reduced motion and Documentação',
+  header.includes('data-brand-mark') && header.includes('/brand/logo.svg') && header.includes('/brand/logo-still.svg') && header.includes('prefers-reduced-motion') && header.includes('.brand-mark .brand-anim { display: none; }'));
 const gavetas = read('src/styles/gavetas.css');
 check('drawers: header, menu drawer, legend and footer are translucent glass with a drifting tint',
   gavetas.includes('--drawer-tint') && gavetas.includes('backdrop-filter') && footer.includes("'--drawer-tint'") && read('src/layouts/BaseLayout.astro').includes('gavetas.css'));

@@ -76,7 +76,7 @@ const NAV = [
       </div>
     )}
     <a class="brand" href={isDocumentationLanding ? landingHref + '#top' : landingHref} aria-current={creativePage === CREATIVE_HOME ? 'page' : undefined} aria-label={`${PROFILE.name}, início`}>
-      <span class="brand-mark" aria-hidden="true" data-brand-mark><img class="brand-still" src="/brand/avatar-poster.jpg" alt="" width="320" height="320" decoding="async" /><video class="brand-video" muted loop playsinline preload="none" poster="/brand/avatar-poster.jpg" aria-hidden="true" disablepictureinpicture><source src="/brand/avatar.webm" type="video/webm" /><source src="/brand/avatar.mp4" type="video/mp4" /></video></span>
+      <span class="brand-mark" aria-hidden="true" data-brand-mark><img class="brand-anim" src="/brand/logo.svg" alt="" width="200" height="200" decoding="async" /><img class="brand-still" src="/brand/logo-still.svg" alt="" width="200" height="200" decoding="async" /></span>
       <span class="brand-copy">
         <strong>{PROFILE.name}</strong>
         <small>{creativePage ? 'Narrativas · Interfaces · Experiências' : PROFILE.tagline}</small>
@@ -141,37 +141,6 @@ const NAV = [
   </nav>
 </header>
 <script is:inline src="/scripts/authorial-glass-drawer.js" defer></script>
-
-<script is:inline>
-  // O vídeo do avatar só é baixado depois do carregamento da página, e nunca com movimento
-  // reduzido, no modo Documentação ou com Economia de dados. Sem JavaScript, fica o quadro estático.
-  (() => {
-    const video = document.querySelector('.brand-video');
-    if (!video) return;
-    const start = () => {
-      const conn = navigator.connection;
-      if (document.documentElement.dataset.seriousMode === 'true') {
-        video.pause();
-        return;
-      }
-      if (document.documentElement.dataset.documentationMode === 'true') return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
-      video.preload = 'auto';
-      const played = video.play();
-      if (played && played.catch) played.catch(() => {});
-    };
-    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 600));
-    let wasVolume = document.documentElement.dataset.seriousMode === 'true';
-    window.addEventListener('portfolio:mode', () => {
-      const volume = document.documentElement.dataset.seriousMode === 'true';
-      if (volume !== wasVolume) start();
-      wasVolume = volume;
-    });
-    if (document.readyState === 'complete') idle();
-    else window.addEventListener('load', idle, { once: true });
-  })();
-</script>
 
 <script is:inline define:vars={{ isDocumentationLanding }}>
   (() => {
@@ -364,9 +333,14 @@ const NAV = [
   html[lang='pt-BR'] .site-header [data-nav-language='en'] { display: none !important; }
 
   .brand-mark { overflow: hidden; border-radius: 50%; position: relative; padding: 0; }
-  .brand-mark img, .brand-mark video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
-  @media (prefers-reduced-motion: reduce) { .brand-mark .brand-video { display: none; } }
-  html[data-documentation-mode='true'] .brand-mark .brand-video { display: none; }
+  .brand-mark img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+  .brand-mark .brand-still { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .brand-mark .brand-anim { display: none; }
+    .brand-mark .brand-still { display: block; }
+  }
+  html:is([data-documentation-mode='true'], [data-serious-mode='true']) .brand-mark .brand-anim { display: none; }
+  html:is([data-documentation-mode='true'], [data-serious-mode='true']) .brand-mark .brand-still { display: block; }
   /* Normas correndo por dentro da gaveta do cabeçalho: letra preta, fundo atual. */
   .site-header .nav-shell { position: relative; isolation: isolate; }
   .nav-standards {

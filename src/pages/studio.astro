@@ -325,20 +325,10 @@ const shared = [
     </a>
     <header>
       <a href="#top" class="identity">
-        <video
-          width="46"
-          height="46"
-          aria-hidden="true"
-          poster="/brand/avatar-poster.jpg"
-          muted
-          loop
-          playsinline
-          preload="none"
-          disablepictureinpicture
-        >
-          <source src="/brand/avatar.webm" type="video/webm" />
-          <source src="/brand/avatar.mp4" type="video/mp4" />
-        </video>
+        <picture>
+          <source srcset="/brand/logo-still.svg" media="(prefers-reduced-motion: reduce)" />
+          <img src="/brand/logo.svg" width="46" height="46" alt="" decoding="async" />
+        </picture>
         <span>{PROFILE.name}</span>
       </a>
       <nav aria-label="Navegação principal">
@@ -631,23 +621,6 @@ const shared = [
         }
       }
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
-      const avatar = document.querySelector<HTMLVideoElement>('.identity video')!;
-      const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-      let inView = false;
-      const syncAvatar = () => {
-        if (!inView || motion.matches || document.hidden || connection?.saveData) avatar.pause();
-        else {
-          avatar.muted = true;
-          avatar.play().catch(() => {});
-        }
-      };
-      motion.addEventListener('change', syncAvatar);
-      document.addEventListener('visibilitychange', syncAvatar);
-      if ('IntersectionObserver' in window)
-        new IntersectionObserver(([entry]) => {
-          inView = entry.isIntersecting;
-          syncAvatar();
-        }).observe(avatar);
       // Highlights, kickers and step sequences play once, when they first come into view.
       if (document.documentElement.dataset.motion === 'on') {
         const show = new IntersectionObserver(
