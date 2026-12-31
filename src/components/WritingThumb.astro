@@ -1,0 +1,64 @@
+---
+// Small animated illustrations for the services on /writing/. Purely decorative.
+interface Props { kind: string }
+const { kind } = Astro.props;
+---
+<svg class={'thumb thumb-' + kind} viewBox="0 0 96 72" aria-hidden="true" focusable="false">
+  <rect class="bg" width="96" height="72" rx="10" />
+  {kind === 'proofreading' && (<Fragment>
+    <path class="ln" d="M16 20h64M16 32h56M16 44h60M16 56h40" />
+    <path class="hi draw" pathLength="1" d="M42 37q8 -4 16 0t16 0" />
+    <path class="ok draw late" pathLength="1" d="M66 56l6 6 12-14" />
+  </Fragment>)}
+  {kind === 'editing' && (<Fragment>
+    <path class="ln type t1" pathLength="1" d="M16 22h62" />
+    <path class="ln type t2" pathLength="1" d="M16 36h52" />
+    <path class="ln type t3" pathLength="1" d="M16 50h58" />
+    <rect class="fill blink" x="76" y="44" width="3" height="12" />
+  </Fragment>)}
+  {kind === 'creative-writing' && (<Fragment>
+    <path class="hi draw" pathLength="1" d="M14 56c14-26 20 8 32-8s10-26 20-20 2 26 16 16" />
+    <g class="float"><path class="fill" d="M66 8l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" /></g>
+    <circle class="dot blink" cx="22" cy="20" r="3" /><circle class="dot blink late" cx="38" cy="12" r="2" />
+  </Fragment>)}
+  {kind === 'script' && (<Fragment>
+    <rect class="ln" x="18" y="24" width="60" height="34" rx="4" />
+    <path class="hi clap" d="M18 22l58-10 2 8-58 10z" />
+    <path class="fill pulse" d="M42 33l16 8-16 8z" />
+  </Fragment>)}
+  {kind === 'editorial-curation' && (<Fragment>
+    <rect class="ln" x="14" y="16" width="16" height="40" rx="2" /><rect class="ln" x="34" y="22" width="14" height="34" rx="2" />
+    <rect class="hi" x="52" y="12" width="12" height="44" rx="2" />
+    <g class="scan"><circle class="ok" cx="30" cy="34" r="11" /><path class="ok" d="M38 42l9 9" /></g>
+  </Fragment>)}
+  {kind === 'documentation' && (<Fragment>
+    <path class="ln" d="M26 10h32l14 14v38H26z M58 10v14h14" />
+    <path class="hi type t1" pathLength="1" d="M41 34l-8 7 8 7" /><path class="hi type t2" pathLength="1" d="M57 34l8 7-8 7" />
+    <path class="ok blink" d="M52 31l-7 20" />
+  </Fragment>)}
+  {kind === 'information-architecture' && (<Fragment>
+    <path class="ln draw" pathLength="1" d="M48 22v12M22 46V34h52v12M48 34v12" />
+    <rect class="fill pop" x="38" y="10" width="20" height="12" rx="3" />
+    <rect class="hi pop d1" x="13" y="46" width="18" height="14" rx="3" /><rect class="hi pop d2" x="39" y="46" width="18" height="14" rx="3" /><rect class="hi pop d3" x="65" y="46" width="18" height="14" rx="3" />
+  </Fragment>)}
+  {kind === 'automation-design' && (<Fragment>
+    <path class="ln march" d="M24 24c26-18 44 0 48 12M72 48c-26 18-44 0-48-12" />
+    <circle class="hi" cx="20" cy="30" r="8" /><circle class="hi" cx="76" cy="42" r="8" />
+    <g class="spin"><path class="ok" d="M48 26v6M48 40v6M38 36h6M52 36h6M41 29l4 4M51 39l4 4M55 29l-4 4M45 39l-4 4" /></g>
+  </Fragment>)}
+  {kind === 'creative-direction' && (<Fragment>
+    <circle class="fill orbit a" cx="36" cy="30" r="15" /><rect class="hi orbit b" x="44" y="28" width="28" height="28" rx="4" />
+    <path class="ok orbit c" d="M24 58l14-22 14 22z" />
+  </Fragment>)}
+  {kind === 'interface-prototyping' && (<Fragment>
+    <rect class="ln" x="28" y="7" width="40" height="58" rx="7" />
+    <rect class="hi pop" x="34" y="15" width="28" height="14" rx="2" /><path class="ln type t2" pathLength="1" d="M34 36h28M34 43h20" />
+    <rect class="fill pop d2" x="34" y="49" width="28" height="9" rx="4" /><circle class="tap" cx="55" cy="54" r="7" />
+  </Fragment>)}
+  {kind === 'website-review' && (<Fragment>
+    <rect class="ln" x="12" y="12" width="72" height="48" rx="5" /><path class="ln" d="M12 23h72" />
+    <path class="ln" d="M20 33h30M20 41h38M20 49h24" />
+    <path class="hi sweep" d="M14 27h68" />
+    <circle class="fill pop d2" cx="69" cy="44" r="10" /><path class="tick draw late" pathLength="1" d="M64 44l4 4 7-8" />
+  </Fragment>)}
+</svg>

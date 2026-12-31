@@ -1,6 +1,13 @@
 ---
 // Commercial landing page, intentionally unlisted while the offer is being validated.
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/instrument-sans/wght-italic.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
 import Both from '../../components/Both.astro';
+import LiberalArts from '../../components/LiberalArts.astro';
+import LiberalSky from '../../components/LiberalSky.astro';
+import WritingThumb from '../../components/WritingThumb.astro';
 import { PROFILE, SITE } from '../../config';
 import { scribePoster } from '../../scripts/writing-scribe-poster';
 
@@ -9,115 +16,247 @@ const description = 'Escrita, arquitetura da informação e tecnologia criativa.
 
 type Text = { en: string; pt: string };
 type Language = keyof Text;
-type Package = { id: string; name: Text; scope: Text; cta: Text; brief: Text[]; brl: number; usd: number };
+type Field = [string, string];
+// `brl` and `usd` are independent starting prices for each market, never a live FX conversion.
+type Service = { id: string; name: Text; summary: Text; deliverable: Text; cta: Text; opening: Text; fields: Field[]; tags: Text[]; brl?: number; usd?: number };
 
-// Independent starting prices for each market; never a live FX conversion.
-const packages: Package[] = [
+const t = (pt: string, en: string): Text => ({ pt, en });
+const tag = (pt: string, en = pt) => t(pt, en);
+const custom = t('Solicitar orçamento', 'Request a quote');
+
+const chapters: { numeral: string; name: Text; intro: Text; index: Text; cta: Text; services: Service[] }[] = [
   {
-    id: 'proofreading',
-    name: { en: 'Text and academic editing', pt: 'Revisão textual e acadêmica' },
-    scope: { en: 'Polish grammar, clarity and coherence in up to 500 words of an existing article, essay, academic text or professional document. Receive the revised text with changes marked or explained.', pt: 'Aprimoro gramática, clareza e coerência de artigos, ensaios, textos acadêmicos e profissionais já escritos. Até 500 palavras, com alterações marcadas ou explicadas.' },
-    cta: { en: 'Review my text', pt: 'Revisar meu texto' },
-    brief: [{ en: 'Text type and audience:', pt: 'Tipo de texto e público:' }, { en: 'Approximate word count:', pt: 'Número aproximado de palavras:' }, { en: 'What needs improvement:', pt: 'O que deseja melhorar:' }],
-    brl: 80, usd: 20,
+    numeral: 'I.', name: t('Escrita & narrativa', 'Writing & storytelling'), index: t('Linguagem', 'Language'),
+    intro: t('Da revisão de um texto à criação de uma história.', 'From editing a text to creating a story.'),
+    cta: t('Conversar sobre meu texto', 'Talk about my text'),
+    services: [
+      {
+        id: 'proofreading', name: t('Revisão textual e acadêmica', 'Text and academic editing'),
+        summary: t('Revisão de gramática, clareza e coerência em até 500 palavras de um texto existente.', 'Grammar, clarity and coherence editing of up to 500 words of an existing text.'),
+        deliverable: t('Texto revisado com alterações explicadas.', 'Revised text with changes explained.'),
+        cta: t('Revisar meu texto', 'Review my text'),
+        opening: t('tenho um texto que precisa de revisão antes de ser entregue ou publicado.', 'I have a text that needs editing before I submit or publish it.'),
+        fields: [['Tipo de texto e público:', 'Text type and audience:'], ['Número aproximado de palavras:', 'Approximate word count:'], ['O que deseja melhorar:', 'What needs improvement:']],
+        tags: [tag('coesão', 'cohesion'), tag('norma-padrão', 'grammar'), tag('clareza', 'clarity')], brl: 80, usd: 20,
+      },
+      {
+        id: 'editing', name: t('Redação e edição de conteúdo', 'Content writing and editing'),
+        summary: t('Conteúdo para sites, portfólios e comunicação institucional: redação de até 500 palavras ou edição de até 700.', 'Content for websites, portfolios and organisations: up to 500 new words or 700 edited words.'),
+        deliverable: t('Texto final a partir do briefing.', 'Final copy based on your brief.'),
+        cta: t('Desenvolver meu conteúdo', 'Develop my content'),
+        opening: t('preciso de conteúdo para o meu projeto, escrito do zero ou a partir de um rascunho.', 'I need content for my project, written from scratch or from a draft.'),
+        fields: [['Objetivo e público:', 'Purpose and audience:'], ['Briefing ou texto atual:', 'Brief or existing text:'], ['Tom e extensão desejados:', 'Desired tone and length:']],
+        tags: [tag('copy'), tag('briefing', 'brief'), tag('iterações', 'iterations')], brl: 120, usd: 30,
+      },
+      {
+        id: 'creative-writing', name: t('Escrita criativa', 'Creative writing'),
+        summary: t('Contos, crônicas, ensaios, cenas ou diálogos originais de até 500 palavras.', 'Original short fiction, chronicles, essays, scenes or dialogue of up to 500 words.'),
+        deliverable: t('Uma peça criativa original.', 'One original creative piece.'),
+        cta: t('Dar vida à minha ideia', 'Bring my idea to life'),
+        opening: t('tenho uma ideia que gostaria de transformar em um texto criativo.', 'I have an idea I would like to turn into a creative piece.'),
+        fields: [['Gênero e formato:', 'Genre and format:'], ['Ideia, personagens ou tema:', 'Idea, characters or theme:'], ['Tom, referências e extensão:', 'Tone, references and length:']],
+        tags: [tag('ficção', 'fiction'), tag('ensaio', 'essay'), tag('diálogo', 'dialogue')], brl: 150, usd: 40,
+      },
+      {
+        id: 'script', name: t('Roteiros', 'Short scripts'),
+        summary: t('Narrativa para vídeo, com início, desenvolvimento e desfecho. Até dois minutos.', 'A video narrative with a beginning, development and ending. Up to two minutes.'),
+        deliverable: t('Roteiro com voz e ritmo definidos.', 'A script with a clear voice and rhythm.'),
+        cta: t('Criar meu roteiro', 'Develop my script'),
+        opening: t('quero um roteiro para um vídeo curto.', 'I would like a script for a short video.'),
+        fields: [['Tema e objetivo do vídeo:', 'Video topic and goal:'], ['Plataforma e duração:', 'Platform and duration:'], ['Público, tom e referências:', 'Audience, tone and references:']],
+        tags: [tag('gancho', 'hook'), tag('storytelling'), tag('ritmo', 'pacing')], brl: 120, usd: 30,
+      },
+      {
+        id: 'editorial-curation', name: t('Pesquisa e curadoria editorial', 'Research and editorial curation'),
+        summary: t('Seleção, organização e síntese de referências para projetos editoriais, ensaios e conteúdo digital, inclusive sobre temas técnicos como IA e deep learning.', 'Selection, organisation and synthesis of references for editorial projects, essays and digital content, including technical subjects such as AI and deep learning.'),
+        deliverable: t('Síntese documentada e referências.', 'Documented synthesis and references.'),
+        cta: custom,
+        opening: t('preciso reunir e sintetizar referências sobre um assunto.', 'I need references on a subject gathered and synthesised.'),
+        fields: [['Assunto e pergunta central:', 'Subject and central question:'], ['Fontes já conhecidas ou a evitar:', 'Sources you already have or want excluded:'], ['Formato e profundidade esperados:', 'Expected format and depth:']],
+        tags: [tag('fontes', 'sources'), tag('síntese', 'synthesis'), tag('deep learning')],
+      },
+    ],
   },
   {
-    id: 'editing',
-    name: { en: 'Content writing and editing', pt: 'Redação e edição de conteúdo' },
-    scope: { en: 'Clear, purposeful content for websites, portfolios and institutional communication. An original text of up to 500 words from your brief, or editing of up to 700 existing words.', pt: 'Conteúdo claro e com propósito para sites, portfólios e comunicação institucional. Redação de até 500 palavras a partir do briefing ou edição de até 700 palavras existentes.' },
-    cta: { en: 'Develop my content', pt: 'Desenvolver meu conteúdo' },
-    brief: [{ en: 'Purpose and audience:', pt: 'Objetivo e público:' }, { en: 'Brief or existing text:', pt: 'Briefing ou texto atual:' }, { en: 'Desired tone and length:', pt: 'Tom e extensão desejados:' }],
-    brl: 120, usd: 30,
+    numeral: 'II.', name: t('Informação & sistemas', 'Information & systems'), index: t('Estrutura', 'Structure'),
+    intro: t('Conhecimento organizado para que outras pessoas consigam encontrá-lo e mantê-lo.', 'Knowledge organised so other people can find and maintain it.'),
+    cta: t('Organizar minha informação', 'Organise my information'),
+    services: [
+      {
+        id: 'documentation', name: t('Documentação técnica', 'Technical documentation'),
+        summary: t('Um guia, README, referência de API ou checklist de até três páginas, preparado a partir do material fornecido.', 'One guide, README, API reference or checklist of up to three pages based on supplied material.'),
+        deliverable: t('Documento estruturado e revisável.', 'Structured, reviewable documentation.'),
+        cta: t('Documentar meu projeto', 'Document my project'),
+        opening: t('gostaria de documentar um produto, uma API ou um processo.', 'I would like to document a product, an API or a process.'),
+        fields: [['Produto ou processo:', 'Product or process:'], ['Público da documentação:', 'Intended readers:'], ['Material disponível e formato desejado:', 'Available sources and desired format:']],
+        tags: [tag('API'), tag('README'), tag('versionamento', 'versioning')], brl: 150, usd: 40,
+      },
+      {
+        id: 'information-architecture', name: t('Arquitetura da informação', 'Information architecture'),
+        summary: t('Estruturação de acervos, taxonomias, metadados e bases de conhecimento, com critérios de organização e normalização.', 'Structuring collections, taxonomies, metadata and knowledge bases with clear rules for organisation and normalisation.'),
+        deliverable: t('Mapa de informação e convenções.', 'Information map and conventions.'),
+        cta: custom,
+        opening: t('tenho um acervo ou uma base de conhecimento que precisa de estrutura.', 'I have a collection or knowledge base that needs structure.'),
+        fields: [['O que precisa ser organizado e em que volume:', 'What needs organising, and how much of it:'], ['Ferramentas usadas hoje:', 'Tools in use today:'], ['Quem consulta e o que não consegue encontrar:', 'Who uses it and what they cannot find:']],
+        tags: [tag('metadados', 'metadata'), tag('taxonomia', 'taxonomy'), tag('normalização', 'normalisation')],
+      },
+      {
+        id: 'automation-design', name: t('Concepção de automações', 'Automation design'),
+        summary: t('Análise de tarefas repetitivas e desenho de fluxos, integrações e rotinas recursivas de organização, processamento e publicação. Implementação avaliada à parte.', 'Analysis of repetitive tasks and design of workflows, integrations and recursive routines for organising, processing and publishing. Implementation assessed separately.'),
+        deliverable: t('Fluxo proposto, critérios e plano de validação.', 'Proposed workflow, criteria and validation plan.'),
+        cta: custom,
+        opening: t('tenho uma tarefa repetitiva que gostaria de automatizar.', 'I have a repetitive task I would like to automate.'),
+        fields: [['Tarefa atual, passo a passo:', 'The task today, step by step:'], ['Sistemas e integrações envolvidos:', 'Systems and integrations involved:'], ['Frequência e resultado esperado:', 'Frequency and expected outcome:']],
+        tags: [tag('integrações', 'integrations'), tag('API'), tag('recursividade', 'recursion')],
+      },
+    ],
   },
   {
-    id: 'creative-writing',
-    name: { en: 'Creative writing', pt: 'Escrita criativa' },
-    scope: { en: 'Original short fiction, chronicles, essays, scenes or dialogue shaped around your idea and voice. One creative piece of up to 500 words, developed from a brief.', pt: 'Contos, crônicas, ensaios, cenas ou diálogos concebidos a partir da sua ideia e do tom desejado. Um texto criativo original de até 500 palavras, a partir de um briefing.' },
-    cta: { en: 'Bring my idea to life', pt: 'Dar vida à minha ideia' },
-    brief: [{ en: 'Genre and format:', pt: 'Gênero e formato:' }, { en: 'Idea, characters or theme:', pt: 'Ideia, personagens ou tema:' }, { en: 'Tone, references and length:', pt: 'Tom, referências e extensão:' }],
-    brl: 150, usd: 40,
+    numeral: 'III.', name: t('Criação digital', 'Creative digital work'), index: t('Experiência', 'Experience'),
+    intro: t('Conceitos, interfaces e experiências que não perdem a identidade.', 'Concepts, interfaces and experiences with their own identity.'),
+    cta: t('Prototipar minha ideia', 'Prototype my idea'),
+    services: [
+      {
+        id: 'creative-direction', name: t('Direção criativa digital', 'Creative direction'),
+        summary: t('Concepção de portfólios, sites editoriais e experiências narrativas com identidade visual, interação e motion design.', 'Concept design for portfolios, editorial websites and narrative experiences with visual identity, interaction and motion design.'),
+        deliverable: t('Direção visual, conceito e escopo de execução.', 'Visual direction, concept and implementation scope.'),
+        cta: custom,
+        opening: t('quero conceber um site ou uma experiência digital com identidade própria.', 'I would like to shape a website or digital experience with its own identity.'),
+        fields: [['Projeto e momento atual:', 'The project and where it stands:'], ['Público e sensação que deve transmitir:', 'Audience and the feeling it should convey:'], ['Referências que aprecia (e que evita):', 'References you like (and ones to avoid):']],
+        tags: [tag('identidade', 'identity'), tag('motion design'), tag('storytelling')],
+      },
+      {
+        id: 'interface-prototyping', name: t('Prototipagem de interfaces', 'Interface prototyping'),
+        summary: t('Organização de telas, fluxos e wireframes para explorar o MVP de um produto antes da implementação.', 'Screen structure, flows and wireframes to explore a product MVP before implementation.'),
+        deliverable: t('Protótipo navegável ou especificação funcional.', 'Navigable prototype or functional specification.'),
+        cta: custom,
+        opening: t('tenho uma ideia de produto e gostaria de prototipar o MVP.', 'I have a product idea and would like to prototype its MVP.'),
+        fields: [['Ideia do produto e problema que resolve:', 'Product idea and the problem it solves:'], ['Telas ou fluxos essenciais:', 'Essential screens or flows:'], ['O que o protótipo precisa validar:', 'What the prototype needs to validate:']],
+        tags: [tag('MVP'), tag('wireframe'), tag('iterações', 'iterations')],
+      },
+      {
+        id: 'website-review', name: t('Revisão de interfaces e QA funcional', 'Interface review and functional QA'),
+        summary: t('Avaliação de textos, navegação e comportamento de até cinco páginas públicas ou um fluxo, no celular e computador.', 'Review of text, navigation and behaviour across up to five public pages or one flow, on mobile and desktop.'),
+        deliverable: t('Relatório priorizado com capturas e sugestões.', 'Prioritised report with screenshots and suggestions.'),
+        cta: t('Avaliar meu site', 'Review my website'),
+        opening: t('gostaria de uma avaliação do meu site antes (ou depois) de publicá-lo.', 'I would like my website reviewed before (or after) it goes live.'),
+        fields: [['Endereço do site:', 'Website URL:'], ['Páginas ou fluxo a avaliar:', 'Pages or journey to review:'], ['Problemas conhecidos e público:', 'Known issues and audience:']],
+        tags: [tag('QA'), tag('UX writing'), tag('acessibilidade', 'accessibility')], brl: 250, usd: 65,
+      },
+    ],
   },
-  {
-    id: 'documentation',
-    name: { en: 'Technical documentation', pt: 'Documentação técnica' },
-    scope: { en: 'Make your product or process easier to understand. One practical guide, README or checklist of up to three pages, based on the information you provide.', pt: 'Torne seu produto ou processo mais fácil de compreender. Elaboro um guia, README ou checklist de até três páginas a partir das informações fornecidas.' },
-    cta: { en: 'Document my project', pt: 'Documentar meu projeto' },
-    brief: [{ en: 'Product or process:', pt: 'Produto ou processo:' }, { en: 'Intended readers:', pt: 'Público da documentação:' }, { en: 'Available sources and desired format:', pt: 'Material disponível e formato desejado:' }],
-    brl: 150, usd: 40,
-  },
-  {
-    id: 'website-review',
-    name: { en: 'Interface review and functional QA', pt: 'Revisão de interfaces e QA funcional' },
-    scope: { en: 'Find confusing messages, usability issues and navigation problems across up to five public pages or one agreed user journey on desktop and mobile. Receive a prioritised report with screenshots and text suggestions.', pt: 'Identifico textos confusos e problemas de usabilidade e navegação em até cinco páginas públicas ou um fluxo combinado, no celular e no computador. Entrego relatório priorizado com capturas de tela e sugestões de texto.' },
-    cta: { en: 'Review my website', pt: 'Avaliar meu site' },
-    brief: [{ en: 'Website URL:', pt: 'Endereço do site:' }, { en: 'Pages or journey to review:', pt: 'Páginas ou fluxo a avaliar:' }, { en: 'Known issues and audience:', pt: 'Problemas conhecidos e público:' }],
-    brl: 250, usd: 65,
-  },
-  {
-    id: 'script',
-    name: { en: 'Short scripts', pt: 'Roteiros' },
-    scope: { en: 'Give your short video an engaging beginning, a coherent narrative and a clear ending. One script of up to two minutes, based on your goal, audience and references.', pt: 'Dê ao seu vídeo um início envolvente, uma narrativa coerente e um desfecho claro. Elaboro um roteiro de até dois minutos a partir do objetivo, público e referências.' },
-    cta: { en: 'Develop my script', pt: 'Criar meu roteiro' },
-    brief: [{ en: 'Video topic and goal:', pt: 'Tema e objetivo do vídeo:' }, { en: 'Platform and duration:', pt: 'Plataforma e duração:' }, { en: 'Audience, tone and references:', pt: 'Público, tom e referências:' }],
-    brl: 120, usd: 30,
-  },
+];
+
+// Two ribbons: craft skills, then the vocabulary of information architecture.
+const ribbons = [
+  [tag('storytelling'), tag('Three.js'), tag('motion design'), tag('UX writing'), tag('QA'), tag('copywriting'), tag('roteiro', 'scriptwriting'), tag('wireframes'), tag('MVP'), tag('API'), tag('deep learning'), tag('Git'), tag('Astro')],
+  [tag('taxonomia', 'taxonomy'), tag('ontologia', 'ontology'), tag('metadados', 'metadata'), tag('vocabulário controlado', 'controlled vocabulary'), tag('rotulagem', 'labelling'), tag('navegação', 'navigation'), tag('encontrabilidade', 'findability'), tag('card sorting'), tag('modelagem de conteúdo', 'content modelling'), tag('indexação', 'indexing'), tag('normalização', 'normalisation'), tag('recursividade', 'recursion'), tag('integrações', 'integrations'), tag('iterações', 'iterations')],
 ];
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', currencyDisplay: 'code', maximumFractionDigits: 0 });
 const languages = ['pt', 'en'] as const;
-const quoteLabels: Text = { pt: 'Solicitar orçamento por e-mail', en: 'Request a quote by email' };
-const genericQuote: Text = { pt: 'Projeto sob medida', en: 'Custom project' };
-const genericBrief: Text[] = [
-  { pt: 'Contexto e objetivo:', en: 'Context and goal:' },
-  { pt: 'Material ou referências disponíveis:', en: 'Available material or references:' },
-  { pt: 'Entrega que imagino:', en: 'Expected deliverable:' },
-];
 const locale = (lang: Language) => lang === 'pt' ? 'pt-BR' : 'en';
-function quoteHref(lang: Language, item?: Pick<Package, 'name' | 'brief'>) {
-  const service = item?.name[lang] ?? genericQuote[lang];
-  const subject = lang === 'pt' ? 'Orçamento — ' + service : 'Quote request — ' + service;
-  const brief = (item?.brief ?? genericBrief).map((field) => field[lang]);
-  const inquiry = lang === 'pt'
-    ? ['Olá, Kauê!', '', 'Gostaria de conversar sobre um projeto.', 'Serviço de interesse: ' + service, '', ...brief, 'Prazo desejado:', '', 'Obrigado!']
-    : ['Hi Kauê!', '', 'I would like to discuss a project.', 'Service of interest: ' + service, '', ...brief, 'Preferred deadline:', '', 'Thank you!'];
-  return 'mailto:' + PROFILE.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(inquiry.join('\n'));
-}
 
-const extraPackages = [{"id": "editorial-curation", "name": {"pt": "Pesquisa e curadoria editorial", "en": "Research and editorial curation"}}, {"id": "information-architecture", "name": {"pt": "Arquitetura da informação", "en": "Information architecture"}}, {"id": "automation-design", "name": {"pt": "Concepção de automações", "en": "Automation design"}}, {"id": "creative-direction", "name": {"pt": "Direção criativa digital", "en": "Creative direction"}}, {"id": "interface-prototyping", "name": {"pt": "Prototipagem de interfaces", "en": "Interface prototyping"}}];
-const customPackages = extraPackages.map(item => ({...item, brief: genericBrief, cta: { pt: "Solicitar orçamento", en: "Request a quote" }}));
-const quoteItems = [...packages, ...customPackages];
-function itemFor(id: string) { return quoteItems.find(item => item.id === id)!; }
-function priceFor(id: string) { return packages.find(item => item.id === id)!; }
+// Each link opens a ready-to-send message; the visitor only fills in the blanks.
+function mail(lang: Language, subjectName: string, opening: string, fields: string[]) {
+  const pt = lang === 'pt';
+  const subject = (pt ? 'Orçamento — ' : 'Quote request — ') + subjectName;
+  const body = [
+    pt ? 'Olá, Kauê!' : 'Hi Kauê!', '',
+    (pt ? 'Vi a sua página de serviços e ' : 'I saw your services page and ') + opening,
+    (pt ? 'Serviço de interesse: ' : 'Service of interest: ') + subjectName, '',
+    ...fields.flatMap(field => [field, '']),
+    pt ? 'Prazo desejado:' : 'Preferred deadline:', '',
+    pt ? 'Fico no aguardo da proposta de escopo, prazo e valor.' : 'I look forward to your proposed scope, timeframe and price.', '',
+    pt ? 'Obrigado(a)!' : 'Thank you!',
+  ];
+  return 'mailto:' + PROFILE.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.join('\n'));
+}
+const serviceMail = (lang: Language, s: Service) => mail(lang, s.name[lang], s.opening[lang], s.fields.map(f => f[lang === 'pt' ? 0 : 1]));
+const genericMail = (lang: Language, about?: string) => mail(lang,
+  about ?? (lang === 'pt' ? 'Projeto sob medida' : 'Custom project'),
+  lang === 'pt' ? 'gostaria de conversar sobre um projeto.' : 'I would like to discuss a project.',
+  lang === 'pt' ? ['Contexto e objetivo:', 'Material ou referências disponíveis:', 'Entrega que imagino:'] : ['Context and goal:', 'Available material or references:', 'Expected deliverable:']);
 ---
-<!doctype html><html lang="pt-BR" data-lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><title>{title}</title><meta name="description" content={description}><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><a class="skip" href="#main"><span data-l="pt" lang="pt-BR">Ir para o conteúdo</span><span data-l="en" lang="en">Skip to content</span></a>
-<div class="cover"><nav class="masthead wrap" aria-label="Writing / Escrita"><a class="identity" href={SITE.url}><span class="star" aria-hidden="true">✦</span> Kauê Alencar</a><div class="nav"><a href="#pricing"><span data-l="pt" lang="pt-BR">Serviços</span><span data-l="en" lang="en">Services</span></a><a href="/studio/"><Both pt="Estúdio" en="Studio" /></a></div><div class="language" role="group" aria-label="Idioma / Language"><button type="button" aria-label="Português (Brasil)" data-set="pt" aria-pressed="true" lang="pt-BR">PT</button><button type="button" aria-label="English" data-set="en" aria-pressed="false" lang="en">EN</button></div></nav>
-<header class="hero wrap"><div><p class="eyebrow"><span data-l="pt" lang="pt-BR">Writing · Escrita e criação</span><span data-l="en" lang="en">Writing · Creative practice</span></p><h1><span data-l="pt" lang="pt-BR">Ideias merecem</span><span data-l="en" lang="en">Ideas deserve</span><span class="accent"><span data-l="pt" lang="pt-BR">forma.</span><span data-l="en" lang="en">form.</span></span></h1><p class="hero-subtitle"><span data-l="pt" lang="pt-BR">Escrita, arquitetura da informação e tecnologia criativa. Da primeira palavra à experiência digital, concebo projetos que combinam sentido, estrutura e identidade.</span><span data-l="en" lang="en">Writing, information architecture and creative technology. From the first word to the digital experience, I design projects that combine meaning, structure and identity.</span></p><p class="hero-price"><Both pt="Pacotes a partir de" en="Packages starting at" /> <strong data-starting-price><Both pt={brl.format(80)} en={usd.format(20)} /></strong></p><div class="hero-actions"><a class="button" href="#pricing"><span data-l="pt" lang="pt-BR">Ver serviços e preços</span><span data-l="en" lang="en">Explore services and prices</span> <span aria-hidden="true">↓</span></a>{languages.map(lang => (<a class="textlink" data-l={lang} lang={locale(lang)} data-quote="custom" href={quoteHref(lang)}>{quoteLabels[lang]} ↗</a>))}</div></div><figure class="scribe-stage" data-scribe>
+<!doctype html><html lang="pt-BR" data-lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><title>{title}</title><meta name="description" content={description}><link rel="icon" type="image/svg+xml" href="/favicon.svg"></head><body><a class="skip" href="#main"><Both pt="Ir para o conteúdo" en="Skip to content" /></a>
+<div class="cover">
+<LiberalSky />
+<nav class="masthead wrap" aria-label="Writing / Escrita">
+  <a class="identity" href={SITE.url}><span class="star" aria-hidden="true">✦</span> Kauê Alencar</a>
+  <div class="nav"><a href="#pricing"><Both pt="Serviços" en="Services" /></a><a href="/studio/"><Both pt="Estúdio" en="Studio" /></a>{languages.map(lang => (<a class="nav-cta" data-l={lang} lang={locale(lang)} data-cta="masthead" href={genericMail(lang)}>{lang === 'pt' ? 'Orçamento' : 'Get a quote'} <span aria-hidden="true">↗</span></a>))}</div>
+  <div class="language" role="group" aria-label="Idioma / Language" title="PT ⇄ EN: clique duas vezes no fundo / double-click the background"><button type="button" aria-label="Português (Brasil)" data-set="pt" aria-pressed="true" lang="pt-BR">PT</button><button type="button" aria-label="English" data-set="en" aria-pressed="false" lang="en">EN</button></div>
+</nav>
+<header class="hero wrap"><div class="hero-copy">
+  <p class="eyebrow"><Both pt="Writing · Escrita e criação" en="Writing · Creative practice" /></p>
+  <h1><span class="line"><Both pt="Ideias que" en="Ideas that" /></span><span class="line accent"><Both pt="saem do papel." en="leave the page." /></span></h1>
+  <p class="hero-subtitle"><Both pt="Escrita, arquitetura da informação e tecnologia criativa. Do primeiro caractere ao último bit, concebo projetos que combinam sentido, estrutura e identidade." en="Writing, information architecture and creative technology. From the first character to the last bit, I design projects that combine meaning, structure and identity." /></p>
+  <p class="hero-price"><Both pt="Pacotes a partir de" en="Packages starting at" /> <strong data-starting-price><Both pt={brl.format(80)} en={usd.format(20)} /></strong></p>
+  <div class="hero-actions"><a class="button" href="#pricing"><Both pt="Ver serviços e preços" en="Explore services and prices" /> <span aria-hidden="true">↓</span></a>{languages.map(lang => (<a class="textlink" data-l={lang} lang={locale(lang)} data-quote="custom" href={genericMail(lang)}>{lang === 'pt' ? 'Solicitar orçamento por e-mail' : 'Request a quote by email'} <span aria-hidden="true">↗</span></a>))}</div>
+</div><LiberalArts><figure class="scribe-stage" data-scribe>
   <img class="scribe-poster" data-scribe-poster src={scribePoster} width="515" height="557" alt="Sophia, escriba medieval, sentada à mesa com uma vela e manuscritos ao chão." fetchpriority="high">
   <canvas data-scribe-canvas aria-hidden="true" role="img" aria-label="Sophia, escriba medieval, copiando manuscritos à luz de uma vela."></canvas>
   <button type="button" data-scribe-toggle class="scribe-toggle" hidden><span aria-hidden="true" data-scribe-icon>Ⅱ</span><span class="scribe-toggle-label" data-scribe-label>Pausar animação</span></button>
   <figcaption><Both pt="Sophia · O scriptorium" en="Sophia · The scriptorium" /></figcaption>
-</figure></header></div><main id="main"><div class="spectrum"></div>
-<section class="paper" id="pricing"><div class="wrap"><header class="intro"><div><p class="eyebrow"><span data-l="pt" lang="pt-BR">Áreas de atuação</span><span data-l="en" lang="en">Areas of practice</span></p><h2><span data-l="pt" lang="pt-BR">Três práticas, uma intenção.</span><span data-l="en" lang="en">Three practices, one intent.</span></h2></div><p><span data-l="pt" lang="pt-BR">Um projeto pode começar com uma frase, um acervo desorganizado ou uma ideia de interface. A entrega depende do que precisa ganhar forma.</span><span data-l="en" lang="en">A project can begin with a sentence, an unorganised collection or an interface idea. The deliverable depends on what needs to take shape.</span></p></header><nav class="index" aria-label="Áreas"><a href="#chapter-1"><span data-l="pt" lang="pt-BR">Linguagem</span><span data-l="en" lang="en">Language</span> ↘</a><a href="#chapter-2"><span data-l="pt" lang="pt-BR">Estrutura</span><span data-l="en" lang="en">Structure</span> ↘</a><a href="#chapter-3"><span data-l="pt" lang="pt-BR">Experiência</span><span data-l="en" lang="en">Experience</span> ↘</a></nav><section class="chapter" id="chapter-1"><header class="chapter-head"><span class="roman" aria-hidden="true">I.</span><h3><span data-l="pt" lang="pt-BR">Escrita &amp; narrativa</span><span data-l="en" lang="en">Writing &amp; storytelling</span></h3><p><span data-l="pt" lang="pt-BR">Da revisão de um texto à criação de uma história.</span><span data-l="en" lang="en">From editing a text to creating a story.</span></p></header><div class="service-list"><article class="service package-card" data-package="proofreading"><div class="service-main"><h4><Both {...itemFor("proofreading").name} /></h4><p><span data-l="pt" lang="pt-BR">Revisão de gramática, clareza e coerência em até 500 palavras de um texto existente.</span><span data-l="en" lang="en">Grammar, clarity and coherence editing of up to 500 words of an existing text.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Texto revisado com alterações explicadas.</span><span data-l="en" lang="en">Revised text with changes explained.</span></p></div><div class="service-end"><div class="rate"><span class="from"><Both pt="A partir de" en="Starting at" /></span><strong data-price><Both pt={brl.format(priceFor("proofreading").brl)} en={usd.format(priceFor("proofreading").usd)} /></strong></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="proofreading" href={quoteHref(lang,itemFor("proofreading"))} aria-label={itemFor("proofreading").cta[lang]}>{itemFor("proofreading").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article><article class="service package-card" data-package="editing"><div class="service-main"><h4><Both {...itemFor("editing").name} /></h4><p><span data-l="pt" lang="pt-BR">Conteúdo para sites, portfólios e comunicação institucional: redação de até 500 palavras ou edição de até 700.</span><span data-l="en" lang="en">Content for websites, portfolios and organisations: up to 500 new words or 700 edited words.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Texto final a partir do briefing.</span><span data-l="en" lang="en">Final copy based on your brief.</span></p></div><div class="service-end"><div class="rate"><span class="from"><Both pt="A partir de" en="Starting at" /></span><strong data-price><Both pt={brl.format(priceFor("editing").brl)} en={usd.format(priceFor("editing").usd)} /></strong></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="editing" href={quoteHref(lang,itemFor("editing"))} aria-label={itemFor("editing").cta[lang]}>{itemFor("editing").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article><article class="service package-card" data-package="creative-writing"><div class="service-main"><h4><Both {...itemFor("creative-writing").name} /></h4><p><span data-l="pt" lang="pt-BR">Contos, crônicas, ensaios, cenas ou diálogos originais de até 500 palavras.</span><span data-l="en" lang="en">Original short fiction, chronicles, essays, scenes or dialogue of up to 500 words.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Uma peça criativa original.</span><span data-l="en" lang="en">One original creative piece.</span></p></div><div class="service-end"><div class="rate"><span class="from"><Both pt="A partir de" en="Starting at" /></span><strong data-price><Both pt={brl.format(priceFor("creative-writing").brl)} en={usd.format(priceFor("creative-writing").usd)} /></strong></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="creative-writing" href={quoteHref(lang,itemFor("creative-writing"))} aria-label={itemFor("creative-writing").cta[lang]}>{itemFor("creative-writing").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article><article class="service package-card" data-package="script"><div class="service-main"><h4><Both {...itemFor("script").name} /></h4><p><span data-l="pt" lang="pt-BR">Narrativa para vídeo, com início, desenvolvimento e desfecho. Até dois minutos.</span><span data-l="en" lang="en">A video narrative with a beginning, development and ending. Up to two minutes.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Roteiro com voz e ritmo definidos.</span><span data-l="en" lang="en">A script with a clear voice and rhythm.</span></p></div><div class="service-end"><div class="rate"><span class="from"><Both pt="A partir de" en="Starting at" /></span><strong data-price><Both pt={brl.format(priceFor("script").brl)} en={usd.format(priceFor("script").usd)} /></strong></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="script" href={quoteHref(lang,itemFor("script"))} aria-label={itemFor("script").cta[lang]}>{itemFor("script").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article><article class="service package-card" data-package="editorial-curation"><div class="service-main"><h4><Both {...itemFor("editorial-curation").name} /></h4><p><span data-l="pt" lang="pt-BR">Seleção, organização e síntese de referências para projetos editoriais, ensaios e conteúdo digital.</span><span data-l="en" lang="en">Selection, organisation and synthesis of references for editorial projects, essays and digital content.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Síntese documentada e referências.</span><span data-l="en" lang="en">Documented synthesis and references.</span></p></div><div class="service-end"><div class="rate"><span data-l="pt" lang="pt-BR">Sob orçamento</span><span data-l="en" lang="en">Custom quote</span></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="editorial-curation" href={quoteHref(lang,itemFor("editorial-curation"))} aria-label={itemFor("editorial-curation").cta[lang]}>{itemFor("editorial-curation").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article></div></section><section class="chapter" id="chapter-2"><header class="chapter-head"><span class="roman" aria-hidden="true">II.</span><h3><span data-l="pt" lang="pt-BR">Informação &amp; sistemas</span><span data-l="en" lang="en">Information &amp; systems</span></h3><p><span data-l="pt" lang="pt-BR">Conhecimento organizado para que outras pessoas consigam encontrá-lo e mantê-lo.</span><span data-l="en" lang="en">Knowledge organised so other people can find and maintain it.</span></p></header><div class="service-list"><article class="service package-card" data-package="documentation"><div class="service-main"><h4><Both {...itemFor("documentation").name} /></h4><p><span data-l="pt" lang="pt-BR">Um guia, README ou checklist de até três páginas, preparado a partir do material fornecido.</span><span data-l="en" lang="en">One guide, README or checklist of up to three pages based on supplied material.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Documento estruturado e revisável.</span><span data-l="en" lang="en">Structured, reviewable documentation.</span></p></div><div class="service-end"><div class="rate"><span class="from"><Both pt="A partir de" en="Starting at" /></span><strong data-price><Both pt={brl.format(priceFor("documentation").brl)} en={usd.format(priceFor("documentation").usd)} /></strong></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="documentation" href={quoteHref(lang,itemFor("documentation"))} aria-label={itemFor("documentation").cta[lang]}>{itemFor("documentation").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article><article class="service package-card" data-package="information-architecture"><div class="service-main"><h4><Both {...itemFor("information-architecture").name} /></h4><p><span data-l="pt" lang="pt-BR">Estruturação de acervos, taxonomias, metadados e bases de conhecimento, com critérios de organização.</span><span data-l="en" lang="en">Structuring collections, taxonomies, metadata and knowledge bases with clear organisational criteria.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Mapa de informação e convenções.</span><span data-l="en" lang="en">Information map and conventions.</span></p></div><div class="service-end"><div class="rate"><span data-l="pt" lang="pt-BR">Sob orçamento</span><span data-l="en" lang="en">Custom quote</span></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="information-architecture" href={quoteHref(lang,itemFor("information-architecture"))} aria-label={itemFor("information-architecture").cta[lang]}>{itemFor("information-architecture").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article><article class="service package-card" data-package="automation-design"><div class="service-main"><h4><Both {...itemFor("automation-design").name} /></h4><p><span data-l="pt" lang="pt-BR">Análise de tarefas repetitivas e desenho de fluxos de organização, processamento e publicação. Implementação avaliada à parte.</span><span data-l="en" lang="en">Analysis of repetitive tasks and design of organisation, processing and publishing workflows. Implementation assessed separately.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Fluxo proposto, critérios e plano de validação.</span><span data-l="en" lang="en">Proposed workflow, criteria and validation plan.</span></p></div><div class="service-end"><div class="rate"><span data-l="pt" lang="pt-BR">Sob orçamento</span><span data-l="en" lang="en">Custom quote</span></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="automation-design" href={quoteHref(lang,itemFor("automation-design"))} aria-label={itemFor("automation-design").cta[lang]}>{itemFor("automation-design").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article></div></section><section class="chapter" id="chapter-3"><header class="chapter-head"><span class="roman" aria-hidden="true">III.</span><h3><span data-l="pt" lang="pt-BR">Criação digital</span><span data-l="en" lang="en">Creative digital work</span></h3><p><span data-l="pt" lang="pt-BR">Conceitos, interfaces e experiências que não perdem a identidade.</span><span data-l="en" lang="en">Concepts, interfaces and experiences with their own identity.</span></p></header><div class="service-list"><article class="service package-card" data-package="creative-direction"><div class="service-main"><h4><Both {...itemFor("creative-direction").name} /></h4><p><span data-l="pt" lang="pt-BR">Concepção de portfólios, sites editoriais e experiências narrativas com identidade visual e interação.</span><span data-l="en" lang="en">Concept design for portfolios, editorial websites and narrative experiences with visual identity and interaction.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Direção visual, conceito e escopo de execução.</span><span data-l="en" lang="en">Visual direction, concept and implementation scope.</span></p></div><div class="service-end"><div class="rate"><span data-l="pt" lang="pt-BR">Sob orçamento</span><span data-l="en" lang="en">Custom quote</span></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="creative-direction" href={quoteHref(lang,itemFor("creative-direction"))} aria-label={itemFor("creative-direction").cta[lang]}>{itemFor("creative-direction").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article><article class="service package-card" data-package="interface-prototyping"><div class="service-main"><h4><Both {...itemFor("interface-prototyping").name} /></h4><p><span data-l="pt" lang="pt-BR">Organização de telas, fluxos e wireframes para explorar a ideia de um produto antes da implementação.</span><span data-l="en" lang="en">Screen structure, flows and wireframes to explore a product idea before implementation.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Protótipo navegável ou especificação funcional.</span><span data-l="en" lang="en">Navigable prototype or functional specification.</span></p></div><div class="service-end"><div class="rate"><span data-l="pt" lang="pt-BR">Sob orçamento</span><span data-l="en" lang="en">Custom quote</span></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="interface-prototyping" href={quoteHref(lang,itemFor("interface-prototyping"))} aria-label={itemFor("interface-prototyping").cta[lang]}>{itemFor("interface-prototyping").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article><article class="service package-card" data-package="website-review"><div class="service-main"><h4><Both {...itemFor("website-review").name} /></h4><p><span data-l="pt" lang="pt-BR">Avaliação de textos, navegação e comportamento de até cinco páginas públicas ou um fluxo, no celular e computador.</span><span data-l="en" lang="en">Review of text, navigation and behaviour across up to five public pages or one flow, on mobile and desktop.</span></p><p class="deliverable"><strong><span data-l="pt" lang="pt-BR">Entrega</span><span data-l="en" lang="en">Deliverable</span></strong> · <span data-l="pt" lang="pt-BR">Relatório priorizado com capturas e sugestões.</span><span data-l="en" lang="en">Prioritised report with screenshots and suggestions.</span></p></div><div class="service-end"><div class="rate"><span class="from"><Both pt="A partir de" en="Starting at" /></span><strong data-price><Both pt={brl.format(priceFor("website-review").brl)} en={usd.format(priceFor("website-review").usd)} /></strong></div>{languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote="website-review" href={quoteHref(lang,itemFor("website-review"))} aria-label={itemFor("website-review").cta[lang]}>{itemFor("website-review").cta[lang]} <span aria-hidden="true">↗</span></a>))}</div></article></div></section><p class="smallprint"><span data-l="pt" lang="pt-BR">Os valores indicados são preços iniciais em reais (BRL). Os pacotes incluem uma rodada de ajustes. Projetos sob medida recebem orçamento após definição de escopo, prazo e materiais.</span><span data-l="en" lang="en">Listed prices are starting prices in USD. Packages include one round of revisions. Custom projects are quoted once scope, timeframe and materials are agreed.</span></p><p class="smallprint scope-note"><Both pt="Trabalhos principalmente em português; inglês mediante consulta. Revisão acadêmica de textos já escritos, sem substituir a autoria, pesquisa ou validação especializada; não inclui normalização ABNT/APA. Uso de IA informado e acordado quando aplicável." en="Primarily Brazilian Portuguese; English on request. Academic editing of existing texts, without replacing authorship, research or expert validation; citation-style formatting is excluded. AI use is disclosed and agreed when applicable." /></p><div class="closing"><div><h2><Both pt="Não encontrou o formato certo?" en="Not sure which format fits?" /></h2><p><Both pt="Conte o que você tem em mente. Respondo com uma proposta de escopo, prazo e valor." en="Tell me what you have in mind. I will reply with a proposed scope, timeframe and price." /></p></div>{languages.map(lang => (<a class="closing-cta" data-l={lang} lang={locale(lang)} data-quote="closing" href={quoteHref(lang)}>{lang === 'pt' ? 'Descrever meu projeto' : 'Describe my project'} <span aria-hidden="true">↗</span></a>))}</div></div></section>
+</figure></LiberalArts></header></div>
+<main id="main">
+<div class="ticker" aria-hidden="true">{ribbons.map((ribbon, row) => (<div class={'ticker-track' + (row ? ' reverse' : '')}>{[0, 1].map(() => (<ul>{ribbon.map(term => (<li><Both {...term} /></li>))}</ul>))}</div>))}</div>
+<section class="paper" id="pricing"><div class="wrap">
+<header class="intro" data-rise><div><p class="eyebrow"><Both pt="O que faço" en="What I do" /></p><h2><Both pt="Três áreas, uma intenção." en="Three areas, one intent." /></h2></div><p><Both pt="Um projeto pode ter seu início com uma palavra-chave, uma estrutura desorganizada ou um esboço de interface. Um bom resultado depende de um contexto específico." en="A project can start with a keyword, a disorganised structure or an interface sketch. A good result depends on a specific context." /></p></header>
+<nav class="index" aria-label="Áreas">{chapters.map((chapter, i) => (<a href={'#chapter-' + (i + 1)}><Both {...chapter.index} /> ↘</a>))}</nav>
+{chapters.map((chapter, i) => (
+<section class="chapter" id={'chapter-' + (i + 1)}>
+  <header class="chapter-head" data-rise><span class="roman" aria-hidden="true">{chapter.numeral}</span><h3><Both {...chapter.name} /></h3><p><Both {...chapter.intro} /></p>
+    {languages.map(lang => (<a class="chapter-cta" data-l={lang} lang={locale(lang)} data-cta="chapter" href={genericMail(lang, chapter.name[lang])}>{chapter.cta[lang]} <span aria-hidden="true">↗</span></a>))}
+  </header>
+  <div class="service-list">{chapter.services.map(service => (
+    <article class="service package-card" data-package={service.id} data-rise>
+      <WritingThumb kind={service.id} />
+      <div class="service-main"><h4><Both {...service.name} /></h4><p><Both {...service.summary} /></p>
+        <p class="deliverable"><strong><Both pt="Entrega" en="Deliverable" /></strong> · <Both {...service.deliverable} /></p>
+        <ul class="tags">{service.tags.map(term => (<li><Both {...term} /></li>))}</ul></div>
+      <div class="service-end">
+        <div class="rate">{service.brl ? (<Fragment><span class="from"><Both pt="A partir de" en="Starting at" /></span><strong data-price><Both pt={brl.format(service.brl)} en={usd.format(service.usd!)} /></strong></Fragment>) : (<Both pt="Sob orçamento" en="Custom quote" />)}</div>
+        {languages.map(lang => (<a class="service-quote" data-l={lang} lang={locale(lang)} data-quote={service.id} href={serviceMail(lang, service)} aria-label={service.cta[lang]}>{service.cta[lang]} <span aria-hidden="true">↗</span></a>))}
+      </div>
+    </article>))}
+  </div>
+</section>))}
+<p class="smallprint"><Both pt="Os valores indicados são preços iniciais em reais (BRL). Os pacotes incluem uma rodada de ajustes. Projetos sob medida recebem orçamento após definição de escopo, prazo e materiais." en="Listed prices are starting prices in USD. Packages include one round of revisions. Custom projects are quoted once scope, timeframe and materials are agreed." /></p>
+<p class="smallprint scope-note"><Both pt="Produção autoral em português e em inglês. Revisão acadêmica de textos já escritos, sem substituir a autoria, pesquisa ou validação especializada; não inclui normalização ABNT/APA. Uso de IA informado e acordado quando aplicável." en="Original writing in English and Brazilian Portuguese. Academic editing of existing texts, without replacing authorship, research or expert validation; citation-style formatting is excluded. AI use is disclosed and agreed when applicable." /></p>
+<div class="closing" data-rise><div><h2><Both pt="Não encontrou o que procurava?" en="Didn’t find what you were looking for?" /></h2><p><Both pt="Explore o que você tem em mente. Respondo com uma proposta de escopo, prazo e valor." en="Explore what you have in mind. I will reply with a proposed scope, timeframe and price." /></p></div>{languages.map(lang => (<a class="closing-cta" data-l={lang} lang={locale(lang)} data-quote="closing" href={genericMail(lang)}>{lang === 'pt' ? 'Descrever meu projeto' : 'Describe my project'} <span aria-hidden="true">↗</span></a>))}</div>
+</div></section>
 </main>
-<footer class="footer wrap"><a href={SITE.url}>indiolibanes.dev</a><span><span data-l="pt" lang="pt-BR">Escrita · Informação · Tecnologia criativa</span><span data-l="en" lang="en">Writing · Information · Creative technology</span></span></footer>
+<footer class="footer wrap"><a href={SITE.url}>indiolibanes.dev</a><span><Both pt="Escrita · Informação · Tecnologia criativa" en="Writing · Information · Creative technology" /></span></footer>
 <script>
       const root = document.documentElement;
       const buttons = document.querySelectorAll<HTMLButtonElement>('[data-set]');
       const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-      function normalise(value: string | null): 'pt' | 'en' | null {
+      const poster = document.querySelector<HTMLImageElement>('[data-scribe-poster]');
+      type Lang = 'pt' | 'en';
+      function normalise(value: string | null): Lang | null {
         const lang = value?.toLowerCase();
         if (lang === 'pt' || lang === 'pt-br') return 'pt';
         if (lang === 'en' || lang === 'en-us' || lang === 'en-gb') return 'en';
         return null;
       }
-      function setLang(lang: 'pt' | 'en') {
+      function setLang(lang: Lang) {
         root.dataset.lang = lang;
         root.lang = lang === 'pt' ? 'pt-BR' : 'en';
         document.title = lang === 'pt' ? 'Writing · Escrita, informação e tecnologia criativa · Kauê Alencar' : 'Writing · Writing, information and creative technology · Kauê Alencar';
         if (description) description.content = lang === 'pt'
           ? 'Escrita, arquitetura da informação e tecnologia criativa. Serviços freelance, projetos sob medida e preços iniciais.'
           : 'Writing, information architecture and creative technology. Freelance services, custom projects and starting prices.';
+        if (poster) poster.alt = lang === 'pt'
+          ? 'Sophia, escriba medieval, sentada à mesa com uma vela e manuscritos ao chão.'
+          : 'Sophia, a medieval scribe, seated at a desk by one candle with manuscripts on the floor.';
         for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.set === lang));
+      }
+      function choose(lang: Lang) {
+        setLang(lang);
+        try { localStorage.setItem('writing-lang', lang); } catch {}
+        const url = new URL(location.href);
+        url.searchParams.set('lang', lang);
+        try { history.replaceState(history.state, '', url); } catch {}
       }
       let saved: string | null = null;
       try { saved = localStorage.getItem('writing-lang'); } catch {}
@@ -125,27 +264,115 @@ function priceFor(id: string) { return packages.find(item => item.id === id)!; }
       setLang(explicit ?? normalise(saved) ?? (navigator.language.toLowerCase().startsWith('pt') ? 'pt' : 'en'));
       for (const button of buttons) button.addEventListener('click', () => {
         const lang = normalise(button.dataset.set ?? null);
-        if (!lang) return;
-        setLang(lang);
-        try { localStorage.setItem('writing-lang', lang); } catch {}
-        const url = new URL(location.href);
-        url.searchParams.set('lang', lang);
-        try { history.replaceState(history.state, '', url); } catch {}
+        if (lang) choose(lang);
       });
+
+      // Double click (or double tap) on the background switches language, as elsewhere on the site.
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      let switched = 0;
+      const toggle = (event: Event) => {
+        if (event.defaultPrevented || !(event.target instanceof Element) || event.target.closest('a,button,input,textarea,select,summary')) return;
+        if (performance.now() - switched < 450) return;
+        switched = performance.now();
+        getSelection()?.removeAllRanges();
+        choose(root.dataset.lang === 'pt' ? 'en' : 'pt');
+        if (!still.matches) document.querySelectorAll('.hero-copy, .paper > .wrap').forEach(el => el.animate([{ opacity: .25, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], { duration: 320, easing: 'ease-out' }));
+      };
+      addEventListener('dblclick', toggle);
+      let down: { x: number; y: number; at: number } | undefined;
+      let tap: typeof down;
+      addEventListener('pointerdown', event => { down = event.pointerType === 'mouse' ? undefined : { x: event.clientX, y: event.clientY, at: event.timeStamp }; }, { passive: true });
+      addEventListener('pointercancel', () => { down = tap = undefined; }, { passive: true });
+      addEventListener('pointerup', event => {
+        if (!down) return;
+        const now = { x: event.clientX, y: event.clientY, at: event.timeStamp };
+        const short = now.at - down.at < 350 && Math.hypot(now.x - down.x, now.y - down.y) < 16;
+        down = undefined;
+        if (short && tap && now.at - tap.at < 350 && Math.hypot(now.x - tap.x, now.y - tap.y) < 38) { tap = undefined; toggle(event); }
+        else tap = short ? now : undefined;
+      }, { passive: true });
+
+      // Blocks rise into place as they arrive. Without JavaScript they are simply there.
+      if (!still.matches && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('risen');
+          observer.unobserve(entry.target);
+        }), { rootMargin: '0px 0px -8% 0px' });
+        document.querySelectorAll('[data-rise]').forEach(el => {
+          if (el.getBoundingClientRect().top < innerHeight) return;
+          el.classList.add('waiting');
+          observer.observe(el);
+        });
+      }
+      // Cards lean towards the pointer and carry a soft light with it.
+      if (!still.matches && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        for (const card of document.querySelectorAll<HTMLElement>('.service')) {
+          card.addEventListener('pointermove', event => {
+            const box = card.getBoundingClientRect();
+            const x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
+            card.style.setProperty('--mx', `${x * 100}%`);
+            card.style.setProperty('--my', `${y * 100}%`);
+            card.style.setProperty('--rx', `${(0.5 - y) * 4}deg`);
+            card.style.setProperty('--ry', `${(x - 0.5) * 4}deg`);
+          });
+        }
+      }
       // Locale and commercial links work independently of the optional WebGL scene.
       void import('../../scripts/writing-scribe.ts').then(({ mountWritingScribe }) => mountWritingScribe()).catch(error => {
         console.warn('Writing scene module unavailable; showing the rendered poster', error);
       });
-    </script></body></html><style is:global>@font-face { font-family: 'Writing Display'; src: url('../../../assets/fonts/itc-benguiat-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'Writing Title'; src: url('../../../assets/fonts/Bookman Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'Writing Text'; src: url('/rhea/fonts/atkinson-regular.woff') format('woff'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Writing Text'; src: url('/rhea/fonts/atkinson-bold.woff') format('woff'); font-weight: 700; font-display: swap; }
-:root{--ink:#f5eddf;--muted:#c2b6d2;--violet:#bda5ed;--gold:#e3bd79;--dark:#131023;--deep:#19152c;--line:#4a405c;--paper:#f2e9d8;--paper-ink:#28212b;--paper-muted:#6c5d66;--paper-line:#cbbbaf;--wine:#803c54;--display:"Writing Display",Georgia,serif;--title:"Writing Title",Georgia,serif;--body:"Writing Text",system-ui,sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:2rem}body{margin:0;background:var(--dark);color:var(--ink);font:1.0625rem/1.65 var(--body);overflow-wrap:break-word}html[data-lang=pt] [data-l=en],html[data-lang=en] [data-l=pt]{display:none!important}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible+span{outline:3px solid var(--gold);outline-offset:4px}.paper a:focus-visible,.paper button:focus-visible{outline-color:var(--wine)}.wrap{width:min(100% - 6rem,1240px);margin-inline:auto}.skip{position:absolute;top:.5rem;left:1rem;transform:translateY(-200%);z-index:10;background:var(--dark);padding:.5rem 1rem}.skip:focus{transform:none}h1,h2,h3,h4,p{margin:0}h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.04}button{font:inherit;color:inherit}.masthead{display:flex;justify-content:space-between;align-items:center;gap:2rem;border-bottom:1px solid var(--line);padding:1.2rem 0}.identity{display:flex;align-items:center;gap:.8rem;white-space:nowrap;font-family:var(--title);font-size:1.1rem}.identity .star{color:var(--gold);font-size:1.8rem;line-height:1}.nav{display:flex;align-items:center;gap:1.7rem;margin-left:auto;font-size:.9rem;color:var(--muted)}.nav a:hover{color:var(--gold)}.language{display:flex;gap:0;border:1px solid var(--line);border-radius:2rem;padding:.2rem;flex-shrink:0}.language button{border:0;background:none;padding:.35rem .65rem;font-size:.78rem;border-radius:2rem;cursor:pointer}.language button[aria-pressed=true]{background:var(--gold);color:#20172a;font-weight:700}.cover{position:relative;isolation:isolate;background:radial-gradient(ellipse at 85% 30%,#31254d 0,transparent 57%),linear-gradient(115deg,#151122,#19122a 75%);overflow:hidden}.hero{min-height:min(740px,calc(100svh - 80px));display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:2.5rem;padding:clamp(4rem,9vw,8rem) 0 5.5rem}.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:.76rem;font-weight:700;color:var(--gold)}.hero h1{font-size:clamp(4.25rem,8vw,8.15rem);letter-spacing:-.055em;line-height:.91;margin:1.5rem 0 1.8rem;text-wrap:balance}.hero h1 .accent{display:block;color:var(--gold);margin-top:.15em}.hero-subtitle{max-width:34rem;font-size:clamp(1.1rem,1.7vw,1.3rem);line-height:1.6;color:var(--muted)}.hero-actions{display:flex;align-items:center;gap:1.6rem;flex-wrap:wrap;margin-top:2rem}.button{display:inline-flex;align-items:center;justify-content:space-between;gap:1.35rem;border:0;background:var(--gold);color:#251923;padding:.85rem 1.2rem;font-weight:700;min-height:3.3rem;font-size:.94rem;transition:background .2s}.button:hover{background:#f5d99f}.textlink{font-size:.92rem;color:var(--ink);border-bottom:1px solid var(--gold);padding-bottom:.2rem}.textlink:hover{color:var(--gold)}.spectrum{height:2px;background:linear-gradient(90deg,#8b567b, #a383cc 22%,#e3bd79 60%,#80536e);opacity:.85}.paper{color:var(--paper-ink);background:var(--paper);padding:clamp(4rem,8vw,7rem) 0}.paper .eyebrow{color:var(--wine)}.intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.65fr);align-items:end;gap:3rem;margin-bottom:3rem}.intro h2,.section-title{font-size:clamp(2.9rem,5.5vw,5.4rem);letter-spacing:-.04em;line-height:1.02;margin-top:.65rem}.intro p{color:var(--paper-muted);max-width:33rem}.index{display:flex;gap:.6rem 1.8rem;flex-wrap:wrap;padding:1rem 0;border-block:1px solid var(--paper-line);font-size:.88rem;margin-bottom:2.5rem}.index a{color:var(--wine);font-weight:700;border-bottom:1px solid transparent}.index a:hover{border-bottom-color:var(--wine)}.chapter{display:grid;grid-template-columns:minmax(0,.63fr) minmax(0,1.5fr);gap:clamp(2rem,5vw,5rem);border-top:1px solid var(--paper-line);padding:2.8rem 0 3.3rem}.chapter:first-of-type{border-top:0}.chapter-head{align-self:start;position:sticky;top:2rem}.roman{color:var(--wine);font:700 3.5rem/1 var(--display);display:block;opacity:.75;margin-bottom:.75rem}.chapter h3{font-size:clamp(1.9rem,3.4vw,3.35rem);letter-spacing:-.035em;max-width:13ch}.chapter-head p{font-size:.95rem;line-height:1.6;color:var(--paper-muted);margin-top:.9rem;max-width:24rem}.service-list{min-width:0}.service{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,.31fr);gap:1.25rem;border-top:1px solid var(--paper-line);padding:1.4rem 0 1.5rem;align-items:center}.service:first-child{padding-top:0;border-top:0}.service h4{font-family:var(--title);font-size:clamp(1.1rem,1.8vw,1.35rem);line-height:1.25;margin-bottom:.5rem;color:var(--paper-ink)}.service-main>p{color:var(--paper-muted);font-size:.98rem;line-height:1.55}.service .deliverable{font-size:.78rem;margin-top:.65rem;color:#5c4c55}.deliverable strong{color:var(--wine)}.service-end{min-width:0;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}.rate{font-family:var(--title);font-size:clamp(1rem,1.7vw,1.2rem);line-height:1.24;color:var(--wine);font-weight:700}.service-quote{display:inline-flex;align-items:center;gap:.35rem;color:var(--paper-ink);font-size:.84rem;border-bottom:1px solid var(--wine);font-weight:700}.service-quote:hover{color:var(--wine)}.smallprint{color:var(--paper-muted);font-size:.86rem;line-height:1.6;border-top:1px solid var(--paper-line);padding-top:1rem}.footer{border-top:1px solid var(--line);padding:1.3rem 0;color:var(--muted);font-size:.83rem;display:flex;justify-content:space-between;gap:1rem}.footer a:hover{color:var(--gold)}@keyframes twinkle{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media(max-width:900px){.wrap{width:min(100% - 3rem,1240px)}.hero{min-height:unset;gap:1rem;padding:4rem 0}.hero h1{font-size:clamp(3.5rem,8vw,6rem)}.nav{gap:1rem}.chapter{gap:2.5rem}}
-@media(max-width:680px){.wrap{width:calc(100% - 2.25rem)}.masthead{gap:.75rem;padding:.8rem 0}.nav{display:none}.identity{font-size:1rem;gap:.4rem}.hero{grid-template-columns:1fr;padding:2.6rem 0 2.2rem;gap:0}.hero h1{font-size:clamp(3.65rem,12.5vw,5.5rem);margin:1.1rem 0 1.3rem}.hero-subtitle{font-size:1.02rem}.hero-actions{margin-top:1.5rem;gap:1rem}.intro,.chapter{grid-template-columns:1fr;gap:1.5rem}.intro{margin-bottom:1.5rem}.intro h2,.section-title{font-size:clamp(2.7rem,10vw,3.75rem)}.chapter{padding:1.9rem 0 2.3rem}.chapter-head{position:static}.chapter h3{max-width:none;font-size:2.2rem}.roman{font-size:2.1rem;margin-bottom:.3rem}.chapter-head p{margin-top:.6rem}.service{grid-template-columns:1fr;gap:.7rem;padding:1.1rem 0}.service-end{flex-direction:row;align-items:center;justify-content:space-between;text-align:left;gap:.55rem}.service-main p{font-size:.94rem}.service h4{font-size:1.2rem}.service .deliverable{font-size:.78rem}.rate{font-size:1.1rem}.footer{flex-wrap:wrap}.paper{padding-block:3.4rem}}
-.from{display:block;font:400 .71rem/1.35 var(--body);color:var(--paper-muted);margin-bottom:.2rem}
-.hero-price{margin:1.3rem 0 0;font-size:.9rem;color:var(--muted)}.hero-price strong{color:var(--gold);font-family:var(--title);margin-left:.35rem}.service-quote{max-width:100%;text-align:right;line-height:1.35}.rate strong{font:inherit}@media(max-width:680px){.service-quote{text-align:left}.service-end{gap:1rem}.hero-price{margin-top:1rem}}
+    </script></body></html>
+<style is:global>
+:root{--ink:#eef3fa;--muted:#aebcd2;--coral:#ff8061;--sky:#93c4ff;--dark:#08131f;--line:#27405a;--paper:#f4f6f8;--paper-ink:#122033;--paper-muted:#4b5a6e;--paper-line:#c8d2de;--lapis:#2343c3;--rubric:#b8361c;--display:"Bricolage Grotesque Variable",system-ui,sans-serif;--body:"Instrument Sans Variable",system-ui,sans-serif;--serif:"Newsreader Variable",Georgia,serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:2rem}body{margin:0;background:var(--dark);color:var(--ink);font:1.0625rem/1.65 var(--body);overflow-wrap:break-word;touch-action:manipulation}
+html[data-lang=pt] [data-l=en],html[data-lang=en] [data-l=pt]{display:none!important}html[data-lang=en] .language [data-set=en]{order:-1}
+a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:4px}.paper a:focus-visible{outline-color:var(--lapis)}
+h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}h1,h2,h3,h4{font-family:var(--display);font-weight:750;line-height:1.05}button{font:inherit;color:inherit}
+.wrap{width:min(100% - 6rem,1240px);margin-inline:auto}.skip{position:absolute;top:.5rem;left:1rem;transform:translateY(-200%);z-index:10;background:var(--dark);padding:.5rem 1rem}.skip:focus{transform:none}
+.cover{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 82% 35%,#173a5e 0,transparent 60%),linear-gradient(120deg,#08131f,#0c1d30)}
+.masthead{display:flex;justify-content:space-between;align-items:center;gap:2rem;border-bottom:1px solid var(--line);padding:1.1rem 0}
+.identity{display:flex;align-items:center;gap:.7rem;white-space:nowrap;font:700 1.15rem var(--display)}.identity .star{color:var(--coral);font-size:1.7rem;line-height:1}
+.nav{display:flex;align-items:center;gap:1.6rem;margin-left:auto;font-size:.92rem;color:var(--muted)}.nav a:hover{color:var(--sky)}.nav .nav-cta{border:1px solid var(--coral);color:var(--ink);border-radius:2rem;padding:.3rem .95rem;font-weight:600}.nav .nav-cta:hover{background:var(--coral);color:var(--dark)}
+.language{display:flex;border:1px solid var(--line);border-radius:2rem;padding:.2rem;flex-shrink:0}.language button{border:0;background:none;padding:.35rem .65rem;font-size:.78rem;border-radius:2rem;cursor:pointer}.language button[aria-pressed=true]{background:var(--sky);color:var(--dark);font-weight:700}
+.hero{min-height:min(740px,calc(100svh - 80px));display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:2.5rem;padding:clamp(3.5rem,8vw,7rem) 0 5rem}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.76rem;font-weight:700;color:var(--coral)}
+.hero h1{font-size:clamp(3.6rem,7.6vw,7.4rem);letter-spacing:-.045em;line-height:.94;margin:1.4rem 0 1.7rem}.hero h1 .line{display:block}.hero h1 .accent{font-family:var(--serif);font-style:italic;font-weight:500;font-size:1.22em;color:var(--sky);letter-spacing:-.02em}
+.hero-subtitle{max-width:35rem;font-size:clamp(1.08rem,1.6vw,1.25rem);color:var(--muted)}
+.hero-price{margin:1.3rem 0 0;font-size:.95rem;color:var(--muted)}.hero-price strong{color:var(--ink);font:750 1.25rem var(--display);margin-left:.35rem}
+.hero-actions{display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;margin-top:1.8rem}
+.button{display:inline-flex;align-items:center;gap:1.2rem;background:var(--coral);color:#1c0d09;padding:.85rem 1.35rem;font-weight:700;min-height:3.3rem;font-size:.95rem;border-radius:3rem;transition:translate .2s,box-shadow .2s}.button:hover{translate:0 -2px;box-shadow:0 10px 28px #ff806155}.button span{animation:nudge 1.8s ease-in-out infinite}
+.textlink{font-size:.95rem;border-bottom:1px solid var(--coral);padding-bottom:.2rem}.textlink:hover{color:var(--sky)}
+.hero-copy>*{animation:enter .7s cubic-bezier(.2,.7,.2,1) backwards}.hero-copy>:nth-child(2){animation-delay:.08s}.hero-copy>:nth-child(3){animation-delay:.16s}.hero-copy>:nth-child(4){animation-delay:.24s}.hero-copy>:nth-child(5){animation-delay:.3s}
+.ticker{overflow:hidden;background:var(--lapis);color:#fff;font:600 .85rem var(--display);letter-spacing:.06em}.ticker-track{display:flex;width:max-content;animation:ticker 36s linear infinite}.ticker ul{display:flex}.ticker li{display:flex;align-items:center;gap:1.6rem;padding:.65rem 0 .65rem 1.6rem;white-space:nowrap}.ticker li:after{content:"✦";color:#ffb4a2}
+.paper{color:var(--paper-ink);background:var(--paper);padding:clamp(3.5rem,7vw,6.5rem) 0}.paper .eyebrow{color:var(--rubric)}
+.intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.7fr);align-items:end;gap:3rem;margin-bottom:2.8rem}.intro h2{font-size:clamp(2.6rem,5.2vw,4.8rem);letter-spacing:-.035em;margin-top:.6rem;text-wrap:balance}.intro p{color:var(--paper-muted);max-width:33rem}
+.index{display:flex;gap:.6rem;flex-wrap:wrap;padding:1rem 0;border-block:1px solid var(--paper-line);font-size:.88rem;margin-bottom:2rem}.index a{color:var(--lapis);font-weight:700;border:1px solid var(--paper-line);border-radius:2rem;padding:.35rem 1rem;background:#fff}.index a:hover{background:var(--lapis);color:#fff}
+.chapter{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.5fr);gap:clamp(2rem,4.5vw,4.5rem);border-top:1px solid var(--paper-line);padding:2.8rem 0 3rem}.chapter:first-of-type{border-top:0}
+.chapter-head{align-self:start;position:sticky;top:2rem}.roman{display:block;color:var(--rubric);font:italic 500 3.4rem/1 var(--serif);margin-bottom:.6rem}.chapter h3{font-size:clamp(1.9rem,3.1vw,3rem);letter-spacing:-.03em;max-width:13ch}.chapter-head p{color:var(--paper-muted);font-size:.97rem;margin-top:.9rem;max-width:24rem}
+.chapter-cta{display:inline-flex;gap:.6rem;align-items:center;margin-top:1.2rem;background:var(--lapis);color:#fff;font-weight:600;font-size:.9rem;padding:.65rem 1.1rem;border-radius:2rem;transition:translate .2s}.chapter-cta:hover{translate:0 -2px}
+.service-list{min-width:0;display:grid;gap:.9rem}
+.service{display:grid;grid-template-columns:6rem minmax(0,1fr) minmax(8rem,.34fr);gap:1.25rem;align-items:center;background:#fff;border:1px solid var(--paper-line);border-radius:14px;padding:1.2rem;transition:border-color .25s,box-shadow .25s,translate .25s}.service:hover{border-color:var(--lapis);box-shadow:0 12px 32px #1b2f6b1a;translate:0 -2px}
+.service h4{font-size:clamp(1.12rem,1.7vw,1.32rem);line-height:1.2;margin-bottom:.4rem}.service-main>p{color:var(--paper-muted);font-size:.96rem;line-height:1.55}.service .deliverable{font-size:.8rem;margin-top:.55rem}.deliverable strong{color:var(--rubric)}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.65rem}.tags li{font-size:.72rem;font-weight:600;color:var(--lapis);background:#e8edfb;border-radius:2rem;padding:.12rem .6rem}
+.service-end{min-width:0;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}.rate{font:750 1.2rem/1.25 var(--display)}.rate strong{font:inherit}.from{display:block;font:400 .72rem/1.35 var(--body);color:var(--paper-muted)}
+.service-quote{max-width:100%;line-height:1.35;font-size:.85rem;font-weight:700;color:var(--lapis);border-bottom:2px solid var(--coral)}.service-quote:hover{color:var(--rubric)}
+.thumb{width:6rem;height:4.5rem;align-self:start;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:hidden}
+.thumb .bg{fill:#0e2238;stroke:none}.thumb .ln{stroke:#7894b8}.thumb .hi{stroke:var(--sky)}.thumb .ok{stroke:var(--coral)}.thumb .fill{fill:var(--coral);stroke:none}.thumb .dot{fill:var(--sky);stroke:none}.thumb .tick{stroke:#0e2238}.thumb .tap{stroke:#fff;stroke-width:2;animation:tap 2.4s ease-out infinite}
+.thumb *{transform-box:fill-box;transform-origin:center}
+.thumb .draw,.thumb .type{stroke-dasharray:1;animation:draw 3.6s ease-in-out infinite}.thumb .late,.thumb .t3{animation-delay:.9s}.thumb .t2{animation-delay:.45s}
+.thumb .blink{animation:blink 1.2s steps(1) infinite}.thumb .blink.late{animation-delay:.6s}.thumb .float{animation:float 2.6s ease-in-out infinite}.thumb .pulse{animation:pulse 2s ease-in-out infinite}.thumb .clap{transform-origin:left bottom;animation:clap 2.8s ease-in-out infinite}
+.thumb .scan{animation:scan 4s ease-in-out infinite}.thumb .sweep{animation:sweep 3s ease-in-out infinite}.thumb .pop{animation:pop 3.6s ease-in-out infinite}.thumb .d1{animation-delay:.2s}.thumb .d2{animation-delay:.4s}.thumb .d3{animation-delay:.6s}
+.thumb .march{stroke-dasharray:6 7;animation:march 1.4s linear infinite}.thumb .spin{animation:spin 6s linear infinite}.thumb .orbit{animation:float 3.2s ease-in-out infinite}.thumb .orbit.b{animation-delay:-1s}.thumb .orbit.c{animation-delay:-2s}
+.smallprint{color:var(--paper-muted);font-style:italic;font-size:.88rem;line-height:1.6;border-top:1px solid var(--paper-line);padding-top:1rem}.scope-note{margin-top:1rem}
+.closing{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;margin-top:3.5rem;padding:clamp(1.6rem,4vw,3rem);background:var(--dark);color:var(--ink);border-radius:20px}.closing h2{font-size:clamp(1.7rem,3.2vw,2.5rem);letter-spacing:-.02em}.closing p{margin-top:.6rem;color:var(--muted);max-width:34rem}.closing-cta{background:var(--coral);color:#1c0d09;padding:.95rem 1.5rem;font-weight:700;border-radius:3rem}.paper .closing a:focus-visible{outline-color:var(--sky)}
+.footer{border-top:1px solid var(--line);padding:1.3rem 0;color:var(--muted);font-size:.83rem;display:flex;justify-content:space-between;gap:1rem}.footer a:hover{color:var(--sky)}
+.waiting{opacity:0;transform:translateY(26px)}.waiting.risen{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes enter{from{opacity:0;translate:0 22px}}@keyframes nudge{50%{translate:0 3px}}@keyframes ticker{to{translate:-50% 0}}
+@keyframes draw{0%{stroke-dashoffset:1;opacity:0}5%{opacity:1}40%,85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes blink{50%{opacity:0}}@keyframes float{50%{translate:0 -4px;rotate:6deg}}@keyframes pulse{50%{scale:1.18}}@keyframes clap{0%,60%,100%{rotate:0deg}75%{rotate:-16deg}85%{rotate:0deg}}
+@keyframes scan{50%{translate:34px 0}}@keyframes sweep{50%{translate:0 27px}}@keyframes pop{0%{scale:.6;opacity:0}12%{scale:1.08;opacity:1}18%,90%{scale:1;opacity:1}100%{opacity:0}}
+@keyframes march{to{stroke-dashoffset:-26}}@keyframes spin{to{rotate:360deg}}@keyframes tap{0%,45%{scale:.2;opacity:0}55%{opacity:1}80%,100%{scale:1.25;opacity:0}}
 .scribe-stage{position:relative;margin:0;min-width:0;aspect-ratio:1/1.08;isolation:isolate;overflow:hidden;border:1px solid #c7a87d2a;background:#090705;box-shadow:0 20px 80px #04020a55;border-radius:2px}
 .scribe-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top;transition:opacity .45s}
 .scribe-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s}
@@ -154,7 +381,42 @@ function priceFor(id: string) { return packages.find(item => item.id === id)!; }
 .scribe-stage figcaption{position:absolute;bottom:0;left:0;width:100%;font-size:.72rem;letter-spacing:.045em;padding:.65rem .85rem;color:#eddbbc;background:linear-gradient(transparent,#090605e0);z-index:2}
 .scribe-toggle{position:absolute;z-index:3;right:.7rem;bottom:.55rem;border:1px solid #d5b37d70;background:#100d0bc7;color:#f4d7a3;min-width:2.4rem;min-height:2.4rem;border-radius:100%;cursor:pointer;font:600 1rem/1 var(--body)}
 .scribe-toggle[hidden]{display:none}.scribe-toggle-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.scope-note{margin-top:1rem}
-.closing{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;margin-top:3.5rem;padding-top:2.5rem;border-top:1px solid var(--paper-line)}.closing h2{font-size:clamp(1.6rem,3.2vw,2.3rem)}.closing p{margin-top:.6rem;color:var(--paper-muted);max-width:34rem}.closing-cta{background:var(--wine);color:var(--paper);padding:.95rem 1.4rem;font-weight:700;border-radius:2px}
+
+@media(max-width:900px){.wrap{width:min(100% - 3rem,1240px)}.hero{min-height:unset;gap:1rem;padding:4rem 0}.hero h1{font-size:clamp(3rem,7.6vw,5rem)}.nav{gap:1rem}.chapter{grid-template-columns:1fr;gap:1.5rem}.chapter-head{position:static}.chapter h3{max-width:none}}
+@media(max-width:680px){.wrap{width:calc(100% - 2.25rem)}.masthead{gap:.75rem;padding:.8rem 0}.nav a:not(.nav-cta){display:none}.identity{font-size:1rem;gap:.4rem}.hero{grid-template-columns:1fr;padding:2.4rem 0 2.2rem;gap:0}.hero h1{font-size:clamp(2.9rem,13vw,4.6rem);margin:1.1rem 0 1.3rem}.hero-subtitle{font-size:1.02rem}.intro{grid-template-columns:1fr;gap:1.2rem;margin-bottom:1.5rem}.service{grid-template-columns:4.5rem minmax(0,1fr);gap:.9rem;padding:1rem}.thumb{width:4.5rem;height:3.4rem}.service-end{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;border-top:1px dashed var(--paper-line);padding-top:.7rem}.footer{flex-wrap:wrap}}
+@media(max-width:400px){.nav .nav-cta{display:none}.service{grid-template-columns:1fr}.thumb{width:100%;height:5rem;background:#0e2238;border-radius:10px}}
 @media(max-width:680px){.scribe-stage{margin:2rem auto 0;width:100%;max-width:460px;aspect-ratio:1/1.04}.scribe-stage figcaption{font-size:.68rem}}
+
+.cover{position:relative;background:linear-gradient(150deg,#0b0a1f 0,#0c1b33 48%,#08222b 100%)}.cover>:not(.sky){position:relative;z-index:1}
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}.sky svg{fill:none;position:absolute}
+.aurora{position:absolute;inset:-30%;background:radial-gradient(circle at 28% 32%,#4a2a8a80 0,transparent 30%),radial-gradient(circle at 72% 42%,#1466a080 0,transparent 32%),radial-gradient(circle at 50% 76%,#b8482f4d 0,transparent 28%);animation:aurora 18s ease-in-out infinite alternate}
+.astrolabe{width:min(1150px,130vw);aspect-ratio:1;left:-28%;top:-22%;stroke:#93c4ff;stroke-width:1.2;opacity:.17}
+.waves{left:0;bottom:0;width:200%;height:150px;animation:wave 20s linear infinite}.waves path{stroke-width:1.5;vector-effect:non-scaling-stroke}.waves .w1{stroke:#93c4ff55}.waves .w2{stroke:#ff806150}.waves .w3{stroke:#e8c77a40}
+.sign{position:absolute;color:#cfe2ff;font:italic 500 var(--s)/1 var(--serif);opacity:0;animation:drift var(--d) ease-in-out var(--delay) infinite}
+.turn{transform-origin:0 0;animation:spin 90s linear infinite}.turn.slow{animation-duration:140s}.turn.back{animation-duration:110s;animation-direction:reverse}.turn.orbit-a{animation-duration:24s}.turn.orbit-b{animation-duration:15s;animation-direction:reverse}.turn.orbit-c{animation-duration:9s}
+.ticks{stroke-width:12;stroke-dasharray:2 22;vector-effect:none}.dash{stroke-dasharray:4 10}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero h1{font-size:clamp(3.4rem,6.4vw,6.2rem)}
+.orrery{position:relative;width:100%;max-width:600px;aspect-ratio:1;justify-self:center}
+.wheel{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#93c4ff70;stroke-width:1.6;overflow:visible}.wheel .heptagram{stroke:#e8c77a66}.wheel .tri{stroke:#ff8061aa;stroke-width:2.5}.wheel .quad{stroke:#93c4ffaa;stroke-width:2.5}.wheel .planet{fill:var(--sky);stroke:none}.wheel .planet.coral{fill:var(--coral)}.wheel .planet.gold{fill:#e8c77a}
+.orrery .scribe-stage{position:absolute;left:50%;top:50%;translate:-50% -50%;width:60%;margin:0;border-radius:999px 999px 18px 18px;overflow:hidden}.orrery .scribe-stage figcaption{left:0;right:0;text-align:center}.orrery .scribe-stage button{right:.6rem;bottom:1.7rem}
+.arts{position:absolute;inset:0;pointer-events:none}
+.art{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:.25rem;animation:bob 6s ease-in-out calc(var(--i)*-.86s) infinite}
+.glyph{display:grid;place-items:center;width:3.3rem;height:3.3rem;border-radius:50%;border:1.5px solid var(--sky);background:#0b1a2eee;font:italic 500 1.35rem/1 var(--serif);white-space:nowrap;animation:kindle 7s ease-in-out calc(var(--i)*1s) infinite}.art.tri .glyph{border-color:var(--coral);color:#ffd2c6}
+.art-name{font:600 .72rem/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;background:#0b1424cc;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.ticker{font-size:.85rem}.ticker-track.reverse{animation-direction:reverse;animation-duration:52s;background:#0e2238;color:var(--sky)}.ticker-track{animation-duration:44s}.ticker-track:not(.reverse){background:var(--lapis)}.ticker{background:#0e2238}.ticker-track{min-width:max-content;width:max-content}
+.paper{overflow:clip}
+.service{position:relative;overflow:hidden;isolation:isolate}
+.service:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(18rem circle at var(--mx,50%) var(--my,50%),#2343c31c,transparent 65%);opacity:0;transition:opacity .3s}.service:hover:before{opacity:1}
+.service:after{content:"";position:absolute;top:0;left:0;width:40%;height:3px;background:linear-gradient(90deg,transparent,var(--lapis),var(--coral),transparent);translate:-110% 0;animation:glide 4.5s ease-in-out infinite}.service:nth-child(2n):after{animation-delay:1.1s}.service:nth-child(3n):after{animation-delay:2.3s}
+.service .thumb{animation:hover 4s ease-in-out infinite;transition:scale .3s,rotate .3s}.service:nth-child(2n) .thumb{animation-delay:-2s}.service:hover .thumb{scale:1.1;rotate:-3deg}
+.service.risen:hover,.service:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));translate:0 -5px}
+.service-quote span{display:inline-block;animation:point 1.8s ease-in-out infinite}
+.service.waiting{transform:translateX(60px) scale(.95)}.service.waiting:nth-child(2n){transform:translateX(-60px) scale(.95)}.service.waiting.risen{transform:none}
+.service.waiting.risen:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.service.waiting .tags li{opacity:0}.service.risen .tags li{animation:enter .5s ease backwards .35s}.service.risen .tags li:nth-child(2){animation-delay:.47s}.service.risen .tags li:nth-child(3){animation-delay:.59s}.service.risen .tags li{opacity:1}
+@keyframes aurora{to{transform:translate(6%,-5%) rotate(8deg)}}@keyframes wave{to{translate:-50% 0}}@keyframes drift{0%,100%{opacity:0;translate:0 20px}50%{opacity:.34;translate:0 -24px;rotate:8deg}}
+@keyframes bob{50%{translate:-50% calc(-50% - 7px)}}@keyframes kindle{0%,24%,100%{box-shadow:0 0 0 0 transparent}10%{box-shadow:0 0 0 6px #93c4ff2e,0 0 28px #93c4ffaa;scale:1.12}}
+@keyframes glide{60%,100%{translate:260% 0}}@keyframes hover{50%{translate:0 -5px}}@keyframes point{50%{translate:3px -3px}}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.orrery{aspect-ratio:auto;max-width:515px;display:flex;flex-direction:column;gap:1.2rem;margin-top:1.5rem}.orrery .scribe-stage{position:relative;left:auto;top:auto;translate:none;width:100%;order:0}.wheel{inset:-12% -12% auto;width:124%;height:auto;aspect-ratio:1;opacity:.7}.arts{position:relative;order:1;display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem .5rem}.art{position:static;translate:none;width:4.6rem;animation:none}.arts:before{content:"";order:2;flex-basis:100%;margin-top:-.8rem}.art{order:1}.art.quad{order:3}.art-name{font-size:.62rem;letter-spacing:.03em}.glyph{width:3rem;height:3rem}.sign:nth-of-type(2n){display:none}@media(max-width:400px){.arts{column-gap:.25rem}.art{width:4.1rem}.art-name{font-size:.55rem;letter-spacing:0;padding-inline:.3rem}}.astrolabe{left:-45%;top:-8%}}
+@media(prefers-reduced-motion:reduce){.sign{opacity:.16}.ticker-track{flex-wrap:wrap;min-width:0}.service:after{display:none}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ticker-track{flex-wrap:wrap;width:auto}.ticker ul{flex-wrap:wrap;justify-content:center}.ticker ul+ul{display:none}}
 </style>

@@ -1,0 +1,16 @@
+---
+// Slow backdrop for the cover: a great astrolabe, harmonic waves and drifting signs.
+const signs = ['Α', 'Ω', 'π', 'φ', '∴', '∑', '√', '♪', '☉', '☽', '△', '∞', '¶', '&', '{ }', '01', 'λ', '♫'];
+const wave = (amp: number, len: number) => 'M0 60' + Array.from({ length: Math.ceil(2880 / len) }, () => ` q${len / 4} ${-amp} ${len / 2} 0 t${len / 2} 0`).join('');
+---
+<div class="sky" aria-hidden="true">
+  <div class="aurora"></div>
+  <svg class="astrolabe" viewBox="-500 -500 1000 1000" focusable="false">
+    <g class="turn slow"><circle r="490" /><circle class="ticks" r="470" /><ellipse rx="490" ry="180" /><ellipse rx="180" ry="490" /></g>
+    <g class="turn back"><circle class="dash" r="300" /><ellipse rx="300" ry="96" transform="rotate(35)" /><ellipse rx="300" ry="96" transform="rotate(-35)" /></g>
+  </svg>
+  <svg class="waves" viewBox="0 0 1440 120" preserveAspectRatio="none" focusable="false">
+    <path class="w1" d={wave(34, 480)} /><path class="w2" d={wave(22, 320)} /><path class="w3" d={wave(14, 240)} />
+  </svg>
+  {signs.map((sign, i) => (<span class="sign" style={`left:${(i * 37 + 4) % 97}%;top:${(i * 53 + 7) % 90}%;--d:${9 + (i % 5) * 2}s;--delay:-${i * 1.3}s;--s:${1 + (i % 4) * .35}rem`}>{sign}</span>))}
+</div>
