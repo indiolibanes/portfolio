@@ -1,16 +1,8 @@
 ---
-// The seven liberal arts around the scribe: trivium (language) and quadrivium (number). Decorative.
-import Both from './Both.astro';
+// The seven liberal arts as emblems around the scribe: trivium (coral) and quadrivium (blue). Decorative.
+import Emblem from './Emblem.astro';
+import { arts } from '../data/liberal-arts';
 
-const arts = [
-  { pt: 'Gramática', en: 'Grammar', group: 'tri', glyph: 'Aa' },
-  { pt: 'Lógica', en: 'Logic', group: 'tri', glyph: '∴' },
-  { pt: 'Retórica', en: 'Rhetoric', group: 'tri', glyph: '“ ”' },
-  { pt: 'Aritmética', en: 'Arithmetic', group: 'quad', glyph: '∑' },
-  { pt: 'Geometria', en: 'Geometry', group: 'quad', glyph: '△' },
-  { pt: 'Música', en: 'Music', group: 'quad', glyph: '♫' },
-  { pt: 'Astronomia', en: 'Astronomy', group: 'quad', glyph: '☉' },
-];
 // Evenly spaced on a circle, starting at the top.
 const at = (i: number) => {
   const angle = (i / arts.length) * Math.PI * 2;
@@ -34,6 +26,6 @@ const heptagram = [0, 3, 6, 2, 5, 1, 4].map(i => star[i]).join(' ');
   </svg>
   <slot />
   <ul class="arts" aria-hidden="true">
-    {arts.map((art, i) => (<li class={'art ' + art.group} style={at(i)}><span class="glyph">{art.glyph}</span><span class="art-name"><Both pt={art.pt} en={art.en} /></span></li>))}
+    {arts.map((art, i) => (<li class={'art ' + art.group} style={at(i)}><span class="glyph"><Emblem kind={art.emblem} /></span></li>))}
   </ul>
 </div>

@@ -1,0 +1,14 @@
+---
+// Traditional emblems of the liberal arts, drawn as line art. Purely decorative.
+interface Props { kind: string }
+const { kind } = Astro.props;
+---
+<svg class={'emblem emblem-' + kind} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  {kind === 'key' && (<g class="m-turn"><circle cx="24" cy="13" r="8" /><circle cx="24" cy="13" r="2.5" /><path d="M24 21v21M24 34h8M24 41h6" /></g>)}
+  {kind === 'scales' && (<Fragment><path d="M24 8v33M15 41h18" /><g class="m-tilt"><path d="M8 14h32M10 14l-6 13h12zM38 14l-6 13h12z" /><path d="M4 27a6 5 0 0 0 12 0M32 27a6 5 0 0 0 12 0" /></g></Fragment>)}
+  {kind === 'trumpet' && (<Fragment><path d="M6 26h18c7 0 11-4 16-10v24c-5-6-9-10-16-10H6z M6 23v10" /><g class="m-call"><path d="M43 21l3-3M44 28h3M43 35l3 3" /></g></Fragment>)}
+  {kind === 'tetractys' && (<g class="m-dots">{[[24,9],[18,19],[30,19],[12,29],[24,29],[36,29],[6,39],[18,39],[30,39],[42,39]].map(([x, y], i) => (<circle cx={x} cy={y} r="3" style={`--n:${i}`} />))}</g>)}
+  {kind === 'compass' && (<Fragment><path class="m-arc" pathLength="1" d="M8 36q16 12 32 0" /><g class="m-swing"><circle cx="24" cy="9" r="3.5" /><path d="M22 12L13 40M26 12l9 28M17 27q7 4 14 0M24 2v3.5" /></g></Fragment>)}
+  {kind === 'lyre' && (<Fragment><path d="M13 8c-9 12-6 30 7 32h8c13-2 16-20 7-32M13 14h22M18 40v4h12v-4" /><g class="m-strings"><path d="M19 14v26M24 14v26M29 14v26" /></g></Fragment>)}
+  {kind === 'armillary' && (<Fragment><circle cx="24" cy="21" r="16" /><g class="m-orbit"><ellipse cx="24" cy="21" rx="16" ry="6" /><ellipse cx="24" cy="21" rx="6" ry="16" /></g><circle cx="24" cy="21" r="2.5" /><path d="M24 37v7M16 44h16" /></Fragment>)}
+</svg>
