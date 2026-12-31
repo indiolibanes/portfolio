@@ -174,7 +174,7 @@ async function generate(directory: string, mode: Mode) {
   ].map(name => readFile(join(root, 'node_modules', name, 'LICENSE'), 'utf8')));
   await write('font-licenses.txt', fontLicenses.join('\n\n'));
   // The mark reduced to its crossing sight lines, legible on light and dark browser chrome alike.
-  await write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-linecap="round"><path d="M5 28 27 4" stroke="#1f8a74" stroke-width="3"/><path d="M27 28 5 4" stroke="#c98a2e" stroke-width="3"/><path d="M16 9 23 16 16 23 9 16Z" fill="#f7edda" stroke="#14261f" stroke-width="2" stroke-linejoin="round"/></svg>\n');
+  await write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-linecap="round"><rect width="32" height="32" rx="7" fill="#0d1a16"/><path d="M8 25 22.4 9" stroke="#7fd6c2" stroke-width="2.4"/><path d="M24 25 9.6 9" stroke="#e9bd5e" stroke-width="2.4"/><circle cx="8" cy="25" r="3" fill="#7fd6c2"/><circle cx="24" cy="25" r="3" fill="#e9bd5e"/><circle cx="24.2" cy="7" r="3" stroke="#7fd6c2" stroke-width="1.8"/><circle cx="7.8" cy="7" r="3" stroke="#e9bd5e" stroke-width="1.8"/><path d="M16 11.5 21 17 16 22.5 11 17Z" fill="#0d1a16" stroke="#f6ecd6" stroke-width="2" stroke-linejoin="round"/></svg>\n');
   await write('_headers', headers(mode));
   await write('_redirects', '/textos/entre-a-sombra-e-a-formula-wuthering-waves-3-6/ /3-6-review/ 301\n/review-3-6/ /3-6-review/ 301\n/review-3-6-en/ /3-6-review-en/ 301\n');
   if (mode === 'production') {
