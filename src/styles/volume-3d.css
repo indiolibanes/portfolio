@@ -190,7 +190,7 @@ html[data-serious-mode='true'] body :is(.portfolio-footer .footer-shell, .site-h
   border-radius: var(--radius-lg) !important;
 }
 html[data-serious-mode='true'] body .site-header .nav-sections { border-radius: var(--radius-full) !important; }
-html[data-serious-mode='true'] body .site-header :is(.nav-standards, .brand-video, .nav-plasma) { display: none; }
+html[data-serious-mode='true'] body .site-header :is(.nav-standards, .brand-anim, .nav-plasma) { display: none; }
 html[data-serious-mode='true'] body :is(.nav-links a, .nav-sections a) { color: var(--e-ink-soft) !important; border-radius: var(--radius-full) !important; }
 html[data-serious-mode='true'] body :is(.nav-links a, .nav-sections a):is(:hover, [aria-current]) { color: var(--e-ink) !important; background-color: rgba(255, 255, 255, .09) !important; }
 html[data-serious-mode='true'] .footer-math { color: var(--e-ink) !important; opacity: .3; }

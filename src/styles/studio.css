@@ -94,7 +94,7 @@ summary {
     serif;
   letter-spacing: -0.035em;
 }
-.identity video {
+.identity img {
   border-radius: 50%;
   box-shadow:
     0 0 0 3px var(--paper),
@@ -554,7 +554,7 @@ footer a {
     font-size: 1.12rem;
     gap: 0.5rem;
   }
-  .identity video {
+  .identity img {
     width: 2rem;
     height: 2rem;
   }
@@ -867,7 +867,7 @@ h3 {
 h3 {
   letter-spacing: -0.025em;
 }
-.identity video {
+.identity img {
   object-fit: cover;
   flex: none;
 }
