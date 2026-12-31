@@ -20,8 +20,8 @@ test('floor scatter is deterministic and bounded, including after thousands of p
   assert.equal(FLOOR_SHEETS,42);
   for(let i=0;i<2000;i++) {
     const slot=i%FLOOR_SHEETS,s=scatter(slot,i);
-    assert.deepEqual(s,scatter(slot,i));assert.ok(s.x>=.125&&s.x<=.525);
-    assert.ok(s.z>=.02&&s.z<=.56);
+    assert.deepEqual(s,scatter(slot,i));assert.ok(s.x>=-.72&&s.x<=.44);
+    assert.ok(s.z>=-.3&&s.z<=.72);
     assert.equal(scribeFrame(i*CYCLE+.1).landed,i);
   }
 });

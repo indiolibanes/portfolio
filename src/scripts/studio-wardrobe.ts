@@ -536,34 +536,50 @@ function scientist(at: (name: string) => Vector3): Piece[] {
   ];
 }
 
-// A coarse wool habit over a linen collar, cut from Sophia's own rig. No stage accessories.
+// A monk's habit in coarse brown wool, long to the ankles, with wide sleeves and a knotted rope.
 function scribe(at: (name: string) => Vector3): Piece[] {
   return [{
-    lift: 0.018,
-    cut: (p, w) => Math.min(0.552-p.y, p.y-0.13, weighted(w.hand, 0.48), weighted(w.foot, 0.32), noTail(w), weighted(w.head, 0.55)),
+    lift: 0.017,
+    cut: (p, w) => Math.min(0.556 - p.y, p.y - 0.085, weighted(w.hand, 0.48), weighted(w.foot, 0.4), noTail(w), weighted(w.head, 0.6)),
     hides: true,
     shape: (p, w, q) => {
-      if(w.arm+w.fore < 0.48) return;
+      if (w.arm + w.fore < 0.48) return;
       const side = p.x > centreX ? 'Left' : 'Right';
       const upper = w.arm > w.fore;
-      sleeve(q, at('mixamorig'+side+(upper?'Arm':'ForeArm')), at('mixamorig'+side+(upper?'ForeArm':'Hand')), t => upper ? 0.052-0.009*t : 0.045+0.004*t);
+      // The sleeve opens towards the wrist, like a bell.
+      sleeve(q, at('mixamorig' + side + (upper ? 'Arm' : 'ForeArm')), at('mixamorig' + side + (upper ? 'ForeArm' : 'Hand')), (t) =>
+        upper ? 0.046 + 0.004 * t : 0.048 + 0.016 * t * t);
     },
     fabric: {
-      name: 'scribe-habit', color: 0x6f4339, roughness: 0.95, metalness: 0,
+      name: 'scribe-habit', color: 0x6e4630, roughness: 0.96, metalness: 0,
       paint: `
-        float thread = sin(p.y*1250.0)*sin(x*950.0);
-        diffuseColor.rgb *= 0.91 + 0.09*thread + 0.13*sin(x*95.0+p.y*19.0);
-        if(abs(p.y-0.344)<0.011) {
-          diffuseColor.rgb=vec3(0.19,0.096,0.042)*(0.86+0.14*sin(x*840.0+p.z*600.0));
-        }
-        if(front>0.2 && p.y>0.476 && abs(x)<(0.552-p.y)*1.03+0.014) {
-          diffuseColor.rgb=vec3(0.36,0.29,0.19);
-          if(abs(abs(x)-(0.552-p.y)*1.03)<0.005) diffuseColor.rgb=vec3(0.19,0.125,0.076);
-        }
-        if(vCut<0.006) diffuseColor.rgb=vec3(0.22,0.135,0.08);
-      `,
-    }
+ float thread = sin(p.y*900.0)*sin(x*700.0+p.z*500.0);
+ diffuseColor.rgb *= 0.9 + 0.1*thread + 0.12*sin(x*70.0+p.y*11.0);
+ if(abs(p.y-0.335)<0.012) diffuseColor.rgb=vec3(0.42,0.3,0.15)*(0.75+0.25*sin(x*520.0+p.y*900.0+p.z*520.0));
+ if(vCut<0.007) diffuseColor.rgb*=0.55;
+`,
+    },
   }];
+}
+
+// A monk's cowl with the hood lowered: a capelet over the shoulders, falling to a point behind.
+function cowl() {
+  const hood = new Group();
+  const ring = (inner: number, outer: number, lift: number) => (u: number, v: number): [number, number, number] => {
+    const a = tau * u;
+    const back = Math.max(0, -Math.cos(a));
+    const r = inner + (outer - inner) * v;
+    return [
+      centreX + Math.sin(a) * r * 1.16,
+      0.548 + lift - 0.082 * v ** 1.4 - 0.07 * v * back ** 6 + 0.005 * Math.sin(a * 11) * v,
+      0.138 + Math.cos(a) * r * 0.92,
+    ];
+  };
+  hood.add(
+    sheet(72, 8, ring(0.055, 0.15, 0), 0x6a4029, 0.97, 0),
+    sheet(72, 4, ring(0.05, 0.092, 0.013), 0x855437, 0.97, 0),
+  );
+  return hood;
 }
 
 export function dressSophia(fox: Object3D, look: 'show' | 'scientist' | 'scribe' = 'show') {
@@ -687,9 +703,7 @@ export function dressSophia(fox: Object3D, look: 'show' | 'scientist' | 'scribe'
     outfits.jazz.push(wear(feather(front), head));
   }
   const forehead = wear(starJewel(front), head);
-  if (look === 'scribe') forehead.traverse(node => {
-    if (node instanceof Mesh && node.material instanceof MeshStandardMaterial) node.material.emissiveIntensity = 0;
-  });
+  if (look === 'scribe') wear(cowl(), fox.getObjectByName('mixamorigSpine2')!);
 
   // Hide the fur an outfit covers, a little inside each edge.
   const hide = new Float32Array(shape.rest.length * 3);
