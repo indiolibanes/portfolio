@@ -244,7 +244,9 @@ h1, h2, h3, h4 { overflow-wrap: anywhere; }
 .parallax .parallax-ray { opacity: .5; }
 .parallax-core { fill: var(--ink); }
 .parallax-small { inline-size: 2.6rem; stroke-width: 11; }
-.parallax-small .parallax-field, .parallax-small .parallax-base, .parallax-small .view-dot, .parallax-small .view-ring, .parallax-small .parallax-ripple, .parallax-small .walker-eye, .parallax-small .parallax-core { display: none; }
+.parallax-small .parallax-field, .parallax-small .parallax-base, .parallax-small .parallax-ripple, .parallax-small .walker-eye, .parallax-small .parallax-core { display: none; }
+.parallax-small .view-dot { r: 13px; stroke: none; }
+.parallax-small .view-ring { r: 13px; stroke-width: 8; }
 .parallax-small .parallax-object { stroke-width: 10; }
 .parallax-small .parallax-walk line { stroke-width: 11; }
 .parallax-hero { inline-size: min(100%, 22rem); margin-block-end: 1.8rem; }
