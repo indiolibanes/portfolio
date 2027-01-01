@@ -7,8 +7,8 @@ export const SITE = {
   description:
     'Portfólio de Kauê Alencar: desenvolvimento criativo, QA, interfaces e narrativa interativa, ao lado de documentação e gestão da informação.',
   url: 'https://indiolibanes.dev',
-  ogImage: '/og-portfolio.jpg?v=20270101-studio-stage',
-  ogImageAlt: 'Cartão de Kauê Alencar com o logo do hipercubo, a Sophia tridimensional num palco de cortinas vermelhas e os textos Creative Technologist, Scriptwriter & Information Architect, Technology · Language · Aesthetics.',
+  ogImage: '/og-portfolio.jpg?v=20270101-astronaut',
+  ogImageAlt: 'Cartão de Kauê Alencar com o logo do hipercubo, a Sophia tridimensional de astronauta num foguete perto de Saturno e os textos Creative Technologist, Scriptwriter & Information Architect, Technology · Language · Aesthetics.',
 };
 
 export const RSS = {

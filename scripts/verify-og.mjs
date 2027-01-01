@@ -32,7 +32,7 @@ assert.ok(!/og-portfolio-animated\.gif/.test(head + config), 'GIF must not repla
 assert.match(generator, /assets\/og-card\.png/);
 assert.match(generator, /toFile\('public\/og-portfolio\.jpg'\)/);
 const cardSource = read('scripts/render-og-card.py');
-assert.match(cardSource, /data-studio-fox/);
+assert.match(cardSource, /astronaut-cover-v5\.webp/);
 assert.match(cardSource, /Creative Technologist/);
 assert.match(cardSource, /Information Architect/);
 assert.doesNotMatch(cardSource + generator, /não ironicamente/i);
@@ -42,7 +42,7 @@ const card = readFileSync(join(ROOT, 'assets/og-card.png'));
 assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630], 'OG card dimensions');
 for (const icon of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png']) assert.ok(existsSync(join(ROOT, 'public', icon)), 'Missing public/' + icon);
 assert.ok(!existsSync(join(ROOT, 'public/og-portfolio-animated.gif')), 'Obsolete meme GIF must not be public');
-console.log('OG source: PASS (Studio card and icons wired)');
+console.log('OG source: PASS (astronaut card and icons wired)');
 
 if (process.argv.includes('--dist')) {
   const distPath = join(ROOT, 'dist');
