@@ -361,9 +361,17 @@ fieldset.lens label {
   .scene-help-touch { display: none; }
 }
 @media (hover: none) and (pointer: coarse) {
-  .scene-help-pointer, .scene-help-keys { display: none; }
-  .scene-help:focus-within .scene-help-keys,
-  .scene:has(canvas:focus-visible) + .scene-help .scene-help-keys { display: inline; }
+  .scene-help-pointer { display: none; }
+}
+/* Keyboard shortcuts appear once the scene has keyboard focus. Until then they stay
+   out of sight but still reachable through the canvas description. */
+.scene:not(:has(canvas:focus-visible)) + .scene-help .scene-help-keys {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -54,6 +54,8 @@ const sections = [
   ['informacao', 'Informação', 'Information'], ['intersecao', 'Interseção', 'Intersection'],
   ['processo', 'Método', 'Method'], ['formatos', 'Serviços', 'Services'], ['contato', 'Contato', 'Contact'],
 ] as const;
+// Contact opens with the flight scene: land on its heading so the ways to get in touch are on screen.
+const sectionHref = (id: string) => (id === 'contato' ? '#contact-title' : '#' + id);
 // Copy pairs: Portuguese on the page, English through data-locale-en.
 type Copy = readonly [string, string];
 // Pictures of the pages themselves (captured from this site) and of the flight.
@@ -346,7 +348,7 @@ const shared = [
         <span>{PROFILE.name}</span>
       </a>
       <nav aria-label="Navegação principal">
-        {sections.map(([id, pt, en]) => <a href={'#' + id} data-locale-en={en}>{pt}</a>)}
+        {sections.map(([id, pt, en]) => <a href={sectionHref(id)} data-locale-en={en}>{pt}</a>)}
       </nav>
       <div class="controls">
         <details>
@@ -388,7 +390,7 @@ const shared = [
       <details class="section-menu">
         <summary><span data-locale-en="Navigate">Navegar</span><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" /></svg></summary>
         <nav aria-label="Navegação principal">
-          {sections.map(([id, pt, en]) => <a href={'#' + id} data-locale-en={en}>{pt}</a>)}
+          {sections.map(([id, pt, en]) => <a href={sectionHref(id)} data-locale-en={en}>{pt}</a>)}
         </nav>
       </details>
     </header>
@@ -401,7 +403,7 @@ const shared = [
           </h1>
           <p class="intro-copy" data-reveal="studio-rise" data-locale-en="I bring writing, information architecture and creative technology together for digital projects — from the first draft to documentation someone else can maintain.">Uno escrita, arquitetura da informação e tecnologia criativa em projetos digitais — do primeiro rascunho à documentação que outra pessoa consegue manter.</p>
           <div class="hero-actions">
-            <a class="primary" href="#contato" data-locale-en="Discuss a project">Falar sobre um projeto</a>
+            <a class="primary" href="#contact-title" data-locale-en="Discuss a project">Falar sobre um projeto</a>
             <a class="hero-secondary" href="#formatos" data-locale-en="Explore services">Ver serviços</a>
           </div>
         </div>
@@ -603,12 +605,12 @@ const shared = [
           <article>
             <h3 data-locale-en="Information architecture">Arquitetura da informação</h3>
             <p data-locale-en="Taxonomies, technical documentation and workflows that are easy to maintain.">Taxonomias, documentação técnica e fluxos fáceis de manter.</p>
-            <a class="more" href="#contato" data-locale-en="Request a custom quote">Solicitar orçamento</a>
+            <a class="more" href="#contact-title" data-locale-en="Request a custom quote">Solicitar orçamento</a>
           </article>
           <article>
             <h3 data-locale-en="Creative direction">Direção criativa</h3>
             <p data-locale-en="Concepts, prototypes and interactive digital experiences.">Conceitos, protótipos e experiências digitais interativas.</p>
-            <a class="more" href="#contato" data-locale-en="Discuss the scope">Conversar sobre o escopo</a>
+            <a class="more" href="#contact-title" data-locale-en="Discuss the scope">Conversar sobre o escopo</a>
           </article>
         </div>
         <aside class="studio-evidence">
