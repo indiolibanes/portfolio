@@ -951,6 +951,9 @@ html[data-portfolio-mode='studio'] { scroll-padding-top: 7.5rem; }
 }
 .studio-evidence div { flex: 1 1 28rem; }
 #contato .contact-intro { margin-top: 1rem; max-width: 50ch; }
+#contato .contact-response { margin: .5rem auto 0; max-width: 50ch; font-size: .92rem; }
+.studio-offer > .offer-bio { font-size: 1rem; }
+.offer-bio a { display: inline-block; padding-block: .25rem; color: var(--brick); text-decoration: underline; text-underline-offset: .25em; }
 .contact-address {
   display: flex;
   flex-wrap: wrap;

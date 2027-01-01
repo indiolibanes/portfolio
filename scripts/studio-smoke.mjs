@@ -136,7 +136,7 @@ try {
     await validateLanguage('pt');
     await writing.getByRole('link', {name:'Ver serviços e preços'}).click();
     assert.equal(new URL(writing.url()).hash, '#pricing');
-    await writing.getByRole('button', {name:'English',exact:true}).click();
+    await writing.getByRole('button', {name:'EN, English',exact:true}).click();
     await validateLanguage('en');
     assert.equal(new URL(writing.url()).searchParams.get('lang'), 'en');
     assert.equal(new URL(writing.url()).hash, '#pricing');
@@ -607,7 +607,7 @@ try {
     document.querySelector('.observatory-poster'), '::after').animationName === 'observatory-twinkle');
   assert.equal(await firstPaint.locator('[data-observatory][data-ready]').count(), 0);
   assert.deepEqual(await firstPaint.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-    ['/olympus/', '/praxis/']);
+    ['/creative/lab/#rhea', '/creative/lab/#praxis']);
   if (capture) {
     await capture.send('Page.stopScreencast');
     const rows = [];
