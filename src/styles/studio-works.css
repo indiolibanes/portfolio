@@ -179,13 +179,21 @@
   }
 }
 
+/* The publication's own face and gold, cut down to the letters of its name. */
+@font-face {
+  font-family: ParallaxisWord;
+  src: url('../../assets/fonts/fraunces-parallaxis-600.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* Essay cover: the picture and its title drift in opposite directions, like a parallax. */
 .works .plate-parallax { position: relative; overflow: hidden; }
 .works .plate-parallax .shot { animation: parallax-cover 8s ease-in-out infinite alternate; }
 .parallax-word {
   position: absolute; left: 50%; bottom: 8%; translate: -50% 0; pointer-events: none;
-  font-family: var(--font-display, Georgia, serif); font-size: clamp(1.4rem, 5vw, 2.6rem); letter-spacing: .08em;
-  color: #fff; text-shadow: 0 2px 14px #000c, -3px 0 0 #92223e88;
+  font-family: ParallaxisWord, Georgia, serif; font-size: clamp(1.4rem, 5vw, 2.6rem); letter-spacing: .08em;
+  color: #e9bd5e; text-shadow: 0 2px 14px #000c, -3px 0 0 #92223e88;
   animation: parallax-word 8s ease-in-out infinite alternate;
 }
 @keyframes parallax-cover { from { transform: scale(1.1) translateX(-2.5%); } to { transform: scale(1.1) translateX(2.5%); } }

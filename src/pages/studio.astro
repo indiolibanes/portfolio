@@ -349,7 +349,7 @@ const shared = [
         <span>{PROFILE.name}</span>
       </a>
       <nav aria-label="Navegação principal">
-        {sections.map(([id, pt, en]) => <a href={sectionHref(id)} data-locale-en={en}>{pt}</a>)}
+        {sections.map(([id, pt, en]) => <a href={sectionHref(id)} data-section={id} data-locale-en={en}>{pt}</a>)}
       </nav>
       <div class="controls">
         <details>
@@ -389,9 +389,9 @@ const shared = [
         <PortfolioLanguage placement="inline" />
       </div>
       <details class="section-menu">
-        <summary><span data-locale-en="Navigate">Navegar</span><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" /></svg></summary>
+        <summary><span class="section-label" data-locale-en="Navigate">Navegar</span><span class="section-now" data-locale-static></span><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" /></svg></summary>
         <nav aria-label="Navegação principal">
-          {sections.map(([id, pt, en]) => <a href={sectionHref(id)} data-locale-en={en}>{pt}</a>)}
+          {sections.map(([id, pt, en]) => <a href={sectionHref(id)} data-section={id} data-locale-en={en}>{pt}</a>)}
         </nav>
       </details>
     </header>
@@ -744,6 +744,30 @@ const shared = [
         } catch {}
       });
       const modes = document.querySelector<HTMLDetailsElement>('header .controls details')!;
+      // The menu shows where the reader is: the section crossing the reading line.
+      const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>('header nav a[data-section]')];
+      const sectionNow = document.querySelector<HTMLElement>('.section-now')!;
+      let section = '';
+      const markSection = () => {
+        for (const link of sectionLinks) {
+          if (link.dataset.section === section) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+        sectionNow.textContent = sectionLinks.find((link) => link.dataset.section === section)?.textContent ?? '';
+      };
+      if ('IntersectionObserver' in window) {
+        const reading = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) section = entry.target.id;
+          }
+          markSection();
+        }, { rootMargin: '-38% 0px -61% 0px' });
+        for (const element of document.querySelectorAll('.intro, ' + [...new Set(sectionLinks.map((link) => '#' + link.dataset.section))].join(', '))) {
+          reading.observe(element);
+        }
+        // Translation swaps the link text after the event, so copy it on the next frame.
+        window.addEventListener('portfolio:language', () => requestAnimationFrame(markSection));
+      }
       const sectionMenu = document.querySelector<HTMLDetailsElement>('.section-menu')!;
       sectionMenu.addEventListener('click', event => {
         if ((event.target as Element).closest('a')) sectionMenu.open = false;
