@@ -112,7 +112,7 @@ const tracks = [
         name: 'The Waiting Room',
         tag: ['Narrativa interativa · Three.js', 'Interactive narrative · Three.js'] as Copy,
         text: ['Conceito, roteiro e direção de cena: uma narrativa interativa em que Sophia acorda, salta e decola.', 'Concept, script and scene direction: an interactive narrative in which Sophia wakes up, jumps and lifts off.'] as Copy,
-        href: '/immersive/',
+        href: creativeAnchorHref('voo-prismatico'),
         art: 'rocket',
       },
       {
@@ -206,7 +206,8 @@ const shared = [
         ['Gateway MCP', 'OAuth revogável'],
         ['Pasta dedicada', 'escopo drive.file'],
       ],
-      href: PUBLIC_PAGES.rhea.path,
+      // Project entry points open the project's banner in the Creative mode first.
+      href: creativeAnchorHref('rhea'),
     },
     info: {
       tag: 'Curadoria de acervos',
@@ -234,7 +235,7 @@ const shared = [
         ['Você revisa', 'a decisão é sua'],
         ['Você envia', 'gesto humano'],
       ],
-      href: PUBLIC_PAGES.praxis.path,
+      href: creativeAnchorHref('praxis'),
     },
     info: {
       tag: 'Fluxos de informação',
@@ -596,6 +597,7 @@ const shared = [
       <section class="studio-offer" id="formatos" aria-labelledby="offer-title">
         <h2 id="offer-title" data-locale-en="How we can work together">Como podemos trabalhar juntos</h2>
         <p data-locale-en="I’m Kauê Alencar, a creative technologist and information architect based in Brazil. My work connects language, systems and interactive experiences.">Sou Kauê Alencar, tecnólogo criativo e arquiteto da informação no Brasil. Meu trabalho conecta linguagem, sistemas e experiências interativas.</p>
+        <p class="offer-bio"><span data-locale-en="Industrial automation technician (SENAI), trained in UX design, with IT support experience.">Técnico em Automação Industrial (SENAI), com formação em UX Design e experiência em suporte de TI.</span>{' '}<a href={PROFILE.resumePdf} download data-locale-en="Download the résumé (PDF, in Portuguese)">Baixar o currículo (PDF)</a></p>
         <div class="offer-grid">
           <article>
             <h3 data-locale-en="Writing & UX writing">Escrita e UX writing</h3>
@@ -633,6 +635,7 @@ const shared = [
         <WritingPromo mode="studio" />
         <h2 id="contact-title" data-reveal data-locale-en="Have a project in mind?">Tem um projeto em mente?</h2>
         <p class="contact-intro" data-locale-en="Tell me what you need, your goals and your preferred deadline so we can define the scope and quote.">Conte o que você precisa, o objetivo e o prazo desejado para definirmos o escopo e o orçamento.</p>
+        <p class="contact-response" data-locale-en="I reply the same day; on weekends and holidays, by the next day at the latest. Time zone: UTC−4.">Respondo no mesmo dia; em fins de semana e feriados, no máximo no dia seguinte. Fuso: UTC−4.</p>
         <div class="actions" data-reveal="studio-rise">
           <a class="primary contact-link" href={'mailto:' + PROFILE.email}>
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">

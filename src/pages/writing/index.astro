@@ -186,7 +186,7 @@ const genericMail = (lang: Language, about?: string) => mail(lang,
 <nav class="masthead wrap" aria-label="Writing / Escrita">
   <a class="identity" href={SITE.url}><span class="star" aria-hidden="true">✦</span> Kauê Alencar</a>
   <div class="nav"><a href="#pricing"><Both pt="Serviços" en="Services" /></a><a href="/studio/?lang=pt" data-return-studio><Both pt="Estúdio" en="Studio" /></a>{languages.map(lang => (<a class="nav-cta" data-l={lang} lang={locale(lang)} data-cta="masthead" href={genericMail(lang)}>{lang === 'pt' ? 'Orçamento' : 'Get a quote'} <span aria-hidden="true">↗</span></a>))}</div>
-  <div class="language" role="group" aria-label="Idioma / Language" title="PT ⇄ EN: clique duas vezes no fundo / double-click the background"><button type="button" aria-label="Português (Brasil)" data-set="pt" aria-pressed="true" lang="pt-BR">PT</button><button type="button" aria-label="English" data-set="en" aria-pressed="false" lang="en">EN</button></div>
+  <div class="language" role="group" aria-label="Idioma / Language" title="PT ⇄ EN: clique duas vezes no fundo / double-click the background"><button type="button" aria-label="PT, Português (Brasil)" data-set="pt" aria-pressed="true" lang="pt-BR">PT</button><button type="button" aria-label="EN, English" data-set="en" aria-pressed="false" lang="en">EN</button></div>
 </nav>
 <header class="hero wrap"><div class="hero-copy">
   <p class="eyebrow"><Both pt="Writing · Escrita e criação" en="Writing · Creative practice" /></p>
@@ -360,6 +360,8 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}h1,h2,h3,h4{font-family:v
 .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.65rem}.tags li{font-size:.72rem;font-weight:600;color:var(--lapis);background:#e8edfb;border-radius:2rem;padding:.12rem .6rem}
 .service-end{min-width:0;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}.rate{font:750 1.2rem/1.25 var(--display)}.rate strong{font:inherit}.from{display:block;font:400 .72rem/1.35 var(--body);color:var(--paper-muted)}
 .service-quote{max-width:100%;line-height:1.35;font-size:.85rem;font-weight:700;color:var(--lapis);border-bottom:2px solid var(--coral)}.service-quote:hover{color:var(--rubric)}
+/* A finger-sized hit area around the short text links, without moving their underline. */
+.service-quote,.textlink,.footer a{position:relative}.service-quote::after,.textlink::after,.footer a::after{content:"";position:absolute;inset:-.75rem -.25rem}
 .thumb{width:6rem;height:4.5rem;align-self:start;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:hidden}
 .thumb .bg{fill:#0e2238;stroke:none}.thumb .ln{stroke:#7894b8}.thumb .hi{stroke:var(--sky)}.thumb .ok{stroke:var(--coral)}.thumb .fill{fill:var(--coral);stroke:none}.thumb .dot{fill:var(--sky);stroke:none}.thumb .tick{stroke:#0e2238}.thumb .tap{stroke:#fff;stroke-width:2;animation:tap 2.4s ease-out infinite}
 .thumb *{transform-box:fill-box;transform-origin:center}
@@ -400,7 +402,7 @@ h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}h1,h2,h3,h4{font-family:v
 .ticks{stroke-width:12;stroke-dasharray:2 22;vector-effect:none}.dash{stroke-dasharray:4 10}
 .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero h1{font-size:clamp(3.4rem,6.4vw,6.2rem)}
 .orrery{position:relative;width:100%;max-width:600px;aspect-ratio:1;justify-self:center}
-.wheel{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#93c4ff70;stroke-width:1.6;overflow:visible}.wheel .heptagram{stroke:#e8c77a66}.wheel .tri{stroke:#ff8061aa;stroke-width:2.5}.wheel .quad{stroke:#93c4ffaa;stroke-width:2.5}.wheel .planet{fill:var(--sky);stroke:none}.wheel .planet.coral{fill:var(--coral)}.wheel .planet.gold{fill:#e8c77a}
+.wheel{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#93c4ff70;stroke-width:1.6;overflow:visible}.wheel .heptagram{stroke:#e8c77a66}.wheel .tri{stroke:#ff8061aa;stroke-width:2.5}.wheel .quad{stroke:#93c4ffaa;stroke-width:2.5}.wheel .planet{fill:var(--sky);stroke:none}.wheel .planet.coral{fill:var(--coral)}.wheel .planet.gold{fill:#e8c77a}
 .orrery .scribe-stage{position:absolute;left:50%;top:50%;translate:-50% -50%;width:60%;margin:0;border-radius:999px 999px 18px 18px;overflow:hidden}.orrery .scribe-stage figcaption{left:0;right:0;text-align:center}.orrery .scribe-stage button{right:.6rem;bottom:1.7rem}
 .arts{position:absolute;inset:0;pointer-events:none}
 .art{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:.25rem;animation:bob 6s ease-in-out calc(var(--i)*-.86s) infinite}

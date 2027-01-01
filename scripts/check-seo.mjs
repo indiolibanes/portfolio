@@ -214,9 +214,9 @@ if (process.argv.includes('--dist')) {
   // with a distinct case study for each practice.
   const studioSection = (id) => studio.split(' id="' + id + '"')[1]?.split('</section>')[0];
   for (const [track, cases] of [
-    ['criacao', ['/immersive/', 'https://www.behance.net/gallery/119235467/My-Debut-UX-Project', 'https://github.com/indiolibanes/portfolio']],
+    ['criacao', ['/creative/lab/#voo-prismatico', 'https://www.behance.net/gallery/119235467/My-Debut-UX-Project', 'https://github.com/indiolibanes/portfolio']],
     ['informacao', ['/studio/nir/', '/studio/sistema-editorial/', '/studio/fluxo-de-publicacao/', documentationPath + '#traducao']],
-    ['intersecao', ['/olympus/', '/praxis/', '/olympus/#boundaries', '/praxis/#modules']],
+    ['intersecao', ['/creative/lab/#rhea', '/creative/lab/#praxis', '/olympus/#boundaries', '/praxis/#modules']],
   ]) {
     const section = studioSection(track);
     assert.ok(section && studio.includes('href="#' + track + '"'), 'Missing Studio section ' + track);
@@ -225,10 +225,11 @@ if (process.argv.includes('--dist')) {
       if (!href.startsWith('/')) continue;
       const [path, id] = href.split('#');
       const target = htmlAt(path);
-      if (path === '/immersive/') { assert.ok(target.includes('<canvas') || target.includes('<script'), 'Broken Studio destination ' + href); continue; }
       assert.ok(id ? target.includes('id="' + id + '"') : target.includes('<main'), 'Broken Studio destination ' + href);
     }
   }
+  // Studio opens the game through its Creative banner, which has to lead on to it.
+  assert.match(htmlAt('/creative/lab/'), /href="\/immersive\/"/, 'The Creative banner no longer opens the game');
   for (const [track, other] of [['criacao', /#(?:rhea|praxis)"/], ['informacao', /#(?:rhea-acervo|praxis-fluxo)"/]]) {
     assert.doesNotMatch(studioSection(track), other, 'Shared projects belong in the intersection, not in ' + track);
   }

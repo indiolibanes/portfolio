@@ -39,11 +39,10 @@ row = [
     icon(ASSETS/'whatsapp.png', 'https://wa.me/5555991389390', 22, 23),
     icon(ASSETS/'linkedin.png', 'https://www.linkedin.com/in/alencarkaue/', 22, 23),
     icon(ASSETS/'github.png', 'https://github.com/indiolibanes', 22, 23),
-    icon(ASSETS/'horologiarius.png', 'https://horologiarius.com/', 44, 25),
     icon(ASSETS/'portfolio.png', 'https://indiolibanes.dev/', 23, 23),
     icon(ASSETS/'parallaxis.png', 'https://parallaxis.indiolibanes.dev/', 23, 23),
 ]
-story.append(Table([row], colWidths=[34, 34, 34, 34, 56, 36, 36], hAlign='CENTER', rowHeights=[30], style=[('VALIGN', (0,0), (-1,-1), 'MIDDLE')]))
+story.append(Table([row], colWidths=[34, 34, 34, 34, 36, 36], hAlign='CENTER', rowHeights=[30], style=[('VALIGN', (0,0), (-1,-1), 'MIDDLE')]))
 section('Perfil profissional')
 p('Crio narrativas e experiências digitais entre tecnologia, linguagem e estética, com pesquisa, escrita, arquitetura da informação e interfaces. Uso inteligência artificial como apoio à prototipagem e à implementação, com direção, revisão e validação humanas.')
 section('Competências')
@@ -53,7 +52,7 @@ p('<b>Sophia - personagem e experiências 3D</b> | <link href="https://indioliba
 p('<b>Olympus</b> | <link href="https://indiolibanes.dev/olympus/" color="#514269">indiolibanes.dev/olympus/</link><br/>Espaço de trabalho auto-hospedado para bibliotecas digitais, armazenamento em nuvem e assistentes de IA, nascido da RHEA. Atuação em escrita de interface, organização da informação e experiência de uso.')
 p('<b>Praxis</b> | <link href="https://praxis.indiolibanes.dev/" color="#514269">praxis.indiolibanes.dev</link><br/>Espaço de trabalho para organizar oportunidades, candidaturas e respostas reutilizáveis, com servidor MCP para assistentes de IA. Definição de requisitos, testes de fluxos e registro de inconsistências.')
 p('<b>Parallaxis</b> | <link href="https://parallaxis.indiolibanes.dev/" color="#514269">parallaxis.indiolibanes.dev</link><br/>Escrita e revisão de análises de eventos e obras da cultura pop, com interpretação de simbolismo e contexto narrativo.')
-p('<b>Portfólio e Horologiarius</b> | <link href="https://indiolibanes.dev" color="#514269">indiolibanes.dev</link> | <link href="https://horologiarius.com" color="#514269">horologiarius.com</link><br/>Escrita, design de conteúdo, interfaces e publicação digital, com implementação assistida por IA.')
+p('<b>Portfólio</b> | <link href="https://indiolibanes.dev" color="#514269">indiolibanes.dev</link><br/>Escrita, design de conteúdo, interfaces e publicação digital, com implementação assistida por IA.')
 p('<b>Projeto Integrador SENAI - Tecnologia NIR e número kappa</b><br/>Projeto em equipe sobre espectroscopia NIR em polpa celulósica: revisão do relatório técnico e apresentação.')
 section('Experiência profissional')
 p('<b>Pão Nosso Alimentos</b> - Assistente administrativo | Porto Velho, RO | jul. 2024 - nov. 2024<br/><b>Parthenon Serviços Terceirizados</b> - Recepcionista no CREA-MS | Três Lagoas, MS | set.&nbsp;2023&nbsp;-&nbsp;mar.&nbsp;2024<br/><b>Procuradoria da República em Rondônia</b> - Estagiário de suporte de TI | Porto Velho, RO | fev. 2020 - fev. 2022<br/><b>Centro Universitário São Lucas</b> - Estagiário de sistemas acadêmicos | Porto Velho, RO | fev. 2017 - jan. 2019')
