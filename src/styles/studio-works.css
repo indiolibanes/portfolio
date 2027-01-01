@@ -188,15 +188,17 @@
 }
 
 /* Essay cover: the picture and its title drift in opposite directions, like a parallax. */
-.works .plate-parallax { position: relative; overflow: hidden; }
+/* The cover has lettering near its edges: keep its own 16:9 and drift only slightly. */
+.works .plate-parallax { position: relative; overflow: hidden; aspect-ratio: 16 / 9; }
 .works .plate-parallax .shot { animation: parallax-cover 8s ease-in-out infinite alternate; }
 .parallax-word {
   position: absolute; left: 50%; bottom: 8%; translate: -50% 0; pointer-events: none;
   font-family: ParallaxisWord, Georgia, serif; font-size: clamp(1.4rem, 5vw, 2.6rem); letter-spacing: .08em;
-  color: #e9bd5e; text-shadow: 0 2px 14px #000c, -3px 0 0 #92223e88;
+  padding: .35em 1.4em; background: radial-gradient(closest-side, #14102bd9, #14102b99 55%, #14102b00);
+  color: #e9bd5e; text-shadow: 0 1px 2px #000, 0 0 12px #000c, -3px 0 0 #92223e88;
   animation: parallax-word 8s ease-in-out infinite alternate;
 }
-@keyframes parallax-cover { from { transform: scale(1.1) translateX(-2.5%); } to { transform: scale(1.1) translateX(2.5%); } }
+@keyframes parallax-cover { from { transform: scale(1.02) translateX(-.8%); } to { transform: scale(1.02) translateX(.8%); } }
 @keyframes parallax-word { from { transform: translateX(12px); } to { transform: translateX(-12px); } }
 @media (prefers-reduced-motion: reduce) { .works .plate-parallax .shot, .parallax-word { animation: none; } }
 
