@@ -1,0 +1,13 @@
+---
+import { testimonials } from '../data/testimonials';
+---
+{testimonials.length > 0 && (
+  <div class="testimonials">
+    {testimonials.map(({ quote, name, context }) => (
+      <figure data-reveal="studio-rise">
+        <blockquote><p data-locale-en={quote.en}>{quote.pt}</p></blockquote>
+        <figcaption><strong data-locale-static>{name}</strong> <span data-locale-en={context.en}>{context.pt}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+)}

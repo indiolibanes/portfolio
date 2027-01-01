@@ -199,3 +199,26 @@
 @keyframes parallax-cover { from { transform: scale(1.1) translateX(-2.5%); } to { transform: scale(1.1) translateX(2.5%); } }
 @keyframes parallax-word { from { transform: translateX(12px); } to { transform: translateX(-12px); } }
 @media (prefers-reduced-motion: reduce) { .works .plate-parallax .shot, .parallax-word { animation: none; } }
+
+/* Testimonials: the service plates' paper, without a picture. */
+.testimonials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.testimonials figure {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.1rem;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 1.2rem 2.2rem -1.4rem #2b1a3a66;
+}
+.testimonials blockquote { margin: 0 0 1rem; }
+.testimonials blockquote p { margin: 0; }
+.testimonials figcaption { margin-top: auto; color: var(--ink-soft, var(--ink)); }
+.testimonials figcaption strong { display: block; color: var(--brick); }
