@@ -64,7 +64,7 @@ const sectionHref = (id: string) => (id === 'contato' ? '#contact-title' : '#' +
 type Copy = readonly [string, string];
 // Pictures of the pages themselves (captured from this site) and of the flight.
 const shots: Record<string, string | undefined> = {
-  rocket: '/assets/waiting-room/sophia-drift-poster.webp',
+  rocket: '/assets/somnium/sophia-somnium-poster.webp',
   commits: '/studio-works/portfolio.webp',
   nir: '/assets/spectrumlab-mark.svg',
   // The essay's own cover, served by the essays site.
@@ -74,7 +74,7 @@ const shots: Record<string, string | undefined> = {
   cover: '/assets/the-big-picture-cover.jpg',
 };
 const shotAlt: Record<string, string> = {
-  rocket: 'Sophia em uma cena do jogo Somnium',
+  rocket: 'Sophia entre as portas do tesseract em Sophia in Somnium',
   commits: 'Histórico de revisões do repositório do portfólio',
   nir: 'Marca do protótipo SpectrumLab Pro',
   essay: 'Arte de capa do ensaio sobre Wuthering Waves 3.6',
@@ -113,9 +113,9 @@ const tracks = [
     href: creativeAnchorHref('lab'),
     projects: [
       {
-        name: 'Somnium',
+        name: 'Sophia in Somnium',
         tag: ['Narrativa interativa · Three.js', 'Interactive narrative · Three.js'] as Copy,
-        text: ['Conceito, roteiro e direção de cena: uma narrativa interativa em que Sophia acorda, salta e decola.', 'Concept, script and scene direction: an interactive narrative in which Sophia wakes up, jumps and lifts off.'] as Copy,
+        text: ['Conceito, roteiro e direção de cena: uma narrativa interativa em que Sophia acorda, decola e escolhe portas dentro de um tesseract.', 'Concept, script and scene direction: an interactive narrative in which Sophia wakes up, lifts off and chooses doors inside a tesseract.'] as Copy,
         href: creativeAnchorHref('voo-prismatico'),
         art: 'rocket',
       },
