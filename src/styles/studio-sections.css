@@ -340,8 +340,15 @@ fieldset.lens label {
 }
 .scene:not([data-interactive]) canvas,
 .scene[data-static] canvas,
-.scene:not([data-ready]) + .scene-help {
+.scene[data-static] + .scene-help {
   display: none;
+}
+/* The caption keeps its line while the scene loads, so nothing below it moves when it arrives. */
+.scene:not([data-ready]):not([data-static]) + .scene-help {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .scene + .scene-help { display: none; }
 }
 .scene:not([data-ready]) canvas {
   opacity: 0;
@@ -362,6 +369,10 @@ fieldset.lens label {
 }
 @media (hover: none) and (pointer: coarse) {
   .scene-help-pointer { display: none; }
+}
+/* A narrow window reads like a phone: keep only the gesture that works everywhere. */
+@media (max-width: 40rem) {
+  .scene-help-pointer.scene-help-wide { display: none; }
 }
 /* Keyboard shortcuts appear once the scene has keyboard focus. Until then they stay
    out of sight but still reachable through the canvas description. */
