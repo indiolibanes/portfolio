@@ -1,28 +1,28 @@
 ---
-// Convite a Somnium: uma animação WebP gravada do próprio jogo, sem WebGL.
+// Convite a Sophia in Somnium: uma animação WebP gravada do próprio jogo, sem WebGL.
 // O WebP animado só é solicitado quando visível e permitido; nos demais estados usa o pôster.
 ---
 <aside id="voo-prismatico" class="immersive-banner" aria-labelledby="immersive-banner-title" data-immersive-banner>
   <div class="immersive-banner__copy">
-    <p class="immersive-banner__eyebrow">Em destaque · Sophia · jogo narrativo</p>
+    <p class="immersive-banner__eyebrow">Em destaque · jogo narrativo</p>
     <h2 id="immersive-banner-title" class="immersive-banner__title">
-      <span class="immersive-banner__count">Somnium</span>
+      <span class="immersive-banner__count">Sophia in Somnium</span>
     </h2>
     <p class="immersive-banner__lede">
-      Acorde a Sophia, salte pelos blocos de origami e leve-a até o foguete.
+      Acorde a Sophia, atravesse o buraco de minhoca e escolha portas dentro de um tesseract.
     </p>
     <p class="immersive-banner__actions">
       <a class="immersive-banner__cta" href="/somnium/">Jogar</a>
       <a class="immersive-banner__link" href="/curiosities/#creative-process-title">Ver como foi feito</a>
     </p>
-    <p class="immersive-banner__note" data-immersive-note>Versão experimental, cerca de 9&nbsp;MB.</p>
+    <p class="immersive-banner__note" data-immersive-note>Versão experimental, cerca de 10&nbsp;MB.</p>
   </div>
 
   <div class="immersive-banner__stage" aria-hidden="true">
     <img
       class="immersive-banner__art"
-      src="/assets/waiting-room/sophia-drift-poster.webp"
-      data-animated-src="/assets/waiting-room/sophia-drift.webp"
+      src="/assets/somnium/sophia-somnium-poster.webp"
+      data-animated-src="/assets/somnium/sophia-somnium.webp"
       loading="lazy"
       decoding="async"
       alt=""
@@ -44,7 +44,7 @@
     const connection = navigator.connection || {};
     if (connection.saveData === true) {
       const note = root.querySelector('[data-immersive-note]');
-      if (note) note.textContent = 'Economia de dados ativa: a experiência 3D baixa cerca de 9 MB.';
+      if (note) note.textContent = 'Economia de dados ativa: a experiência 3D baixa cerca de 10 MB.';
     }
     const serious = () => document.documentElement.dataset.seriousMode === 'true';
     let onScreen = false;

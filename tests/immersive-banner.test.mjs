@@ -29,19 +29,22 @@ test('banner links to the game and to the process, with no external requests', (
   assert.doesNotMatch(banner, /(?:src|srcset)="https?:\/\//);
 });
 
-test('Somnium art is a decorative, lazy WebP with a static fallback', () => {
-  assert.match(banner, /Somnium<\/span>/);
+test('Sophia in Somnium art is a decorative, lazy WebP with a static fallback', () => {
+  assert.match(banner, /Sophia in Somnium<\/span>/);
   for (const needle of [/loading="lazy"/, /aria-hidden="true"/, /tabindex="-1"/, /alt=""/, /IntersectionObserver/, /prefers-reduced-motion: reduce/, /saveData/, /visibilitychange/, /data-serious-mode/]) assert.match(banner, needle);
-  assert.match(banner, /src="\/assets\/waiting-room\/sophia-drift-poster\.webp"/);
-  assert.match(banner, /data-animated-src="\/assets\/waiting-room\/sophia-drift\.webp"/);
+  assert.match(banner, /src="\/assets\/somnium\/sophia-somnium-poster\.webp"/);
+  assert.match(banner, /data-animated-src="\/assets\/somnium\/sophia-somnium\.webp"/);
 });
 
 test('the art and the game exist, stay within budget and are same-origin', async () => {
-  const art = await readFile(new URL('../public/assets/waiting-room/sophia-drift.webp', import.meta.url));
+  const art = await readFile(new URL('../public/assets/somnium/sophia-somnium.webp', import.meta.url));
   assert.ok(art.length < 1_400_000 && art.includes(Buffer.from('ANIM')));
   const game = await stat(new URL('../public/somnium/index.html', import.meta.url));
   assert.ok(game.size < 10 * 1024 * 1024);
   assert.match(headers, /\/somnium\*/);
+  const og = await stat(new URL('../public/og/somnium.jpg', import.meta.url));
+  assert.ok(og.size < 300_000);
+  assert.match(await read('public/somnium/index.html'), /<meta property="og:image" content="https:\/\/indiolibanes\.dev\/og\/somnium\.jpg"/);
 });
 
 test('serious/mono modes get the still image, no moving star field and no gradient text effects', () => {
