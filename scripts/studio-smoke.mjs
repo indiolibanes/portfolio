@@ -328,8 +328,7 @@ try {
   assert.equal(new URL(await page.locator('#escrita .more').getAttribute('href')).hostname, essaysOrigin.hostname);
   assert.equal(await page.locator('.writing-promo a').getAttribute('href'), '/writing/?lang=pt#pricing');
   assert.equal(await page.locator('img.shot[alt=""]').count(), 0);
-  assert.equal(await page.locator('.case-preview-neutral:visible').count(), 2);
-  assert.equal(await page.locator('.case-preview-en:visible').count(), 0);
+  assert.equal(await page.locator('.case > img.shot:visible').count(), 2);
   assert.ok(await essay.locator('img').getAttribute('alt'));
   await essay.scrollIntoViewIfNeeded();
   await essay.locator('img').evaluate(img => img.decode());
@@ -347,8 +346,7 @@ try {
   assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
   assert.equal(await page.locator('.writing-promo a').getAttribute('href'), '/writing/?lang=en#pricing');
   assert.equal(await page.locator('#formatos [data-writing-link]').getAttribute('href'), '/writing/?lang=en#pricing');
-  assert.equal(await page.locator('.case-preview-neutral:visible').count(), 0);
-  assert.equal(await page.locator('.case-preview-en:visible').count(), 2);
+  assert.equal(await page.locator('.case > img.shot:visible').count(), 2);
   assert.deepEqual(await page.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/olympus/#boundaries', '/praxis/#modules']);
   assert.ok(await page.getByRole('link', {name:'Email', exact:true}).isVisible());

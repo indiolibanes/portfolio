@@ -465,7 +465,7 @@ const shared = [
             <p class="summary" data-reveal data-locale-en={question[1]}>{question[0]}</p>
           </div>
           <div class="lab-companion">
-            <div class="observatory scene" data-observatory>
+            <div class="observatory scene" data-observatory data-reveal="iris">
               <div class="observatory-poster">
                 <img src="/observatory/poster.webp" width="1080" height="800" loading="lazy" alt="Sophia observa a Lua em seu telescópio" />
               </div>
@@ -486,26 +486,7 @@ const shared = [
         <div class="shared">
           {shared.map((project) => (
             <article class="case" id={project.id} data-reveal="studio-rise" aria-labelledby={project.id + '-title'}>
-              <div class="case-visual">
-                <div class="case-preview-neutral" role="img" aria-label={project.name === 'Olympus' ? 'Diagrama ilustrativo: bibliotecas conectadas ao Olympus' : 'Diagrama ilustrativo: candidaturas, revisão e histórico na Praxis'}>
-                  <div class="preview-brand" aria-hidden="true">
-                    <img src={project.mark} width="64" height="64" alt="" loading="lazy" />
-                    <strong>{project.name}</strong>
-                  </div>
-                  <div class="preview-nodes" aria-hidden="true">
-                    {project.name === 'Olympus' ? olympusTools.map(([icon]) => (
-                      <span class="preview-node"><img src={'/olympus/tools/' + icon + '.svg'} width="30" height="30" alt="" loading="lazy" /></span>
-                    )) : (
-                      <>
-                        <span class="preview-node" data-locale-en="Application">Candidatura</span>
-                        <span class="preview-node" data-locale-en="Review">Revisão</span>
-                        <span class="preview-node" data-locale-en="History">Histórico</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <img class="shot case-preview-en" src={'/studio-works/' + project.name.toLowerCase() + '.webp'} width="960" height="600" alt={project.name === 'Olympus' ? 'Prévia da interface do Olympus' : 'Prévia da interface da Praxis'} loading="lazy" decoding="async" />
-              </div>
+              <img class="shot" src={'/studio-works/' + project.name.toLowerCase() + '.webp'} width="960" height="600" alt={project.name === 'Olympus' ? 'Prévia da interface do Olympus' : 'Prévia da interface da Praxis'} loading="lazy" decoding="async" />
               <header>
                 <img src={project.mark} width="52" height="52" alt="" loading="lazy" />
                 <div>
@@ -595,33 +576,61 @@ const shared = [
       </section>
 
       <section class="studio-offer" id="formatos" aria-labelledby="offer-title">
-        <h2 id="offer-title" data-locale-en="How we can work together">Como podemos trabalhar juntos</h2>
+        <h2 id="offer-title" data-reveal data-locale-en="How we can work together">Como podemos trabalhar juntos</h2>
         <p data-locale-en="I’m Kauê Alencar, a creative technologist and information architect based in Brazil. My work connects language, systems and interactive experiences.">Sou Kauê Alencar, tecnólogo criativo e arquiteto da informação no Brasil. Meu trabalho conecta linguagem, sistemas e experiências interativas.</p>
         <p class="offer-bio"><span data-locale-en="Industrial automation technician (SENAI), trained in UX design, with IT support experience.">Técnico em Automação Industrial (SENAI), com formação em UX Design e experiência em suporte de TI.</span>{' '}<a href={PROFILE.resumePdf} download data-locale-en="Download the résumé (PDF, in Portuguese)">Baixar o currículo (PDF)</a></p>
-        <div class="offer-grid">
-          <article>
-            <h3 data-locale-en="Writing & UX writing">Escrita e UX writing</h3>
+        <div class="works offer-works">
+          <article class="project" data-reveal="studio-rise">
+            <span class="plate">
+              <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" fill="#2b2257" />
+                <path d="M22 40l4-14 16-12 8 10-14 14z" fill="#c9a6ff" />
+                <path d="M22 40l13-13" stroke="#2b2257" stroke-width="2" />
+                <circle cx="36" cy="26" r="3" fill="#2b2257" />
+                <path d="M16 49q8-5 16 0t16 0" fill="none" stroke="#ffcf7a" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div><h3 data-locale-en="Writing & UX writing">Escrita e UX writing</h3></div>
             <p data-locale-en="Editing, scripts, content and interface copy.">Revisão, roteiros, conteúdo e textos de interface.</p>
             <a class="more" data-writing-link href="/writing/?lang=pt#pricing" data-locale-en="See packages and prices">Ver pacotes e valores</a>
           </article>
-          <article>
-            <h3 data-locale-en="Information architecture">Arquitetura da informação</h3>
+          <article class="project" data-reveal="studio-rise">
+            <span class="plate">
+              <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" fill="#2b2257" />
+                <path d="M32 22v10M18 42V32h28v10M32 32v10" fill="none" stroke="#c9a6ff" stroke-width="2" />
+                <rect x="25" y="12" width="14" height="10" rx="3" fill="#ffcf7a" />
+                <rect x="12" y="42" width="12" height="10" rx="3" fill="#fff4dc" />
+                <rect x="26" y="42" width="12" height="10" rx="3" fill="#fff4dc" />
+                <rect x="40" y="42" width="12" height="10" rx="3" fill="#fff4dc" />
+              </svg>
+            </span>
+            <div><h3 data-locale-en="Information architecture">Arquitetura da informação</h3></div>
             <p data-locale-en="Taxonomies, technical documentation and workflows that are easy to maintain.">Taxonomias, documentação técnica e fluxos fáceis de manter.</p>
             <a class="more" href="#contact-title" data-locale-en="Request a custom quote">Solicitar orçamento</a>
           </article>
-          <article>
-            <h3 data-locale-en="Creative direction">Direção criativa</h3>
+          <article class="project" data-reveal="studio-rise">
+            <span class="plate">
+              <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" fill="#2b2257" />
+                <path d="M32 16l15 28H17z" fill="none" stroke="#fff4dc" stroke-width="2.5" stroke-linejoin="round" />
+                <path d="M8 38l17-7" stroke="#fff4dc" stroke-width="2" />
+                <path d="M39 30l17-3" stroke="#ff8f8f" stroke-width="2.5" />
+                <path d="M40 33l16 2" stroke="#ffcf7a" stroke-width="2.5" />
+                <path d="M41 36l14 7" stroke="#c9a6ff" stroke-width="2.5" />
+              </svg>
+            </span>
+            <div><h3 data-locale-en="Creative direction">Direção criativa</h3></div>
             <p data-locale-en="Concepts, prototypes and interactive digital experiences.">Conceitos, protótipos e experiências digitais interativas.</p>
             <a class="more" href="#contact-title" data-locale-en="Discuss the scope">Conversar sobre o escopo</a>
           </article>
-        </div>
-        <aside class="studio-evidence">
-          <div>
-            <h3 data-locale-en="Work in practice">Na prática</h3>
+          <article class="project evidence" data-reveal="studio-rise">
+            <span class="plate"><img class="shot" src={shots.nir} width="960" height="600" alt={shotAlt.nir} loading="lazy" decoding="async" /></span>
+            <div><h3 data-locale-en="Work in practice">Na prática</h3></div>
             <p data-locale-en="At SENAI Três Lagoas, I revised and rewrote the technical report and presented the NIR capstone project, built by a three-person team.">No SENAI Três Lagoas, revisei e reescrevi o relatório técnico e apresentei o Projeto Integrador NIR, desenvolvido por uma equipe de três pessoas.</p>
-          </div>
-          <a class="more" href={PUBLIC_PAGES.nir.path} data-locale-en="Read the case study">Ler o estudo de caso</a>
-        </aside>
+            <a class="more" href={PUBLIC_PAGES.nir.path} data-locale-en="Read the case study">Ler o estudo de caso</a>
+          </article>
+        </div>
       </section>
 
       <section id="contato" aria-labelledby="contact-title">
@@ -795,6 +804,7 @@ const shared = [
     </script>
     <script>
       import { observeStudioScene } from '../scripts/studio-scenes';
+      import { assembleObservatory } from '../scripts/studio-assembly';
       import lunarModel from '../../scenes/observatory/sophia.glb.gz?url';
 
       // Ask for each model while its scene's script is still arriving.
@@ -814,6 +824,7 @@ const shared = [
         await mount(passage, paused, context, download);
       });
       const observatory = document.querySelector<HTMLElement>('[data-observatory]')!;
+      assembleObservatory(observatory);
       observeStudioScene(observatory, async (paused, context) => {
         const download = request(lunarModel);
         const { mount } = await import('../scripts/studio-observatory');

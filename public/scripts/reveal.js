@@ -68,7 +68,7 @@
       element.style.setProperty('--rv-mag', between(0.6, 1.4).toFixed(2));
     }
     element.style.setProperty('--rv-dur', `${iris ? 850 : section && effect === 'epicenter' ? 850 : Math.round(between(minDurMs, maxDurMs))}ms`);
-    if (studio) element.style.setProperty('--rv-dur', '260ms');
+    if (sequence) element.style.setProperty('--rv-dur', sequence === 'rise' ? '650ms' : '880ms');
     void element.offsetWidth; // consolida o estado escondido antes de entrar
     element.classList.add('is-in');
   };
@@ -86,7 +86,7 @@
     batch.sort(studio ? (a, b) => a.y - b.y || a.x - b.x : (a, b) => a.x - b.x || a.y - b.y);
     batch.forEach(({ element }, index) => {
       const delay = studio
-        ? Math.min(index * 15, 45)
+        ? Math.min(index * 95, 285)
         : Math.min(index * stepMs + Math.round(between(-jitterMs, jitterMs)), maxDelayMs);
       element.style.setProperty('--rv-delay', `${Math.max(0, delay)}ms`);
       enter(element);
@@ -119,9 +119,9 @@
       return;
     }
     if (!entering.length) return;
-    if (studio || userScrolled) enqueue(entering);
+    if (userScrolled) enqueue(entering);
     else held.push(...entering);
-  }, { threshold: 0, rootMargin: studio ? '100px 0px' : '0px 0px -12% 0px' });
+  }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
 
   const gestures = ['wheel', 'touchmove', 'keydown', 'pointerdown'];
   const onUserScroll = () => {

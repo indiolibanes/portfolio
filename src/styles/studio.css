@@ -922,34 +922,6 @@ html[data-portfolio-mode='studio'] { scroll-padding-top: 7.5rem; }
   border-bottom: 1px solid var(--edge);
 }
 .studio-offer > p { max-width: 66ch; margin-top: .85rem; font-size: 1.12rem; }
-.offer-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: clamp(1rem, 3vw, 2rem);
-  margin-block: 2rem;
-}
-.offer-grid article {
-  display: flex;
-  flex-direction: column;
-  padding: 1.3rem;
-  border: 1px solid var(--edge);
-  border-top: 3px solid var(--brick);
-  border-radius: var(--radius-md);
-}
-.offer-grid h3, .studio-evidence h3 { font-size: 1.4rem; }
-.offer-grid p, .studio-evidence p { margin-block: .6rem; }
-.offer-grid .more { margin-top: auto; align-self: start; }
-.studio-evidence {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem 2rem;
-  border-left: 3px solid var(--gold);
-  padding: 1rem 1.3rem;
-  background: color-mix(in srgb, var(--gold) 8%, var(--paper));
-}
-.studio-evidence div { flex: 1 1 28rem; }
 #contato .contact-intro { margin-top: 1rem; max-width: 50ch; }
 #contato .contact-response { margin: .5rem auto 0; max-width: 50ch; font-size: .92rem; }
 .studio-offer > .offer-bio { font-size: 1rem; }

@@ -86,6 +86,32 @@
   color: var(--copy);
 }
 
+/* Services: the same plates as the work above. The whole card follows its one link. */
+.offer-works .project { position: relative; }
+.offer-works .plate { aspect-ratio: 16 / 7; }
+.offer-works .emblem { width: auto; height: 74%; }
+.offer-works .project .more { align-self: flex-start; margin: auto 0.5rem 0; }
+.offer-works .more::before { content: ''; position: absolute; inset: 0; border-radius: 1.1rem; }
+.offer-works .project:focus-within { box-shadow: 0 0 0 3px var(--brick); }
+/* The first card is a peer here, not the room's lead piece. */
+.offer-works .project:first-child { padding-bottom: 1.2rem; }
+.offer-works .project:first-child h3 { font-size: clamp(1.15rem, 1.7vw, 1.5rem); }
+@media (min-width: 50.01rem) {
+  .offer-works .project:first-child { grid-column: span 2; display: flex; }
+  .offer-works .project.evidence {
+    grid-column: span 6;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: clamp(1.2rem, 3vw, 2.6rem);
+    padding-bottom: 0.7rem;
+  }
+  .offer-works .evidence .plate { grid-row: 1 / -1; aspect-ratio: 16 / 9; }
+  .offer-works .evidence > div { grid-row: 2; }
+  .offer-works .evidence > p { grid-row: 3; }
+  .offer-works .evidence > .more { grid-row: 4; justify-self: start; }
+}
+
 /* Featured projects: the same plate, standing on its picture. */
 .case > .shot {
   width: 100%;
@@ -155,47 +181,13 @@
 
 /* Essay cover: the picture and its title drift in opposite directions, like a parallax. */
 .works .plate-parallax { position: relative; overflow: hidden; }
-.works .plate-parallax .shot { object-fit: contain; object-position: center; translate: none; }
-.works .plate-parallax { background: #14102b; }
+.works .plate-parallax .shot { animation: parallax-cover 8s ease-in-out infinite alternate; }
 .parallax-word {
   position: absolute; left: 50%; bottom: 8%; translate: -50% 0; pointer-events: none;
   font-family: var(--font-display, Georgia, serif); font-size: clamp(1.4rem, 5vw, 2.6rem); letter-spacing: .08em;
-  color: #fff; background: #17121e; padding: .18em .75em; border-radius: .4rem;
+  color: #fff; text-shadow: 0 2px 14px #000c, -3px 0 0 #92223e88;
+  animation: parallax-word 8s ease-in-out infinite alternate;
 }
 @keyframes parallax-cover { from { transform: scale(1.1) translateX(-2.5%); } to { transform: scale(1.1) translateX(2.5%); } }
 @keyframes parallax-word { from { transform: translateX(12px); } to { transform: translateX(-12px); } }
 @media (prefers-reduced-motion: reduce) { .works .plate-parallax .shot, .parallax-word { animation: none; } }
-
-/* A language-neutral illustrative preview in PT, with the original real UI
-   screenshot preserved for the English view. No additional remote resources. */
-.case-visual { margin-bottom: 1.4rem; }
-.case-visual .shot { width: 100%; height: auto; border-radius: .6rem; display: block; }
-html:not([lang='en']) .case-visual .case-preview-en, html[lang='en'] .case-visual .case-preview-neutral { display: none; }
-.case-preview-neutral {
-  aspect-ratio: 16 / 10;
-  display: grid;
-  place-content: center;
-  gap: 1.25rem;
-  padding: .85rem;
-  border-radius: .6rem;
-  background: color-mix(in srgb, var(--paper) 88%, var(--lens-info));
-  border: 1px solid var(--edge);
-}
-.preview-brand { display: flex; flex-direction: column; align-items: center; gap: .25rem; }
-.preview-brand strong { font-size: 1.3rem; }
-.preview-nodes { display: flex; justify-content: center; flex-wrap: wrap; gap: .45rem; }
-.preview-node {
-  display: grid;
-  place-items: center;
-  min-width: 2.65rem;
-  min-height: 2.65rem;
-  padding: .35rem .65rem;
-  border: 1px solid var(--edge);
-  background: var(--paper);
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-  font-size: .8rem;
-  font-weight: 700;
-}
-.preview-node img { display: block; width: 30px; height: 30px; object-fit: contain; }
-@media (max-width: 29rem) { .case-preview-neutral { aspect-ratio: auto; min-height: 11rem; } }
