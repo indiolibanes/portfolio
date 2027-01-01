@@ -29,19 +29,20 @@ assert.match(head, /property="og:site_name"/);
 assert.match(head, /property="og:image:alt"[\s\S]*?content=\{SITE\.ogImageAlt\}/);
 assert.match(head, /name="twitter:image:alt"[\s\S]*?content=\{SITE\.ogImageAlt\}/);
 assert.ok(!/og-portfolio-animated\.gif/.test(head + config), 'GIF must not replace the JPG as an OG image');
-assert.match(generator, /sophia-lab-v121-write-384-r3\.png/);
-assert.match(generator, /\.composite\(/);
-assert.match(generator, /Creative Technologist/);
-assert.match(generator, /Information Architect/);
-assert.doesNotMatch(generator, /não ironicamente/i);
+assert.match(generator, /assets\/og-card\.png/);
 assert.match(generator, /toFile\('public\/og-portfolio\.jpg'\)/);
+const cardSource = read('scripts/render-og-card.py');
+assert.match(cardSource, /astronaut-cover-v5\.webp/);
+assert.match(cardSource, /Creative Technologist/);
+assert.match(cardSource, /Information Architect/);
+assert.doesNotMatch(cardSource + generator, /não ironicamente/i);
 assert.ok(!existsSync(join(ROOT, 'assets/og-portfolio.svg')), 'Old OG SVG must not be revived');
 
-const png = readFileSync(join(ROOT, 'public/assets/characters/sophia/lab/r3/sophia-lab-v121-write-384-r3.png'));
-assert.ok(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), 'Source OG image is not PNG');
-assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [352, 384], 'Sophia source PNG dimensions');
+const card = readFileSync(join(ROOT, 'assets/og-card.png'));
+assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630], 'OG card dimensions');
+for (const icon of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png']) assert.ok(existsSync(join(ROOT, 'public', icon)), 'Missing public/' + icon);
 assert.ok(!existsSync(join(ROOT, 'public/og-portfolio-animated.gif')), 'Obsolete meme GIF must not be public');
-console.log('OG source: PASS (3D Sophia render and creative metadata wired)');
+console.log('OG source: PASS (astronaut card and icons wired)');
 
 if (process.argv.includes('--dist')) {
   const distPath = join(ROOT, 'dist');
