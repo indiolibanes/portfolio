@@ -128,14 +128,3 @@ html:not([data-serious-mode='true']):not([data-documentation-mode='true']) .back
     animation: shine-sweep 920ms ease-out both;
   }
 }
-
-/* Studio is a readable portfolio first: never blank or crop content pending
-   scroll, even on a slow device. Motion is a brief, subtle entrance only. */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-portfolio-mode='studio'].reveal-on:not([data-serious-mode='true']):not([data-documentation-mode='true']) [data-reveal]:not(.is-in, :focus-within) {
-    opacity: .94;
-    transform: translateY(.3rem);
-    clip-path: none;
-    filter: none;
-  }
-}
