@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "node --import tsx src/build.ts && node scripts/build-parked.mjs",
+    "build": "node --import tsx src/build.ts",
     "build:preview": "node --import tsx src/build.ts preview",
     "build:drafts": "node --import tsx src/build.ts drafts",
     "typecheck": "tsc --noEmit",

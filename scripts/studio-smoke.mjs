@@ -44,7 +44,11 @@ try {
   });
   // Studio's essay cover belongs to a separate deployment. Keep the browser
   // suite independent of that host's availability without masking other errors.
-  const essaysOrigin = process.env.PUBLIC_ESSAYS_URL || 'https://parallaxis.indiolibanes.dev/';
+  const essaysOrigin = new URL(process.env.PUBLIC_ESSAYS_URL || 'https://parallaxis.indiolibanes.dev/');
+  if (essaysOrigin.hostname === 'essays.indiolibanes.dev') {
+    essaysOrigin.hostname = 'parallaxis.indiolibanes.dev';
+    essaysOrigin.protocol = 'https:';
+  }
   const essayCover = new URL('/media/wuthering-waves-3-6.webp', essaysOrigin).href;
   const coverFixture = await sharp({
     create: { width: 960, height: 600, channels: 3, background: '#362845' },
@@ -288,6 +292,17 @@ try {
   });
   await page.goto(origin + '/studio/#intersecao');
   assert.equal(await page.locator('html').getAttribute('lang'), 'pt-BR');
+  await page.goto(origin + '/studio/?lang=en');
+  await page.waitForFunction(() => document.documentElement.lang === 'en');
+  await page.goto(origin + '/studio/?lang=pt#intersecao');
+  await page.waitForFunction(() => document.documentElement.lang === 'pt-BR');
+  assert.equal(await page.locator('body > header > nav').isVisible(), false);
+  const mobileMenu = page.locator('.section-menu');
+  await mobileMenu.locator('summary').click();
+  assert.equal(await mobileMenu.getByRole('link').count(), 7);
+  assert.ok(await mobileMenu.getByRole('link').first().evaluate(a => a.getBoundingClientRect().height >= 44));
+  await mobileMenu.locator('summary').press('Escape');
+  assert.equal(await mobileMenu.getAttribute('open'), null);
   assert.equal(await page.locator('.observatory-poster').evaluate(element =>
     getComputedStyle(element, '::after').animationName), 'none');
   const fieldset = page.locator('fieldset.lens');
@@ -310,6 +325,12 @@ try {
   const essay = page.locator('#escrita .project[data-essay-pt$="/3-6-review/"]');
   assert.equal(await essay.count(), 1);
   assert.equal(await essay.locator('img').getAttribute('src'), essayCover);
+  assert.equal(new URL(await page.locator('#escrita .more').getAttribute('href')).hostname, essaysOrigin.hostname);
+  assert.equal(await page.locator('.writing-promo a').getAttribute('href'), '/writing/?lang=pt#pricing');
+  assert.equal(await page.locator('img.shot[alt=""]').count(), 0);
+  assert.equal(await page.locator('.case-preview-neutral:visible').count(), 2);
+  assert.equal(await page.locator('.case-preview-en:visible').count(), 0);
+  assert.ok(await essay.locator('img').getAttribute('alt'));
   await essay.scrollIntoViewIfNeeded();
   await essay.locator('img').evaluate(img => img.decode());
   assert.ok(await essay.locator('img').evaluate(img => img.naturalWidth > 0));
@@ -323,6 +344,11 @@ try {
   assert.ok(await page.getByRole('link', {name:'See access boundaries'}).first().isVisible());
 
   assert.equal(new URL(await essay.getAttribute('href')).pathname, '/3-6-review-en/');
+  assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
+  assert.equal(await page.locator('.writing-promo a').getAttribute('href'), '/writing/?lang=en#pricing');
+  assert.equal(await page.locator('#formatos [data-writing-link]').getAttribute('href'), '/writing/?lang=en#pricing');
+  assert.equal(await page.locator('.case-preview-neutral:visible').count(), 0);
+  assert.equal(await page.locator('.case-preview-en:visible').count(), 2);
   assert.deepEqual(await page.locator('.case-link:visible').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['/olympus/#boundaries', '/praxis/#modules']);
   assert.ok(await page.getByRole('link', {name:'Email', exact:true}).isVisible());
@@ -378,7 +404,7 @@ try {
   }
 
   await page.goto(origin + '/studio/#praxis-shared');
-  await page.locator('header details > summary').click();
+  await page.locator('header .controls details > summary').click();
   const docLink = page.locator('[data-studio-mode="documentation"]');
   const creativeLink = page.locator('[data-studio-mode="creative"]');
   await page.waitForFunction(() => document.querySelector('[data-studio-mode="documentation"]').hash === '#praxis-fluxo');
@@ -441,6 +467,7 @@ try {
   await observatory.and(page.locator('[data-ready]')).waitFor();
   assert.equal(observatoryRequests.length, 1);
   assert.equal(await observatory.locator('iframe, button').count(), 0);
+  assert.equal(await page.locator('#observatory-help .scene-help-pointer').first().isVisible(), false);
   assert.equal(await lunarCanvas.getAttribute('aria-label'), 'Sophia’s lunar observatory');
   await lunarCanvas.press('Home');
   const wide = await lunarCanvas.screenshot();
@@ -483,6 +510,18 @@ try {
   assert.ok(!(await lunarCanvas.screenshot()).equals(lunarBeforePinch), 'a mobile pinch zooms through the telescope');
   assert.deepEqual(await page.evaluate(() => window.studioCspFailures), []);
   await page.close();
+
+  for (const [width, height] of [[390, 844], [1280, 712]]) {
+    const hero = await studioPage({ viewport: {width, height}, reducedMotion: 'reduce' });
+    await hero.goto(origin + '/studio/?lang=pt');
+    await hero.locator('.hero-actions').waitFor();
+    const bounds = await hero.locator('.hero-actions').boundingBox();
+    assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height, 'commercial CTAs are above the fold at ' + width);
+    assert.equal(await hero.locator('.hero-actions a').count(), 2);
+    assert.equal(await hero.locator('img[src=""], a[href=""]').count(), 0);
+    assert.ok(await hero.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await hero.close();
+  }
 
   const firstPaint = await studioPage({viewport:{width:1100,height:760},reducedMotion:'no-preference'});
   const unexpectedModelLoads = [];
@@ -544,7 +583,7 @@ try {
   const colorPhase = await headline.evaluate(element => getComputedStyle(element).backgroundPosition);
   await firstPaint.waitForFunction(previous =>
     getComputedStyle(document.querySelector('#headline span')).backgroundPosition !== previous, colorPhase);
-  // Reveal waits for an actual gesture before animating offscreen content.
+  // Studio entrances are short and never make the underlying content unreadable.
   await firstPaint.keyboard.press('PageDown');
   for (const [selector, effect] of [
     ['#escrita-1', 'rise'], ['#processo .sample', 'emerge'], ['#trajetoria .passage', 'dissolve'],

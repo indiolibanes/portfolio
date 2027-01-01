@@ -17,6 +17,10 @@ export function initPortfolioLanguage(button) {
   const textState = new WeakMap();
   const attributeState = new WeakMap();
   const description = document.querySelector('meta[name="description"]');
+  const explicitLanguage = () => {
+    const value = new URL(location.href).searchParams.get('lang')?.toLowerCase();
+    return value === 'en' ? 'en' : value === 'pt' || value === 'pt-br' ? 'pt-BR' : null;
+  };
   let language = 'pt-BR';
   let busy = false;
   let lastToggle = -Infinity;
@@ -119,6 +123,11 @@ export function initPortfolioLanguage(button) {
     if (busy || now - lastToggle < 450) return;
     lastToggle = now;
     const target = language === 'en' ? 'pt-BR' : 'en';
+    if (root.dataset.portfolioMode === 'studio') {
+      const url = new URL(location.href);
+      url.searchParams.set('lang', target === 'en' ? 'en' : 'pt');
+      try { history.replaceState(history.state, '', url); } catch {}
+    }
     if (root.dataset.portfolioMode === 'studio' && !reducedMotion.matches) {
       apply(target);
       const direction = target === 'en' ? 1 : -1;
@@ -184,14 +193,16 @@ export function initPortfolioLanguage(button) {
   button.addEventListener('click', () => void toggle());
   let saved;
   try { saved = sessionStorage.getItem(STORAGE_KEY); localStorage.removeItem(STORAGE_KEY); } catch {}
-  if (saved === 'en') apply('en');
+  const initial = explicitLanguage() ?? (saved === 'en' ? 'en' : 'pt-BR');
+  if (initial === 'en') apply('en');
+  else if (explicitLanguage()) apply('pt-BR');
   button.hidden = false;
   observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
   addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
-      const target = saved === 'en' ? 'en' : 'pt-BR';
+      const target = explicitLanguage() ?? (saved === 'en' ? 'en' : 'pt-BR');
       if (target !== language) apply(target);
     } catch {}
   });

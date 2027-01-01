@@ -73,7 +73,7 @@ try {
 
     const index = await page.goto('/');
     assert.equal(index.status(), 200);
-    assert.match(index.headers()['content-security-policy'], /script-src 'self'; style-src 'self'/);
+    assert.match(index.headers()['content-security-policy'], /script-src 'self' https:\/\/static\.cloudflareinsights\.com; style-src 'self'/);
     assert.match(index.headers()['x-robots-tag'], /noindex/);
     await page.evaluate(() => document.fonts.ready);
     await checkWidth(page);

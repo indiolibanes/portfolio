@@ -31,8 +31,19 @@ const copy = {
     <p class="promo-title" data-locale-en={copy.title[1]}>{copy.title[0]}</p>
     <p data-locale-en={copy.text[1]}>{copy.text[0]}</p>
   </div>
-  <a href="/writing/" data-locale-en={copy.action[1]}>{copy.action[0]}</a>
+  <a href="/writing/?lang=pt#pricing" data-writing-link data-locale-en={copy.action[1]}>{copy.action[0]}</a>
 </aside>
+
+<script>
+  const syncWritingLinks = () => {
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'pt';
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-writing-link]')) {
+      link.href = '/writing/?lang=' + lang + '#pricing';
+    }
+  };
+  syncWritingLinks();
+  window.addEventListener('portfolio:language', syncWritingLinks);
+</script>
 
 <style>
   .writing-promo { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem 2rem; width: min(62rem, calc(100% - 2rem)); margin: 3rem auto; padding: 2rem 1.5rem; border-radius: 1.75rem; border: 1px solid; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Source Sans 3', system-ui, sans-serif; }
@@ -76,7 +87,7 @@ const copy = {
   .writing-promo.studio { background-size: 220% 100%; animation: flow 7s ease-in-out infinite alternate; }
   .writing-promo a::after { content: '→'; margin-left: 0.5rem; animation: nudge 1.6s ease-in-out infinite; }
   @supports (animation-timeline: view()) {
-    .writing-promo div, .writing-promo > a { animation: rise linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
+    .writing-promo:not(.studio) div, .writing-promo:not(.studio) > a { animation: rise linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; }
   }
   @keyframes pen { 0% { background-size: 0 3px; } 35%, 85% { background-size: 100% 3px; } 100% { background-size: 0 3px; background-position: 100% 100%; } }
   @keyframes sky { to { background-position: 180px 110px; } }

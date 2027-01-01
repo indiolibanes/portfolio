@@ -34,14 +34,14 @@ Workers Static Assets is also suitable and Cloudflare recommends Workers Builds 
 
 The Essays application requires **zero** Cloudflare environment variables and **zero** secrets. `SITE_URL`, `PORTFOLIO_URL`, `SITE_NAME`, `AUTHOR_NAME` and `DEFAULT_LOCALE` are fixed in `src/config.ts`. Pages can obtain Node 24 from `.node-version`; `NODE_VERSION=24` is only a fallback for a dashboard/runtime override.
 
-The portfolio Pages project uses the public build variable **`PUBLIC_ESSAYS_URL=https://essays.indiolibanes.dev/`**. If omitted, the Creative Lab banner and the Studio link use that same URL.
+The portfolio Pages project uses the public build variable **`PUBLIC_ESSAYS_URL=https://parallaxis.indiolibanes.dev/`**. If omitted, the Creative Lab banner and the Studio link use that same URL.
 
 ## Authorized launch sequence
 
 1. Verify the PR and the intended first production commit. Record the existing DNS target and prior portfolio deployment. Connect the independent Pages project in the verified account and use the build settings above. Point the host only after the approved production build and project are ready.
 2. Review the existing Essays DNS record with the owner. In the new Pages project, add `essays.indiolibanes.dev` under Custom domains. Reconcile the existing proxied CNAME with the exact assigned `<project>.pages.dev` target in Cloudflare. Avoid duplicate records and keep other hostnames outside the change. Wait until the custom domain and edge certificate are active.
 3. Check the HTTP-to-HTTPS path and scope any missing redirect to `essays.indiolibanes.dev`. If the `pages.dev` production origin should redirect, target only the exact assigned hostname and carry the path and query to the custom origin. Preview aliases need their own access policy.
-4. Check the home response, a real article if present, a missing URL, HTTP and HTTPS behavior, sitemap and RSS MIME types, canonical and Open Graph URLs, and the expected preview exclusions. Check an explicit `/index.html` path and its clean route. Pages provides normalization for directory index URLs and serves the generated custom 404. The build ships site headers with a same-origin CSP for scripts, styles, fonts and images, no external script requests, immutable browser caching for hashed assets, and browser revalidation for document URLs. Check the deployed headers and cache behavior before using the portfolio link.
+4. Check the home response, a real article if present, a missing URL, HTTP and HTTPS behavior, sitemap and RSS MIME types, canonical and Open Graph URLs, and the expected preview exclusions. Check an explicit `/index.html` path and its clean route. Pages provides normalization for directory index URLs and serves the generated custom 404. The build ships site headers with a same-origin CSP for styles, fonts and images and a narrow exception for Cloudflare Web Analytics, immutable browser caching for hashed assets, and browser revalidation for document URLs. Check the deployed headers and cache behavior before using the portfolio link.
 5. Verify that the Creative Lab banner and Studio link reach the live editorial index after the portfolio build. If a rollback is needed, restore the prior portfolio deployment and restore the approved DNS target if the launch changed it.
 
 Official references: [Pages monorepos](https://developers.cloudflare.com/pages/configuration/monorepos/), [build watch paths](https://developers.cloudflare.com/pages/configuration/build-watch-paths/), [build image](https://developers.cloudflare.com/pages/configuration/build-image/), [custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/), [headers](https://developers.cloudflare.com/pages/configuration/headers/), [serving and caching](https://developers.cloudflare.com/pages/configuration/serving-pages/), [preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/).
@@ -53,6 +53,6 @@ Do these in Cloudflare **before** merging the change of address, so no published
 1. In the Essays Pages project, add `parallaxis.indiolibanes.dev` under Custom domains and wait until it is active.
 2. In the portfolio Pages project, if `PUBLIC_ESSAYS_URL` is set, change it to `https://parallaxis.indiolibanes.dev/`.
 3. Merge, and check the home page, an article, the RSS feed and the sitemap on the new host.
-4. No zone rule is needed. Keep `essays.indiolibanes.dev` attached to the same Pages project: `functions/_middleware.js` shows a parked page (`src/parked/`, built by `scripts/build-parked.mjs`) on its home and sends every other path to the new host with a 301.
+4. No zone rule is needed. Keep `essays.indiolibanes.dev` attached to the same Pages project: `functions/_middleware.js` sends every request on the old host to the new host with a 301, preserving the path and query.
 
 RSS item identifiers change with the address, so feed readers may show existing essays as new once.

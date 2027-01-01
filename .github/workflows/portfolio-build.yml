@@ -34,6 +34,9 @@ jobs:
       - name: Source and runtime regression checks
         run: npm run check
 
+      - name: Old Essays hostname redirect contract
+        run: node --test essays/scripts/parked.test.mjs
+
       - name: Build production site
         run: npm run build
 
