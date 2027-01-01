@@ -4,7 +4,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Table
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, Flowable
 from pathlib import Path
 
 # Requires reportlab and the DejaVu Sans system fonts.
@@ -32,8 +32,17 @@ p('Creative Technologist | Scriptwriter | Information Architect', 'role')
 p('Três Lagoas, MS, Brasil · Remoto', 'contact')
 
 ASSETS = ROOT/'scripts'/'data'/'resume'
-def icon(path, url, width=19, height=19):
-    return Paragraph(f'<link href="{url}"><img src="{path}" width="{width}" height="{height}" valign="middle"/></link>', styles['contact'])
+class icon(Flowable):
+    # ReportLab's <link> does not reach inline images, so the logo draws its own link area.
+    def __init__(self, path, url, width=19, height=19):
+        super().__init__()
+        self.path, self.url, self.width, self.height = str(path), url, width, height
+        self.hAlign = 'CENTER'
+    def wrap(self, *_):
+        return self.width, self.height
+    def draw(self):
+        self.canv.drawImage(self.path, 0, 0, self.width, self.height, mask='auto')
+        self.canv.linkURL(self.url, (0, 0, self.width, self.height), relative=1)
 row = [
     icon(ASSETS/'mail.png', 'mailto:contact@indiolibanes.dev', 22, 23),
     icon(ASSETS/'whatsapp.png', 'https://wa.me/5555991389390', 22, 23),
@@ -42,7 +51,7 @@ row = [
     icon(ASSETS/'portfolio.png', 'https://indiolibanes.dev/', 23, 23),
     icon(ASSETS/'parallaxis.png', 'https://parallaxis.indiolibanes.dev/', 23, 23),
 ]
-story.append(Table([row], colWidths=[34, 34, 34, 34, 36, 36], hAlign='CENTER', rowHeights=[30], style=[('VALIGN', (0,0), (-1,-1), 'MIDDLE')]))
+story.append(Table([row], colWidths=[34, 34, 34, 34, 36, 36], hAlign='CENTER', rowHeights=[30], style=[('VALIGN', (0,0), (-1,-1), 'MIDDLE'), ('ALIGN', (0,0), (-1,-1), 'CENTER')]))
 section('Perfil profissional')
 p('Crio narrativas e experiências digitais entre tecnologia, linguagem e estética, com pesquisa, escrita, arquitetura da informação e interfaces. Uso inteligência artificial como apoio à prototipagem e à implementação, com direção, revisão e validação humanas.')
 section('Competências')
