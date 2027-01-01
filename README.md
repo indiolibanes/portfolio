@@ -42,7 +42,7 @@ A prioridade técnica é manter **leitura, acessibilidade, degradação graciosa
 | `/rss.xml` | feed das páginas editoriais e de projetos |
 | `/documentation/` | versão documental (α), com escrita técnica e organização da informação |
 | `/documentation/?mode=editorial` | modo Volume (β), sobre a mesma página documental |
-| `/immersive/` | experiência WebGL2 da Sophia, fora do índice |
+| `/somnium/` | experiência WebGL2 da Sophia, fora do índice |
 | `/404` | página de erro com Sophia e Tetris |
 
 Os aliases históricos (`/modo-criativo/`, `/modo-experimental/` e `/experimentos/modo-imersivo/`) e as URLs antigas da Hsin são redirecionamentos 301 em `public/_redirects`.
@@ -79,7 +79,7 @@ Cada projeto aparece onde o seu papel faz sentido. A numeração vem de `PORTFOL
 
 | Projeto | Criativo (γ) | Documentação (α) e Volume (β) | Página própria |
 | --- | --- | --- | --- |
-| Voo Prismático | Laboratório (✦) | — | `/immersive/` |
+| Voo Prismático | Laboratório (✦) | — | `/somnium/` |
 | Olympus | Laboratório 01 | — | `/olympus/` |
 | **Praxis** | Laboratório 02 | Laboratório 05 (caso de organização da informação) | `/praxis/` |
 | Reflexão | Laboratório 03 | — | — |
@@ -363,7 +363,7 @@ Detalhes e números estão em `docs/code-audit-2026-11-02.md`.
 A origem canônica deste portfólio é `https://indiolibanes.dev` (definida em `astro.config.mjs` e `src/config.ts`). Evite publicar uma segunda origem indexável sem redirecionamento permanente para a URL canônica.
 
 - **Indexáveis:** `/`, `/documentation/`, `/curiosities/`, `/sophia/`, `/olympus/` e `/praxis/`. Essas URLs constam no sitemap e usam o domínio canônico.
-- **Fora do índice:** `/404`, `/immersive/` e `/experiments/**` (incluindo Hsin, Shorekeeper e o preview de dupla). A exclusão do índice não substitui autenticação.
+- **Fora do índice:** `/404`, `/somnium/` e `/experiments/**` (incluindo Hsin, Shorekeeper e o preview de dupla). A exclusão do índice não substitui autenticação.
 - **Metadados:** `src/components/BaseHead.astro` define título, descrição, canonical, Open Graph e Twitter Cards. A página inicial publica um grafo JSON-LD `Person` + `WebSite`; o cartão de compartilhamento continua a ser gerado por `scripts/generate-og.mjs`.
 - **Cabeçalhos:** `public/_headers` aplica `X-Robots-Tag: noindex` às rotas experimentais. Não aplicar `X-Robots-Tag: index` globalmente: isso conflita com páginas que solicitam `noindex`.
 - **Sitemap:** manter apenas as URLs públicas canônicas. Não preencher `lastmod` com a data do build nem datas estimadas; só publicar datas verificáveis de alteração do conteúdo.

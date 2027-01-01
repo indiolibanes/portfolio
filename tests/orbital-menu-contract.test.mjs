@@ -85,7 +85,7 @@ test('Immersivo orbital menu proportions and Omega portal remain unchanged', () 
   assert.match(js, /const HOPS = 5/);
   assert.match(js, /event\.key === 'Escape'/);
   assert.match(js, /drawer\.inert = !open/);
-  assert.match(mode, /href="\/immersive\/" data-omega-portal/);
+  assert.match(mode, /href="\/somnium\/" data-omega-portal/);
   assert.doesNotMatch(mode, /class="serious-omega-caption"/);
   assert.match(mode, /const modes = \['documentation', 'editorial', 'authorial'\];/);
   assert.match(mode, /data-mode-node="documentation" data-state=\{isCreativeLanding \? 'idle' : 'active'\}/);

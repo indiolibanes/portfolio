@@ -41,7 +41,7 @@ const same = new Set([
   'MCP',
   'The Big Picture',
   'Astrophysics Application',
-  'The Waiting Room',
+  'Somnium',
   'Tecnologia NIR',
   'Currículo.pdf',
   'Projeto.pdf',

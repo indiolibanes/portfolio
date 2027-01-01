@@ -46,7 +46,7 @@ const globalHeaders = headers.split(/\r?\n\r?\n/)[0];
 assert.doesNotMatch(globalHeaders, /^\s*X-Robots-Tag:/mi,
   'Global indexing header can contradict noindex on experiments and 404');
 assert.match(headers, /\/experiments\/\*\s*\r?\n\s*X-Robots-Tag:\s*noindex,\s*nofollow/i);
-assert.match(headers, /\/immersive\*\s*\r?\n\s*X-Robots-Tag:\s*noindex,\s*nofollow/i);
+assert.match(headers, /\/somnium\*\s*\r?\n\s*X-Robots-Tag:\s*noindex,\s*nofollow/i);
 
 const head = read('src/components/BaseHead.astro');
 assert.match(head, /const isNotFound =/);
@@ -229,7 +229,7 @@ if (process.argv.includes('--dist')) {
     }
   }
   // Studio opens the game through its Creative banner, which has to lead on to it.
-  assert.match(htmlAt('/creative/lab/'), /href="\/immersive\/"/, 'The Creative banner no longer opens the game');
+  assert.match(htmlAt('/creative/lab/'), /href="\/somnium\/"/, 'The Creative banner no longer opens the game');
   for (const [track, other] of [['criacao', /#(?:rhea|praxis)"/], ['informacao', /#(?:rhea-acervo|praxis-fluxo)"/]]) {
     assert.doesNotMatch(studioSection(track), other, 'Shared projects belong in the intersection, not in ' + track);
   }
@@ -313,7 +313,7 @@ if (process.argv.includes('--dist')) {
 
   for (const file of ['dist/404.html', 'dist/experiments/index.html',
     'dist/experimentos/sk/index.html', 'dist/experimentos/duo/index.html',
-    'dist/immersive/index.html']) {
+    'dist/somnium/index.html']) {
     const html = read(file);
     assert.match(meta(html, 'robots') ?? '', /\bnoindex\b/i, file + ' is indexable');
     if (file === 'dist/404.html') {

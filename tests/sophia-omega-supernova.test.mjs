@@ -17,7 +17,7 @@ test('Omega is a distinct navigational portal and keeps the other three reading 
   assert.match(component, /const showOmega = landing\.documentation \|\| isCreativeLanding;/);
   assert.match(component, /const modes = \['documentation', 'editorial', 'authorial'\];/);
   assert.match(component, /data-omega-portal/);
-  assert.match(component, /href="\/immersive\/"/);
+  assert.match(component, /href="\/somnium\/"/);
   assert.doesNotMatch(component, /serious-omega-caption|\[EXPERIMENTAL\]/);
   assert.match(component, /aria-label="Ω — Modo Imersivo Experimental/);
   assert.match(component, /omega-core-supernova/);

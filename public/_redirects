@@ -6,8 +6,8 @@
 /modo-documentacao/ /documentation/ 301
 /curiosidades /curiosities/ 301
 /curiosidades/ /curiosities/ 301
-/modo-imersivo /immersive/ 301
-/modo-imersivo/ /immersive/ 301
+/modo-imersivo /somnium/ 301
+/modo-imersivo/ /somnium/ 301
 /experimentos/combate /experiments/combat/ 301
 /experimentos/combate/ /experiments/combat/ 301
 /experimentos /experiments/ 301
@@ -34,8 +34,8 @@
 /documental/ /documentation/ 301
 /criativo /creative/about/ 301
 /criativo/ /creative/about/ 301
-/experimentos/modo-imersivo /immersive/ 301
-/experimentos/modo-imersivo/ /immersive/ 301
+/experimentos/modo-imersivo /somnium/ 301
+/experimentos/modo-imersivo/ /somnium/ 301
 /experimentos/hsin /experiments/ 301
 /experimentos/hsin/ /experiments/ 301
 /experimentos/hsin-lab /experiments/ 301
@@ -47,6 +47,8 @@
 # The RHEA project page is now Olympus.
 /rhea /olympus/ 301
 /rhea/ /olympus/ 301
-# The Waiting Room moved to the immersive address.
-/waiting-room /immersive/ 301
-/waiting-room/* /immersive/ 301
+# The story is now Somnium.
+/waiting-room /somnium/ 301
+/waiting-room/* /somnium/ 301
+/immersive /somnium/ 301
+/immersive/* /somnium/ 301

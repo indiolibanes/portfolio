@@ -105,7 +105,7 @@ check('hero: download action', hero.includes('class="cv-download-button"') && he
 check('contact: LinkedIn action', contact.includes('class="button closing-linkedin-button"'));
 check('contact: decorative glyph hidden', contact.includes('<span aria-hidden="true">✦</span>'));
 check('footer: Last.fm uses configured handle', footer.includes('SOCIALS.lastfmHandle') && config.includes("lastfmHandle: '@kauealencar123'"));
-check('sophia: links to the places she appears', sophia.includes("href: '/immersive/'") && sophia.includes("href: '/studio/'"));
+check('sophia: links to the places she appears', sophia.includes("href: '/somnium/'") && sophia.includes("href: '/studio/'"));
 const curiosities = read('src/pages/curiosities.astro');
 const curiositiesData = read('src/curiosities.ts');
 const sitemap = read('public/sitemap.xml');
