@@ -155,13 +155,47 @@
 
 /* Essay cover: the picture and its title drift in opposite directions, like a parallax. */
 .works .plate-parallax { position: relative; overflow: hidden; }
-.works .plate-parallax .shot { animation: parallax-cover 8s ease-in-out infinite alternate; }
+.works .plate-parallax .shot { object-fit: contain; object-position: center; translate: none; }
+.works .plate-parallax { background: #14102b; }
 .parallax-word {
   position: absolute; left: 50%; bottom: 8%; translate: -50% 0; pointer-events: none;
   font-family: var(--font-display, Georgia, serif); font-size: clamp(1.4rem, 5vw, 2.6rem); letter-spacing: .08em;
-  color: #fff; text-shadow: 0 2px 14px #000c, -3px 0 0 #92223e88;
-  animation: parallax-word 8s ease-in-out infinite alternate;
+  color: #fff; background: #17121e; padding: .18em .75em; border-radius: .4rem;
 }
 @keyframes parallax-cover { from { transform: scale(1.1) translateX(-2.5%); } to { transform: scale(1.1) translateX(2.5%); } }
 @keyframes parallax-word { from { transform: translateX(12px); } to { transform: translateX(-12px); } }
 @media (prefers-reduced-motion: reduce) { .works .plate-parallax .shot, .parallax-word { animation: none; } }
+
+/* A language-neutral illustrative preview in PT, with the original real UI
+   screenshot preserved for the English view. No additional remote resources. */
+.case-visual { margin-bottom: 1.4rem; }
+.case-visual .shot { width: 100%; height: auto; border-radius: .6rem; display: block; }
+html:not([lang='en']) .case-visual .case-preview-en, html[lang='en'] .case-visual .case-preview-neutral { display: none; }
+.case-preview-neutral {
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-content: center;
+  gap: 1.25rem;
+  padding: .85rem;
+  border-radius: .6rem;
+  background: color-mix(in srgb, var(--paper) 88%, var(--lens-info));
+  border: 1px solid var(--edge);
+}
+.preview-brand { display: flex; flex-direction: column; align-items: center; gap: .25rem; }
+.preview-brand strong { font-size: 1.3rem; }
+.preview-nodes { display: flex; justify-content: center; flex-wrap: wrap; gap: .45rem; }
+.preview-node {
+  display: grid;
+  place-items: center;
+  min-width: 2.65rem;
+  min-height: 2.65rem;
+  padding: .35rem .65rem;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: .8rem;
+  font-weight: 700;
+}
+.preview-node img { display: block; width: 30px; height: 30px; object-fit: contain; }
+@media (max-width: 29rem) { .case-preview-neutral { aspect-ratio: auto; min-height: 11rem; } }

@@ -185,7 +185,7 @@ const genericMail = (lang: Language, about?: string) => mail(lang,
 <LiberalSky />
 <nav class="masthead wrap" aria-label="Writing / Escrita">
   <a class="identity" href={SITE.url}><span class="star" aria-hidden="true">✦</span> Kauê Alencar</a>
-  <div class="nav"><a href="#pricing"><Both pt="Serviços" en="Services" /></a><a href="/studio/"><Both pt="Estúdio" en="Studio" /></a>{languages.map(lang => (<a class="nav-cta" data-l={lang} lang={locale(lang)} data-cta="masthead" href={genericMail(lang)}>{lang === 'pt' ? 'Orçamento' : 'Get a quote'} <span aria-hidden="true">↗</span></a>))}</div>
+  <div class="nav"><a href="#pricing"><Both pt="Serviços" en="Services" /></a><a href="/studio/?lang=pt" data-return-studio><Both pt="Estúdio" en="Studio" /></a>{languages.map(lang => (<a class="nav-cta" data-l={lang} lang={locale(lang)} data-cta="masthead" href={genericMail(lang)}>{lang === 'pt' ? 'Orçamento' : 'Get a quote'} <span aria-hidden="true">↗</span></a>))}</div>
   <div class="language" role="group" aria-label="Idioma / Language" title="PT ⇄ EN: clique duas vezes no fundo / double-click the background"><button type="button" aria-label="Português (Brasil)" data-set="pt" aria-pressed="true" lang="pt-BR">PT</button><button type="button" aria-label="English" data-set="en" aria-pressed="false" lang="en">EN</button></div>
 </nav>
 <header class="hero wrap"><div class="hero-copy">
@@ -244,6 +244,7 @@ const genericMail = (lang: Language, about?: string) => mail(lang,
       function setLang(lang: Lang) {
         root.dataset.lang = lang;
         root.lang = lang === 'pt' ? 'pt-BR' : 'en';
+        document.querySelector<HTMLAnchorElement>('[data-return-studio]')!.href = '/studio/?lang=' + lang;
         document.title = lang === 'pt' ? 'Writing · Escrita, informação e tecnologia criativa · Kauê Alencar' : 'Writing · Writing, information and creative technology · Kauê Alencar';
         if (description) description.content = lang === 'pt'
           ? 'Escrita, arquitetura da informação e tecnologia criativa. Serviços freelance, projetos sob medida e preços iniciais.'

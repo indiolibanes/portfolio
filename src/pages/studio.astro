@@ -49,6 +49,11 @@ const canonicalUrl = new URL(STUDIO_PATH, SITE.url).href;
 const ogImageUrl = new URL(SITE.ogImage, SITE.url).href;
 const legacy = { ...CREATIVE_ANCHOR_PATHS, ...documentationProjectPaths };
 const doc = PUBLIC_PAGES.documentation.path;
+const sections = [
+  ['escrita', 'Ensaios', 'Essays'], ['criacao', 'Criação', 'Creative'],
+  ['informacao', 'Informação', 'Information'], ['intersecao', 'Interseção', 'Intersection'],
+  ['processo', 'Método', 'Method'], ['formatos', 'Serviços', 'Services'], ['contato', 'Contato', 'Contact'],
+] as const;
 // Copy pairs: Portuguese on the page, English through data-locale-en.
 type Copy = readonly [string, string];
 // Pictures of the pages themselves (captured from this site) and of the flight.
@@ -61,6 +66,15 @@ const shots: Record<string, string | undefined> = {
   tree: '/studio-works/editorial.webp',
   pipeline: '/studio-works/publishing.webp',
   cover: '/assets/the-big-picture-cover.jpg',
+};
+const shotAlt: Record<string, string> = {
+  rocket: 'Sophia em uma cena do jogo The Waiting Room',
+  commits: 'Histórico de revisões do repositório do portfólio',
+  nir: 'Marca do protótipo SpectrumLab Pro',
+  essay: 'Arte de capa do ensaio sobre Wuthering Waves 3.6',
+  tree: 'Exemplo de organização do acervo editorial',
+  pipeline: 'Diagrama do fluxo de publicação digital',
+  cover: 'Capa de The Big Picture, de Sean Carroll',
 };
 // Each practice lists only its own work. Projects that belong to both live in the intersection.
 const tracks = [
@@ -95,7 +109,7 @@ const tracks = [
       {
         name: 'The Waiting Room',
         tag: ['Narrativa interativa · Three.js', 'Interactive narrative · Three.js'] as Copy,
-        text: ['Um jogo curto: a Sophia acorda, salta e decola.', 'A short game: Sophia wakes up, jumps and lifts off.'] as Copy,
+        text: ['Conceito, roteiro e direção de cena: uma narrativa interativa em que Sophia acorda, salta e decola.', 'Concept, script and scene direction: an interactive narrative in which Sophia wakes up, jumps and lifts off.'] as Copy,
         href: '/immersive/',
         art: 'rocket',
       },
@@ -109,7 +123,7 @@ const tracks = [
       {
         name: 'Este portfólio',
         tag: ['Código aberto', 'Open source'] as Copy,
-        text: ['Cada revisão está no histórico público.', 'Every revision is in the public history.'] as Copy,
+        text: ['Design, arquitetura e QA do próprio portfólio, com cada revisão no histórico público.', 'Design, architecture and QA of my own portfolio, with every revision in the public history.'] as Copy,
         href: SOCIALS.portfolioRepo,
         art: 'commits',
         nameEn: 'This portfolio',
@@ -128,7 +142,7 @@ const tracks = [
       {
         name: 'Tecnologia NIR',
         tag: ['Pesquisa e escrita técnica', 'Research and technical writing'] as Copy,
-        text: ['Onde a celulose revela o número kappa.', 'Where pulp reveals its kappa number.'] as Copy,
+        text: ['Projeto Integrador do SENAI Três Lagoas: revisão e reescrita do relatório técnico e apresentação; protótipo desenvolvido em equipe de três pessoas.', 'SENAI Três Lagoas capstone: technical report revision and rewrite, and presentation; prototype developed by a three-person team.'] as Copy,
         href: PUBLIC_PAGES.nir.path,
         art: 'nir',
       },
@@ -332,12 +346,7 @@ const shared = [
         <span>{PROFILE.name}</span>
       </a>
       <nav aria-label="Navegação principal">
-        <a href="#escrita" data-locale-en="Essays">Ensaios</a>
-        <a href="#criacao">Criação</a>
-        <a href="#informacao">Informação</a>
-        <a href="#intersecao" data-locale-en="Intersection">Interseção</a>
-        <a href="#processo">Método</a>
-        <a href="#contato">Contato</a>
+        {sections.map(([id, pt, en]) => <a href={'#' + id} data-locale-en={en}>{pt}</a>)}
       </nav>
       <div class="controls">
         <details>
@@ -376,6 +385,12 @@ const shared = [
         </button>
         <PortfolioLanguage placement="inline" />
       </div>
+      <details class="section-menu">
+        <summary><span data-locale-en="Navigate">Navegar</span><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M2 2l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" /></svg></summary>
+        <nav aria-label="Navegação principal">
+          {sections.map(([id, pt, en]) => <a href={'#' + id} data-locale-en={en}>{pt}</a>)}
+        </nav>
+      </details>
     </header>
     <main id="conteudo" tabindex="-1">
       <section class="intro" aria-labelledby="headline">
@@ -384,7 +399,11 @@ const shared = [
             <span data-locale-en="I write to put">Escrevo para pôr</span>{' '}
             <span data-locale-en="the world in order.">o mundo em ordem.</span>
           </h1>
-          <p class="intro-copy" data-reveal="studio-rise" data-locale-en="I’m an essayist with one foot in design and a habit of ranking everything: what matters first, then the rest.">Sou ensaísta com um pé no design e a mania de pôr tudo em hierarquia: primeiro o que importa, depois o resto.</p>
+          <p class="intro-copy" data-reveal="studio-rise" data-locale-en="I bring writing, information architecture and creative technology together for digital projects — from the first draft to documentation someone else can maintain.">Uno escrita, arquitetura da informação e tecnologia criativa em projetos digitais — do primeiro rascunho à documentação que outra pessoa consegue manter.</p>
+          <div class="hero-actions">
+            <a class="primary" href="#contato" data-locale-en="Discuss a project">Falar sobre um projeto</a>
+            <a class="hero-secondary" href="#formatos" data-locale-en="Explore services">Ver serviços</a>
+          </div>
         </div>
         <StudioSophia />
       </section>
@@ -402,7 +421,7 @@ const shared = [
                 data-reveal="studio-rise">
                 <span class={project.art === 'essay' ? 'plate plate-parallax' : 'plate'}>
                   {shots[project.art] ? (
-                    <img class="shot" src={shots[project.art]} width="960" height="600" alt="" loading="lazy" />
+                    <img class="shot" src={shots[project.art]} width="960" height="600" alt={shotAlt[project.art]} loading="lazy" decoding="async" />
                   ) : (
                     <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
                       <circle cx="32" cy="32" r="29" fill="#2b2257" />
@@ -443,7 +462,7 @@ const shared = [
             <p class="summary" data-reveal data-locale-en={question[1]}>{question[0]}</p>
           </div>
           <div class="lab-companion">
-            <div class="observatory scene" data-observatory data-reveal="iris">
+            <div class="observatory scene" data-observatory>
               <div class="observatory-poster">
                 <img src="/observatory/poster.webp" width="1080" height="800" loading="lazy" alt="Sophia observa a Lua em seu telescópio" />
               </div>
@@ -464,7 +483,26 @@ const shared = [
         <div class="shared">
           {shared.map((project) => (
             <article class="case" id={project.id} data-reveal="studio-rise" aria-labelledby={project.id + '-title'}>
-              <img class="shot" src={'/studio-works/' + project.name.toLowerCase() + '.webp'} width="960" height="600" alt="" loading="lazy" />
+              <div class="case-visual">
+                <div class="case-preview-neutral" role="img" aria-label={project.name === 'Olympus' ? 'Diagrama ilustrativo: bibliotecas conectadas ao Olympus' : 'Diagrama ilustrativo: candidaturas, revisão e histórico na Praxis'}>
+                  <div class="preview-brand" aria-hidden="true">
+                    <img src={project.mark} width="64" height="64" alt="" loading="lazy" />
+                    <strong>{project.name}</strong>
+                  </div>
+                  <div class="preview-nodes" aria-hidden="true">
+                    {project.name === 'Olympus' ? olympusTools.map(([icon]) => (
+                      <span class="preview-node"><img src={'/olympus/tools/' + icon + '.svg'} width="30" height="30" alt="" loading="lazy" /></span>
+                    )) : (
+                      <>
+                        <span class="preview-node" data-locale-en="Application">Candidatura</span>
+                        <span class="preview-node" data-locale-en="Review">Revisão</span>
+                        <span class="preview-node" data-locale-en="History">Histórico</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <img class="shot case-preview-en" src={'/studio-works/' + project.name.toLowerCase() + '.webp'} width="960" height="600" alt={project.name === 'Olympus' ? 'Prévia da interface do Olympus' : 'Prévia da interface da Praxis'} loading="lazy" decoding="async" />
+              </div>
               <header>
                 <img src={project.mark} width="52" height="52" alt="" loading="lazy" />
                 <div>
@@ -553,6 +591,35 @@ const shared = [
         </fieldset>
       </section>
 
+      <section class="studio-offer" id="formatos" aria-labelledby="offer-title">
+        <h2 id="offer-title" data-locale-en="How we can work together">Como podemos trabalhar juntos</h2>
+        <p data-locale-en="I’m Kauê Alencar, a creative technologist and information architect based in Brazil. My work connects language, systems and interactive experiences.">Sou Kauê Alencar, tecnólogo criativo e arquiteto da informação no Brasil. Meu trabalho conecta linguagem, sistemas e experiências interativas.</p>
+        <div class="offer-grid">
+          <article>
+            <h3 data-locale-en="Writing & UX writing">Escrita e UX writing</h3>
+            <p data-locale-en="Editing, scripts, content and interface copy.">Revisão, roteiros, conteúdo e textos de interface.</p>
+            <a class="more" data-writing-link href="/writing/?lang=pt#pricing" data-locale-en="See packages and prices">Ver pacotes e valores</a>
+          </article>
+          <article>
+            <h3 data-locale-en="Information architecture">Arquitetura da informação</h3>
+            <p data-locale-en="Taxonomies, technical documentation and workflows that are easy to maintain.">Taxonomias, documentação técnica e fluxos fáceis de manter.</p>
+            <a class="more" href="#contato" data-locale-en="Request a custom quote">Solicitar orçamento</a>
+          </article>
+          <article>
+            <h3 data-locale-en="Creative direction">Direção criativa</h3>
+            <p data-locale-en="Concepts, prototypes and interactive digital experiences.">Conceitos, protótipos e experiências digitais interativas.</p>
+            <a class="more" href="#contato" data-locale-en="Discuss the scope">Conversar sobre o escopo</a>
+          </article>
+        </div>
+        <aside class="studio-evidence">
+          <div>
+            <h3 data-locale-en="Work in practice">Na prática</h3>
+            <p data-locale-en="At SENAI Três Lagoas, I revised and rewrote the technical report and presented the NIR capstone project, built by a three-person team.">No SENAI Três Lagoas, revisei e reescrevi o relatório técnico e apresentei o Projeto Integrador NIR, desenvolvido por uma equipe de três pessoas.</p>
+          </div>
+          <a class="more" href={PUBLIC_PAGES.nir.path} data-locale-en="Read the case study">Ler o estudo de caso</a>
+        </aside>
+      </section>
+
       <section id="contato" aria-labelledby="contact-title">
         <div class="flight-stage" id="trajetoria">
           <div class="passage scene" data-reveal="studio-dissolve">
@@ -563,6 +630,7 @@ const shared = [
         </div>
         <WritingPromo mode="studio" />
         <h2 id="contact-title" data-reveal data-locale-en="Have a project in mind?">Tem um projeto em mente?</h2>
+        <p class="contact-intro" data-locale-en="Tell me what you need, your goals and your preferred deadline so we can define the scope and quote.">Conte o que você precisa, o objetivo e o prazo desejado para definirmos o escopo e o orçamento.</p>
         <div class="actions" data-reveal="studio-rise">
           <a class="primary contact-link" href={'mailto:' + PROFILE.email}>
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
@@ -578,10 +646,15 @@ const shared = [
             <span>WhatsApp</span>
           </a>
         </div>
+        <div class="contact-address">
+          <a href={'mailto:' + PROFILE.email}>{PROFILE.email}</a>
+          <button class="copy-contact" type="button" data-copy-email hidden data-locale-en="Copy email address">Copiar e-mail</button>
+          <p class="copy-feedback" data-copy-feedback role="status" data-locale-static></p>
+        </div>
       </section>
     </main>
     <footer>
-      <span>{PROFILE.name}</span>
+      <span data-locale-en="© 2026 Kauê Alencar · Brazil">© 2026 Kauê Alencar · Brasil</span>
       <a class="footer-icon" href={PROFILE.linkedin} aria-label="LinkedIn" title="LinkedIn">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065ZM7.119 20.452H3.555V9h3.564v11.452ZM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003Z" /></svg>
       </a>
@@ -590,6 +663,7 @@ const shared = [
         <span class="footer-sr" data-locale-en="Résumé PDF">Currículo PDF</span>
       </a>
       <a href="#top">Voltar ao topo ↑</a>
+      <p class="studio-privacy" data-locale-en="Privacy: contact links open your chosen service. This page does not collect a contact form; Cloudflare Web Analytics may measure page performance.">Privacidade: os links de contato abrem o serviço escolhido. Esta página não coleta formulário de contato; o Cloudflare Web Analytics pode medir o desempenho da página.</p>
     </footer>
     <script>
       import { studioModeLinks } from '../creative-navigation.mjs';
@@ -655,7 +729,37 @@ const shared = [
           localStorage.setItem('studio.theme', root.dataset.theme);
         } catch {}
       });
-      const modes = document.querySelector<HTMLDetailsElement>('header details')!;
+      const modes = document.querySelector<HTMLDetailsElement>('header .controls details')!;
+      const sectionMenu = document.querySelector<HTMLDetailsElement>('.section-menu')!;
+      sectionMenu.addEventListener('click', event => {
+        if ((event.target as Element).closest('a')) sectionMenu.open = false;
+      });
+      sectionMenu.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && sectionMenu.open) {
+          sectionMenu.open = false;
+          sectionMenu.querySelector('summary')!.focus();
+        }
+      });
+      document.addEventListener('click', event => {
+        if (!sectionMenu.contains(event.target as Node)) sectionMenu.open = false;
+      });
+      const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-email]')!;
+      const feedback = document.querySelector<HTMLElement>('[data-copy-feedback]')!;
+      const address = document.querySelector<HTMLAnchorElement>('.contact-address a')!;
+      if (navigator.clipboard?.writeText) {
+        copyButton.hidden = false;
+        copyButton.addEventListener('click', async () => {
+          const en = document.documentElement.lang === 'en';
+          try {
+            await navigator.clipboard.writeText(address.textContent!.trim());
+            feedback.textContent = en ? 'Email address copied.' : 'E-mail copiado.';
+          } catch {
+            feedback.textContent = en ? 'Please select and copy the address above.' : 'Selecione e copie o endereço acima.';
+          }
+        });
+      }
+      const resetFeedback = () => { feedback.textContent = ''; };
+      window.addEventListener('portfolio:language', resetFeedback);
       const updateModeLinks = () => {
         const id = visibleContext(Object.keys(studioModeLinks), 'top');
         const context = studioModeLinks[id];
@@ -686,7 +790,6 @@ const shared = [
     </script>
     <script>
       import { observeStudioScene } from '../scripts/studio-scenes';
-      import { assembleObservatory } from '../scripts/studio-assembly';
       import lunarModel from '../../scenes/observatory/sophia.glb.gz?url';
 
       // Ask for each model while its scene's script is still arriving.
@@ -706,7 +809,6 @@ const shared = [
         await mount(passage, paused, context, download);
       });
       const observatory = document.querySelector<HTMLElement>('[data-observatory]')!;
-      assembleObservatory(observatory);
       observeStudioScene(observatory, async (paused, context) => {
         const download = request(lunarModel);
         const { mount } = await import('../scripts/studio-observatory');

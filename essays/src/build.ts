@@ -15,7 +15,7 @@ import { ArticlePage, IndexPage, MissingPage, Page, numbering } from './pages.js
 import type { Assets } from './pages.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const policy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
+const policy = "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
 const assetUrl = (path: string) => new URL(path, site.origin).href;
 
 function xml(text: string) {

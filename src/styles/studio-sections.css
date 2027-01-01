@@ -357,10 +357,10 @@ fieldset.lens label {
   line-height: 1.45;
   margin: .65rem 0 0;
 }
-@media (pointer: fine) {
+@media (hover: hover) and (pointer: fine) {
   .scene-help-touch { display: none; }
 }
-@media (pointer: coarse) {
+@media (hover: none) and (pointer: coarse) {
   .scene-help-pointer, .scene-help-keys { display: none; }
   .scene-help:focus-within .scene-help-keys,
   .scene:has(canvas:focus-visible) + .scene-help .scene-help-keys { display: inline; }
