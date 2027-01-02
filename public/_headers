@@ -11,7 +11,11 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Somnium: one self-contained page; embedded GLB textures need blob: and the mesh decoder is WebAssembly.
+# Somnium models carry a content hash in their names, so they can be cached for good.
+/somnium/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Somnium: a light page plus its model files; GLB textures need blob: and the mesh decoder is WebAssembly.
 /somnium*
   X-Robots-Tag: noindex, nofollow, noarchive
   ! Content-Security-Policy
